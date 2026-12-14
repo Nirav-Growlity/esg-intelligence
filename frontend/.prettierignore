@@ -1,0 +1,7 @@
+dist
+src/api/generated
+src/routeTree.gen.ts
+openapi.json
+bun.lock
+test-results
+playwright-report

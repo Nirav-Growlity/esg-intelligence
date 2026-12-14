@@ -1,0 +1,17 @@
+# Keep host-built artifacts (Windows venvs, node_modules) and secrets out of images.
+.git
+**/.env
+**/.env.*
+tmp
+docs
+**/.venv
+**/__pycache__
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+backend/staticfiles
+backend/tests

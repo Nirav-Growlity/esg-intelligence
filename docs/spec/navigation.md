@@ -1,0 +1,35 @@
+﻿# Navigation and platform dashboard
+
+## Purpose
+Platform staff inspect cross-organization totals and recent activity. Shared landing screens handle pending functionality and failures. (src/app/admin/dashboard/page.tsx:91, src/app/(pages)/error-screen/page.tsx:20)
+
+## Actors and permissions
+The admin area sends anonymous visitors to login, ends impersonation for impersonated sessions, admits staff with admin access and redirects other users home. Admin dashboard APIs require dashboard.view. See [access matrix](_platform/auth-and-permissions.md). (src/app/admin/layout.tsx:13, src/app/admin/layout.tsx:17, src/app/admin/layout.tsx:22, src/app/admin/layout.tsx:33, src/lib/admin-access/routes.ts:14)
+
+## Data
+The dashboard reads organizations, sites, users, ESG reports, regular and protocol emissions and login history. Login timestamps and IDs break pagination ties. No owned business entity. See [data model](_platform/data-model.md). (src/models/admin-models/GetTotalDetail.tsx:70, src/models/admin-models/GetTotalDetail.tsx:91, src/models/admin-models/GetTotalDetail.tsx:106, src/models/admin-models/GetRecentCreatedDetail.tsx:51)
+
+## Operations
+### Open dashboard or change login filters
+Use the first value of repeated query fields. login_page and login_page_size parse as positive base-10 integers with fallbacks 1 and 10, capping size at 100. login_from and login_to require real YYYY-MM-DD dates. When neither is supplied, use UTC month start through today. With an explicit filter, invalid or omitted bounds are open. Reversed valid dates discard both. Include the final day by stopping before the following day. The date restriction applies to login activity. (src/app/admin/dashboard/page.tsx:6, src/app/admin/dashboard/page.tsx:14, src/app/admin/dashboard/page.tsx:18, src/app/admin/dashboard/page.tsx:23, src/app/admin/dashboard/page.tsx:45, src/app/admin/dashboard/page.tsx:61, src/app/admin/dashboard/page.tsx:81, src/app/admin/dashboard/page.tsx:93)
+
+### Inspect latest records
+Take the newest five undeleted organizations and ten undeleted sites; a site whose organization is deleted still appears, with blank organization fields. Login rows join users without a deleted filter, so deleted or unknown users appear. The requested login page is clamped to the last page and the total page count is at least 1. Take ten undeleted non-supplier users, excluding raw admins lacking an organization. Login activity sorts newest first, then highest ID. (src/models/admin-models/GetRecentCreatedDetail.tsx:102, src/models/admin-models/GetRecentCreatedDetail.tsx:104, src/models/admin-models/GetRecentCreatedDetail.tsx:108-111, src/models/admin-models/GetRecentCreatedDetail.tsx:120, src/models/admin-models/GetRecentCreatedDetail.tsx:122, src/models/admin-models/GetRecentCreatedDetail.tsx:138-150, src/models/admin-models/GetRecentCreatedDetail.tsx:156-161, src/models/admin-models/GetRecentCreatedDetail.tsx:165-168, src/models/admin-models/GetRecentCreatedDetail.tsx:195-196)
+
+## Calculations
+Count undeleted organizations, sites and non-supplier users. Count all ESG report rows. For example, two undeleted client users and one supplier give two users. Sum undeleted, approval-eligible regular emissions excluding Q19 across scopes 1–3 for DEFRA. For protocol reporting, instead add regular Scope 1 and 2 excluding Q19 to [processed protocol Scope 3](calculation.md) grouped by question, site, year, month and methodology. Absent methodology becomes Default. Only approved entries count (maker-checker `approvedSql`) and protocol rows must also be undeleted. For invented regular values 3, 4, 5 tCO2e in scopes 1, 2, 3 and Q19 of 2, DEFRA is 12. With processed protocol Scope 3 of 8, protocol is 15. Empty sums fall back to zero. (src/models/admin-models/GetTotalDetail.tsx:16, src/models/admin-models/GetTotalDetail.tsx:93, src/models/admin-models/GetTotalDetail.tsx:107, src/models/admin-models/GetTotalDetail.tsx:57, src/models/admin-models/GetTotalDetail.tsx:70, src/models/admin-models/GetTotalDetail.tsx:80, src/models/admin-models/GetTotalDetail.tsx:97, src/models/admin-models/GetTotalDetail.tsx:119)
+
+## Screens
+The dashboard titled “Admin Dashboard” combines five cards (Total Organization, Total Site, Total User, Total GHG Emission, Total ESG Report) and recent records. The GHG card has a methodology switch that starts on DEFRA and shows the protocol total when switched. Login filtering: applying a range with From after To shows “From date must be before or equal to To date.” and sends no request; reset returns page 1, size 10 and empty dates (which then fall back to the default month). (src/app/admin/dashboard/Dashboard.tsx:103, src/app/admin/dashboard/Dashboard.tsx:153-176, src/app/admin/dashboard/Dashboard.tsx:295-314) The bare admin page displays “Admin”. Coming soon displays a placeholder. The error screen offers “Go To Home” linking to the root. (src/app/admin/dashboard/page.tsx:107, src/app/admin/page.tsx:4, src/app/(pages)/coming-soon/page.tsx:13, src/app/(pages)/error-screen/page.tsx:20)
+
+## Reports and exports
+Excel exports use four sheets in separate downloads. Organizations includes date, organization, description, measurement year and expiry. Sites substitutes site for description. Users includes date, organization, name, email and active state. Login Activity requests the filtered data and includes date, user name, email, IP and browser. The login export calls GET /api/admin/dashboard/login-activity with the applied from/to dates, which needs dashboard.view, returns every matching row without paging, rejects invalid or reversed dates with 400 (“Invalid from date”, “Invalid to date”, “From date must be before or equal to To date”) and 401/403 as “Unauthorized”. Names show “Unknown user” when missing and “(Deleted)” for deleted users, email shows “Unknown email”, and an empty or all-zero IP shows “Not detected”. The other three exports use only the rows on screen (five, ten and ten). Active shows True when 1, else False. Failure displays “Unable to export login activity.” (src/app/api/admin/dashboard/login-activity/route.ts:33, src/app/api/admin/dashboard/login-activity/route.ts:43-74, src/app/admin/dashboard/Dashboard.tsx:40-58, src/app/admin/dashboard/Dashboard.tsx:188-190, src/app/admin/dashboard/Dashboard.tsx:284) (src/app/admin/dashboard/Dashboard.tsx:204, src/app/admin/dashboard/Dashboard.tsx:218, src/app/admin/dashboard/Dashboard.tsx:235, src/app/admin/dashboard/Dashboard.tsx:255, src/app/admin/dashboard/Dashboard.tsx:275)
+
+## Edge cases and quirks
+DECIDE whether an invalid or reversed filter should silently widen the login history query. (src/app/admin/dashboard/page.tsx:81)
+
+## Open questions
+Should the total user count include admin accounts omitted from the recent list? (src/models/admin-models/GetTotalDetail.tsx:72, src/models/admin-models/GetRecentCreatedDetail.tsx:142)
+
+## Sources
+src/app/admin/dashboard/page.tsx:59, src/models/admin-models/GetTotalDetail.tsx:60, src/models/admin-models/GetRecentCreatedDetail.tsx:56.

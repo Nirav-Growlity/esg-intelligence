@@ -1,0 +1,8 @@
+# LF in the repository and in working trees, so Prettier, Ruff and shell scripts agree on
+# every machine and inside Linux containers.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.woff2 binary

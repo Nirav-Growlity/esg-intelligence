@@ -1,0 +1,14 @@
+tmp/
+scratch/
+baseline.txt
+docs/spec/tools/__pycache__/
+.env
+.env.*
+__pycache__/
+.venv/
+node_modules/
+dist/
+!.env.example
+backend/staticfiles/
+frontend/test-results/
+frontend/playwright-report/

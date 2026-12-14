@@ -1,0 +1,24 @@
+# Fast checks on staged files only; CI runs the full set.
+# doublestar: "**/" also matches no directory, so top-level files like scripts/dev.py count.
+glob_matcher: doublestar
+
+pre-commit:
+  parallel: true
+  commands:
+    ruff:
+      glob: "{backend,scripts}/**/*.py"
+      # Explicit paths bypass Ruff's excludes (generated migrations) unless forced.
+      run: uv run --project backend ruff check --fix --force-exclude {staged_files} && uv run --project backend ruff format --force-exclude {staged_files}
+      stage_fixed: true
+    prettier:
+      root: "frontend/"
+      glob: "*.{ts,tsx,js,json,css,html,md}"
+      run: bunx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    eslint:
+      root: "frontend/"
+      glob: "*.{ts,tsx,js}"
+      run: bunx eslint --max-warnings 0 {staged_files}
+    released-migrations:
+      glob: "backend/*/migrations/*.py"
+      run: uv run --project backend python scripts/migrations.py check-released --staged

@@ -1,0 +1,5 @@
+extend = "../backend/pyproject.toml"
+
+[lint.per-file-ignores]
+# Developer scripts run fixed git and manage.py commands.
+"*.py" = ["S603", "S607"]

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHG v1 decisions</title>
+<style>
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #1c2330; --muted: #5d6778; --line: #e2e6ec;
+  --accent: #1f6feb; --accent-soft: #e8f0fe; --rec: #0f7b4b; --rec-soft: #e7f6ee;
+  --warn: #9a5b00; --chip: #eef1f5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1218; --card: #171b23; --text: #e6e9ef; --muted: #9aa3b2; --line: #2a303b;
+    --accent: #5b9dff; --accent-soft: #1c2a40; --rec: #4cc38a; --rec-soft: #15291f;
+    --warn: #e0a640; --chip: #222833;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1100px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+h1 { font-size: 18px; margin: 0; flex: 1 1 auto; }
+.progress { color: var(--muted); font-size: 13px; }
+.progress b { color: var(--text); }
+.tabs { display: flex; gap: 4px; }
+.tabs button, .btn { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:hover, .tabs button:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+input[type="search"] { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 13px; min-width: 180px; }
+label.toggle { font-size: 13px; color: var(--muted); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+main { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } aside { position: static !important; } }
+.group { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 22px 0 8px; }
+.group:first-child { margin-top: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+.card.done { border-left: 4px solid var(--rec); }
+.head { display: flex; gap: 10px; align-items: baseline; }
+.id { font-weight: 700; font-size: 13px; background: var(--chip); border-radius: 5px; padding: 1px 7px; flex: none; }
+.title { font-weight: 600; }
+.row { margin-top: 8px; font-size: 14px; }
+.row .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; display: block; }
+.rec { background: var(--rec-soft); border-radius: 6px; padding: 8px 10px; }
+.rec .k { color: var(--rec); }
+code { font-size: 12.5px; background: var(--chip); padding: 0 4px; border-radius: 4px; }
+.opts { margin-top: 10px; display: grid; gap: 6px; }
+.opt { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; cursor: pointer; }
+.opt:hover { border-color: var(--accent); }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+.opt input { margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.btn.accept.sel { background: var(--rec); border-color: var(--rec); color: #fff; }
+textarea { width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 7px; padding: 7px 10px; font: inherit; font-size: 13px; resize: vertical; }
+.note { margin-top: 8px; min-height: 36px; }
+.links { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+.links a { color: var(--accent); margin-right: 10px; }
+.c-row { display: grid; grid-template-columns: 48px 1fr; gap: 8px; align-items: start; }
+aside { position: sticky; top: 76px; }
+aside .card { margin: 0; }
+aside h2 { font-size: 15px; margin: 0 0 8px; }
+#out { min-height: 260px; font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; }
+.muted { color: var(--muted); font-size: 12.5px; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>GHG v1 decisions</h1>
+    <span class="progress" id="progress"></span>
+  </div>
+  <div class="bar" style="padding-top:0">
+    <div class="tabs" role="group" aria-label="Tier">
+      <button data-tier="A" aria-pressed="true">A · Blocks the build</button>
+      <button data-tier="B" aria-pressed="false">B · Before launch</button>
+      <button data-tier="C" aria-pressed="false">C · Can wait</button>
+    </div>
+    <input type="search" id="search" placeholder="Search">
+    <label class="toggle"><input type="checkbox" id="open-only"> Unanswered only</label>
+    <button class="btn" id="accept-rest">Accept recommendation for unanswered in this tier</button>
+  </div>
+</header>
+<main>
+  <section id="list"></section>
+  <aside>
+    <div class="card">
+      <h2>Your answers</h2>
+      <textarea id="out" readonly></textarea>
+      <div class="actions">
+        <button class="btn primary" id="copy">Copy answers</button>
+        <button class="btn" id="download">Download JSON</button>
+        <button class="btn" id="reset">Clear all</button>
+      </div>
+      <p class="muted" id="copied"></p>
+    </div>
+  </aside>
+</main>
+<script>
+const ITEMS = /*ITEMS*/[];
+const KEY = "v1-ghg-decisions";
+let answers = {};
+try { answers = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch {}
+let tier = "A";
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(answers)); } catch {} };
+const answered = (id) => { const a = answers[id]; return !!(a && (a.choice || (a.note && a.note.trim()))); };
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function setAnswer(id, patch) {
+  answers[id] = { ...(answers[id] || {}), ...patch };
+  if (!answers[id].choice && !(answers[id].note || "").trim()) delete answers[id];
+  save();
+}
+
+function card(item) {
+  const a = answers[item.id] || {};
+  const el = document.createElement("div");
+  el.className = "card" + (answered(item.id) ? " done" : "");
+  el.id = item.id;
+  const linkHtml = item.links.length ? `<div class="links">${item.links.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.href.includes("#") ? l.href.replace(".md#", " › ").replace(/-/g, " ") : l.label)}</a>`).join("")}</div>` : "";
+  if (item.tier === "C") {
+    el.innerHTML = `<div class="c-row"><span class="id">${item.id}</span><div><div>${item.title}</div>${linkHtml}
+      <textarea class="note" rows="1" placeholder="Note (optional)">${esc(a.note || "")}</textarea></div></div>`;
+  } else {
+    el.innerHTML = `<div class="head"><span class="id">${item.id}</span><span class="title">${esc(item.title)}</span></div>
+      ${item.now ? `<div class="row"><span class="k">Now</span>${item.now}</div>` : ""}
+      ${item.recommend ? `<div class="row rec"><span class="k">Recommendation</span>${item.recommend}</div>` : ""}
+      <div class="opts">${item.options.map((o) => `<label class="opt${a.choice === o.key ? " sel" : ""}"><input type="radio" name="r-${item.id}" value="${o.key}"${a.choice === o.key ? " checked" : ""}><span><b>${o.key.length === 1 ? o.key + ")" : ""}</b> ${o.text}</span></label>`).join("")}</div>
+      <div class="actions"><button class="btn accept${a.choice === "accept" ? " sel" : ""}">Accept recommendation</button></div>
+      <textarea class="note" rows="2" placeholder="Note or your own answer (optional)">${esc(a.note || "")}</textarea>
+      ${linkHtml}`;
+    el.querySelectorAll("input[type=radio]").forEach((r) => r.addEventListener("change", () => { setAnswer(item.id, { choice: r.value }); refresh(item.id); }));
+    el.querySelector(".accept").addEventListener("click", () => {
+      setAnswer(item.id, { choice: (answers[item.id] || {}).choice === "accept" ? "" : "accept" });
+      refresh(item.id);
+    });
+  }
+  el.querySelector(".note").addEventListener("input", (e) => {
+    setAnswer(item.id, { note: e.target.value });
+    el.classList.toggle("done", answered(item.id));
+    summary();
+  });
+  return el;
+}
+
+function refresh(id) {
+  const old = document.getElementById(id);
+  if (old) old.replaceWith(card(ITEMS.find((i) => i.id === id)));
+  summary();
+}
+
+function render() {
+  const q = document.getElementById("search").value.trim().toLowerCase();
+  const openOnly = document.getElementById("open-only").checked;
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  let group = null, shown = 0;
+  for (const item of ITEMS) {
+    if (item.tier !== tier) continue;
+    if (openOnly && answered(item.id)) continue;
+    if (q && !(item.id + " " + item.title + " " + item.now + " " + item.recommend).toLowerCase().includes(q)) continue;
+    if (item.group && item.group !== group) {
+      group = item.group;
+      const h = document.createElement("div");
+      h.className = "group";
+      h.textContent = group;
+      list.appendChild(h);
+    }
+    list.appendChild(card(item));
+    shown++;
+  }
+  if (!shown) list.innerHTML = `<div class="empty">Nothing to show</div>`;
+  document.getElementById("accept-rest").style.display = tier === "C" ? "none" : "";
+  summary();
+}
+
+function answerText() {
+  const lines = [];
+  for (const item of ITEMS) {
+    if (!answered(item.id)) continue;
+    const a = answers[item.id];
+    const note = (a.note || "").trim().replace(/\s+/g, " ");
+    lines.push(`${item.id}: ${a.choice || "see note"}${note ? " — " + note : ""}`);
+  }
+  return lines.join("\n");
+}
+
+function summary() {
+  const count = (t) => ITEMS.filter((i) => i.tier === t && answered(i.id)).length;
+  const total = (t) => ITEMS.filter((i) => i.tier === t).length;
+  document.getElementById("progress").innerHTML = `A <b>${count("A")}/${total("A")}</b> · B <b>${count("B")}/${total("B")}</b> · C notes <b>${count("C")}</b>`;
+  document.getElementById("out").value = answerText();
+}
+
+document.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+  tier = b.dataset.tier;
+  document.querySelectorAll(".tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  render();
+}));
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("open-only").addEventListener("change", render);
+document.getElementById("accept-rest").addEventListener("click", () => {
+  const open = ITEMS.filter((i) => i.tier === tier && !(answers[i.id] || {}).choice);
+  if (!open.length || !confirm(`Accept the recommendation for ${open.length} unanswered item(s) in tier ${tier}?`)) return;
+  open.forEach((i) => setAnswer(i.id, { choice: i.options.some((o) => o.key === "confirmed") ? "confirmed" : "accept" }));
+  render();
+});
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = answerText();
+  const msg = document.getElementById("copied");
+  try { await navigator.clipboard.writeText(text); msg.textContent = "Copied. Paste it into the chat."; }
+  catch { const out = document.getElementById("out"); out.select(); msg.textContent = "Selected. Press Ctrl+C, then paste it into the chat."; }
+});
+document.getElementById("download").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(answers, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "v1-ghg-decisions-answers.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Clear every answer on this page?")) return;
+  answers = {};
+  save();
+  render();
+});
+render();
+</script>
+</body>
+</html>

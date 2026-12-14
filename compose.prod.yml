@@ -1,0 +1,57 @@
+# How a host runs the platform: one app image, Postgres and Gotenberg (ADR 0009).
+# Values come from .env (copy .env.example). TLS ends at the host's proxy or load balancer.
+#   docker compose -f compose.prod.yml up --build
+name: esg-prod
+
+services:
+  app:
+    # Set APP_IMAGE to a registry tag to run a CI-built image instead of building here.
+    image: ${APP_IMAGE:-esg-app:local}
+    build: { context: ., target: prod }
+    env_file: .env
+    # Loopback by default, for a proxy on the same host; set APP_BIND=0.0.0.0 for a remote one.
+    ports: ["${APP_BIND:-127.0.0.1}:8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      # Sends the first allowed host name, so the check passes Django's host validation.
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import os, urllib.request as u
+          host = os.environ["DJANGO_ALLOWED_HOSTS"].split(",")[0].strip().lstrip(".")
+          host = "localhost" if host in ("", "*") else host
+          u.urlopen(u.Request("http://127.0.0.1:8000/api/v1/health", headers={"Host": host}))
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # Migrations run as their own step before new code serves traffic (ADR 0008).
+  migrate:
+    image: ${APP_IMAGE:-esg-app:local}
+    build: { context: ., target: prod }
+    env_file: .env
+    command: ["python", "manage.py", "migrate", "--noinput"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes: [postgres-data:/var/lib/postgresql]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  gotenberg:
+    image: gotenberg/gotenberg:9.13.1
+
+volumes:
+  postgres-data:
