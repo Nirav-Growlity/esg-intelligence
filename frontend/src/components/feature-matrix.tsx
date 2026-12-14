@@ -2,6 +2,9 @@ import { ChevronRight } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
 import type { CatalogNode } from '@/api/generated/model'
+import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/utils'
 
 const STATES = ['enabled', 'locked', 'hidden'] as const
@@ -21,16 +24,23 @@ export function FeatureMatrix({
   return (
     <div className="divide-y rounded-[14px] border">
       {catalog.map((node) => (
-        <details key={node.key} className="group">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
-            <ChevronRight
-              className={cn(
-                'size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90',
-                !node.children.length && 'invisible',
-              )}
-              aria-hidden
-            />
-            <span className="flex-1 text-sm font-medium">{node.label}</span>
+        <Collapsible key={node.key} className="group/feature">
+          {/* The picker sits beside the trigger, not inside it: no controls nested in a button. */}
+          <div className="flex items-center gap-2 py-1 pr-3 pl-1">
+            <CollapsibleTrigger
+              disabled={!node.children.length}
+              render={<Button variant="ghost" size="sm" />}
+              className="flex-1 justify-start gap-2 font-medium text-foreground disabled:opacity-100"
+            >
+              <ChevronRight
+                className={cn(
+                  'text-muted-foreground transition-transform group-data-open/feature:rotate-90',
+                  !node.children.length && 'invisible',
+                )}
+                aria-hidden
+              />
+              {node.label}
+            </CollapsibleTrigger>
             <StatePicker
               featureKey={node.key}
               label={node.label}
@@ -38,13 +48,13 @@ export function FeatureMatrix({
               editable={editable}
               onChange={onChange}
             />
-          </summary>
+          </div>
           {node.children.length > 0 && (
-            <div className="pb-2">
+            <CollapsibleContent className="pb-2">
               <Children nodes={node.children} depth={1} {...{ states, editable, onChange }} />
-            </div>
+            </CollapsibleContent>
           )}
-        </details>
+        </Collapsible>
       ))}
     </div>
   )
@@ -100,34 +110,30 @@ function StatePicker({
 }) {
   const t = useTranslations('admin.features')
   return (
-    <div
-      role="radiogroup"
+    <ToggleGroup
       aria-label={t('stateOf', { feature: label })}
-      className="flex shrink-0 rounded-full bg-muted p-0.5"
-      onClick={(e) => e.stopPropagation()}
+      value={[value]}
+      // One state is always chosen; pressing the current one again keeps it.
+      onValueChange={(next) => {
+        if (next[0]) onChange(featureKey, next[0])
+      }}
+      disabled={!editable}
+      size="sm"
+      spacing={0}
+      className="shrink-0 rounded-full bg-muted p-0.5"
     >
       {STATES.map((state) => (
-        <label
+        <ToggleGroupItem
           key={state}
+          value={state}
           className={cn(
-            'rounded-full px-2.5 py-0.5 text-xs font-medium text-muted-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring/50',
-            editable && 'cursor-pointer hover:text-foreground',
-            value === state && 'bg-background text-foreground shadow-sm',
-            value === state && state === 'enabled' && 'text-success',
+            'h-6 rounded-full! px-2.5 text-xs text-muted-foreground disabled:opacity-100 aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm',
+            state === 'enabled' && 'aria-pressed:text-success',
           )}
         >
-          <input
-            type="radio"
-            className="sr-only"
-            name={`feature-${featureKey}`}
-            value={state}
-            checked={value === state}
-            disabled={!editable}
-            onChange={() => onChange(featureKey, state)}
-          />
           {t(state)}
-        </label>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   )
 }

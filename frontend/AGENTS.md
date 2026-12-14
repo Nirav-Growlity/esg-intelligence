@@ -7,8 +7,18 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - `src/routes/`: TanStack Router file routes; `routeTree.gen.ts` is generated.
 - `src/api/generated/`: Orval client from `openapi.json`. Generated, committed, never edited. Run `just gen-client` after any API change; CI fails if it is stale.
 - `src/api/fetcher.ts`: the one fetch wrapper. Adds the CSRF header to writes and turns problem+json into `ApiError` (`fieldErrors` for forms).
-- `src/components/ui/`: shadcn components (Base UI). Ours to edit; lint skips them.
+- `src/components/ui/`: shadcn registry components (style `base-nova`, on Base UI). Lint skips them.
 - `src/index.css`: design tokens (brand colours, light and dark).
+
+## UI components
+
+- Building blocks come from the shadcn registry: add them with `bunx --bun shadcn@latest add <name>` from `frontend/`, never by hand. Screens compose them; don't build a local equivalent of something the registry has (tabs, toggle groups, pagination, input groups, empty states, alerts, avatars, badges, navigation menu, collapsible, ...).
+- The CLI asks before overwriting `button`, `input` and `textarea`; answer no (`yes n | bunx ...`). They carry our edits.
+- Our edits to registry files stay small, and each is listed here:
+  - `field`, `input`, `textarea`: the invalid control points `aria-describedby` at its error. Email inputs don't spellcheck.
+  - `input`, `input-group`: the soft filled look from ADR 0002 (no outline, `bg-input`, card on focus).
+  - `button`, `badge`, `switch`, `tabs`, `toggle`, `navigation-menu`: `transition` instead of `transition-all`.
+- Restyle through `className` at the call site (for example, the top bar's flat links on `navigation-menu`), not by forking the file.
 
 ## Pins and quirks
 

@@ -200,7 +200,7 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
   )
 
   return (
-    <form className="grid gap-6" onSubmit={(e) => void submit(e)} noValidate>
+    <form className="grid max-w-4xl gap-6" onSubmit={(e) => void submit(e)} noValidate>
       <Section title={ta('sections.profile')}>
         {text('orgCode')}
         {text('companyName')}

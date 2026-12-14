@@ -5,6 +5,7 @@ import { useTranslations } from 'use-intl'
 
 import type { SessionOut } from '@/api/generated/model'
 import { ThemeToggle } from '@/components/theme-toggle'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -15,6 +16,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import {
+  NavigationMenu,
+  NavigationMenuContent,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from '@/components/ui/navigation-menu'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { useSignOut, useStopLoginAs } from '@/lib/account-actions'
 import { cn } from '@/lib/utils'
@@ -57,7 +66,7 @@ export function AppShell({
         {t('skipToContent')}
       </a>
       <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 md:gap-8 md:px-8">
+        <div className="flex h-14 w-full items-center gap-2 px-4 md:gap-8 md:px-6 lg:px-8">
           {nav.length > 0 && (
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger
@@ -82,8 +91,12 @@ export function AppShell({
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="flex-1 px-4 py-6 outline-none md:px-8">
-        <div className="mx-auto w-full max-w-7xl">{children}</div>
+      <main
+        id="main"
+        tabIndex={-1}
+        className="w-full flex-1 px-4 py-6 outline-none md:px-6 lg:px-8"
+      >
+        {children}
       </main>
       {session.impersonation && session.org && (
         <ImpersonationBadge name={session.org.companyName || session.user.name} />
@@ -113,9 +126,10 @@ function Brand({ href, className }: { href: string; className?: string }) {
   )
 }
 
+// Registry navigation-menu, restyled as flat header links: no pill backgrounds, the current
+// section marked by colour and a bar on the header's bottom edge.
 const TOP_LINK =
-  'relative flex h-14 items-center gap-1 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:text-foreground focus-visible:underline'
-// The current section is marked by colour and a bar on the header's bottom edge.
+  'relative h-14 gap-1 rounded-none bg-transparent px-0 py-0 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground focus:bg-transparent focus-visible:text-foreground focus-visible:underline focus-visible:ring-0 focus-visible:outline-none data-active:bg-transparent data-active:hover:bg-transparent data-active:focus:bg-transparent data-open:bg-transparent data-open:text-foreground data-popup-open:bg-transparent data-popup-open:text-foreground data-open:hover:bg-transparent data-popup-open:hover:bg-transparent data-open:focus:bg-transparent'
 const TOP_ACTIVE =
   'text-primary hover:text-primary after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary'
 
@@ -127,43 +141,46 @@ function TopNav({ items, profileHref }: { items: NavItem[]; profileHref: string 
     pathname !== profileHref && (pathname === to || pathname.startsWith(`${to}/`))
   if (!items.length) return null
   return (
-    <nav aria-label={t('label')} className="hidden items-center gap-6 md:flex">
-      {items.map((item) =>
-        item.items ? (
-          <DropdownMenu key={item.label}>
-            <DropdownMenuTrigger
-              className={cn(
-                TOP_LINK,
-                'aria-expanded:text-foreground',
-                item.items.some((sub) => isActive(sub.to)) && TOP_ACTIVE,
-              )}
-            >
-              {item.label}
-              <ChevronDown className="size-4" aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="min-w-48">
-              {item.items.map((sub) => (
-                <DropdownMenuItem
-                  key={sub.to}
-                  render={<Link to={sub.to} />}
-                  className={cn(isActive(sub.to) && 'text-primary')}
-                >
-                  {sub.label}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : (
-          <Link
-            key={item.to}
-            to={item.to}
-            className={cn(TOP_LINK, isActive(item.to) && TOP_ACTIVE)}
-          >
-            {item.label}
-          </Link>
-        ),
-      )}
-    </nav>
+    <NavigationMenu aria-label={t('label')} className="hidden flex-none md:flex">
+      <NavigationMenuList className="gap-6">
+        {items.map((item) =>
+          item.items ? (
+            <NavigationMenuItem key={item.label}>
+              <NavigationMenuTrigger
+                className={cn(TOP_LINK, item.items.some((sub) => isActive(sub.to)) && TOP_ACTIVE)}
+              >
+                {item.label}
+              </NavigationMenuTrigger>
+              <NavigationMenuContent>
+                <ul className="grid min-w-48 gap-0.5">
+                  {item.items.map((sub) => (
+                    <li key={sub.to}>
+                      <NavigationMenuLink
+                        active={isActive(sub.to)}
+                        render={<Link to={sub.to} />}
+                        className="data-active:text-primary"
+                      >
+                        {sub.label}
+                      </NavigationMenuLink>
+                    </li>
+                  ))}
+                </ul>
+              </NavigationMenuContent>
+            </NavigationMenuItem>
+          ) : (
+            <NavigationMenuItem key={item.to}>
+              <NavigationMenuLink
+                active={isActive(item.to)}
+                render={<Link to={item.to} />}
+                className={cn(TOP_LINK, isActive(item.to) && TOP_ACTIVE)}
+              >
+                {item.label}
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+          ),
+        )}
+      </NavigationMenuList>
+    </NavigationMenu>
   )
 }
 
@@ -202,9 +219,11 @@ function UserMenu({ session, profileHref }: { session: SessionOut; profileHref: 
         aria-label={t('open')}
         className="flex h-9 items-center gap-2 rounded-full pr-2 pl-1 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted"
       >
-        <span className="flex size-7 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
-          {initials(user.name || user.email) || <UserRound className="size-4" />}
-        </span>
+        <Avatar className="size-7">
+          <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
+            {initials(user.name || user.email) || <UserRound className="size-4" />}
+          </AvatarFallback>
+        </Avatar>
         <span className="hidden max-w-40 truncate font-medium sm:block">{user.name}</span>
         <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
@@ -238,6 +257,9 @@ function UserMenu({ session, profileHref }: { session: SessionOut; profileHref: 
 }
 
 const BADGE_KEY = 'impersonate_badge_collapsed'
+// Ghost buttons sit on the inverted (foreground-coloured) badge, so their colours flip too.
+const BADGE_ICON_BUTTON =
+  'rounded-full text-background hover:bg-background/15 hover:text-background focus-visible:ring-primary dark:hover:bg-background/15'
 
 function readCollapsed() {
   try {
@@ -269,33 +291,34 @@ function ImpersonationBadge({ name }: { name: string }) {
       )}
     >
       {collapsed ? (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => toggle(false)}
           aria-label={t('expand')}
-          className="flex size-8 items-center justify-center rounded-full outline-none hover:bg-background/15 focus-visible:ring-3 focus-visible:ring-primary"
+          className={BADGE_ICON_BUTTON}
         >
-          <Eye className="size-4" aria-hidden />
-        </button>
+          <Eye aria-hidden />
+        </Button>
       ) : (
         <>
           <Eye className="size-4 shrink-0 text-primary" aria-hidden />
           <span className="max-w-[40vw] truncate px-1 font-medium">{t('viewing', { name })}</span>
-          <button
-            type="button"
+          <Button
             onClick={() => void stopLoginAs('/admin')}
-            className="h-8 rounded-full bg-primary px-3 font-medium text-primary-foreground outline-none hover:bg-primary/85 focus-visible:ring-3 focus-visible:ring-background/60"
+            className="rounded-full focus-visible:ring-background/60"
           >
             {t('exit')}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => toggle(true)}
             aria-label={t('collapse')}
-            className="flex size-8 items-center justify-center rounded-full outline-none hover:bg-background/15 focus-visible:ring-3 focus-visible:ring-primary"
+            className={BADGE_ICON_BUTTON}
           >
-            <ChevronDown className="size-4" aria-hidden />
-          </button>
+            <ChevronDown aria-hidden />
+          </Button>
         </>
       )}
     </div>

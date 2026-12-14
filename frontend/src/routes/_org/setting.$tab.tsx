@@ -18,11 +18,13 @@ import { AuditExplorer } from '@/components/audit/explorer'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
 import { SimpleSelect } from '@/components/simple-select'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { CreateUserDialog, UserActions, UsersTable } from '@/components/users'
 import { canReadOrgAudit } from '@/lib/access'
@@ -74,21 +76,22 @@ function SettingsPage() {
   return (
     <>
       <PageHeader title={t('title')} />
-      <nav
-        aria-label={t('title')}
-        className="mb-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1"
-      >
-        {tabs.map((name) => (
-          <Link
-            key={name}
-            to="/setting/$tab"
-            params={{ tab: name }}
-            className="h-8 shrink-0 rounded-full px-3.5 text-sm leading-8 font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[status=active]:bg-background data-[status=active]:text-foreground data-[status=active]:shadow-sm"
-          >
-            {t(`tabs.${name}`)}
-          </Link>
-        ))}
-      </nav>
+      {/* Each tab is its own route, so the triggers render links and the panel is the route. */}
+      <Tabs value={tab} className="mb-6">
+        <TabsList aria-label={t('title')} className="max-w-full justify-start overflow-x-auto">
+          {tabs.map((name) => (
+            <TabsTrigger
+              key={name}
+              value={name}
+              nativeButton={false}
+              render={<Link to="/setting/$tab" params={{ tab: name }} />}
+              className="px-3"
+            >
+              {t(`tabs.${name}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
       {tab === 'organization' && <OrganizationTab />}
       {tab === 'measurement-details' && <MeasurementTab />}
       {tab === 'sites-users' && <UsersTab />}
@@ -176,7 +179,7 @@ function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }
   )
 
   return (
-    <Card>
+    <Card className="max-w-4xl">
       <CardContent>
         <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void submit(e)} noValidate>
           <ReadOnly label={t('orgFields.orgCode')} value={org.orgCode} />
@@ -219,7 +222,7 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
 
 function FormSkeleton() {
   return (
-    <Card>
+    <Card className="max-w-4xl">
       <CardContent className="grid gap-4 sm:grid-cols-2">
         {Array.from({ length: 8 }, (_, i) => (
           <div key={i} className="grid gap-2">
@@ -333,9 +336,9 @@ function UsersTab() {
             className="pl-9"
           />
         </div>
-        <span className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground tabular-nums">
+        <Badge variant="secondary" className="h-7 px-3 text-sm font-normal tabular-nums">
           {t('users.count', { total, limit: limit ?? t('common.unlimited') })}
-        </span>
+        </Badge>
         <div className="flex-1" />
         {canManage && (
           <Button onClick={() => (atLimit ? toast.error(t('users.upgrade')) : setCreating(true))}>

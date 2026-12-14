@@ -6,6 +6,14 @@ import type { LogDetail, Snapshot } from '@/api/generated/model'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { AuditSearch } from '@/lib/audit'
 import { errorMessage } from '@/lib/errors'
@@ -198,26 +206,30 @@ function FieldDiff({ log }: { log: LogDetail }) {
   }
   return (
     <div className="overflow-hidden rounded-[10px] border">
-      <table className="w-full text-left text-sm">
-        <thead className="bg-muted/60 text-muted-foreground">
-          <tr>
-            <th className="px-3 py-2 font-medium">{t('drawer.field')}</th>
-            <th className="px-3 py-2 font-medium">{t('drawer.before')}</th>
-            <th className="px-3 py-2 font-medium">{t('drawer.after')}</th>
-          </tr>
-        </thead>
-        <tbody>
+      <Table>
+        <TableHeader className="bg-muted/60">
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="px-3">{t('drawer.field')}</TableHead>
+            <TableHead className="px-3">{t('drawer.before')}</TableHead>
+            <TableHead className="px-3">{t('drawer.after')}</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {fields.map((field) => (
-            <tr key={field} className="border-t align-top">
-              <td className="px-3 py-2 font-medium">{labels.field(field)}</td>
-              <td className="px-3 py-2 break-words text-muted-foreground line-through decoration-destructive/50">
+            <TableRow key={field} className="align-top hover:bg-transparent">
+              <TableCell className="px-3 font-medium whitespace-normal">
+                {labels.field(field)}
+              </TableCell>
+              <TableCell className="px-3 break-words whitespace-normal text-muted-foreground line-through decoration-destructive/50">
                 {show(before?.[field])}
-              </td>
-              <td className="px-3 py-2 break-words">{show(after?.[field])}</td>
-            </tr>
+              </TableCell>
+              <TableCell className="px-3 break-words whitespace-normal">
+                {show(after?.[field])}
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   )
 }

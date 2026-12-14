@@ -8,6 +8,7 @@ import { z } from 'zod'
 
 import { requestPasswordReset } from '@/api/auth'
 import { AuthLayout } from '@/components/auth-layout'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -49,16 +50,11 @@ function ForgotPasswordPage() {
   return (
     <AuthLayout title={t('title')}>
       {error && (
-        <div
-          role="alert"
-          className="flex gap-3 rounded-[14px] bg-warning/10 p-4 text-sm text-foreground"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-          <div className="grid gap-1">
-            <p className="font-semibold">{t('linkExpiredTitle')}</p>
-            <p className="text-muted-foreground">{t('linkExpiredDesc')}</p>
-          </div>
-        </div>
+        <Alert className="rounded-[14px] border-transparent bg-warning/10 p-4 *:[svg]:text-warning">
+          <TriangleAlert aria-hidden />
+          <AlertTitle>{t('linkExpiredTitle')}</AlertTitle>
+          <AlertDescription>{t('linkExpiredDesc')}</AlertDescription>
+        </Alert>
       )}
       <form className="grid gap-4" onSubmit={(e) => void submit(e)} noValidate>
         <Field data-invalid={!!errors.email}>

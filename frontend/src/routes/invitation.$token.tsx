@@ -10,6 +10,8 @@ import {
 } from '@/api/generated/accounts/accounts'
 import { AuthLayout } from '@/components/auth-layout'
 import { NewPasswordForm } from '@/components/new-password-form'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { errorMessage } from '@/lib/errors'
 
 export const Route = createFileRoute('/invitation/$token')({
@@ -44,20 +46,15 @@ function InvitationPage() {
       {valid ? (
         <NewPasswordForm onSave={save} />
       ) : (
-        <div role="alert" className="grid gap-4">
-          <div className="flex gap-3 rounded-[14px] bg-warning/10 p-4 text-sm">
-            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-            <div className="grid gap-1">
-              <p className="font-semibold">{t('expiredTitle')}</p>
-              <p className="text-muted-foreground">{t('expiredDesc')}</p>
-            </div>
-          </div>
-          <Link
-            to="/reset-password"
-            className="text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
-          >
+        <div className="grid gap-4">
+          <Alert className="rounded-[14px] border-transparent bg-warning/10 p-4 *:[svg]:text-warning">
+            <TriangleAlert aria-hidden />
+            <AlertTitle>{t('expiredTitle')}</AlertTitle>
+            <AlertDescription>{t('expiredDesc')}</AlertDescription>
+          </Alert>
+          <Button variant="link" nativeButton={false} render={<Link to="/reset-password" />}>
             {t('resetLink')}
-          </Link>
+          </Button>
         </div>
       )}
     </AuthLayout>
