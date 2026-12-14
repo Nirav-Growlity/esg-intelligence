@@ -4,10 +4,12 @@ import { useTranslations } from 'use-intl'
 
 import type { FilterOptions } from '@/api/generated/model'
 import { type Option, SimpleSelect } from '@/components/simple-select'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
   activeQuickView,
   applyQuickView,
@@ -19,7 +21,6 @@ import {
   QUICK_VIEWS,
 } from '@/lib/audit'
 import { useDebounced } from '@/lib/use-debounced'
-import { cn } from '@/lib/utils'
 
 import type { Variant } from './api'
 import type { Chip } from './chips'
@@ -46,26 +47,27 @@ export function QuickViews({ search, onChange }: Pick<Props, 'search' | 'onChang
   const t = useTranslations('audit.tabs')
   const active = activeQuickView(search)
   return (
-    <div
-      role="group"
+    <ToggleGroup
       aria-label={t('allActivity')}
-      className="mb-4 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1"
+      value={active ? [active] : []}
+      // Pressing the active view again would clear the group; a view stays selected instead.
+      onValueChange={(next) => {
+        const view = QUICK_VIEWS.find((v) => v === next[0])
+        if (view) onChange(applyQuickView(view, search))
+      }}
+      spacing={1}
+      className="mb-4 max-w-full overflow-x-auto rounded-lg bg-muted p-[3px]"
     >
       {QUICK_VIEWS.map((view) => (
-        <button
+        <ToggleGroupItem
           key={view}
-          type="button"
-          aria-pressed={active === view}
-          onClick={() => onChange(applyQuickView(view, search))}
-          className={cn(
-            'h-8 shrink-0 rounded-full px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
-            active === view && 'bg-background text-foreground shadow-sm',
-          )}
+          value={view}
+          className="px-3 aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
         >
           {t(VIEW_LABEL[view])}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   )
 }
 
@@ -332,20 +334,21 @@ export function FilterChips({
     <div className="mb-4 flex flex-wrap items-center gap-1.5 text-sm">
       <span className="text-muted-foreground">{t('activeFilters')}</span>
       {chips.map((chip) => (
-        <span
+        <Badge
           key={chip.key}
-          className="inline-flex h-7 items-center gap-1 rounded-full bg-accent pr-0.5 pl-3 text-accent-foreground"
+          className="h-7 gap-1 bg-accent pr-0.5 pl-3 text-sm font-normal text-accent-foreground"
         >
           {chip.label}
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon-xs"
             onClick={() => onRemove(chip)}
             aria-label={t('removeSpecificFilter', { filter: chip.label })}
-            className="flex size-6 items-center justify-center rounded-full outline-none hover:bg-background/60 focus-visible:ring-2 focus-visible:ring-ring"
+            className="rounded-full hover:bg-background/60"
           >
-            <X className="size-3.5" aria-hidden />
-          </button>
-        </span>
+            <X aria-hidden />
+          </Button>
+        </Badge>
       ))}
       <Button variant="link" size="sm" onClick={onClear}>
         {t('clearAll')}

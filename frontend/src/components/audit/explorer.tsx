@@ -5,6 +5,7 @@ import { useFormatter, useNow, useTranslations } from 'use-intl'
 import type { LogFilters, LogRow } from '@/api/generated/model'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -28,6 +29,9 @@ import { type AuditLabels, useAuditLabels } from './labels'
 import { PersonPanel } from './person-panel'
 
 const MAX_FIELDS = 4
+// Text-sized link buttons inside table cells: the registry link variant without its box.
+const INLINE_LINK =
+  'h-auto justify-start rounded-sm p-0 text-left whitespace-normal text-foreground focus-visible:underline'
 const TONE = {
   destructive: 'bg-destructive',
   success: 'bg-success',
@@ -222,15 +226,16 @@ function GroupRows({
         {...handlers}
         toggle={
           rest.length > 0 || fetchWhole ? (
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="xs"
               aria-expanded={open}
               aria-label={open ? t('collapseGroup') : t('expandGroup')}
               onClick={(e) => {
                 e.stopPropagation()
                 setOpen(!open)
               }}
-              className="inline-flex h-6 items-center gap-0.5 rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="gap-0.5 rounded-full bg-muted text-muted-foreground hover:text-foreground"
             >
               {open ? (
                 <ChevronDown className="size-3.5" aria-hidden />
@@ -238,7 +243,7 @@ function GroupRows({
                 <ChevronRight className="size-3.5" aria-hidden />
               )}
               {rest.length > 0 ? t('moreCount', { count: rest.length }) : '…'}
-            </button>
+            </Button>
           ) : null
         }
       />
@@ -293,9 +298,9 @@ function LogLine({
       </TableCell>
       <TableCell className={cn(nested && 'pl-8')}>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            className="rounded-sm text-left font-medium text-pretty outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring"
+          <Button
+            variant="link"
+            className={cn(INLINE_LINK, 'font-medium text-pretty')}
             aria-label={t('openDetails', { summary: row.summary })}
             onClick={(e) => {
               e.stopPropagation()
@@ -303,7 +308,7 @@ function LogLine({
             }}
           >
             {row.summary}
-          </button>
+          </Button>
           {toggle}
         </div>
         <div className="mt-1 flex flex-wrap gap-1">
@@ -345,16 +350,16 @@ function Who({
   return (
     <div className="min-w-0">
       {row.actorId ? (
-        <button
-          type="button"
-          className="max-w-full truncate rounded-sm text-left outline-none hover:underline focus-visible:underline focus-visible:ring-2 focus-visible:ring-ring"
+        <Button
+          variant="link"
+          className={cn(INLINE_LINK, 'max-w-full truncate font-normal')}
           onClick={(e) => {
             e.stopPropagation()
             onPerson(row)
           }}
         >
           {row.impersonatorName ? `${row.impersonatorName} ${t('drawer.as')} ${name}` : name}
-        </button>
+        </Button>
       ) : (
         <span>{name}</span>
       )}
@@ -369,16 +374,16 @@ function Who({
 
 function Tag({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
-    <button
-      type="button"
+    <Badge
+      render={<button type="button" />}
       onClick={(e) => {
         e.stopPropagation()
         onClick()
       }}
-      className="h-5 max-w-56 truncate rounded-full bg-accent px-2 text-xs text-accent-foreground outline-none hover:bg-accent/70 focus-visible:ring-2 focus-visible:ring-ring"
+      className="max-w-56 cursor-pointer truncate bg-accent font-normal text-accent-foreground hover:bg-accent/70"
     >
       {children}
-    </button>
+    </Badge>
   )
 }
 

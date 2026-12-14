@@ -302,20 +302,12 @@ function CodeEntry({
         {isSubmitting ? t('login.signingIn') : t('code.confirmButton')}
       </Button>
       <div className="flex justify-between text-sm">
-        <button
-          type="button"
-          onClick={onRestart}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
+        <Button variant="link" size="sm" onClick={onRestart} className="px-0">
           {t('code.otherEmail')}
-        </button>
-        <button
-          type="button"
-          onClick={() => void resend()}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
+        </Button>
+        <Button variant="link" size="sm" onClick={() => void resend()} className="px-0">
           {t('code.resend')}
-        </button>
+        </Button>
       </div>
     </form>
   )

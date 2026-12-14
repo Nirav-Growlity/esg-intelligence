@@ -51,12 +51,12 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { StatusBadge } from '@/components/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 import { requireGrant, useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
-import { cn } from '@/lib/utils'
 
 // Grouped by the area of the admin panel each permission opens (permissions.md).
 const GROUPS = [
@@ -464,27 +464,30 @@ function AddUserDialog({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <div
-              role="group"
-              aria-label={t('fromStaff')}
-              className="max-h-48 overflow-y-auto rounded-[10px] border"
-            >
+            <div className="max-h-48 overflow-y-auto rounded-[10px] border">
               {candidates.data?.length ? (
-                candidates.data.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={picked?.id === c.id}
-                    onClick={() => setPicked(c)}
-                    className={cn(
-                      'flex w-full flex-col items-start px-3 py-2 text-left text-sm outline-none hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
-                      picked?.id === c.id && 'bg-accent text-accent-foreground',
-                    )}
-                  >
-                    <span className="font-medium">{c.name}</span>
-                    <span className="text-xs text-muted-foreground">{c.email}</span>
-                  </button>
-                ))
+                <ToggleGroup
+                  aria-label={t('fromStaff')}
+                  orientation="vertical"
+                  spacing={0}
+                  value={picked ? [picked.id] : []}
+                  onValueChange={(next) => {
+                    const chosen = candidates.data.find((c) => c.id === next[0])
+                    if (chosen) setPicked(chosen)
+                  }}
+                  className="w-full rounded-none"
+                >
+                  {candidates.data.map((c) => (
+                    <ToggleGroupItem
+                      key={c.id}
+                      value={c.id}
+                      className="h-auto w-full flex-col items-start rounded-none! px-3 py-2 text-left font-normal aria-pressed:bg-accent aria-pressed:text-accent-foreground"
+                    >
+                      <span className="font-medium">{c.name}</span>
+                      <span className="text-xs text-muted-foreground">{c.email}</span>
+                    </ToggleGroupItem>
+                  ))}
+                </ToggleGroup>
               ) : (
                 <p className="px-3 py-6 text-center text-sm text-muted-foreground">
                   {candidates.isPending ? '' : t('noStaff')}
@@ -537,9 +540,10 @@ function PermissionChecklist({
                 </span>
               </span>
               {keys.length > 1 && (
-                <button
-                  type="button"
-                  className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+                <Button
+                  variant="link"
+                  size="xs"
+                  className="h-auto px-0"
                   onClick={() =>
                     onChange(
                       all
@@ -549,7 +553,7 @@ function PermissionChecklist({
                   }
                 >
                   {all ? t('clear') : t('selectAll')}
-                </button>
+                </Button>
               )}
             </legend>
             {keys.map((key) => (

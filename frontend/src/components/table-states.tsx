@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TableCell, TableRow } from '@/components/ui/table'
 
@@ -19,8 +20,10 @@ export function TableSkeleton({ columns, rows = 5 }: { columns: number; rows?: n
 export function TableMessage({ columns, children }: { columns: number; children: ReactNode }) {
   return (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columns} className="py-12 text-center text-muted-foreground">
-        {children}
+      <TableCell colSpan={columns} className="py-6">
+        <Empty className="p-3">
+          <EmptyDescription>{children}</EmptyDescription>
+        </Empty>
       </TableCell>
     </TableRow>
   )
