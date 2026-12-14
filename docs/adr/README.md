@@ -13,6 +13,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0007](0007-product.md) | Product | F1–F4: name and brand, devices, accessibility, browsers |
 | [0008](0008-migration-workflow.md) | Migration workflow | Draft vs released migrations, one per app per release, linear history, reversible, rollback by tag |
 | [0009](0009-docker-and-hosting.md) | Docker and hosting | Full stack in `docker compose up`, one production image with Granian and WhiteNoise (amends E1) |
+| [0010](0010-sign-in.md) | Sign-in, invitations, sessions | Invite link to set a password, sign in by password or emailed code, "keep me signed in" ends after 7 idle days (overrides today's sign-in) |
 
 ## Open for later milestones
 
