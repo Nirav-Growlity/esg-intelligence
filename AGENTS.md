@@ -89,3 +89,7 @@ Each Django app has its own `AGENTS.md` once it holds code: what it owns, its op
 - Work on a branch, never on `main`.
 - Never commit or push without the owner's explicit approval for that commit or push. Finish the change, show what changed, then ask.
 - Suggest a commit message in the form `type(scope): summary`.
+
+## Finishing a milestone
+
+When a milestone from `docs/build-plan.md` is done and the owner has approved its commit, end with a ready-to-paste prompt for the next milestone, for the owner to use in a new chat. The prompt names the milestone, its "Read" list, any bridge task it needs (B1 before M3, B2 before M5), and the open items carried forward in `docs/adr/README.md`. It also asks for the plan before coding and for approval before any commit or push.
