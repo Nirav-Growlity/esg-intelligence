@@ -39,7 +39,7 @@ def stop(process: subprocess.Popen[bytes]) -> None:
 def main() -> None:
     run("docker", "compose", "up", "-d", "--wait", "postgres")
     run("docker", "compose", "up", "-d", "mailpit", "rustfs", "gotenberg")
-    run("uv", "run", "python", "manage.py", "migrate", cwd=ROOT / "backend")
+    run("uv", "run", "--project", "backend", "python", "scripts/migrations.py", "migrate")
     children = [
         start("uv", "run", "python", "manage.py", "runserver", "8000", cwd=ROOT / "backend"),
         start("bun", "run", "dev", cwd=ROOT / "frontend"),

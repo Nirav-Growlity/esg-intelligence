@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { createContext, useContext, useId, useMemo } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
 
@@ -66,19 +66,29 @@ const fieldVariants = cva('group/field flex w-full gap-2 data-[invalid=true]:tex
   },
 })
 
+// Lets an invalid control inside a Field point at its error with aria-describedby.
+const FieldErrorId = createContext<string | undefined>(undefined)
+
+function useFieldErrorId() {
+  return useContext(FieldErrorId)
+}
+
 function Field({
   className,
   orientation = 'vertical',
   ...props
 }: React.ComponentProps<'div'> & VariantProps<typeof fieldVariants>) {
+  const errorId = useId()
   return (
-    <div
-      role="group"
-      data-slot="field"
-      data-orientation={orientation}
-      className={cn(fieldVariants({ orientation }), className)}
-      {...props}
-    />
+    <FieldErrorId value={errorId}>
+      <div
+        role="group"
+        data-slot="field"
+        data-orientation={orientation}
+        className={cn(fieldVariants({ orientation }), className)}
+        {...props}
+      />
+    </FieldErrorId>
   )
 }
 
@@ -172,6 +182,7 @@ function FieldError({
 }: React.ComponentProps<'div'> & {
   errors?: Array<{ message?: string } | undefined>
 }) {
+  const errorId = useFieldErrorId()
   const content = useMemo(() => {
     if (children) {
       return children
@@ -201,6 +212,7 @@ function FieldError({
   return (
     <div
       role="alert"
+      id={errorId}
       data-slot="field-error"
       className={cn('text-sm font-normal text-destructive', className)}
       {...props}
@@ -212,6 +224,7 @@ function FieldError({
 
 export {
   Field,
+  useFieldErrorId,
   FieldLabel,
   FieldDescription,
   FieldError,

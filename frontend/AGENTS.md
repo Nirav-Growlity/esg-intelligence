@@ -15,3 +15,19 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - TypeScript stays on 6.0: typescript-eslint supports `<6.1`.
 - `ajv@^8` is a dev dependency only so Orval's ajv-draft-04 finds its peer.
 - `cn` is a real package (shadcn's class merger); `@/lib/utils` re-exports it.
+
+## Messages
+
+- Texts live in `../messages/<locale>/<namespace>.json` (ADR 0004), shared with Django and imported through the `@messages` alias; `src/lib/messages.ts` loads them. `mail.json` belongs to the backend. Keys can't contain `.` (use-intl nests on it), so a dotted code such as a permission key is stored with `__`.
+- No help text in the UI: titles, labels, buttons and empty/error messages only.
+
+## Sign-in and access
+
+- `src/api/auth.ts`: the small typed client for allauth headless (`/api/auth/browser/v1`): password, email code, password reset, sign out. allauth answers some successes with 401 (a pending code flow, a finished reset or sign-out); the client turns those into `{ ok: true }`.
+- `GET /api/v1/accounts/session` is the only source of who is signed in (`src/lib/session.ts`). Any 401 from the API clears the cache and goes to `/login` (`src/main.tsx`).
+- Guards run in `beforeLoad`: `/` routes by `landingFor`, `/admin` uses `adminGate` and each section `requireGrant`, `/_org` uses `orgGate` (`src/lib/access.ts`). The server checks everything again; guards only choose the page.
+- Layout: one top bar for both panels (`src/components/app-shell.tsx`), as the current app has it: logo, section links (admin "More" holds Role Management), theme switch, the org's settings gear, user menu on the right.
+
+## Browser tests
+
+`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`.

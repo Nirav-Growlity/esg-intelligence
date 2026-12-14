@@ -12,18 +12,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env.django_secret_key
 DEBUG = env.django_debug
 # Development-only endpoints: the OpenAPI schema and docs page at /api/v1/docs (the frontend
-# client is generated from the export) and the M0 sandbox operation.
+# client is generated from the export).
 DEV_ENDPOINTS = DEBUG
 ALLOWED_HOSTS = env.django_allowed_hosts
 CSRF_TRUSTED_ORIGINS = env.django_csrf_trusted_origins
 
 # Every Django app we own; CI requires an AGENTS.md in each.
-LOCAL_APPS = ["core", "operations", "sandbox"]
+LOCAL_APPS = ["core", "tenancy", "operations", "orgs", "accounts", "audit"]
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",
+    "django.contrib.contenttypes",
+    "django.contrib.auth",
+    "django.contrib.sessions",
     "django.contrib.staticfiles",
     "django_structlog",
     "ninja",
+    "allauth",
+    "allauth.account",
+    "allauth.headless",
     *LOCAL_APPS,
 ]
 # Migration tooling is a dev dependency, absent from the production image.
@@ -35,9 +41,14 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django_structlog.middlewares.RequestMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "accounts.sessions.SessionLimitMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "tenancy.middleware.ScopeResetMiddleware",
     "core.middleware.ApiProblemMiddleware",
 ]
 
@@ -54,7 +65,22 @@ DATABASES = {
         "PASSWORD": _db["password"] or "",
         "HOST": _db["host"] or "",
         "PORT": str(_db["port"] or 5432),
+        # Every request runs in one transaction, so the org scope set by API auth covers its
+        # reads as well as its writes, and ends with the request (tenancy/AGENTS.md).
+        "ATOMIC_REQUESTS": True,
     }
+}
+DATABASE_APP_ROLE = env.database_app_role
+
+# Models outside our apps declare their tenancy here (tenancy/kinds.py).
+TENANCY_THIRD_PARTY = {
+    "contenttypes.contenttype": "global",
+    "auth.permission": "global",
+    "auth.group": "global",
+    "auth.group_permissions": "global",
+    "sessions.session": "global",
+    "account.emailaddress": "identity",
+    "account.emailconfirmation": "global",
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -78,6 +104,80 @@ WHITENOISE_IMMUTABLE_FILE_TEST = r"^/(assets/.+-[\w-]{8,}|static/.+\.[0-9a-f]{12
 STORAGES = {
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# --- Accounts and sign-in (ADR 0010) ---
+# Emails are unique case-insensitively, by a constraint on Lower(email) (accounts.User), which
+# the field-level check can't see.
+SILENCED_SYSTEM_CHECKS = ["auth.W004"]
+AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = ["accounts.backends.Backend"]
+# The server rule is 8 to 128 characters (auth-and-permissions.md); the reset, invite and settings
+# forms add the capital, digit and special-character rule (accounts/passwords.py).
+AUTH_PASSWORD_VALIDATORS = [
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 8},
+    },
+    {"NAME": "accounts.passwords.MaximumLengthValidator", "OPTIONS": {"max_length": 128}},
+]
+SESSION_ENGINE = "django.contrib.sessions.backends.db"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+# "Keep me signed in": 7 days without activity, renewed on each signed-in request.
+SESSION_COOKIE_AGE = 7 * 24 * 60 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+# Rate limits for sign-in, codes and resets are shared by every server process.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}
+}
+
+ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_EMAIL_UNKNOWN_ACCOUNTS = False
+ACCOUNT_PREVENT_ENUMERATION = True
+ACCOUNT_LOGIN_ON_PASSWORD_RESET = False
+ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False
+ACCOUNT_LOGIN_BY_CODE_ENABLED = True
+ACCOUNT_LOGIN_BY_CODE_TIMEOUT = 10 * 60
+ACCOUNT_LOGIN_BY_CODE_MAX_ATTEMPTS = 5
+ACCOUNT_LOGIN_BY_CODE_FORMAT = {"length": 6, "numeric": True, "dashed": False}
+ACCOUNT_PASSWORD_RESET_TOKEN_GENERATOR = "accounts.links.ResetTokenGenerator"  # noqa: S105
+ACCOUNT_RATE_LIMITS = {
+    "login": "30/m/ip",
+    "login_failed": "10/m/ip,5/5m/key",
+    "request_login_code": "20/m/ip,3/m/key",
+    "reset_password": "20/m/ip,5/m/key",
+    "reset_password_from_key": "20/m/ip",
+}
+HEADLESS_ONLY = True
+HEADLESS_CLIENTS = ("browser",)
+HEADLESS_FRONTEND_URLS = {
+    "account_reset_password_from_key": f"{env.app_url}/reset-password/{{key}}",
+    "account_reset_password": f"{env.app_url}/reset-password",
+    "account_signup": f"{env.app_url}/login",
+}
+APP_URL = env.app_url
+TRUSTED_PROXY_HOPS = env.trusted_proxy_hops
+# ICU message files shared with the frontend (ADR 0004, C1).
+MESSAGES_DIR = Path(env.messages_dir) if env.messages_dir else BASE_DIR.parent / "messages"
+
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": env.email_host,
+            "port": env.email_port,
+            "username": env.email_host_user,
+            "password": env.email_host_password,
+            "use_tls": env.email_use_tls,
+        },
+    }
+}
+DEFAULT_FROM_EMAIL = env.default_from_email
 
 CSRF_COOKIE_NAME = "csrftoken"
 CSRF_HEADER_NAME = "HTTP_X_CSRFTOKEN"
@@ -127,3 +227,5 @@ LOGGING = {
     "root": {"handlers": ["stdout"], "level": "INFO"},
     "loggers": {"django_structlog": {"level": "INFO"}},
 }
+# Reading request.user outside the request's transaction would skip the tenancy scope.
+DJANGO_STRUCTLOG_USER_ID_FIELD = None

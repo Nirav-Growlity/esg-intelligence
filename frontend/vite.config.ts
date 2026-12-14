@@ -7,12 +7,20 @@ import { defineConfig } from 'vitest/config'
 
 // Inside docker compose the API is the "api" service; natively it is localhost.
 const apiTarget = process.env.API_PROXY_TARGET ?? 'http://localhost:8000'
+const messagesDir = path.resolve(import.meta.dirname, '..', 'messages')
 
 export default defineConfig({
   plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react(), tailwindcss()],
-  resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, 'src'),
+      // ICU message files shared with Django (ADR 0004 C1), at the repository root.
+      '@messages': messagesDir,
+    },
+  },
   server: {
     port: 5173,
+    fs: { allow: ['.', messagesDir] },
     proxy: { '/api': { target: apiTarget, changeOrigin: false } },
     // Bind mounts from Windows don't deliver file events into Linux containers.
     watch: process.env.VITE_USE_POLLING ? { usePolling: true, interval: 300 } : undefined,

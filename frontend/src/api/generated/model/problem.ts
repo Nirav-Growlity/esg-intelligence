@@ -9,6 +9,7 @@ import type { FieldError } from './fieldError'
 export interface Problem {
   detail?: string | null
   errors?: FieldError[] | null
+  reason?: string | null
   status: number
   title: string
   type: string

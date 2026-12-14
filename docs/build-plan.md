@@ -38,9 +38,11 @@ Read: `_platform/auth-and-permissions.md`, `_platform/multi-tenancy.md`, `_platf
 
 ## M2 Sites
 
-Read: `sites.md`.
+Read: `sites.md`, and `permissions.md` for the org users rules.
 
 Create, edit, delete, limits, lock and unlock.
+
+Also: an org admin adds and edits their own org's users with their sites (`permissions.md`, "Org users insert / update"), carried from M1.
 
 **Done when:** every operation in `sites.md` behaves as specified, including its edge cases.
 

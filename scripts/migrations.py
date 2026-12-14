@@ -4,6 +4,7 @@ A migration is a draft until it exists at the latest `v*` tag; released migratio
 """
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -25,7 +26,11 @@ def git(*args: str, may_fail: bool = False) -> str:
 
 
 def manage(*args: str) -> None:
-    subprocess.run([sys.executable, "manage.py", *args], cwd=BACKEND, check=True)
+    # Schema changes need the owner role; the app role (DATABASE_URL) can't alter tables.
+    env = {**os.environ, "DATABASE_URL": os.environ.get("MIGRATE_DATABASE_URL", "")}
+    if not env["DATABASE_URL"]:
+        sys.exit("MIGRATE_DATABASE_URL is not set (dev.env sets it for just).")
+    subprocess.run([sys.executable, "manage.py", *args], cwd=BACKEND, env=env, check=True)
 
 
 def latest_tag() -> str | None:
@@ -71,6 +76,10 @@ def depends_on(app: str, names: list[str]) -> list[str]:
             if any(pattern.search(text) for pattern in wanted):
                 found.append(f"{other}.{name}")
     return found
+
+
+def cmd_migrate(args: argparse.Namespace) -> None:
+    manage("migrate", *args.target)
 
 
 def cmd_new(args: argparse.Namespace) -> None:
@@ -161,6 +170,10 @@ def cmd_check_released(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(prog="migrations")
     sub = parser.add_subparsers(required=True)
+
+    migrate = sub.add_parser("migrate", help="migrate as the owner role")
+    migrate.add_argument("target", nargs="*", help="optional app and migration")
+    migrate.set_defaults(run=cmd_migrate)
 
     new = sub.add_parser("new", help="makemigrations with a required name")
     new.add_argument("app")
