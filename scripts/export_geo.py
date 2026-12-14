@@ -32,8 +32,7 @@ def main() -> int:
         if rows:
             states[country.iso2] = sorted(rows, key=lambda s: s["code"])
     OUT.write_text(
-        json.dumps({"countries": countries, "states": states}, ensure_ascii=False, indent=1)
-        + "\n",
+        json.dumps({"countries": countries, "states": states}, ensure_ascii=False, indent=1) + "\n",
         encoding="utf-8",
         newline="\n",
     )
