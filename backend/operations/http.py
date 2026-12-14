@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import Annotated, Any
 
 import structlog
@@ -6,20 +6,26 @@ from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
 from ninja import Body, NinjaAPI, Query, Router
-from ninja.errors import HttpError, ValidationError
-from ninja.utils import check_csrf
+from ninja.errors import AuthenticationError, HttpError, ValidationError
 from pydantic import create_model
 
+from accounts.http_auth import PublicAuth, SessionAuth
+from accounts.principal import Principal, SessionEnded
 from core.api import router as core_router
 from core.problems import Problem, problem_response
 from core.schema import Schema
-from operations.core import ANONYMOUS, Context, OperationError, run_operation
+from operations.core import ANONYMOUS, Actor, Context, OperationError, run_operation
 from operations.registry import OperationClass
 
 log = structlog.get_logger(__name__)
 
 
-def build_api(operations: Iterable[OperationClass], *, namespace: str = "api-v1") -> NinjaAPI:
+def build_api(
+    operations: Iterable[OperationClass],
+    *,
+    read_routers: Mapping[str, Router] | None = None,
+    namespace: str = "api-v1",
+) -> NinjaAPI:
     api = NinjaAPI(
         title="Growlity ESG Intelligence API",
         version="1",
@@ -29,6 +35,8 @@ def build_api(operations: Iterable[OperationClass], *, namespace: str = "api-v1"
     _install_problem_handlers(api)
     api.add_router("/", core_router)
     routers: dict[str, Router] = {}
+    for module, router in (read_routers or {}).items():
+        routers[module] = router
     for op in operations:
         module, action = op.name.split(".")
         if module not in routers:
@@ -53,17 +61,25 @@ def _mount(router: Router, action: str, op_class: OperationClass) -> None:
         payload: Annotated[input_model, Body()],  # type: ignore[valid-type]
         dry_run: Annotated[bool, Query(alias="dryRun")] = False,
     ) -> Any:
-        if check_csrf(request) is not None:
-            return problem_response(403, detail="CSRF check failed.")
-        # M1 resolves the signed-in user or agent here.
+        principal = request.auth if isinstance(request.auth, Principal) else None  # type: ignore[attr-defined]
         request_id = structlog.contextvars.get_contextvars().get("request_id")
-        ctx = Context(actor=ANONYMOUS, dry_run=dry_run, request_id=request_id)
+        ctx = Context(
+            actor=Actor(kind="user", user_id=principal.user.pk) if principal else ANONYMOUS,
+            dry_run=dry_run,
+            principal=principal,
+            request_id=str(request_id) if request_id else None,
+            request=request,
+        )
         result = run_operation(op_class(), ctx, payload)
         return result_model(dry_run=dry_run, result=result)
 
     router.post(
         f"/{action}",
-        response={200: result_model, 403: Problem, 409: Problem, 422: Problem},
+        auth=PublicAuth() if op_class.auth == "public" else SessionAuth(),
+        response={
+            200: result_model,
+            **{code: Problem for code in (400, 401, 403, 404, 409, 422)},
+        },
         operation_id=op_class.name.replace(".", "_"),
         summary=op_class.name,
     )(view)
@@ -80,6 +96,14 @@ def _install_problem_handlers(api: NinjaAPI) -> None:
             for err in exc.errors
         ]
         return problem_response(422, detail="The request has invalid fields.", errors=errors)
+
+    @api.exception_handler(SessionEnded)
+    def session_ended(request: HttpRequest, exc: SessionEnded) -> HttpResponse:
+        return problem_response(401, type_="session_ended", detail=str(exc), reason=exc.reason)
+
+    @api.exception_handler(AuthenticationError)
+    def unauthenticated(request: HttpRequest, exc: AuthenticationError) -> HttpResponse:
+        return problem_response(401, type_="session_ended", detail="Not signed in.")
 
     @api.exception_handler(PermissionDenied)
     def permission(request: HttpRequest, exc: PermissionDenied) -> HttpResponse:

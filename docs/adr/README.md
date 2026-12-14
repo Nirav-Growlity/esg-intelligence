@@ -13,6 +13,8 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0007](0007-product.md) | Product | F1–F4: name and brand, devices, accessibility, browsers |
 | [0008](0008-migration-workflow.md) | Migration workflow | Draft vs released migrations, one per app per release, linear history, reversible, rollback by tag |
 | [0009](0009-docker-and-hosting.md) | Docker and hosting | Full stack in `docker compose up`, one production image with Granian and WhiteNoise (amends E1) |
+| [0010](0010-sign-in.md) | Sign-in, invitations, sessions | Invite link to set a password, sign in by password or emailed code, "keep me signed in" ends after 7 idle days (overrides today's sign-in) |
+| [0011](0011-tenancy-and-database-roles.md) | Tenancy and database roles | Owner and app roles, transaction scopes for RLS, model tenancy kinds, the audit trigger, live session checks |
 
 ## Open for later milestones
 
@@ -20,12 +22,18 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 - UI SDK as a shadcn base, and whether allauth's OAuth provider replaces django-oauth-toolkit: M10.
 - Staging host, container registry, secrets tooling, domains, AI provider, MCP auth details: at the milestone that needs them.
 
-## Carried into M1 from the M0 review
+## Settled in M1
 
-- RLS: every database user in compose and Testcontainers is the Postgres superuser, and a superuser bypasses RLS. M1 needs a table-owner role for migrations (the `migrate` service) and a separate app role for serving, plus `FORCE ROW LEVEL SECURITY`. The cross-org test must run as the app role.
-- Reads: `run_operation` can set the org with `set_config(..., true)`, but GET endpoints don't run inside it. Choose `ATOMIC_REQUESTS` or a per-request setting that resets when the request ends.
-- Custom `AUTH_USER_MODEL` before the first `contrib.auth` migration.
-- Move CSRF and auth into Ninja `auth=`, so they run before body validation (today a bad body without a token gets 422, not 403).
-- `just mig-redo` skips apps whose drafts contain `RunSQL`. Keep RLS policies and audit triggers in their own migration so the rest stays collapsible.
+The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL SECURITY`, the scope set per request under `ATOMIC_REQUESTS`, a custom `AUTH_USER_MODEL`, CSRF and auth in Ninja `auth=`, RLS and trigger SQL in their own migrations (ADR 0011). The main navigation is a top bar, as today (ADR 0002, A8).
+
+## Carried forward
+
 - Playwright runs locally (`just e2e`), not in CI. Add a CI job against compose when the e2e suite grows.
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
+- M6: staff other than Super Admin get 403 on organization and user changes, which today are held for Super Admin approval; edit-access grants during "login as" also arrive with M6. The permission-matrix tests mark these rows `xfail`.
+- M9: audit log export (CSV, XLSX) and archives. XLSX needs a library outside the stack, so ask then. Super Admin notifications about staff changes also arrive with notifications.
+- M2: an org admin adds and edits their own org's users (`permissions.md`, "Org users insert / update"), because each user needs at least one site. M1 has the org users list only.
+- The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
+- Organization logo and reporting frameworks: with the modules that use them (reports, M8 or M9).
+- The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
+- Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.

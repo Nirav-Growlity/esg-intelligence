@@ -1,0 +1,362 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { createFileRoute, Link, notFound, useNavigate } from '@tanstack/react-router'
+import { Lock, Plus, Search } from 'lucide-react'
+import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { useTranslations } from 'use-intl'
+
+import { getAccountsSessionQueryKey, useAccountsOrgUsers } from '@/api/generated/accounts/accounts'
+import type { OrgDetail } from '@/api/generated/model'
+import {
+  getOrgsDetailQueryKey,
+  useOrgsChangeMeasurementYear,
+  useOrgsDetail,
+  useOrgsUpdate,
+} from '@/api/generated/orgs/orgs'
+import { AuditExplorer } from '@/components/audit/explorer'
+import { PageHeader } from '@/components/page-header'
+import { Pager } from '@/components/pager'
+import { SimpleSelect } from '@/components/simple-select'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Textarea } from '@/components/ui/textarea'
+import { CreateUserDialog, UserActions, UsersTable } from '@/components/users'
+import { canReadOrgAudit } from '@/lib/access'
+import { parseAuditSearch } from '@/lib/audit'
+import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { useFormatDate } from '@/lib/format'
+import { useSession } from '@/lib/session'
+import { useDebounced } from '@/lib/use-debounced'
+
+// The old app's tab paths, so its links keep working.
+const TABS = ['organization', 'measurement-details', 'sites-users', 'activity-logs'] as const
+type Tab = (typeof TABS)[number]
+
+// The users list is limited to these roles on the server (permissions.md, org users table).
+const USER_LIST_ROLES = new Set(['org_admin', 'owner'])
+
+function ActivityLogsTab() {
+  const session = useSession()
+  const search = Route.useSearch()
+  const navigate = useNavigate({ from: Route.fullPath })
+  if (!canReadOrgAudit(session.user.role)) return null
+  return (
+    <AuditExplorer
+      variant="org"
+      search={search}
+      onSearch={(next) => void navigate({ search: next })}
+    />
+  )
+}
+
+export const Route = createFileRoute('/_org/setting/$tab')({
+  validateSearch: parseAuditSearch,
+  beforeLoad: ({ params }) => {
+    if (!TABS.includes(params.tab as Tab)) throw notFound()
+  },
+  component: SettingsPage,
+})
+
+function SettingsPage() {
+  const t = useTranslations('app.orgSettings')
+  const { tab } = Route.useParams()
+  const session = useSession()
+  // Users and the activity log are for org admins and owners (permissions.md; audit D1).
+  const tabs = TABS.filter(
+    (name) =>
+      (name !== 'sites-users' && name !== 'activity-logs') ||
+      USER_LIST_ROLES.has(session.user.role),
+  )
+  return (
+    <>
+      <PageHeader title={t('title')} />
+      <nav
+        aria-label={t('title')}
+        className="mb-6 flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1"
+      >
+        {tabs.map((name) => (
+          <Link
+            key={name}
+            to="/setting/$tab"
+            params={{ tab: name }}
+            className="h-8 shrink-0 rounded-full px-3.5 text-sm leading-8 font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[status=active]:bg-background data-[status=active]:text-foreground data-[status=active]:shadow-sm"
+          >
+            {t(`tabs.${name}`)}
+          </Link>
+        ))}
+      </nav>
+      {tab === 'organization' && <OrganizationTab />}
+      {tab === 'measurement-details' && <MeasurementTab />}
+      {tab === 'sites-users' && <UsersTab />}
+      {tab === 'activity-logs' && <ActivityLogsTab />}
+    </>
+  )
+}
+
+function useOrg() {
+  const session = useSession()
+  const orgId = session.org?.id ?? ''
+  return { orgId, detail: useOrgsDetail(orgId, { query: { enabled: !!orgId } }) }
+}
+
+const PROFILE_FIELDS = [
+  'companyName',
+  'address',
+  'country',
+  'state',
+  'city',
+  'zipCode',
+  'website',
+  'sector',
+  'subSector',
+  'industry',
+  'employee',
+  'about',
+] as const
+type ProfileValues = Record<(typeof PROFILE_FIELDS)[number], string>
+
+function OrganizationTab() {
+  const { detail } = useOrg()
+  if (!detail.data) return <FormSkeleton />
+  return <OrganizationForm org={detail.data} canEdit={detail.data.canEdit} />
+}
+
+function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }) {
+  const t = useTranslations('app')
+  const queryClient = useQueryClient()
+  const update = useOrgsUpdate()
+  const formatDate = useFormatDate()
+  const form = useForm<ProfileValues>({
+    values: Object.fromEntries(PROFILE_FIELDS.map((f) => [f, org[f]])) as ProfileValues,
+  })
+  const { errors, isSubmitting, isDirty } = form.formState
+
+  const submit = form.handleSubmit(async (values) => {
+    try {
+      await update.mutateAsync({
+        data: {
+          ...values,
+          id: org.id,
+          measurementYear: org.measurementYear,
+          scope3Selection: org.scope3Selection,
+          expiryDate: org.expiryDate,
+        },
+      })
+      await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(org.id) })
+      await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
+      toast.success(t('orgSettings.updated'))
+    } catch (error) {
+      if (showFieldErrors(error, form.setError, PROFILE_FIELDS)) {
+        toast.error(t('orgSettings.fieldsRequired'))
+      } else {
+        toast.error(errorMessage(error, t('common.somethingWrong')))
+      }
+    }
+  })
+
+  const field = (name: (typeof PROFILE_FIELDS)[number], wide = false) => (
+    <Field key={name} data-invalid={!!errors[name]} className={wide ? 'sm:col-span-2' : ''}>
+      <FieldLabel htmlFor={`org-${name}`}>{t(`orgFields.${name}`)}</FieldLabel>
+      {name === 'about' ? (
+        <Textarea id={`org-${name}`} rows={3} readOnly={!canEdit} {...form.register(name)} />
+      ) : (
+        <Input
+          id={`org-${name}`}
+          readOnly={!canEdit}
+          aria-invalid={!!errors[name]}
+          {...form.register(name)}
+        />
+      )}
+      <FieldError errors={[errors[name]]} />
+    </Field>
+  )
+
+  return (
+    <Card>
+      <CardContent>
+        <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void submit(e)} noValidate>
+          <ReadOnly label={t('orgFields.orgCode')} value={org.orgCode} />
+          <ReadOnly label={t('orgFields.expiryDate')} value={formatDate(org.expiryDate)} />
+          {field('companyName')}
+          {field('website')}
+          {field('address', true)}
+          {field('country')}
+          {field('state')}
+          {field('city')}
+          {field('zipCode')}
+          {field('sector')}
+          {field('subSector')}
+          {field('industry')}
+          {field('employee')}
+          {field('about', true)}
+          {canEdit && (
+            <div className="sm:col-span-2">
+              <Button type="submit" disabled={isSubmitting || !isDirty}>
+                {isSubmitting ? t('common.saving') : t('common.save')}
+              </Button>
+            </div>
+          )}
+        </form>
+      </CardContent>
+    </Card>
+  )
+}
+
+function ReadOnly({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="grid gap-1.5">
+      <span className="text-sm font-medium">{label}</span>
+      <span className="flex h-8 items-center text-sm text-muted-foreground tabular-nums">
+        {value}
+      </span>
+    </div>
+  )
+}
+
+function FormSkeleton() {
+  return (
+    <Card>
+      <CardContent className="grid gap-4 sm:grid-cols-2">
+        {Array.from({ length: 8 }, (_, i) => (
+          <div key={i} className="grid gap-2">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-8 w-full" />
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  )
+}
+
+const MEASUREMENT_YEARS = ['Calendar Year', 'Financial Year'] as const
+
+function MeasurementTab() {
+  const t = useTranslations('app')
+  const session = useSession()
+  const queryClient = useQueryClient()
+  const { orgId, detail } = useOrg()
+  const change = useOrgsChangeMeasurementYear()
+  const canEdit = session.user.role === 'org_admin'
+  const form = useForm<{ measurementYear: string }>({
+    values: { measurementYear: detail.data?.measurementYear ?? '' },
+  })
+  const { errors, isSubmitting } = form.formState
+  if (!detail.data) return <FormSkeleton />
+
+  const options = [
+    { value: MEASUREMENT_YEARS[0], label: t('orgSettings.calendarYear') },
+    { value: MEASUREMENT_YEARS[1], label: t('orgSettings.financialYear') },
+  ]
+
+  const submit = form.handleSubmit(async (values) => {
+    try {
+      const { result } = await change.mutateAsync({ data: values })
+      toast.success(
+        result.changed
+          ? t('orgSettings.measurementUpdated')
+          : t('orgSettings.measurementUnchanged'),
+      )
+      await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(orgId) })
+      await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
+    } catch (error) {
+      if (!showFieldErrors(error, form.setError, ['measurementYear'])) {
+        toast.error(errorMessage(error, t('common.somethingWrong')))
+      }
+    }
+  })
+
+  return (
+    <Card className="max-w-md">
+      <CardContent>
+        <form className="grid gap-4" onSubmit={(e) => void submit(e)} noValidate>
+          <Field data-invalid={!!errors.measurementYear}>
+            <FieldLabel htmlFor="measurement-year">{t('orgSettings.measurementYear')}</FieldLabel>
+            <Controller
+              control={form.control}
+              name="measurementYear"
+              render={({ field }) => (
+                <SimpleSelect
+                  id="measurement-year"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={options}
+                  disabled={!canEdit}
+                  invalid={!!errors.measurementYear}
+                />
+              )}
+            />
+            <FieldError errors={[errors.measurementYear]} />
+          </Field>
+          {canEdit && (
+            <Button type="submit" disabled={isSubmitting} className="w-fit">
+              {isSubmitting ? t('common.saving') : t('common.save')}
+            </Button>
+          )}
+        </form>
+      </CardContent>
+    </Card>
+  )
+}
+
+function UsersTab() {
+  const t = useTranslations('app')
+  const session = useSession()
+  const { orgId, detail } = useOrg()
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [creating, setCreating] = useState(false)
+  const query = useDebounced(search)
+  const users = useAccountsOrgUsers({ search: query, page, pageSize: '25' })
+  const canManage = session.user.role === 'org_admin'
+  const limit = detail.data?.userLimit ?? null
+  const total = users.data?.total ?? 0
+  const atLimit = limit !== null && total >= limit
+
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="relative w-full max-w-xs">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            type="search"
+            aria-label={t('users.searchLabel')}
+            placeholder={t('common.search')}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+            className="pl-9"
+          />
+        </div>
+        <span className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground tabular-nums">
+          {t('users.count', { total, limit: limit ?? t('common.unlimited') })}
+        </span>
+        <div className="flex-1" />
+        {canManage && (
+          <Button onClick={() => (atLimit ? toast.error(t('users.upgrade')) : setCreating(true))}>
+            {atLimit ? <Lock data-icon="inline-start" /> : <Plus data-icon="inline-start" />}
+            {t('users.create')}
+          </Button>
+        )}
+      </div>
+      <UsersTable
+        rows={users.data?.items}
+        loading={users.isPending}
+        error={users.isError}
+        showOrg={false}
+        emptyText={t('users.empty')}
+        // An org admin's own row is view only (permissions.md, org users table).
+        actions={(row) => (
+          <UserActions row={row} canManage={canManage && row.role !== 'org_admin'} />
+        )}
+      />
+      <Pager page={page} pages={users.data?.totalPages ?? 1} onPage={setPage} />
+      {canManage && <CreateUserDialog open={creating} onOpenChange={setCreating} orgId={orgId} />}
+    </>
+  )
+}

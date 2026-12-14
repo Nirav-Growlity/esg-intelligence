@@ -53,6 +53,7 @@
 }
 
 :root {
+  color-scheme: light;
   /* ADR 0002: new design on today's brand. Blue #4186f3, green #3eac5c, yellow #ffd559, pink #df1a83, orange #ff6633. */
   --background: #fafafa;
   --foreground: #18181b;
@@ -91,6 +92,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #0c0d10;
   --foreground: #ececef;
   --card: #15171c;
@@ -135,5 +137,17 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* Open, close and hover effects collapse to their end state; the events overlays wait on still fire. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

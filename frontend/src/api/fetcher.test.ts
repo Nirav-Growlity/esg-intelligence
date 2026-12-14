@@ -41,7 +41,7 @@ describe('apiFetch', () => {
       ),
     )
 
-    const error = await apiFetch('/api/v1/sandbox/create_note', { method: 'POST' }).catch(
+    const error = await apiFetch('/api/v1/accounts/change_name', { method: 'POST' }).catch(
       (e: unknown) => e,
     )
 
@@ -69,7 +69,7 @@ describe('apiFetch', () => {
     document.cookie = 'csrftoken=abc'
     fetchMock.mockResolvedValueOnce(jsonResponse({}, 200))
 
-    await apiFetch('/api/v1/sandbox/create_note', { method: 'POST' })
+    await apiFetch('/api/v1/accounts/change_name', { method: 'POST' })
 
     const headers = new Headers(fetchMock.mock.calls[0][1]?.headers)
     expect(headers.get('X-CSRFToken')).toBe('abc')
@@ -82,7 +82,7 @@ describe('apiFetch', () => {
     })
     fetchMock.mockResolvedValueOnce(jsonResponse({}, 200))
 
-    await apiFetch('/api/v1/sandbox/create_note', { method: 'POST' })
+    await apiFetch('/api/v1/accounts/change_name', { method: 'POST' })
 
     expect(fetchMock.mock.calls[0][0]).toBe('/api/v1/csrf')
     expect(new Headers(fetchMock.mock.calls[1][1]?.headers).get('X-CSRFToken')).toBe('fresh')

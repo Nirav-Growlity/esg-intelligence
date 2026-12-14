@@ -33,7 +33,7 @@ function readCsrfCookie(): string | undefined {
     ?.slice('csrftoken='.length)
 }
 
-async function csrfToken(): Promise<string> {
+export async function csrfToken(): Promise<string> {
   const existing = readCsrfCookie()
   if (existing) return existing
   await fetch('/api/v1/csrf', { credentials: 'same-origin' })

@@ -4,8 +4,10 @@ from pytest_django import Settings
 
 from operations.http import build_api
 
+# Every request runs in a transaction (ATOMIC_REQUESTS), so each one touches the database.
+pytestmark = pytest.mark.django_db
 
-@pytest.mark.django_db
+
 def test_health_reports_database_ok(api: Client) -> None:
     response = api.get("/api/v1/health")
 
@@ -13,7 +15,6 @@ def test_health_reports_database_ok(api: Client) -> None:
     assert response.json() == {"status": "ok", "database": "ok"}
 
 
-@pytest.mark.django_db
 def test_health_reports_database_down(api: Client, monkeypatch: pytest.MonkeyPatch) -> None:
     from django.db import connection
     from django.db.utils import OperationalError

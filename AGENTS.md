@@ -10,11 +10,12 @@ GHG emissions only: Scope 1, 2 and 3, with both Scope 3 methods, DEFRA (Q1–Q19
 
 **Behaviour stays the same as the current platform.** Calculations, totals, factor selection, rounding, stored values and business rules work exactly as the specs describe, including items the specs mark FIX or DECIDE. Don't ask the owner behaviour questions and don't "improve" a rule. Where today's app behaves two ways, the default table in `docs/spec/v1-ghg-decisions.md` says which one wins.
 
-Three deliberate exceptions:
+Four deliberate exceptions:
 
 1. **Security problems are not carried over.** `docs/spec/security-findings.md` lists them. Build the secure version.
 2. **Crashes, hangs and wrong messages get fixed** when the fix changes no number and no rule.
 3. **Form definitions and emission factors get new storage**, per `docs/proposals/question-and-factor-data.md`. Results must stay bit-identical.
+4. **Changes the owner has decided, recorded in an ADR that says what it overrides.** The ADR wins over the spec for exactly that behaviour, and nothing else. ADR 0010 (sign-in, invitations, sessions) is the first.
 
 ## Reading the specs
 

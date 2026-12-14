@@ -173,6 +173,19 @@ wheels = [
 ]
 
 [[package]]
+name = "django-allauth"
+version = "65.23.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "asgiref" },
+    { name = "django" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bd/f9/669bb751d47183232beb6adaaa1833f4f8e39bfb5cd862c2336f5438aebf/django_allauth-65.23.1.tar.gz", hash = "sha256:58388ee5b48b35f55c1cee975ca29056f0566fad91713ed07a2ed9a1016694cd", size = 2365882, upload-time = "2026-12-04T03:59:22.123Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/dc/f0c24c30efd0b0868b06010d959ae97d8be9833e63f09dfa79b8e75de0d2/django_allauth-65.23.1-py3-none-any.whl", hash = "sha256:b85dbf022452243caa888fd3cae2e03d651f4270b751fe93f2e1bac9bfaed1e6", size = 2126638, upload-time = "2026-12-04T03:59:17.758Z" },
+]
+
+[[package]]
 name = "django-ipware"
 version = "9.0.1"
 source = { registry = "https://pypi.org/simple" }
@@ -286,9 +299,11 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "django" },
+    { name = "django-allauth" },
     { name = "django-ninja" },
     { name = "django-structlog" },
     { name = "granian" },
+    { name = "icu-messageformat" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic-settings" },
     { name = "structlog" },
@@ -310,9 +325,11 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=6.1,<6.2" },
+    { name = "django-allauth", specifier = ">=65.23.1" },
     { name = "django-ninja", specifier = ">=1.8.0" },
     { name = "django-structlog", specifier = ">=11.0.0" },
     { name = "granian", specifier = ">=2.8.10" },
+    { name = "icu-messageformat", specifier = "==0.2.*" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
     { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "structlog", specifier = ">=26.1.0" },
@@ -360,6 +377,18 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/3a/12/111e89554549c637dbe6dd56f6f6712d20918679e4af76fbaebdf0ac67f8/granian-2.8.10-cp315-cp315t-musllinux_1_1_armv7l.whl", hash = "sha256:8f6e93df6e5169b467df6e8b8b4b8ca157d575e6ee3acd21e2dba3b83f6cc148", size = 5249336, upload-time = "2026-12-03T19:44:42.069Z" },
     { url = "https://files.pythonhosted.org/packages/56/12/c08a08ab11968cffa4f148a57abffe6a36e9b4ea90c6f60a44bf5302eb6b/granian-2.8.10-cp315-cp315t-musllinux_1_1_x86_64.whl", hash = "sha256:3e786f562cf03407286a5051719092bba17e437f7e5ca0fee0c524f42d8c6d45", size = 5324807, upload-time = "2026-12-03T19:44:43.601Z" },
     { url = "https://files.pythonhosted.org/packages/f2/99/0216a1c0f7abd25715fc6010df1ecda0cd8350fe50bb717d53f886e5097e/granian-2.8.10-cp315-cp315t-win_amd64.whl", hash = "sha256:15fa5e57aaf0976c710fda3e18e9fac6861102aa9c4049db1447a6c542222357", size = 3317018, upload-time = "2026-12-03T19:44:45.293Z" },
+]
+
+[[package]]
+name = "icu-messageformat"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/f4/fee3d3a82e20293dd6123e5cb66da546d93bdf8cfba5cde71da4c983f98d/icu_messageformat-0.2.0-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:2f0e2c0d4840c8a264248ebb6dd4d456271e9f6a6a83a87a87ca981624bb023e", size = 1276046, upload-time = "2026-11-17T13:38:57.627Z" },
+    { url = "https://files.pythonhosted.org/packages/42/21/c6a0f27f10d41519d4b9ce98e4783483a8708f878c08f84188e1081ff8c5/icu_messageformat-0.2.0-cp312-abi3-macosx_11_0_x86_64.whl", hash = "sha256:f56205d004fa728d844bd0d851aec7e743c2ba6e912e63f63c1bf376bea1e2de", size = 1310887, upload-time = "2026-11-17T13:38:59.45Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/0e/37e5eae8c3cf23c1ac46ff39b4d898e9b849bbb946da7c8e7ba84c675e4d/icu_messageformat-0.2.0-cp312-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:ab66d43df53aba77e92e274de955f6577993a0bd72b53f2e1e924daa11767b43", size = 1471098, upload-time = "2026-11-17T13:39:01.09Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/bc/6f92c2adbc02a83d9665e8e3ab03e4e58d561e5008aa90da17dcc349b3f3/icu_messageformat-0.2.0-cp312-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:46d9244744663733bdfe4ba5af8dc426339482ca700f33835876d26608d79371", size = 1476837, upload-time = "2026-11-17T13:39:02.804Z" },
+    { url = "https://files.pythonhosted.org/packages/11/8b/acdb3b5cc482e6067feb0fbba7dfe598453ef1157d85ff95022180606f1c/icu_messageformat-0.2.0-cp312-abi3-win_amd64.whl", hash = "sha256:224b63c606c7d0a75b08c811969823c339aed9e28d7da0a8b71a69e3470b9c89", size = 1173839, upload-time = "2026-11-17T13:39:04.998Z" },
 ]
 
 [[package]]

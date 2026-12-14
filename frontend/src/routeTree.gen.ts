@@ -10,33 +10,290 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OrgRouteImport } from './routes/_org'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ChoosePanelRouteImport } from './routes/choose-panel'
+import { Route as FeatureUnavailableRouteImport } from './routes/feature-unavailable'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as OrgAuditLogsRouteImport } from './routes/_org/audit-logs'
+import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminAccessDeniedRouteImport } from './routes/admin/access-denied'
+import { Route as AdminAdminLogsRouteImport } from './routes/admin/admin-logs'
+import { Route as AdminAuditLogsRouteImport } from './routes/admin/audit-logs'
+import { Route as AdminRoleManagementRouteImport } from './routes/admin/role-management'
+import { Route as InvitationTokenRouteImport } from './routes/invitation.$token'
+import { Route as ResetPasswordIndexRouteImport } from './routes/reset-password.index'
+import { Route as ResetPasswordKeyRouteImport } from './routes/reset-password.$key'
+import { Route as OrgSettingTabRouteImport } from './routes/_org/setting.$tab'
+import { Route as OrgUserSettingRouteImport } from './routes/_org/user.setting'
+import { Route as AdminOrganizationIndexRouteImport } from './routes/admin/organization.index'
+import { Route as AdminOrganizationOrgIdRouteImport } from './routes/admin/organization.$orgId'
+import { Route as AdminOrganizationCreateRouteImport } from './routes/admin/organization.create'
+import { Route as AdminUserIndexRouteImport } from './routes/admin/user.index'
+import { Route as AdminUserSettingRouteImport } from './routes/admin/user.setting'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrgRoute = OrgRouteImport.update({
+  id: '/_org',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChoosePanelRoute = ChoosePanelRouteImport.update({
+  id: '/choose-panel',
+  path: '/choose-panel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FeatureUnavailableRoute = FeatureUnavailableRouteImport.update({
+  id: '/feature-unavailable',
+  path: '/feature-unavailable',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrgAuditLogsRoute = OrgAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => OrgRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAccessDeniedRoute = AdminAccessDeniedRouteImport.update({
+  id: '/access-denied',
+  path: '/access-denied',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminLogsRoute = AdminAdminLogsRouteImport.update({
+  id: '/admin-logs',
+  path: '/admin-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
+  id: '/audit-logs',
+  path: '/audit-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRoleManagementRoute = AdminRoleManagementRouteImport.update({
+  id: '/role-management',
+  path: '/role-management',
+  getParentRoute: () => AdminRoute,
+} as any)
+const InvitationTokenRoute = InvitationTokenRouteImport.update({
+  id: '/invitation/$token',
+  path: '/invitation/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordIndexRoute = ResetPasswordIndexRouteImport.update({
+  id: '/reset-password/',
+  path: '/reset-password/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordKeyRoute = ResetPasswordKeyRouteImport.update({
+  id: '/reset-password/$key',
+  path: '/reset-password/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrgSettingTabRoute = OrgSettingTabRouteImport.update({
+  id: '/setting/$tab',
+  path: '/setting/$tab',
+  getParentRoute: () => OrgRoute,
+} as any)
+const OrgUserSettingRoute = OrgUserSettingRouteImport.update({
+  id: '/user/setting',
+  path: '/user/setting',
+  getParentRoute: () => OrgRoute,
+} as any)
+const AdminOrganizationIndexRoute = AdminOrganizationIndexRouteImport.update({
+  id: '/organization/',
+  path: '/organization/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrganizationOrgIdRoute = AdminOrganizationOrgIdRouteImport.update({
+  id: '/organization/$orgId',
+  path: '/organization/$orgId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminOrganizationCreateRoute = AdminOrganizationCreateRouteImport.update({
+  id: '/organization/create',
+  path: '/organization/create',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUserIndexRoute = AdminUserIndexRouteImport.update({
+  id: '/user/',
+  path: '/user/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUserSettingRoute = AdminUserSettingRouteImport.update({
+  id: '/user/setting',
+  path: '/user/setting',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/choose-panel': typeof ChoosePanelRoute
+  '/feature-unavailable': typeof FeatureUnavailableRoute
+  '/login': typeof LoginRoute
+  '/audit-logs': typeof OrgAuditLogsRoute
+  '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/admin-logs': typeof AdminAdminLogsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/role-management': typeof AdminRoleManagementRoute
+  '/invitation/$token': typeof InvitationTokenRoute
+  '/reset-password/$key': typeof ResetPasswordKeyRoute
+  '/admin/': typeof AdminIndexRoute
+  '/reset-password/': typeof ResetPasswordIndexRoute
+  '/setting/$tab': typeof OrgSettingTabRoute
+  '/user/setting': typeof OrgUserSettingRoute
+  '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
+  '/admin/organization/create': typeof AdminOrganizationCreateRoute
+  '/admin/user/setting': typeof AdminUserSettingRoute
+  '/admin/organization/': typeof AdminOrganizationIndexRoute
+  '/admin/user/': typeof AdminUserIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/choose-panel': typeof ChoosePanelRoute
+  '/feature-unavailable': typeof FeatureUnavailableRoute
+  '/login': typeof LoginRoute
+  '/audit-logs': typeof OrgAuditLogsRoute
+  '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/admin-logs': typeof AdminAdminLogsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/role-management': typeof AdminRoleManagementRoute
+  '/invitation/$token': typeof InvitationTokenRoute
+  '/reset-password/$key': typeof ResetPasswordKeyRoute
+  '/admin': typeof AdminIndexRoute
+  '/reset-password': typeof ResetPasswordIndexRoute
+  '/setting/$tab': typeof OrgSettingTabRoute
+  '/user/setting': typeof OrgUserSettingRoute
+  '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
+  '/admin/organization/create': typeof AdminOrganizationCreateRoute
+  '/admin/user/setting': typeof AdminUserSettingRoute
+  '/admin/organization': typeof AdminOrganizationIndexRoute
+  '/admin/user': typeof AdminUserIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_org': typeof OrgRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
+  '/choose-panel': typeof ChoosePanelRoute
+  '/feature-unavailable': typeof FeatureUnavailableRoute
+  '/login': typeof LoginRoute
+  '/_org/audit-logs': typeof OrgAuditLogsRoute
+  '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/admin-logs': typeof AdminAdminLogsRoute
+  '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/role-management': typeof AdminRoleManagementRoute
+  '/invitation/$token': typeof InvitationTokenRoute
+  '/reset-password/$key': typeof ResetPasswordKeyRoute
+  '/admin/': typeof AdminIndexRoute
+  '/reset-password/': typeof ResetPasswordIndexRoute
+  '/_org/setting/$tab': typeof OrgSettingTabRoute
+  '/_org/user/setting': typeof OrgUserSettingRoute
+  '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
+  '/admin/organization/create': typeof AdminOrganizationCreateRoute
+  '/admin/user/setting': typeof AdminUserSettingRoute
+  '/admin/organization/': typeof AdminOrganizationIndexRoute
+  '/admin/user/': typeof AdminUserIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/choose-panel'
+    | '/feature-unavailable'
+    | '/login'
+    | '/audit-logs'
+    | '/admin/access-denied'
+    | '/admin/admin-logs'
+    | '/admin/audit-logs'
+    | '/admin/role-management'
+    | '/invitation/$token'
+    | '/reset-password/$key'
+    | '/admin/'
+    | '/reset-password/'
+    | '/setting/$tab'
+    | '/user/setting'
+    | '/admin/organization/$orgId'
+    | '/admin/organization/create'
+    | '/admin/user/setting'
+    | '/admin/organization/'
+    | '/admin/user/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/choose-panel'
+    | '/feature-unavailable'
+    | '/login'
+    | '/audit-logs'
+    | '/admin/access-denied'
+    | '/admin/admin-logs'
+    | '/admin/audit-logs'
+    | '/admin/role-management'
+    | '/invitation/$token'
+    | '/reset-password/$key'
+    | '/admin'
+    | '/reset-password'
+    | '/setting/$tab'
+    | '/user/setting'
+    | '/admin/organization/$orgId'
+    | '/admin/organization/create'
+    | '/admin/user/setting'
+    | '/admin/organization'
+    | '/admin/user'
+  id:
+    | '__root__'
+    | '/'
+    | '/_org'
+    | '/admin'
+    | '/choose-panel'
+    | '/feature-unavailable'
+    | '/login'
+    | '/_org/audit-logs'
+    | '/admin/access-denied'
+    | '/admin/admin-logs'
+    | '/admin/audit-logs'
+    | '/admin/role-management'
+    | '/invitation/$token'
+    | '/reset-password/$key'
+    | '/admin/'
+    | '/reset-password/'
+    | '/_org/setting/$tab'
+    | '/_org/user/setting'
+    | '/admin/organization/$orgId'
+    | '/admin/organization/create'
+    | '/admin/user/setting'
+    | '/admin/organization/'
+    | '/admin/user/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  OrgRoute: typeof OrgRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
+  ChoosePanelRoute: typeof ChoosePanelRoute
+  FeatureUnavailableRoute: typeof FeatureUnavailableRoute
+  LoginRoute: typeof LoginRoute
+  InvitationTokenRoute: typeof InvitationTokenRoute
+  ResetPasswordKeyRoute: typeof ResetPasswordKeyRoute
+  ResetPasswordIndexRoute: typeof ResetPasswordIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +305,208 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_org': {
+      id: '/_org'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof OrgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/choose-panel': {
+      id: '/choose-panel'
+      path: '/choose-panel'
+      fullPath: '/choose-panel'
+      preLoaderRoute: typeof ChoosePanelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/feature-unavailable': {
+      id: '/feature-unavailable'
+      path: '/feature-unavailable'
+      fullPath: '/feature-unavailable'
+      preLoaderRoute: typeof FeatureUnavailableRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_org/audit-logs': {
+      id: '/_org/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/audit-logs'
+      preLoaderRoute: typeof OrgAuditLogsRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/access-denied': {
+      id: '/admin/access-denied'
+      path: '/access-denied'
+      fullPath: '/admin/access-denied'
+      preLoaderRoute: typeof AdminAccessDeniedRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/admin-logs': {
+      id: '/admin/admin-logs'
+      path: '/admin-logs'
+      fullPath: '/admin/admin-logs'
+      preLoaderRoute: typeof AdminAdminLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/audit-logs': {
+      id: '/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AdminAuditLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/role-management': {
+      id: '/admin/role-management'
+      path: '/role-management'
+      fullPath: '/admin/role-management'
+      preLoaderRoute: typeof AdminRoleManagementRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/invitation/$token': {
+      id: '/invitation/$token'
+      path: '/invitation/$token'
+      fullPath: '/invitation/$token'
+      preLoaderRoute: typeof InvitationTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password/': {
+      id: '/reset-password/'
+      path: '/reset-password'
+      fullPath: '/reset-password/'
+      preLoaderRoute: typeof ResetPasswordIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password/$key': {
+      id: '/reset-password/$key'
+      path: '/reset-password/$key'
+      fullPath: '/reset-password/$key'
+      preLoaderRoute: typeof ResetPasswordKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_org/setting/$tab': {
+      id: '/_org/setting/$tab'
+      path: '/setting/$tab'
+      fullPath: '/setting/$tab'
+      preLoaderRoute: typeof OrgSettingTabRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/user/setting': {
+      id: '/_org/user/setting'
+      path: '/user/setting'
+      fullPath: '/user/setting'
+      preLoaderRoute: typeof OrgUserSettingRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/admin/organization/': {
+      id: '/admin/organization/'
+      path: '/organization'
+      fullPath: '/admin/organization/'
+      preLoaderRoute: typeof AdminOrganizationIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/$orgId': {
+      id: '/admin/organization/$orgId'
+      path: '/organization/$orgId'
+      fullPath: '/admin/organization/$orgId'
+      preLoaderRoute: typeof AdminOrganizationOrgIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/organization/create': {
+      id: '/admin/organization/create'
+      path: '/organization/create'
+      fullPath: '/admin/organization/create'
+      preLoaderRoute: typeof AdminOrganizationCreateRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/user/': {
+      id: '/admin/user/'
+      path: '/user'
+      fullPath: '/admin/user/'
+      preLoaderRoute: typeof AdminUserIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/user/setting': {
+      id: '/admin/user/setting'
+      path: '/user/setting'
+      fullPath: '/admin/user/setting'
+      preLoaderRoute: typeof AdminUserSettingRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface OrgRouteChildren {
+  OrgAuditLogsRoute: typeof OrgAuditLogsRoute
+  OrgSettingTabRoute: typeof OrgSettingTabRoute
+  OrgUserSettingRoute: typeof OrgUserSettingRoute
+}
+
+const OrgRouteChildren: OrgRouteChildren = {
+  OrgAuditLogsRoute: OrgAuditLogsRoute,
+  OrgSettingTabRoute: OrgSettingTabRoute,
+  OrgUserSettingRoute: OrgUserSettingRoute,
+}
+
+const OrgRouteWithChildren = OrgRoute._addFileChildren(OrgRouteChildren)
+
+interface AdminRouteChildren {
+  AdminAccessDeniedRoute: typeof AdminAccessDeniedRoute
+  AdminAdminLogsRoute: typeof AdminAdminLogsRoute
+  AdminAuditLogsRoute: typeof AdminAuditLogsRoute
+  AdminRoleManagementRoute: typeof AdminRoleManagementRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminOrganizationOrgIdRoute: typeof AdminOrganizationOrgIdRoute
+  AdminOrganizationCreateRoute: typeof AdminOrganizationCreateRoute
+  AdminUserSettingRoute: typeof AdminUserSettingRoute
+  AdminOrganizationIndexRoute: typeof AdminOrganizationIndexRoute
+  AdminUserIndexRoute: typeof AdminUserIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAccessDeniedRoute: AdminAccessDeniedRoute,
+  AdminAdminLogsRoute: AdminAdminLogsRoute,
+  AdminAuditLogsRoute: AdminAuditLogsRoute,
+  AdminRoleManagementRoute: AdminRoleManagementRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminOrganizationOrgIdRoute: AdminOrganizationOrgIdRoute,
+  AdminOrganizationCreateRoute: AdminOrganizationCreateRoute,
+  AdminUserSettingRoute: AdminUserSettingRoute,
+  AdminOrganizationIndexRoute: AdminOrganizationIndexRoute,
+  AdminUserIndexRoute: AdminUserIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  OrgRoute: OrgRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
+  ChoosePanelRoute: ChoosePanelRoute,
+  FeatureUnavailableRoute: FeatureUnavailableRoute,
+  LoginRoute: LoginRoute,
+  InvitationTokenRoute: InvitationTokenRoute,
+  ResetPasswordKeyRoute: ResetPasswordKeyRoute,
+  ResetPasswordIndexRoute: ResetPasswordIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
