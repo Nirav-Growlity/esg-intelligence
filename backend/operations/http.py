@@ -8,6 +8,7 @@ from django.http import HttpRequest, HttpResponse
 from ninja import Body, NinjaAPI, Query, Router
 from ninja.errors import AuthenticationError, HttpError, ValidationError
 from pydantic import create_model
+from pydantic.alias_generators import to_camel
 
 from accounts.http_auth import PublicAuth, SessionAuth
 from accounts.principal import Principal, SessionEnded
@@ -125,7 +126,8 @@ def _install_problem_handlers(api: NinjaAPI) -> None:
 
 def _field_path(loc: tuple[Any, ...] | list[Any]) -> list[Any]:
     # Ninja prefixes body errors with ("body", "payload"); query errors with ("query",).
+    # A missing field checked through its default is reported under its Python name; the wire
+    # name is the camelCase one (core.schema).
     parts = list(loc)
-    if parts[:1] == ["body"]:
-        return parts[2:]
-    return parts[1:]
+    parts = parts[2:] if parts[:1] == ["body"] else parts[1:]
+    return [to_camel(part) if isinstance(part, str) else part for part in parts]

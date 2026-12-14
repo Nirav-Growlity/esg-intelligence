@@ -54,7 +54,7 @@ def _create(org: Organization) -> tuple[str, dict[str, Any]]:
         "orgCode": "NEWORG1",
         "companyName": "New Org",
         "address": "1 Long Street, Pune",
-        "country": "India",
+        "country": "IN",
         "city": "Pune",
         "zipCode": "411001",
         "website": "https://n.example",

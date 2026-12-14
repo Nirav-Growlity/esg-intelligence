@@ -1,0 +1,272 @@
+import { Lock, LockOpen, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+import { toast } from 'sonner'
+import { useTranslations } from 'use-intl'
+
+import type { SiteRow } from '@/api/generated/model'
+import { DeleteSiteDialog, LockSiteDialog } from '@/components/sites/site-actions'
+import { SiteDialog } from '@/components/sites/site-dialog'
+import { TableMessage, TableSkeleton } from '@/components/table-states'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useCountryName } from '@/lib/geo'
+import { atSiteLimit, useSiteSearch, useSiteTypeLabel } from '@/lib/sites'
+import { cn } from '@/lib/utils'
+
+export function SiteSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const t = useTranslations('sites')
+  return (
+    <div className="relative w-full sm:w-64">
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input
+        type="search"
+        aria-label={t('searchLabel')}
+        placeholder={t('search')}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="pl-9"
+      />
+    </div>
+  )
+}
+
+/** Code, name, type, the Locked chip and the address line: the first cell of every list. */
+function SiteCell({ site }: { site: SiteRow }) {
+  const t = useTranslations('sites')
+  const typeLabel = useSiteTypeLabel()
+  const countryName = useCountryName()
+  const place = [site.address, site.city, site.country && countryName(site.country)]
+    .filter(Boolean)
+    .join(', ')
+  return (
+    <div className="grid min-w-56 gap-0.5">
+      <span className="text-xs text-muted-foreground tabular-nums">{site.siteCode}</span>
+      <span className="flex flex-wrap items-center gap-2 font-medium">
+        {site.name}
+        {site.type && (
+          <Badge variant="secondary" className="font-normal">
+            {typeLabel(site.type)}
+          </Badge>
+        )}
+        {site.status === 'locked' && (
+          <Badge variant="outline" className="gap-1 font-normal">
+            <Lock aria-hidden />
+            {t('locked')}
+          </Badge>
+        )}
+      </span>
+      <span className="max-w-md truncate text-xs text-muted-foreground">{place}</span>
+    </div>
+  )
+}
+
+export function SiteTable({
+  rows,
+  loading,
+  error,
+  emptyText,
+  extraColumn,
+  actions,
+}: {
+  rows: SiteRow[] | undefined
+  loading: boolean
+  error: boolean
+  emptyText: string
+  extraColumn?: { header: string; cell: (site: SiteRow) => ReactNode }
+  actions?: (site: SiteRow) => ReactNode
+}) {
+  const t = useTranslations('sites.columns')
+  const tc = useTranslations('app.common')
+  const columns = 1 + (extraColumn ? 1 : 0) + (actions ? 1 : 0)
+  return (
+    <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-muted/50 hover:bg-muted/50">
+            <TableHead>{t('site')}</TableHead>
+            {extraColumn && <TableHead>{extraColumn.header}</TableHead>}
+            {actions && <TableHead className="w-32 text-right">{t('actions')}</TableHead>}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {loading ? (
+            <TableSkeleton columns={columns} />
+          ) : error ? (
+            <TableMessage columns={columns}>{tc('loadFailed')}</TableMessage>
+          ) : !rows?.length ? (
+            <TableMessage columns={columns}>{emptyText}</TableMessage>
+          ) : (
+            rows.map((site) => (
+              <TableRow key={site.id} className={cn(site.status === 'locked' && 'bg-muted/30')}>
+                <TableCell>
+                  <SiteCell site={site} />
+                </TableCell>
+                {extraColumn && <TableCell>{extraColumn.cell(site)}</TableCell>}
+                {actions && <TableCell className="text-right">{actions(site)}</TableCell>}
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
+function IconAction({
+  label,
+  onClick,
+  children,
+  destructive,
+}: {
+  label: string
+  onClick: () => void
+  children: ReactNode
+  destructive?: boolean
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={label}
+            onClick={onClick}
+            className={destructive ? 'text-destructive hover:text-destructive' : undefined}
+          />
+        }
+      >
+        {children}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  )
+}
+
+export interface SiteRights {
+  create: boolean
+  edit: boolean
+  delete: boolean
+  /** Growlity's lock and unlock. */
+  lock: boolean
+}
+
+/** The settings list: the count against the limit, create, edit, delete, and for staff lock
+ * and unlock (sites.md, "Settings-mode list"). Writes always name the org, as today's dialogs
+ * do, so a member who is also staff acts through the staff path. */
+export function SitesPanel({
+  rows,
+  liveCount,
+  siteLimit,
+  loading,
+  error,
+  org,
+  can,
+}: {
+  rows: SiteRow[] | undefined
+  liveCount: number
+  siteLimit: number | null
+  loading: boolean
+  error: boolean
+  org: { id: string; code: string }
+  can: SiteRights
+}) {
+  const t = useTranslations('sites')
+  const tc = useTranslations('app.common')
+  const search = useSiteSearch(rows)
+  const [creating, setCreating] = useState(false)
+  const [editing, setEditing] = useState<SiteRow | null>(null)
+  const [deleting, setDeleting] = useState<SiteRow | null>(null)
+  const [locking, setLocking] = useState<SiteRow | null>(null)
+  const atLimit = atSiteLimit(liveCount, siteLimit)
+
+  const actions = (site: SiteRow) => {
+    if (site.status === 'locked' && !can.lock) {
+      return <span className="text-xs text-muted-foreground">{t('contactToUnlock')}</span>
+    }
+    return (
+      <div className="flex justify-end gap-0.5">
+        {can.edit && site.status !== 'locked' && (
+          <IconAction label={tc('edit')} onClick={() => setEditing(site)}>
+            <Pencil />
+          </IconAction>
+        )}
+        {can.lock && (
+          <IconAction
+            label={site.status === 'locked' ? t('lock.unlock') : t('lock.lock')}
+            onClick={() => setLocking(site)}
+          >
+            {site.status === 'locked' ? <LockOpen /> : <Lock />}
+          </IconAction>
+        )}
+        {can.delete && (
+          <IconAction label={tc('delete')} onClick={() => setDeleting(site)} destructive>
+            <Trash2 />
+          </IconAction>
+        )}
+      </div>
+    )
+  }
+
+  const anyAction = can.edit || can.delete || can.lock || rows?.some((s) => s.status === 'locked')
+
+  return (
+    <section className="grid gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge
+          variant={atLimit ? 'destructive' : 'secondary'}
+          className="h-7 px-3 text-sm font-normal tabular-nums"
+        >
+          {siteLimit === null
+            ? t('countUnlimited', { live: liveCount })
+            : t('count', { live: liveCount, limit: siteLimit })}
+        </Badge>
+        <div className="flex-1" />
+        {search.searchable && <SiteSearch value={search.query} onChange={search.setQuery} />}
+        {can.create && (
+          <Button onClick={() => (atLimit ? toast.error(t('upgrade')) : setCreating(true))}>
+            {atLimit ? <Lock data-icon="inline-start" /> : <Plus data-icon="inline-start" />}
+            {t('create')}
+          </Button>
+        )}
+      </div>
+      <SiteTable
+        rows={search.rows}
+        loading={loading}
+        error={error}
+        emptyText={t('emptySettings')}
+        actions={anyAction ? actions : undefined}
+      />
+      {can.create && <SiteDialog open={creating} onOpenChange={setCreating} orgId={org.id} />}
+      {can.edit && (
+        <SiteDialog
+          open={editing !== null}
+          onOpenChange={(open) => !open && setEditing(null)}
+          site={editing ?? undefined}
+          orgId={org.id}
+        />
+      )}
+      {can.delete && (
+        <DeleteSiteDialog
+          site={deleting}
+          orgId={org.id}
+          orgCode={org.code}
+          onClose={() => setDeleting(null)}
+        />
+      )}
+      {can.lock && (
+        <LockSiteDialog site={locking} orgId={org.id} onClose={() => setLocking(null)} />
+      )}
+    </section>
+  )
+}

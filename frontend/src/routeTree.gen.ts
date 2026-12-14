@@ -14,8 +14,12 @@ import { Route as OrgRouteImport } from './routes/_org'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ChoosePanelRouteImport } from './routes/choose-panel'
 import { Route as FeatureUnavailableRouteImport } from './routes/feature-unavailable'
+import { Route as LockSitesRouteImport } from './routes/lock-sites'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as NoAssignRouteImport } from './routes/no-assign'
+import { Route as SiteLockedRouteImport } from './routes/site-locked'
 import { Route as OrgAuditLogsRouteImport } from './routes/_org/audit-logs'
+import { Route as OrgSitesRouteImport } from './routes/_org/sites'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccessDeniedRouteImport } from './routes/admin/access-denied'
 import { Route as AdminAdminLogsRouteImport } from './routes/admin/admin-logs'
@@ -31,6 +35,7 @@ import { Route as AdminOrganizationOrgIdRouteImport } from './routes/admin/organ
 import { Route as AdminOrganizationCreateRouteImport } from './routes/admin/organization.create'
 import { Route as AdminUserIndexRouteImport } from './routes/admin/user.index'
 import { Route as AdminUserSettingRouteImport } from './routes/admin/user.setting'
+import { Route as AdminOrganizationOrgIdSitesRouteImport } from './routes/admin/organization.$orgId_.sites'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -56,14 +61,34 @@ const FeatureUnavailableRoute = FeatureUnavailableRouteImport.update({
   path: '/feature-unavailable',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LockSitesRoute = LockSitesRouteImport.update({
+  id: '/lock-sites',
+  path: '/lock-sites',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NoAssignRoute = NoAssignRouteImport.update({
+  id: '/no-assign',
+  path: '/no-assign',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteLockedRoute = SiteLockedRouteImport.update({
+  id: '/site-locked',
+  path: '/site-locked',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrgAuditLogsRoute = OrgAuditLogsRouteImport.update({
   id: '/audit-logs',
   path: '/audit-logs',
+  getParentRoute: () => OrgRoute,
+} as any)
+const OrgSitesRoute = OrgSitesRouteImport.update({
+  id: '/sites',
+  path: '/sites',
   getParentRoute: () => OrgRoute,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -141,14 +166,24 @@ const AdminUserSettingRoute = AdminUserSettingRouteImport.update({
   path: '/user/setting',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminOrganizationOrgIdSitesRoute =
+  AdminOrganizationOrgIdSitesRouteImport.update({
+    id: '/organization/$orgId_/sites',
+    path: '/organization/$orgId/sites',
+    getParentRoute: () => AdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/choose-panel': typeof ChoosePanelRoute
   '/feature-unavailable': typeof FeatureUnavailableRoute
+  '/lock-sites': typeof LockSitesRoute
   '/login': typeof LoginRoute
+  '/no-assign': typeof NoAssignRoute
+  '/site-locked': typeof SiteLockedRoute
   '/audit-logs': typeof OrgAuditLogsRoute
+  '/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
@@ -164,13 +199,18 @@ export interface FileRoutesByFullPath {
   '/admin/user/setting': typeof AdminUserSettingRoute
   '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/user/': typeof AdminUserIndexRoute
+  '/admin/organization/$orgId/sites': typeof AdminOrganizationOrgIdSitesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/choose-panel': typeof ChoosePanelRoute
   '/feature-unavailable': typeof FeatureUnavailableRoute
+  '/lock-sites': typeof LockSitesRoute
   '/login': typeof LoginRoute
+  '/no-assign': typeof NoAssignRoute
+  '/site-locked': typeof SiteLockedRoute
   '/audit-logs': typeof OrgAuditLogsRoute
+  '/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
@@ -186,6 +226,7 @@ export interface FileRoutesByTo {
   '/admin/user/setting': typeof AdminUserSettingRoute
   '/admin/organization': typeof AdminOrganizationIndexRoute
   '/admin/user': typeof AdminUserIndexRoute
+  '/admin/organization/$orgId/sites': typeof AdminOrganizationOrgIdSitesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -194,8 +235,12 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/choose-panel': typeof ChoosePanelRoute
   '/feature-unavailable': typeof FeatureUnavailableRoute
+  '/lock-sites': typeof LockSitesRoute
   '/login': typeof LoginRoute
+  '/no-assign': typeof NoAssignRoute
+  '/site-locked': typeof SiteLockedRoute
   '/_org/audit-logs': typeof OrgAuditLogsRoute
+  '/_org/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
@@ -211,6 +256,7 @@ export interface FileRoutesById {
   '/admin/user/setting': typeof AdminUserSettingRoute
   '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/user/': typeof AdminUserIndexRoute
+  '/admin/organization/$orgId_/sites': typeof AdminOrganizationOrgIdSitesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -219,8 +265,12 @@ export interface FileRouteTypes {
     | '/admin'
     | '/choose-panel'
     | '/feature-unavailable'
+    | '/lock-sites'
     | '/login'
+    | '/no-assign'
+    | '/site-locked'
     | '/audit-logs'
+    | '/sites'
     | '/admin/access-denied'
     | '/admin/admin-logs'
     | '/admin/audit-logs'
@@ -236,13 +286,18 @@ export interface FileRouteTypes {
     | '/admin/user/setting'
     | '/admin/organization/'
     | '/admin/user/'
+    | '/admin/organization/$orgId/sites'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/choose-panel'
     | '/feature-unavailable'
+    | '/lock-sites'
     | '/login'
+    | '/no-assign'
+    | '/site-locked'
     | '/audit-logs'
+    | '/sites'
     | '/admin/access-denied'
     | '/admin/admin-logs'
     | '/admin/audit-logs'
@@ -258,6 +313,7 @@ export interface FileRouteTypes {
     | '/admin/user/setting'
     | '/admin/organization'
     | '/admin/user'
+    | '/admin/organization/$orgId/sites'
   id:
     | '__root__'
     | '/'
@@ -265,8 +321,12 @@ export interface FileRouteTypes {
     | '/admin'
     | '/choose-panel'
     | '/feature-unavailable'
+    | '/lock-sites'
     | '/login'
+    | '/no-assign'
+    | '/site-locked'
     | '/_org/audit-logs'
+    | '/_org/sites'
     | '/admin/access-denied'
     | '/admin/admin-logs'
     | '/admin/audit-logs'
@@ -282,6 +342,7 @@ export interface FileRouteTypes {
     | '/admin/user/setting'
     | '/admin/organization/'
     | '/admin/user/'
+    | '/admin/organization/$orgId_/sites'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -290,7 +351,10 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   ChoosePanelRoute: typeof ChoosePanelRoute
   FeatureUnavailableRoute: typeof FeatureUnavailableRoute
+  LockSitesRoute: typeof LockSitesRoute
   LoginRoute: typeof LoginRoute
+  NoAssignRoute: typeof NoAssignRoute
+  SiteLockedRoute: typeof SiteLockedRoute
   InvitationTokenRoute: typeof InvitationTokenRoute
   ResetPasswordKeyRoute: typeof ResetPasswordKeyRoute
   ResetPasswordIndexRoute: typeof ResetPasswordIndexRoute
@@ -333,6 +397,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeatureUnavailableRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lock-sites': {
+      id: '/lock-sites'
+      path: '/lock-sites'
+      fullPath: '/lock-sites'
+      preLoaderRoute: typeof LockSitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -340,11 +411,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/no-assign': {
+      id: '/no-assign'
+      path: '/no-assign'
+      fullPath: '/no-assign'
+      preLoaderRoute: typeof NoAssignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site-locked': {
+      id: '/site-locked'
+      path: '/site-locked'
+      fullPath: '/site-locked'
+      preLoaderRoute: typeof SiteLockedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_org/audit-logs': {
       id: '/_org/audit-logs'
       path: '/audit-logs'
       fullPath: '/audit-logs'
       preLoaderRoute: typeof OrgAuditLogsRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/sites': {
+      id: '/_org/sites'
+      path: '/sites'
+      fullPath: '/sites'
+      preLoaderRoute: typeof OrgSitesRouteImport
       parentRoute: typeof OrgRoute
     }
     '/admin/': {
@@ -452,17 +544,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUserSettingRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/organization/$orgId_/sites': {
+      id: '/admin/organization/$orgId_/sites'
+      path: '/organization/$orgId/sites'
+      fullPath: '/admin/organization/$orgId/sites'
+      preLoaderRoute: typeof AdminOrganizationOrgIdSitesRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface OrgRouteChildren {
   OrgAuditLogsRoute: typeof OrgAuditLogsRoute
+  OrgSitesRoute: typeof OrgSitesRoute
   OrgSettingTabRoute: typeof OrgSettingTabRoute
   OrgUserSettingRoute: typeof OrgUserSettingRoute
 }
 
 const OrgRouteChildren: OrgRouteChildren = {
   OrgAuditLogsRoute: OrgAuditLogsRoute,
+  OrgSitesRoute: OrgSitesRoute,
   OrgSettingTabRoute: OrgSettingTabRoute,
   OrgUserSettingRoute: OrgUserSettingRoute,
 }
@@ -480,6 +581,7 @@ interface AdminRouteChildren {
   AdminUserSettingRoute: typeof AdminUserSettingRoute
   AdminOrganizationIndexRoute: typeof AdminOrganizationIndexRoute
   AdminUserIndexRoute: typeof AdminUserIndexRoute
+  AdminOrganizationOrgIdSitesRoute: typeof AdminOrganizationOrgIdSitesRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -493,6 +595,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminUserSettingRoute: AdminUserSettingRoute,
   AdminOrganizationIndexRoute: AdminOrganizationIndexRoute,
   AdminUserIndexRoute: AdminUserIndexRoute,
+  AdminOrganizationOrgIdSitesRoute: AdminOrganizationOrgIdSitesRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -503,7 +606,10 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   ChoosePanelRoute: ChoosePanelRoute,
   FeatureUnavailableRoute: FeatureUnavailableRoute,
+  LockSitesRoute: LockSitesRoute,
   LoginRoute: LoginRoute,
+  NoAssignRoute: NoAssignRoute,
+  SiteLockedRoute: SiteLockedRoute,
   InvitationTokenRoute: InvitationTokenRoute,
   ResetPasswordKeyRoute: ResetPasswordKeyRoute,
   ResetPasswordIndexRoute: ResetPasswordIndexRoute,

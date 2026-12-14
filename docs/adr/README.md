@@ -15,6 +15,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0009](0009-docker-and-hosting.md) | Docker and hosting | Full stack in `docker compose up`, one production image with Granian and WhiteNoise (amends E1) |
 | [0010](0010-sign-in.md) | Sign-in, invitations, sessions | Invite link to set a password, sign in by password or emailed code, "keep me signed in" ends after 7 idle days (overrides today's sign-in) |
 | [0011](0011-tenancy-and-database-roles.md) | Tenancy and database roles | Owner and app roles, transaction scopes for RLS, model tenancy kinds, the audit trigger, live session checks |
+| [0012](0012-countries-and-states.md) | Countries and states | ISO codes from the countrystatecity export, chosen from lists in the site and organization forms (overrides free-text country and state) |
 
 ## Open for later milestones
 
@@ -32,7 +33,9 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
 - M6: staff other than Super Admin get 403 on organization and user changes, which today are held for Super Admin approval; edit-access grants during "login as" also arrive with M6. The permission-matrix tests mark these rows `xfail`.
 - M9: audit log export (CSV, XLSX) and archives. XLSX needs a library outside the stack, so ask then. Super Admin notifications about staff changes also arrive with notifications.
-- M2: an org admin adds and edits their own org's users (`permissions.md`, "Org users insert / update"), because each user needs at least one site. M1 has the org users list only.
+- M4: deleting a site deletes its entries and their files (sites.md, "Delete"); a locked site's entries drop out of every read. The `/sites` page gains its scope completion and emission columns, and a user with one site goes straight to it.
+- M4 and M6: unlocking a site catches up approvals that were waiting on it (sites.md, "Unlock").
+- M6: site changes by staff other than Super Admin are held for approval (403 until then), the site list shows "Waiting for approval", and a second change to a held site answers 409. Today the hold comes before the site lookup (a missing target answers 404 "Record not found"); M2's lock, unlock and delete look the site up first, so reorder them when the hold lands.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
 - Organization logo and reporting frameworks: with the modules that use them (reports, M8 or M9).
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.

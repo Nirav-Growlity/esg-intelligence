@@ -76,7 +76,11 @@ class User(AbstractBaseUser):
 
     class Meta:
         db_table = "accounts_user"
-        constraints = [models.UniqueConstraint(Lower("email"), name="user_email_unique_ci")]
+        constraints = [
+            models.UniqueConstraint(Lower("email"), name="user_email_unique_ci"),
+            # Target of the site assignment's same-org foreign key (sites/migrations/0002).
+            models.UniqueConstraint(fields=["org", "id"], name="user_org_id_unique"),
+        ]
 
     def __str__(self) -> str:
         return self.email

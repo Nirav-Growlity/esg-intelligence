@@ -109,7 +109,7 @@
     "tabs": {
       "organization": "Organization Settings",
       "measurement-details": "Measurement Details",
-      "sites-users": "Users",
+      "sites-users": "Sites & Users",
       "activity-logs": "Activity Logs"
     },
     "fieldsRequired": "Please fill all required fields",
@@ -118,7 +118,8 @@
     "calendarYear": "Calendar Year",
     "financialYear": "Financial Year",
     "measurementUpdated": "Measurement year updated",
-    "measurementUnchanged": "Measurement year is unchanged"
+    "measurementUnchanged": "Measurement year is unchanged",
+    "listOfSites": "List of Sites"
   },
   "orgFields": {
     "orgCode": "Organization Code",
@@ -183,7 +184,8 @@
       "status": "Status",
       "organization": "Organization",
       "mobile": "Mobile",
-      "designation": "Designation"
+      "designation": "Designation",
+      "assignedSites": "Assigned Sites"
     },
     "fields": {
       "organization": "Organization",
@@ -192,10 +194,15 @@
       "mobile": "Mobile",
       "designation": "Designation",
       "role": "Role",
-      "active": "Active"
+      "active": "Active",
+      "sites": "Assign Site"
     },
     "validation": {
       "organization": "Select an organization"
-    }
+    },
+    "selectSites": "Select Sites",
+    "allSites": "All Sites",
+    "noSitesAssigned": "No sites assigned",
+    "noMatches": "No matches"
   }
 }

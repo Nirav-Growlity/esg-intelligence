@@ -19,9 +19,11 @@ from accounts.models import ClientRole, User
 from accounts.principal import Principal
 from core.problems import Problem
 from core.schema import Schema
+from geo import catalog as geo
 from orgs import features
 from orgs.models import Organization
 from orgs.operations import may_edit_own_org
+from sites.models import Site, SiteStatus
 from tenancy.scope import current, scoped
 
 router = Router(tags=["orgs"], by_alias=True, auth=SessionAuth())
@@ -74,8 +76,7 @@ class OrgRow(Schema):
     site_limit: int | None
     user_limit: int | None
     users_count: int
-    # Sites arrive with M2.
-    sites_count: int = 0
+    sites_count: int
     admin_name: str | None
     admin_email: str | None
     admin_mobile: str | None
@@ -97,8 +98,17 @@ def _listed(filters: ListFilters) -> QuerySet[Organization]:
         .annotate(n=Count("pk"))
         .values("n")
     )
+    # Live sites only, so locked sites are not counted (organizations.md, admin list).
+    sites = (
+        Site.objects.filter(org_id=OuterRef("pk"), status=SiteStatus.LIVE)
+        .order_by()
+        .values("org_id")
+        .annotate(n=Count("pk"))
+        .values("n")
+    )
     orgs = Organization.objects.filter(is_deleted=False).annotate(
         users_count=Coalesce(Subquery(users), 0),
+        sites_count=Coalesce(Subquery(sites), 0),
         admin_name=Subquery(org_admin.values("name")[:1]),
         admin_email=Subquery(org_admin.values("email")[:1]),
         admin_mobile=Subquery(org_admin.values("mobile")[:1]),
@@ -111,6 +121,8 @@ def _listed(filters: ListFilters) -> QuerySet[Organization]:
         matches = Q()
         for field in SEARCHED:
             matches |= Q(**{f"{field}__icontains": filters.search})
+        # Countries are stored as codes (ADR 0012); the search still finds them by name.
+        matches |= Q(country__in=geo.codes_named(filters.search))
         orgs = orgs.filter(matches)
     return orgs.order_by("-created_at", "-id")
 

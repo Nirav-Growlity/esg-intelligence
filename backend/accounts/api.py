@@ -15,10 +15,13 @@ from accounts.models import ClientRole, PlatformRole, User
 from accounts.operations.invitation import invited_user
 from accounts.operations.login_as import CONTEXT_SWITCH, first_org_admin, live_org
 from accounts.operations.roles import EDITABLE_ACCESS, STAFF_EMAIL_MARK
+from accounts.operations.users import user_limit
 from accounts.principal import Principal
 from accounts.staff import STAFF_PERMISSIONS, grants_of
 from core.schema import Schema
 from orgs.models import Organization
+from sites.access import SiteGate, site_gate
+from sites.models import SiteAssignment, SiteStatus
 from tenancy.scope import current, scoped
 
 router = Router(tags=["accounts"], by_alias=True, auth=SessionAuth())
@@ -42,6 +45,7 @@ class SessionOrg(Schema):
     measurement_year: str
     scope_3_selection: str
     maker_checker_enabled: bool
+    expiry_date: datetime
 
 
 class SessionStaff(Schema):
@@ -59,6 +63,8 @@ class SessionOut(Schema):
     org: SessionOrg | None
     staff: SessionStaff | None
     impersonation: Impersonation | None
+    # Where an org page sends this person first (sites.access.site_gate).
+    site_gate: SiteGate
 
 
 @router.get("/session", response=SessionOut, operation_id="accounts_session")
@@ -79,6 +85,7 @@ def session(request: HttpRequest) -> SessionOut:
         if principal.staff
         else None,
         impersonation=impersonation,
+        site_gate=site_gate(principal),
     )
 
 
@@ -220,28 +227,62 @@ def users(
 ORG_USER_LIST_ROLES = (ClientRole.ORG_ADMIN, ClientRole.OWNER)
 
 
-@router.get("/org_users", response=UsersOut, operation_id="accounts_org_users")
+class AssignedSite(Schema):
+    id: UUID
+    name: str
+
+
+class OrgUserRow(UserRow):
+    # The user's live and locked sites, named here because an owner's own site list doesn't
+    # hold every site. An org admin reaches every site and has none listed.
+    sites: list[AssignedSite]
+
+
+class OrgUsersOut(Page):
+    items: list[OrgUserRow]
+    # The org's user limit (None: no limit), for the "n / limit" badge and the create button.
+    user_limit: int | None
+    users_count: int
+
+
+@router.get("/org_users", response=OrgUsersOut, operation_id="accounts_org_users")
 def org_users(
     request: HttpRequest,
     search: str = "",
     page: int = 1,
     page_size: Annotated[str, Query(alias="pageSize")] = "25",
-) -> UsersOut:
+) -> OrgUsersOut:
     """The caller's own org (permissions.md, "Org users"), inactive users included."""
     principal: Principal = request.auth  # type: ignore[attr-defined]
     user = principal.user
     if user.org_id is None or user.role not in ORG_USER_LIST_ROLES:
         raise PermissionDenied("You do not have access to this action.")
-    queryset = (
-        User.objects.filter(org_id=user.org_id, is_deleted=False)
-        .select_related("org")
-        .order_by("-created_at")
-    )
+    everyone = User.objects.filter(org_id=user.org_id, is_deleted=False)
+    queryset = everyone.select_related("org").order_by("-created_at")
     if search:
         queryset = queryset.filter(Q(name__icontains=search) | Q(email__icontains=search))
     rows, page, size, pages = _paged(queryset, page, page_size)
-    return UsersOut(
-        items=_user_rows(rows), page=page, page_size=size, total=queryset.count(), total_pages=pages
+    sites: dict[UUID, list[AssignedSite]] = {}
+    for user_id, site_id, site_name in (
+        SiteAssignment.objects.filter(
+            user_id__in=[row.pk for row in rows],
+            site__status__in=(SiteStatus.LIVE, SiteStatus.LOCKED),
+        )
+        .order_by("site__name")
+        .values_list("user_id", "site_id", "site__name")
+    ):
+        sites.setdefault(user_id, []).append(AssignedSite(id=site_id, name=site_name))
+    org = Organization.objects.get(pk=user.org_id)
+    return OrgUsersOut(
+        items=[
+            OrgUserRow(**row.model_dump(), sites=sites.get(row.id, [])) for row in _user_rows(rows)
+        ],
+        page=page,
+        page_size=size,
+        total=queryset.count(),
+        total_pages=pages,
+        user_limit=user_limit(org) or None,
+        users_count=everyone.count(),
     )
 
 

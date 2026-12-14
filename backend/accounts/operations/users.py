@@ -122,6 +122,9 @@ class CreateUser(Operation[UserCreateIn, NewUser]):
                     409, "email_taken", "A user with this email address already exists."
                 )
         with scoped(current().acting_in(org.pk)):
+            # Locked until the save ends, like the org admin's add, so the two can't both pass
+            # the user limit. (Row security lets only the acting scope lock the row.)
+            org = Organization.objects.select_for_update(no_key=True).get(pk=org.pk)
             if (
                 data.role == ClientRole.ORG_ADMIN
                 and User.objects.filter(

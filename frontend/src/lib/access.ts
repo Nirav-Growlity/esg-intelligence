@@ -15,8 +15,20 @@ export function effectiveState(states: FeatureStates, key: string): FeatureState
   return 'enabled'
 }
 
-// The GHG dashboard is today's landing page; until it is built, the org opens on its settings.
-export const ORG_HOME = '/setting/organization'
+// The GHG dashboard is today's landing page; until it is built, the org opens on its sites.
+export const ORG_HOME = '/sites'
+
+// Where the server's site gate sends a client before any org page (sites.md, accounts.md).
+const SITE_GATE_PAGES = {
+  no_assign: '/no-assign',
+  site_locked: '/site-locked',
+  lock_sites: '/lock-sites',
+} as const
+
+function sitePage(session: SessionOut): Destination | null {
+  const gate = session.siteGate
+  return gate === 'ok' ? null : SITE_GATE_PAGES[gate]
+}
 
 const PANEL_ADMINS = new Set(['super_admin', 'admin'])
 
@@ -32,6 +44,8 @@ export function landingFor(
   if (PANEL_ADMINS.has(session.user.platformRole)) return '/admin'
   if (!session.org) return session.staff ? '/admin' : '/feature-unavailable'
   if (session.staff && panel !== 'org') return '/choose-panel'
+  const blocked = sitePage(session)
+  if (blocked) return blocked
   return effectiveState(features ?? {}, 'ghg') === 'enabled' ? ORG_HOME : '/feature-unavailable'
 }
 
@@ -45,7 +59,7 @@ export function orgGate(session: SessionOut | null): 'ok' | Destination {
   if (!session) return '/login'
   if (!session.org) return '/'
   if (!session.impersonation && PANEL_ADMINS.has(session.user.platformRole)) return '/'
-  return 'ok'
+  return sitePage(session) ?? 'ok'
 }
 
 export const ADMIN_SECTIONS = [

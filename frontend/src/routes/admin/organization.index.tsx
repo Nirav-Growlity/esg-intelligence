@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { LogIn, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { LogIn, MapPin, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -9,6 +9,7 @@ import { useOrgsDelete, useOrgsList } from '@/api/generated/orgs/orgs'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
+import { SearchSelect } from '@/components/search-select'
 import { SimpleSelect } from '@/components/simple-select'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -32,6 +33,7 @@ import { useRefreshUsers } from '@/lib/users'
 import { useStartLoginAs } from '@/lib/account-actions'
 import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
+import { useCountryName, useCountryOptions } from '@/lib/geo'
 import { requireGrant, useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
 
@@ -69,15 +71,12 @@ function OrganizationsPage() {
     void navigate({ search: (prev) => ({ ...prev, page: undefined, ...next }), replace: true })
 
   const [search, setSearch] = useState(filters.search ?? '')
-  const [country, setCountry] = useState(filters.country ?? '')
   const settledSearch = useDebounced(search)
-  const settledCountry = useDebounced(country)
   useEffect(() => {
-    if (settledSearch !== (filters.search ?? '') || settledCountry !== (filters.country ?? '')) {
-      setFilters({ search: settledSearch || undefined, country: settledCountry || undefined })
-    }
+    if (settledSearch !== (filters.search ?? '')) setFilters({ search: settledSearch || undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the settled text drives this
-  }, [settledSearch, settledCountry])
+  }, [settledSearch])
+  const countries = useCountryOptions()
 
   const page = filters.page ?? 1
   const list = useOrgsList({
@@ -125,13 +124,16 @@ function OrganizationsPage() {
             ...PLANS.map((p) => ({ value: p, label: tp(p) })),
           ]}
         />
-        <Input
-          aria-label={t('countryLabel')}
-          placeholder={t('countryLabel')}
-          value={country}
-          onChange={(e) => setCountry(e.target.value)}
-          className="w-40"
-        />
+        <div className="w-48">
+          <SearchSelect
+            value={filters.country ?? ''}
+            onChange={(code) => setFilters({ country: code || undefined })}
+            options={countries}
+            placeholder={t('countryLabel')}
+            emptyText={tc('noRecord')}
+            clearable
+          />
+        </div>
         <div className="flex-1" />
         <SimpleSelect
           aria-label={t('pageSizeLabel')}
@@ -187,14 +189,16 @@ function OrgTableRow({ org, grants }: { org: OrgRow; grants: string[] }) {
   const tp = useTranslations('app.plans')
   const tc = useTranslations('app.common')
   const formatDate = useFormatDate()
+  const countryName = useCountryName()
   const limit = (value: number | null) => (value === null ? tc('unlimited') : String(value))
+  const place = [org.city, org.country && countryName(org.country)].filter(Boolean).join(', ')
   return (
     <TableRow>
       <TableCell className="min-w-56">
         <span className="block font-medium">{org.companyName}</span>
         <span className="block text-xs text-muted-foreground">
           {org.orgCode}
-          {org.city || org.country ? `, ${[org.city, org.country].filter(Boolean).join(', ')}` : ''}
+          {place ? `, ${place}` : ''}
         </span>
       </TableCell>
       <TableCell className="max-w-64">
@@ -208,7 +212,7 @@ function OrgTableRow({ org, grants }: { org: OrgRow; grants: string[] }) {
         </Badge>
       </TableCell>
       <TableCell className="text-right tabular-nums">
-        {org.sitesCount ?? 0} / {limit(org.siteLimit)}
+        {org.sitesCount} / {limit(org.siteLimit)}
       </TableCell>
       <TableCell className="text-right tabular-nums">
         {org.usersCount} / {limit(org.userLimit)}
@@ -228,14 +232,6 @@ function OrgActions({ org, grants, label }: { org: OrgRow; grants: string[]; lab
   const refresh = useRefreshUsers()
   const [deleting, setDeleting] = useState(false)
   const can = (grant: string) => grants.includes(grant)
-  if (
-    !can('organizations.update') &&
-    !can('organizations.delete') &&
-    !can('organizations.context_switch')
-  ) {
-    return null
-  }
-
   const confirmDelete = async () => {
     try {
       await remove.mutateAsync({ data: { id: org.id, orgCode: org.orgCode } })
@@ -264,6 +260,12 @@ function OrgActions({ org, grants, label }: { org: OrgRow; grants: string[]; lab
               {t('manageData')}
             </DropdownMenuItem>
           )}
+          <DropdownMenuItem
+            render={<Link to="/admin/organization/$orgId/sites" params={{ orgId: org.id }} />}
+          >
+            <MapPin />
+            {t('sites')}
+          </DropdownMenuItem>
           {can('organizations.update') && (
             <DropdownMenuItem
               render={<Link to="/admin/organization/$orgId" params={{ orgId: org.id }} />}

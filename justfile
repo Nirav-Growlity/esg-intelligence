@@ -78,6 +78,10 @@ gen-client:
     {{python}} backend/manage.py export_openapi_schema --api config.api.api --sorted --indent 2 --output frontend/openapi.json
     bun run --cwd frontend gen:client
 
+# Regenerate backend/geo/data.json from countrystatecity-countries (ADR 0012)
+geo-export:
+    {{python}} scripts/export_geo.py
+
 # Browser tests (needs `just up` or `just dev` running)
 [working-directory: 'frontend']
 e2e:

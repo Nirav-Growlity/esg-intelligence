@@ -39,6 +39,7 @@ import type {
   InvitationOut,
   LoginAsTargetOut,
   NameIn,
+  OrgUsersOut,
   PasswordIn,
   PlatformUserRow,
   Problem,
@@ -686,8 +687,8 @@ export const getAccountsOrgUsersUrl = (params?: AccountsOrgUsersParams) => {
 export const accountsOrgUsers = async (
   params?: AccountsOrgUsersParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<UsersOut> => {
-  return apiFetch<UsersOut>(getAccountsOrgUsersUrl(params), {
+): Promise<OrgUsersOut> => {
+  return apiFetch<OrgUsersOut>(getAccountsOrgUsersUrl(params), {
     ...options,
     method: 'GET',
   })

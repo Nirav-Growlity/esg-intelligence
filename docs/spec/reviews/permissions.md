@@ -74,3 +74,9 @@ Removed: the statement that per-tab keys skip the gate role test.
 Added edge cases (KPI limited to org_admin/raw admin; decarbonisation role test now complete) and open questions 8 and 9 (KPI report page only listed in local or development; section=reports gate mapping versus page redirect).
 
 Gaps: the admin permission map (`src/lib/admin-access/routes.ts`) and `AdminAccess.ts` are unchanged and were not re-read. Field-level validation of the user forms still untraced (open question 7).
+
+
+## Rebuild notes (M2)
+
+- Org users insert with an email already in use: today the route answers success and saves nothing. The rebuild answers 409 "A user with this email address already exists.", as the staff user form does (AGENTS.md exception 2, a wrong message; nothing saved changes).
+- Org users insert and update check that every site belongs to the caller's org, which today they don't (permissions.md FIX).

@@ -90,6 +90,7 @@ function row(id: string, requestId: string, source = 'web'): LogRow {
     quesCode: '',
     quesLabel: null,
     siteId: null,
+    siteName: null,
     summary: `row ${id}`,
   }
 }

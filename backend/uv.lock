@@ -159,6 +159,18 @@ wheels = [
 ]
 
 [[package]]
+name = "countrystatecity-countries"
+version = "3.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a1/c7/4a1a5f47e9340e36f3e4609727676d9a577c0953a3e76e540faf90aaf4af/countrystatecity_countries-3.1.0.tar.gz", hash = "sha256:61908f7e10b93a0612e434e86b060726666b0f29eb303d4d0d37a1ec525256f2", size = 7665748, upload-time = "2026-11-04T09:07:48.955Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/10/8d/3cbb8eac151a72b55c6db2c9ccde5bcd7c6c8426a8a4ce2d8091727f5b50/countrystatecity_countries-3.1.0-py3-none-any.whl", hash = "sha256:6f1308c7d67ed99ec6b3a5d5f8cf00f54d0ee73748abef872a6fa87cd78f6f50", size = 9347615, upload-time = "2026-11-04T09:07:46.14Z" },
+]
+
+[[package]]
 name = "django"
 version = "6.1.4"
 source = { registry = "https://pypi.org/simple" }
@@ -312,6 +324,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "countrystatecity-countries" },
     { name = "django-linear-migrations" },
     { name = "django-migration-linter" },
     { name = "django-stubs" },
@@ -338,6 +351,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "countrystatecity-countries", specifier = ">=3.1.0" },
     { name = "django-linear-migrations", specifier = ">=2.19.0" },
     { name = "django-migration-linter", specifier = ">=7.0.0" },
     { name = "django-stubs", specifier = ">=6.1.3" },

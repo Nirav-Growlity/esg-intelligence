@@ -65,3 +65,13 @@ Source: `D:/esgtech-maindev` (origin/main-dev). Drift list `tmp/drift/sites.md` 
 **Line numbers fixed:** `(user)/layout.tsx` -1 (45, 48, 71, 87, 103); `site-snapshot-cache.ts` (47, 90, 118, 139); `setting.ts` (33, 45, 47, 51, 55, 92); `EsgFormEngine.tsx` facility-area read now 440 (the file gained a reporting-currency block around lines 545-575 that this module does not use).
 
 **Removed:** none. **Added:** the snapshot behaviour above and one DECIDE edge case. **Gaps:** `/api/site/get` and `/api/site/update-facility-area` still have no caller in `src`; `users.site_ids` rewrite on delete or lock still not found; approval apply path stays with the approvals spec.
+
+
+## Rebuild notes (M2)
+
+- The lock count message is `Select exactly N site` with an `s` only when N is not 1 (`site/lock/route.tsx:77`, and `site-lock.db.test.ts:157` expects "Select exactly 1 site to lock"). The spec's "site(s)" is shorthand; the rebuild follows the code.
+- Country and state are stored as ISO codes chosen from lists (ADR 0012), which overrides today's free text.
+- Org-side create, edit and delete are limited to the org admin, or an owner or manager while the org has no org admin (the rule for editing the org profile). Today the routes refuse only named staff roles and the list lets any role edit when no org admin exists (`SitesList.tsx:136`); `_platform/auth-and-permissions.md` marks that FIX.
+- The settings badge counts the org's live sites; today's counts the listed rows, so a manager saw only their assigned sites counted against the org-wide limit (a wrong display, AGENTS.md exception 2).
+- Setting the facility area writes an audit row (AGENTS.md: every write is audited).
+- The edit dialog shows the server's message for a refused save instead of "Something went wrong" (sites.md FIX, a wrong message).

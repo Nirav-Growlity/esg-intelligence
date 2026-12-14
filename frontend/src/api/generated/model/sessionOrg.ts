@@ -7,6 +7,7 @@
 
 export interface SessionOrg {
   companyName: string
+  expiryDate: string
   id: string
   makerCheckerEnabled: boolean
   measurementYear: string
