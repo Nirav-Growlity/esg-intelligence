@@ -7,6 +7,7 @@ import {
   accountsStopLoginAs,
   getAccountsSessionQueryKey,
 } from '@/api/generated/accounts/accounts'
+import type { SessionOutSiteGate } from '@/api/generated/model'
 import { getOrgsFeaturesQueryKey, orgsFeatures } from '@/api/generated/orgs/orgs'
 
 import type { Destination } from './access'
@@ -24,10 +25,11 @@ export const featuresQuery = queryOptions({
   staleTime: 60_000,
 })
 
-/** The signed-in session, or null when nobody is (any 401). */
-export async function loadSession(queryClient: QueryClient) {
+/** The signed-in session, or null when nobody is (any 401). `fresh` asks the server again
+ * instead of trusting the cached minute, for checks today's app ran on every page load. */
+export async function loadSession(queryClient: QueryClient, { fresh = false } = {}) {
   try {
-    return await queryClient.query(sessionQuery)
+    return await queryClient.query(fresh ? { ...sessionQuery, staleTime: 0 } : sessionQuery)
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null
     throw error
@@ -60,4 +62,11 @@ export async function requireGrant(queryClient: QueryClient, grant: string) {
   const session = await loadSession(queryClient)
   if (!session?.staff?.grants.includes(grant)) throw redirect({ to: '/admin/access-denied' })
   return session
+}
+
+/** A site gate page is only for the clients the gate sends there; anyone else goes home. */
+export async function requireSiteGate(queryClient: QueryClient, gate: SessionOutSiteGate) {
+  const session = await loadSession(queryClient)
+  if (!session) throw redirect({ to: '/login' })
+  if (session.siteGate !== gate) throw redirect({ to: '/' })
 }

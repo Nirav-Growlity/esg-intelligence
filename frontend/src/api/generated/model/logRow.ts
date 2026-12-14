@@ -26,7 +26,7 @@ export interface LogRow {
   quesLabel: string | null
   requestId: string
   siteId: string | null
-  siteName?: string | null
+  siteName: string | null
   source: string
   summary: string
 }

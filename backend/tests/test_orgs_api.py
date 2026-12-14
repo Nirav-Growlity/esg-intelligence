@@ -72,8 +72,9 @@ def test_list_shows_the_org_admin_contact(signed_in: SignIn) -> None:
     ("query", "expected"),
     [
         ("plan=basic", ["BASIC1"]),
-        ("country=Kenya", ["KENYA1"]),
+        ("country=KE", ["KENYA1"]),
         ("search=nairobi", ["KENYA1"]),
+        ("search=kenya", ["KENYA1"]),
         ("search=basic1", ["BASIC1"]),
         ("search=calendar", ["KENYA1"]),
         ("search=premium", ["KENYA1"]),
@@ -84,7 +85,7 @@ def test_list_filters(signed_in: SignIn, query: str, expected: list[str]) -> Non
     make_org(org_code="BASIC1", subscription="basic", about="Widgets")
     make_org(
         org_code="KENYA1",
-        country="Kenya",
+        country="KE",
         city="Nairobi",
         subscription="premium",
         measurement_year="Calendar Year",

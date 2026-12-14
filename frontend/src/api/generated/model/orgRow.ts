@@ -19,7 +19,7 @@ export interface OrgRow {
   measurementYear: string
   orgCode: string
   siteLimit: number | null
-  sitesCount?: number
+  sitesCount: number
   state: string
   subscription: string
   userLimit: number | null

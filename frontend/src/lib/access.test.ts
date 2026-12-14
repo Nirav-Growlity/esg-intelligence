@@ -18,6 +18,7 @@ const ORG = {
   measurementYear: 'Calendar Year',
   scope3Selection: 'both',
   makerCheckerEnabled: false,
+  expiryDate: '2027-03-31',
 }
 
 function session(overrides: Partial<SessionOut> & { role?: string; platformRole?: string } = {}) {
@@ -35,6 +36,7 @@ function session(overrides: Partial<SessionOut> & { role?: string; platformRole?
     org: ORG,
     staff: null,
     impersonation: null,
+    siteGate: 'ok',
     ...rest,
   } satisfies SessionOut
 }
@@ -90,6 +92,14 @@ describe('landingFor', () => {
     expect(landingFor(session(), GHG_ON)).toBe(ORG_HOME)
     expect(landingFor(session(), { ghg: 'locked' })).toBe('/feature-unavailable')
   })
+
+  it('sends a client the site gate stops to its page first', () => {
+    expect(landingFor(session({ role: 'user', siteGate: 'no_assign' }), GHG_ON)).toBe('/no-assign')
+    expect(landingFor(session({ role: 'user', siteGate: 'site_locked' }), GHG_ON)).toBe(
+      '/site-locked',
+    )
+    expect(landingFor(session({ siteGate: 'lock_sites' }), { ghg: 'locked' })).toBe('/lock-sites')
+  })
 })
 
 describe('adminGate', () => {
@@ -125,6 +135,13 @@ describe('orgGate', () => {
   it('admits a staff member logged in as the org', () => {
     const s = session({ impersonation: { byName: 'S', byEmail: 's@g' } })
     expect(orgGate(s)).toBe('ok')
+  })
+
+  it('keeps a client the site gate stops out of every org page', () => {
+    expect(orgGate(session({ siteGate: 'lock_sites' }))).toBe('/lock-sites')
+    expect(orgGate(session({ role: 'manager', siteGate: 'site_locked' }))).toBe('/site-locked')
+    expect(orgGate(session({ role: 'manager', siteGate: 'no_assign' }))).toBe('/no-assign')
+    expect(orgGate(session({ siteGate: 'ok' }))).toBe('ok')
   })
 })
 

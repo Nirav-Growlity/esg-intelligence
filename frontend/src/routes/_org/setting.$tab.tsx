@@ -2,11 +2,12 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound, useNavigate } from '@tanstack/react-router'
 import { Lock, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
 import { getAccountsSessionQueryKey, useAccountsOrgUsers } from '@/api/generated/accounts/accounts'
+import { useSitesList } from '@/api/generated/sites/sites'
 import type { OrgDetail } from '@/api/generated/model'
 import {
   getOrgsDetailQueryKey,
@@ -15,6 +16,7 @@ import {
   useOrgsUpdate,
 } from '@/api/generated/orgs/orgs'
 import { AuditExplorer } from '@/components/audit/explorer'
+import { CountryStateFields } from '@/components/geo-fields'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
 import { SimpleSelect } from '@/components/simple-select'
@@ -26,7 +28,9 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { CreateUserDialog, UserActions, UsersTable } from '@/components/users'
+import { CreateOrgUserDialog, OrgUsersTable } from '@/components/org-users'
+import type { Option } from '@/components/simple-select'
+import { SitesPanel } from '@/components/sites/site-table'
 import { canReadOrgAudit } from '@/lib/access'
 import { parseAuditSearch } from '@/lib/audit'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
@@ -67,12 +71,10 @@ function SettingsPage() {
   const t = useTranslations('app.orgSettings')
   const { tab } = Route.useParams()
   const session = useSession()
-  // Users and the activity log are for org admins and owners (permissions.md; audit D1).
-  const tabs = TABS.filter(
-    (name) =>
-      (name !== 'sites-users' && name !== 'activity-logs') ||
-      USER_LIST_ROLES.has(session.user.role),
-  )
+  // The activity log is for org admins and owners (audit D1). Everyone sees the sites; the
+  // users list is for org admins and owners (permissions.md), so others see "List of Sites".
+  const managesUsers = USER_LIST_ROLES.has(session.user.role)
+  const tabs = TABS.filter((name) => name !== 'activity-logs' || managesUsers)
   return (
     <>
       <PageHeader title={t('title')} />
@@ -87,14 +89,14 @@ function SettingsPage() {
               render={<Link to="/setting/$tab" params={{ tab: name }} />}
               className="px-3"
             >
-              {t(`tabs.${name}`)}
+              {name === 'sites-users' && !managesUsers ? t('listOfSites') : t(`tabs.${name}`)}
             </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
       {tab === 'organization' && <OrganizationTab />}
       {tab === 'measurement-details' && <MeasurementTab />}
-      {tab === 'sites-users' && <UsersTab />}
+      {tab === 'sites-users' && <SitesUsersTab />}
       {tab === 'activity-logs' && <ActivityLogsTab />}
     </>
   )
@@ -137,6 +139,7 @@ function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }
     values: Object.fromEntries(PROFILE_FIELDS.map((f) => [f, org[f]])) as ProfileValues,
   })
   const { errors, isSubmitting, isDirty } = form.formState
+  const [country, state] = useWatch({ control: form.control, name: ['country', 'state'] })
 
   const submit = form.handleSubmit(async (values) => {
     try {
@@ -187,8 +190,15 @@ function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }
           {field('companyName')}
           {field('website')}
           {field('address', true)}
-          {field('country')}
-          {field('state')}
+          <CountryStateFields
+            idPrefix="org"
+            labels={{ country: t('orgFields.country'), state: t('orgFields.state') }}
+            country={country}
+            state={state}
+            onChange={(name, value) => form.setValue(name, value, { shouldDirty: true })}
+            errors={errors}
+            disabled={!canEdit}
+          />
           {field('city')}
           {field('zipCode')}
           {field('sector')}
@@ -305,23 +315,52 @@ function MeasurementTab() {
   )
 }
 
-function UsersTab() {
+function SitesUsersTab() {
   const t = useTranslations('app')
   const session = useSession()
-  const { orgId, detail } = useOrg()
+  const sites = useSitesList({ include_locked: true })
+  const canEdit = sites.data?.canEdit ?? false
+  const siteOptions = (sites.data?.items ?? []).map((site) => ({
+    value: site.id,
+    label: site.name,
+  }))
+  return (
+    <div className="grid gap-10">
+      <SitesPanel
+        rows={sites.data?.items}
+        liveCount={sites.data?.liveCount ?? 0}
+        siteLimit={sites.data?.siteLimit ?? null}
+        loading={sites.isPending}
+        error={sites.isError}
+        org={{ id: session.org?.id ?? '', code: session.org?.orgCode ?? '' }}
+        can={{ create: canEdit, edit: canEdit, delete: canEdit, lock: false }}
+      />
+      {USER_LIST_ROLES.has(session.user.role) && (
+        <section className="grid gap-4">
+          <h2 className="text-base font-semibold">{t('users.title')}</h2>
+          <UsersSection sites={siteOptions} />
+        </section>
+      )}
+    </div>
+  )
+}
+
+function UsersSection({ sites }: { sites: Option[] }) {
+  const t = useTranslations('app')
+  const session = useSession()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [creating, setCreating] = useState(false)
   const query = useDebounced(search)
   const users = useAccountsOrgUsers({ search: query, page, pageSize: '25' })
   const canManage = session.user.role === 'org_admin'
-  const limit = detail.data?.userLimit ?? null
-  const total = users.data?.total ?? 0
-  const atLimit = limit !== null && total >= limit
+  const limit = users.data?.userLimit ?? null
+  const count = users.data?.usersCount ?? 0
+  const atLimit = limit !== null && count >= limit
 
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-full max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -336,8 +375,11 @@ function UsersTab() {
             className="pl-9"
           />
         </div>
-        <Badge variant="secondary" className="h-7 px-3 text-sm font-normal tabular-nums">
-          {t('users.count', { total, limit: limit ?? t('common.unlimited') })}
+        <Badge
+          variant={atLimit ? 'destructive' : 'secondary'}
+          className="h-7 px-3 text-sm font-normal tabular-nums"
+        >
+          {t('users.count', { total: count, limit: limit ?? t('common.unlimited') })}
         </Badge>
         <div className="flex-1" />
         {canManage && (
@@ -347,19 +389,17 @@ function UsersTab() {
           </Button>
         )}
       </div>
-      <UsersTable
+      <OrgUsersTable
         rows={users.data?.items}
         loading={users.isPending}
         error={users.isError}
-        showOrg={false}
-        emptyText={t('users.empty')}
-        // An org admin's own row is view only (permissions.md, org users table).
-        actions={(row) => (
-          <UserActions row={row} canManage={canManage && row.role !== 'org_admin'} />
-        )}
+        sites={sites}
+        canManage={canManage}
       />
       <Pager page={page} pages={users.data?.totalPages ?? 1} onPage={setPage} />
-      {canManage && <CreateUserDialog open={creating} onOpenChange={setCreating} orgId={orgId} />}
+      {canManage && (
+        <CreateOrgUserDialog open={creating} onOpenChange={setCreating} sites={sites} />
+      )}
     </>
   )
 }

@@ -12,6 +12,7 @@ The tenant record and its feature matrix (organizations.md, permissions.md "Feat
 ## Invariants
 
 - Staff write an org only after the permission check, inside `scoped(current().acting_in(org_id))`, so RLS sees the target org and the audit row is filed there. Staff reads use platform scope, also after the check.
+- Deleting an org marks every site it still has deleted. `country` and `state` are ISO codes (ADR 0012); the org list search also matches country names.
 - Plan-derived keys (`decarbonization`, `supplier_assessment.text_translation`, `kpi_monitoring`, `reports.kpi`) follow the plan on every read and save; only a custom plan keeps a chosen value.
 - A non-custom plan always gets its preset; a custom plan needs a full, valid matrix. `scope_3_selection` is derived from the saved matrix when staff save.
 - Login as never edits the org, not even for Super Admin. Staff other than Super Admin get 403 on update and delete until change requests arrive (M6).

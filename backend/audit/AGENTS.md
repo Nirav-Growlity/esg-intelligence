@@ -15,7 +15,7 @@ The append-only audit log and the sign-in log, and the three screens that read t
 - Every operation's save writes at least one row (`operations.run_operation` enforces it).
 - Staff reads run in platform scope only after the grant check. The D2 rules live only in `visibility.py`: an org never sees staff work or work done through login as; impersonated work is visible only to Super Admin, on Admin Logs.
 - Snapshots are redacted on write and again on read.
-- Not yet built: export and archives (M9); site and question labels arrive with sites (M2) and forms (M3).
+- Rows name their site (`site_name`, deleted and locked sites included). Not yet built: export and archives (M9); question labels arrive with forms (M3).
 
 ## Tests
 

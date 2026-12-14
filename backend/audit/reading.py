@@ -17,6 +17,7 @@ from audit.models import AuditLog
 from audit.writer import SNAPSHOT_LIMIT, redact
 from core.schema import Schema
 from orgs.models import Organization
+from sites.models import Site
 
 KOLKATA = ZoneInfo("Asia/Kolkata")
 # Question codes belong to a question bank chosen by the record type; ordered for the picker.
@@ -33,8 +34,7 @@ class LogRow(Schema):
     org_id: UUID | None
     org_name: str | None
     site_id: UUID | None
-    # Sites arrive in M2; until then a row names none.
-    site_name: str | None = None
+    site_name: str | None
     summary: str
     changed_fields: list[str] | None
     actor_id: UUID | None
@@ -76,6 +76,14 @@ def _org_names(ids: Iterable[UUID | None]) -> dict[UUID, str]:
     return dict(Organization.objects.filter(pk__in=wanted).values_list("pk", "company_name"))
 
 
+def _site_names(ids: Iterable[UUID | None]) -> dict[UUID, str]:
+    # Deleted and locked sites keep their names in the history.
+    wanted = {i for i in ids if i is not None}
+    if not wanted:
+        return {}
+    return dict(Site.objects.filter(pk__in=wanted).values_list("pk", "name"))
+
+
 def ques_label(code: str) -> str | None:
     # The question banks arrive with the GHG and ESG milestones; until then the code reads.
     return humanize(code) if code else None
@@ -86,6 +94,7 @@ def rows_out(rows: list[AuditLog]) -> list[LogRow]:
         [r.actor_id for r in rows if not r.actor_name] + [r.impersonated_by for r in rows]
     )
     orgs = _org_names(r.org_id for r in rows)
+    sites = _site_names(r.site_id for r in rows)
     out = []
     for row in rows:
         actor = people.get(row.actor_id) if row.actor_id else None
@@ -105,6 +114,7 @@ def rows_out(rows: list[AuditLog]) -> list[LogRow]:
                 org_id=row.org_id,
                 org_name=orgs.get(row.org_id) if row.org_id else None,
                 site_id=row.site_id,
+                site_name=sites.get(row.site_id) if row.site_id else None,
                 summary=summary,
                 changed_fields=row.changed_fields,
                 actor_id=row.actor_id,
@@ -291,13 +301,16 @@ def filter_options(
             if g["org_id"] in names
         ]
     # Across every org these lists group the whole table, so staff pick an org first.
+    sites = [] if pick_org_first else _sites(rows)
+    site_names = _site_names(s["site_id"] for s in sites)
     return FilterOptions(
         modules=_counts(all_modules, "module"),
         actions=_counts(rows, "action"),
         actors=[] if pick_org_first else _actors(rows, with_impersonators=with_impersonators),
-        sites=[]
-        if pick_org_first
-        else [NamedCount(id=s["site_id"], name=None, count=s["n"]) for s in _sites(rows)],
+        sites=[
+            NamedCount(id=s["site_id"], name=site_names.get(s["site_id"]), count=s["n"])
+            for s in sites
+        ],
         questions=[] if pick_org_first else _questions(rows),
         organizations=organizations,
     )
@@ -352,6 +365,8 @@ def actor_summary(rows: QuerySet[AuditLog], actor_id: UUID) -> ActorSummary | No
         .annotate(n=Count("id"))
         .order_by("day")
     )
+    top = _sites(rows, limit=5)
+    site_names = _site_names(s["site_id"] for s in top)
     return ActorSummary(
         actor=SummaryActor(
             id=actor_id, name=name, role=latest.actor_role, last_active_at=latest.action_at
@@ -361,6 +376,7 @@ def actor_summary(rows: QuerySet[AuditLog], actor_id: UUID) -> ActorSummary | No
         ],
         by_day=[DayCount(day=d["day"], count=d["n"]) for d in days],
         top_sites=[
-            SiteCount(site_id=s["site_id"], name=None, count=s["n"]) for s in _sites(rows, limit=5)
+            SiteCount(site_id=s["site_id"], name=site_names.get(s["site_id"]), count=s["n"])
+            for s in top
         ],
     )

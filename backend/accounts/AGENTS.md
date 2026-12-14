@@ -7,7 +7,7 @@ People who sign in, how they sign in, and what they may do (accounts.md, permiss
 - `models.py`: `User` (one org per user, client `role`, optional `platform_role`, stored `staff_permissions`, `status` invited or active), `PlatformRoleSetting`, `OneTimeLink` (hashed invite and reset links).
 - Sign-in on django-allauth headless: `adapter.py` (expiry check, inactive and invited accounts, codes for active accounts only, reset cooldown, sign-in log), `backends.py`, `auth_urls.py` (the endpoints mounted at `/api/auth/`, each in the auth scope), `signals.py` (sign-in audit), `sessions.py` ("keep me signed in", the 1-day cap, login-as lifetime), `links.py`, `invitations.py`, `mail.py`, `passwords.py`.
 - Who is calling: `principal.py` (`resolve` with the live checks, `Principal`, `StaffContext`, `scope_for`), `http_auth.py` (Ninja `SessionAuth` and `PublicAuth`), `staff.py` (the 24 staff grants and defaults).
-- Operations (`operations/`): `accounts.change_name`, `accounts.change_password`, `accounts.accept_invitation`, `accounts.resend_invite`, `accounts.start_login_as`, `accounts.stop_login_as`, `users.create`, `users.update`, `users.delete`, `roles.create_user`, `roles.add_staff`, `roles.rename`, `roles.remove`, `roles.set_permissions`.
+- Operations (`operations/`): `accounts.change_name`, `accounts.change_password`, `accounts.accept_invitation`, `accounts.resend_invite`, `accounts.start_login_as`, `accounts.stop_login_as`, `users.create`, `users.update`, `users.delete`, `org_users.create`, `org_users.update`, `org_users.delete` (an org admin's own users and their sites, `operations/org_users.py`), `roles.create_user`, `roles.add_staff`, `roles.rename`, `roles.remove`, `roles.set_permissions`.
 - Reads (`api.py`, under `/api/v1/accounts/`): `session`, `login_as_target`, `users`, `org_users`, `platform_users`, `staff_search`, `check_invitation`.
 
 ## Invariants
@@ -18,8 +18,9 @@ People who sign in, how they sign in, and what they may do (accounts.md, permiss
 - Setting or resetting a password ends the user's other sessions (Django's session auth hash); `change_password` keeps the current one through `after_save`.
 - Super Admin's grants are computed, never stored. A platform role switched off in `PlatformRoleSetting` gives its holders no staff context.
 - Login as is read-only except for Super Admin. Staff other than Super Admin get 403 on user changes until change requests arrive (M6).
+- An org admin manages only Owners and Managers of their own org, each with at least one live or locked site of that org; another org admin is never edited or removed there. The user limit is checked with the org row locked `FOR UPDATE`.
 - Sign-in events are audited with `audit.writer.record_auth_event`, which never blocks signing in or out.
 
 ## Tests
 
-`tests/test_sign_in.py` (ADR 0010 flows through allauth), `tests/test_accounts_self.py`, `tests/test_accounts_invitation.py`, `tests/test_login_as.py`, `tests/test_users_staff.py`, `tests/test_role_management.py`, `tests/test_accounts_matrix.py` (the accounts and permissions rows of the permission matrix).
+`tests/test_sign_in.py` (ADR 0010 flows through allauth), `tests/test_accounts_self.py`, `tests/test_accounts_invitation.py`, `tests/test_login_as.py`, `tests/test_users_staff.py`, `tests/test_role_management.py`, `tests/test_org_users.py`, `tests/test_accounts_matrix.py` (the accounts and permissions rows of the permission matrix).

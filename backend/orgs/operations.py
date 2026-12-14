@@ -29,10 +29,12 @@ from accounts.models import AccountStatus, ClientRole, User
 from accounts.principal import Principal
 from audit.writer import record
 from core.schema import Schema
+from geo.fields import CountryCode, StateCode
 from operations.core import Context, Operation, OperationError
 from operations.registry import register
 from orgs import features
 from orgs.models import MeasurementYear, Organization, Plan, Scope3Method
+from sites.models import Site, SiteStatus
 from tenancy.scope import current, scoped
 
 NOT_AUTHORIZED = "You are not authorized to update this organization."
@@ -265,8 +267,9 @@ class FormSchema(Schema):
 class ProfileIn(FormSchema):
     company_name: CompanyName = ""
     address: Address = ""
-    country: Annotated[str, AfterValidator(_required("Country is required"))] = ""
-    state: str = ""
+    # ISO codes (ADR 0012).
+    country: CountryCode = ""
+    state: StateCode = ""
     city: City = ""
     zip_code: Annotated[str, AfterValidator(_required("Zip Code is required"))] = ""
     website: Website = ""
@@ -734,7 +737,10 @@ class DeleteOrganization(Operation[DeleteIn, Done]):
             Organization.objects.filter(pk=org.pk).update(
                 is_deleted=True, deleted_at=now, deleted_by=actor, updated_at=now
             )
-            # Sites of the org are deleted with it from M2.
+            # Its sites go with it, locked ones too (organizations.md, "Delete").
+            Site.objects.filter(org_id=org.pk).exclude(status=SiteStatus.DELETED).update(
+                status=SiteStatus.DELETED, deleted_at=now, deleted_by=actor, updated_at=now
+            )
             users = list(User.objects.filter(org_id=org.pk))
             for user in users:
                 user.email = _prefixed(user.email)

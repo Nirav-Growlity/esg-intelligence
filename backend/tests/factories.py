@@ -14,6 +14,7 @@ from accounts.models import AccountStatus, OneTimeLink, OneTimeLinkPurpose, User
 from audit.models import LoginLog
 from audit.writer import record
 from orgs.models import FeatureAccess, Organization
+from sites.models import Site, SiteAssignment
 from tenancy.scope import Scope, scoped
 
 PASSWORD = "Sup3r-secret!"
@@ -35,7 +36,7 @@ def make_org(**fields: Any) -> Organization:
         "org_code": f"ORG{org_id.hex[-6:]}",
         "company_name": "Acme Industries",
         "address": "1 Industrial Estate, Pune",
-        "country": "India",
+        "country": "IN",
         "city": "Pune",
         "zip_code": "411001",
         "website": "https://acme.example",
@@ -81,6 +82,30 @@ def make_user(
     return user
 
 
+def make_site(org: Organization, **fields: Any) -> Site:
+    values: dict[str, Any] = {
+        "site_code": f"S{uuid.uuid4().hex[:8].upper()}",
+        "name": "Pune Plant",
+        "address": "Plot 4, MIDC Chakan, Pune",
+        "landmark": "Near the toll plaza",
+        "country": "IN",
+        "state": "IN-MH",
+        "city": "Pune",
+        "zip_code": "410501",
+        "type": "Factory",
+        **fields,
+    }
+    with scoped(org_scope(org)):
+        return Site.objects.create(org=org, **values)
+
+
+def assign_sites(user: User, *sites: Site) -> None:
+    assert user.org is not None
+    with scoped(org_scope(user.org)):
+        for site in sites:
+            SiteAssignment.objects.create(org=user.org, user=user, site=site)
+
+
 def _feature(org: Organization) -> models.Model:
     return FeatureAccess.objects.create(org=org, feature_key="ghg", state="enabled")
 
@@ -121,6 +146,15 @@ def _login_log(org: Organization) -> models.Model:
     return LoginLog.objects.create(user=make_user(org), browser="Chrome")
 
 
+def _site(org: Organization) -> models.Model:
+    return make_site(org)
+
+
+def _assignment(org: Organization) -> models.Model:
+    user, site = make_user(org), make_site(org)
+    return SiteAssignment.objects.create(org=org, user=user, site=site)
+
+
 # One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
 # any isolated model missing here, so a new table can't skip the check.
 ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
@@ -130,4 +164,6 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "account.emailaddress": _email,
     "audit.auditlog": _audit,
     "audit.loginlog": _login_log,
+    "sites.site": _site,
+    "sites.siteassignment": _assignment,
 }

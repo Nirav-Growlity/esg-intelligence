@@ -33,7 +33,9 @@
       "subscription": "Subscription",
       "admin": "Org admin",
       "features": "Feature access"
-    }
+    },
+    "sites": "Sites",
+    "sitesTitle": "Sites of {name}"
   },
   "features": {
     "enabled": "Enabled",

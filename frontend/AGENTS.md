@@ -36,6 +36,8 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - `src/api/auth.ts`: the small typed client for allauth headless (`/api/auth/browser/v1`): password, email code, password reset, sign out. allauth answers some successes with 401 (a pending code flow, a finished reset or sign-out); the client turns those into `{ ok: true }`.
 - `GET /api/v1/accounts/session` is the only source of who is signed in (`src/lib/session.ts`). Any 401 from the API clears the cache and goes to `/login` (`src/main.tsx`).
 - Guards run in `beforeLoad`: `/` routes by `landingFor`, `/admin` uses `adminGate` and each section `requireGrant`, `/_org` uses `orgGate` (`src/lib/access.ts`). The server checks everything again; guards only choose the page.
+- The session's `siteGate` sends a client to `/no-assign`, `/site-locked` or `/lock-sites` before any org page; each of those pages admits only the clients its gate sends there (`requireSiteGate`). `/sites` redirects a missing or future month and year to the current one in Asia/Kolkata (`src/lib/period.ts`).
+- Countries and states are ISO codes picked from `/api/v1/geo` lists (ADR 0012, `src/lib/geo.ts`, `src/components/geo-fields.tsx`); a code the list lacks shows as the code.
 - Layout: one top bar for both panels (`src/components/app-shell.tsx`), as the current app has it: logo, section links (admin "More" holds Role Management), theme switch, the org's settings gear, user menu on the right.
 
 ## Browser tests

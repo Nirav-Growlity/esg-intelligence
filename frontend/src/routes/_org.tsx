@@ -9,8 +9,11 @@ import { featuresQuery, goTo, loadSession, useFeatures, useSession } from '@/lib
 
 /** The org panel: every page of a client organization. */
 export const Route = createFileRoute('/_org')({
-  beforeLoad: async ({ context }) => {
-    const gate = orgGate(await loadSession(context.queryClient))
+  beforeLoad: async ({ context, preload }) => {
+    // The site gate can close at any time (a lowered limit, a locked site), so it is
+    // checked against the server on every org page, as today's layout does; a hover
+    // preload uses the cached session.
+    const gate = orgGate(await loadSession(context.queryClient, { fresh: !preload }))
     if (gate !== 'ok') await goTo(gate, context.queryClient)
     await context.queryClient.query(featuresQuery)
   },
@@ -20,11 +23,12 @@ export const Route = createFileRoute('/_org')({
 function OrgLayout() {
   const session = useSession()
   const features = useFeatures()
-  // The GHG links (Dashboard, Measure) join the bar with the GHG milestones.
+  const t = useTranslations('sites')
+  // Measure opens the site list; the Dashboard link joins the bar with the GHG dashboard (M7).
   return (
     <AppShell
       session={session}
-      nav={[]}
+      nav={[{ to: '/sites', label: t('measure') }]}
       homeHref={ORG_HOME}
       profileHref="/user/setting"
       showThemeToggle={effectiveState(features, 'theme_switch') === 'enabled'}

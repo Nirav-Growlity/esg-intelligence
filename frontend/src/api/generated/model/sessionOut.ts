@@ -6,12 +6,14 @@
  */
 import type { Impersonation } from './impersonation'
 import type { SessionOrg } from './sessionOrg'
+import type { SessionOutSiteGate } from './sessionOutSiteGate'
 import type { SessionStaff } from './sessionStaff'
 import type { SessionUser } from './sessionUser'
 
 export interface SessionOut {
   impersonation: Impersonation | null
   org: SessionOrg | null
+  siteGate: SessionOutSiteGate
   staff: SessionStaff | null
   user: SessionUser
 }

@@ -18,7 +18,7 @@ ALLOWED_HOSTS = env.django_allowed_hosts
 CSRF_TRUSTED_ORIGINS = env.django_csrf_trusted_origins
 
 # Every Django app we own; CI requires an AGENTS.md in each.
-LOCAL_APPS = ["core", "tenancy", "operations", "orgs", "accounts", "audit"]
+LOCAL_APPS = ["core", "tenancy", "operations", "orgs", "accounts", "audit", "geo", "sites"]
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",
     "django.contrib.contenttypes",

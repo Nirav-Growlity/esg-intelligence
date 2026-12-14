@@ -7,6 +7,7 @@ import { useTranslations } from 'use-intl'
 import type { OrgDetail } from '@/api/generated/model'
 import { useOrgsCreate, useOrgsFeatureMatrix, useOrgsUpdate } from '@/api/generated/orgs/orgs'
 import { FeatureMatrix } from '@/components/feature-matrix'
+import { CountryStateFields } from '@/components/geo-fields'
 import { SimpleSelect } from '@/components/simple-select'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -116,9 +117,9 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
   const update = useOrgsUpdate()
   const form = useForm<Values>({ defaultValues: initialValues(org) })
   const { errors, isSubmitting } = form.formState
-  const [plan, scope3] = useWatch({
+  const [plan, scope3, country, state] = useWatch({
     control: form.control,
-    name: ['subscription', 'scope3Selection'],
+    name: ['subscription', 'scope3Selection', 'country', 'state'],
   })
 
   const preset = useOrgsFeatureMatrix({
@@ -207,8 +208,14 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
         {text('website', { type: 'url' })}
         {text('employee')}
         {text('address', { wide: true })}
-        {text('country')}
-        {text('state')}
+        <CountryStateFields
+          idPrefix="org"
+          labels={{ country: t('orgFields.country'), state: t('orgFields.state') }}
+          country={country}
+          state={state}
+          onChange={(field, value) => form.setValue(field, value, { shouldDirty: true })}
+          errors={errors}
+        />
         {text('city')}
         {text('zipCode')}
         {text('sector')}

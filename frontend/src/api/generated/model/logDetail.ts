@@ -30,7 +30,7 @@ export interface LogDetail {
   quesLabel: string | null
   requestId: string
   siteId: string | null
-  siteName?: string | null
+  siteName: string | null
   source: string
   summary: string
   userAgent: string
