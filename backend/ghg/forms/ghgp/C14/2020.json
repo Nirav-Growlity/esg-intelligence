@@ -1,0 +1,636 @@
+{
+  "scope": 3,
+  "category": "C14",
+  "title": "Frenchises",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_franchise_name",
+      "type": "text",
+      "label": "Franchise Name / Location",
+      "placeholder": "e.g. Mumbai Franchise",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_franchise_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_franchise_type",
+      "type": "text",
+      "label": "Franchise Type (Retail / Service / Manufacturing / Other)",
+      "placeholder": "e.g. Retail",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_franchise_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_method",
+      "type": "select",
+      "label": "Method",
+      "placeholder": "Select Method",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:ad_method"
+        }
+      },
+      "_renderKey": "average_data_method__ad_method",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_floor_area",
+      "type": "text",
+      "label": "Floor Area",
+      "placeholder": "e.g. 2000 or NA",
+      "validation": {
+        "required": false
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "ad_method",
+            "operator": "===",
+            "value": "Floor Area Method"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      },
+      "_renderKey": "average_data_method__ad_floor_area"
+    },
+    {
+      "id": "ad_floor_area_unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:ad_floor_area_unit"
+        }
+      },
+      "validation": {
+        "required": false
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "ad_method",
+            "operator": "===",
+            "value": "Floor Area Method"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      },
+      "_renderKey": "average_data_method__ad_floor_area_unit"
+    },
+    {
+      "id": "ad_emission_factor",
+      "type": "number",
+      "label": "Average Emission Factor Used",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_basis_of_factor",
+      "type": "text",
+      "label": "Basis of Factor",
+      "placeholder": "e.g. Per sq. ft",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_basis_of_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_total_emissions",
+      "type": "number",
+      "label": "Estimated Annual Emissions",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ad_floor_area",
+          "ad_emission_factor"
+        ],
+        "formula": "(ad_floor_area || 1) * ad_emission_factor"
+      },
+      "className": "bg-gray-100",
+      "_renderKey": "average_data_method__ad_total_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_allocation_basis",
+      "type": "text",
+      "label": "Allocation Basis (Revenue Share / Contract)",
+      "placeholder": "e.g. 100% Operated",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_allocation_basis",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_allocation_percent",
+      "type": "number",
+      "label": "Allocation",
+      "placeholder": "100",
+      "validation": {
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "average_data_method__ad_allocation_percent",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_reporting_year",
+      "type": "text",
+      "label": "Reporting Year",
+      "placeholder": "e.g. 2024-25",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "frenchises_specific_method",
+      "_renderKey": "frenchises_specific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_franchise_name",
+      "type": "text",
+      "label": "Franchise Name / Location",
+      "placeholder": "e.g. Franchise - Mumbai",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "frenchises_specific_method__fsm_franchise_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_franchise_type",
+      "type": "text",
+      "label": "Franchise Type",
+      "placeholder": "e.g. Retail / Service / Manufacturing / Other)",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "frenchises_specific_method__fsm_franchise_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_reporting_year",
+      "type": "text",
+      "label": "Reporting Year",
+      "placeholder": "e.g. 2024-25",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "frenchises_specific_method__fsm_reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_scope1_consumption",
+      "type": "text",
+      "label": "Scope 1 Fuel Consumption",
+      "placeholder": "e.g. Diesel: 12,000 L",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "frenchises_specific_method__fsm_scope1_consumption",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_scope1_consumption_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:fsm_scope1_consumption_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "frenchises_specific_method__fsm_scope1_consumption_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_scope1_emissions",
+      "type": "number",
+      "label": "Scope 1 Emissions (tCO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "frenchises_specific_method__fsm_scope1_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_scope2_consumption",
+      "type": "number",
+      "label": "Scope 2 Electricity Consumption [kWh]",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "frenchises_specific_method__fsm_scope2_consumption",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_scope2_emissions",
+      "type": "number",
+      "label": "Scope 2 Emissions (tCO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "frenchises_specific_method__fsm_scope2_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_total_emissions",
+      "type": "number",
+      "label": "Total Emissions of Franchise (tCO2e)",
+      "placeholder": "0.00",
+      "disabled": true,
+      "calculate": {
+        "operator": "add",
+        "fields": [
+          "fsm_scope1_emissions",
+          "fsm_scope2_emissions"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "frenchises_specific_method__fsm_total_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_allocation_basis",
+      "type": "text",
+      "label": "Allocation Basis (e.g., % Revenue Share / Contract %)",
+      "placeholder": "e.g. 100% Operated",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "frenchises_specific_method__fsm_allocation_basis",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fsm_allocation_percent",
+      "type": "number",
+      "label": "%",
+      "placeholder": "100",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "frenchises_specific_method__fsm_allocation_percent",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "frenchises_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "frenchises_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "frenchises_specific_method__remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "frenchises_specific_method"
+          }
+        ]
+      }
+    }
+  ]
+}

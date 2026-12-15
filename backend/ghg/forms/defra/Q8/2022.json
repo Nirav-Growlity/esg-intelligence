@@ -1,0 +1,92 @@
+{
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Type of Goods",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "resetOnChange": [
+        "loop",
+        "unit"
+      ]
+    },
+    {
+      "id": "loop",
+      "type": "select",
+      "label": "Loop",
+      "options": {
+        "resolver": "getLoopOptions",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true
+      },
+      "resetOnChange": [
+        "unit"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type",
+          "loop"
+        ]
+      },
+      "validation": {
+        "required": true
+      }
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Consumption",
+      "helpText": "Enter Consumption",
+      "validation": {
+        "min": 0,
+        "required": true
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "resolver": {
+    "getLoopOptions": {
+      "choiceList": "resolver:getLoopOptions"
+    }
+  }
+}

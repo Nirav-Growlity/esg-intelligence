@@ -16,6 +16,8 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0010](0010-sign-in.md) | Sign-in, invitations, sessions | Invite link to set a password, sign in by password or emailed code, "keep me signed in" ends after 7 idle days (overrides today's sign-in) |
 | [0011](0011-tenancy-and-database-roles.md) | Tenancy and database roles | Owner and app roles, transaction scopes for RLS, model tenancy kinds, the audit trigger, live session checks |
 | [0012](0012-countries-and-states.md) | Countries and states | ISO codes from the countrystatecity export, chosen from lists in the site and organization forms (overrides free-text country and state) |
+| [0013](0013-factor-publication.md) | Factor publication | Year sets published whole through draft, approval by someone other than the maker, and publish; `emission_factors.manage` and `.approve` grants (overrides immediate factor writes) |
+| [0014](0014-spreadsheet-reader.md) | Spreadsheet reader | python-calamine reads uploaded `.xlsx` workbooks |
 
 ## Open for later milestones
 
@@ -39,4 +41,9 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
 - Organization logo and reporting frameworks: with the modules that use them (reports, M8 or M9).
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
+- M3b: the publication workflow, workbook import, CEA screen and the two staff grants (ADR 0013, 0014). M3a's forms API picks a DEFRA factor only for Q1 to Q11.
+- M4: cache resolved year sets by id before bulk entry (published sets never change; each call loads a whole set today). Port the Q12 to Q18 factor picks with their own keys and messages. State how `Decimal` arithmetic reproduces today's JavaScript doubles before the golden match.
+- M5: the GHG Protocol factor pick per methodology (`sb_unit`, `ad_unit`, `ws_unit`; `validation.pick_factor_ghg`).
+- M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
+- M11: re-run B1 on the environment going live and import that export.
 - Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.

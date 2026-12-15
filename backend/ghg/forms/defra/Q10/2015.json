@@ -1,0 +1,217 @@
+{
+  "icon": "✈️",
+  "scope": 3,
+  "title": "Business Travel (Air)",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Mode of Travel",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a flight type"
+      },
+      "resetOnChange": [
+        "class",
+        "air_type",
+        "unit",
+        "no_of_passenger"
+      ]
+    },
+    {
+      "id": "class",
+      "type": "select",
+      "label": "Class",
+      "options": {
+        "resolver": "getFlightClasses",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a flight class"
+      },
+      "resetOnChange": [
+        "air_type",
+        "unit",
+        "no_of_passenger"
+      ]
+    },
+    {
+      "id": "air_type",
+      "type": "select",
+      "label": "Type",
+      "options": {
+        "resolver": "getRadiativeForcingOptions",
+        "dependsOn": [
+          "type",
+          "class"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a type"
+      },
+      "resetOnChange": [
+        "unit",
+        "no_of_passenger"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type",
+          "class",
+          "air_type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit of measurement"
+      },
+      "resetOnChange": [
+        "no_of_passenger"
+      ]
+    },
+    {
+      "id": "no_of_passenger",
+      "type": "number",
+      "label": "Number of Passenger",
+      "helpText": "Enter number of passengers",
+      "validation": {
+        "min": 1,
+        "required": true,
+        "maxMessage": "Number of passengers cannot exceed 1,000",
+        "minMessage": "Number of passengers must be at least 1",
+        "requiredMessage": "Number of passengers is required"
+      }
+    },
+    {
+      "id": "origin_airport",
+      "type": "airport_autocomplete",
+      "label": "Origin Airport",
+      "helpText": "Search and select origin airport",
+      "validation": {
+        "required": {
+          "when": {
+            "resolver": "isNewEntry"
+          }
+        },
+        "requiredMessage": "Please select origin airport"
+      },
+      "visibility": {
+        "resolver": "showAirportFields",
+        "showInEntryTable": false
+      },
+      "hideInExcel": true
+    },
+    {
+      "id": "destination_airport",
+      "type": "airport_autocomplete",
+      "label": "Destination Airport",
+      "helpText": "Search and select destination airport",
+      "validation": {
+        "required": {
+          "when": {
+            "resolver": "isNewEntry"
+          }
+        },
+        "requiredMessage": "Please select destination airport"
+      },
+      "visibility": {
+        "resolver": "showAirportFields",
+        "showInEntryTable": false
+      },
+      "hideInExcel": true
+    },
+    {
+      "id": "return_flight",
+      "type": "select",
+      "label": "Return Flight",
+      "options": {
+        "static": {
+          "choiceList": "field:return_flight"
+        }
+      },
+      "helpText": "Check to also create a return flight entry with airports reversed",
+      "visibility": {
+        "showInEntryTable": false
+      },
+      "hideInExcel": true
+    },
+    {
+      "id": "travel",
+      "type": "number",
+      "label": "Kilometers Travelled",
+      "helpText": "Enter distance traveled in kilometers",
+      "validation": {
+        "min": 1,
+        "required": {
+          "when": {
+            "resolver": "isEditingHistoricalEntry"
+          }
+        },
+        "maxMessage": "Distance cannot exceed 50,000 km",
+        "minMessage": "Distance must be at least 1 km",
+        "requiredMessage": "Kilometers travelled is required"
+      },
+      "visibility": {
+        "resolver": "isEditingHistoricalEntry",
+        "showInEntryTable": true
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter additional notes or comments",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "airport_selector",
+      "type": "widget",
+      "label": "Flight Route Calculator (Optional)",
+      "widget": {
+        "type": "airport_selector"
+      },
+      "visibility": {
+        "resolver": "isEditingHistoricalEntry",
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Category 5",
+  "resolver": {
+    "getFlightClasses": {
+      "choiceList": "resolver:getFlightClasses"
+    },
+    "getRadiativeForcingOptions": {
+      "choiceList": "resolver:getRadiativeForcingOptions"
+    }
+  },
+  "description": "Emissions from air travel for business purposes including domestic, short-haul, long-haul, and international flights"
+}

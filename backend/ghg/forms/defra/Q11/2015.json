@@ -1,0 +1,115 @@
+{
+  "icon": "?",
+  "scope": 3,
+  "title": "Business Travel (Sea)",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Mode of Travel",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a mode of travel"
+      },
+      "resetOnChange": [
+        "unit",
+        "no_of_passenger",
+        "travel"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit of measurement"
+      },
+      "resetOnChange": [
+        "no_of_passenger",
+        "travel"
+      ]
+    },
+    {
+      "id": "no_of_passenger",
+      "type": "number",
+      "label": "Number of Passenger",
+      "helpText": "Enter Number of Passenger",
+      "validation": {
+        "min": 1,
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "unit",
+                "value": "passenger_km",
+                "operator": "equals"
+              }
+            ]
+          }
+        },
+        "maxMessage": "Number of passengers cannot exceed 1000",
+        "minMessage": "Number of passengers must be at least 1",
+        "requiredMessage": "Number of Passenger is required when using passenger.km unit"
+      }
+    },
+    {
+      "id": "travel",
+      "type": "number",
+      "label": "Distance Travelled",
+      "helpText": "Enter Distance Travelled",
+      "validation": {
+        "min": 0,
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "unit",
+                "value": "passenger_km",
+                "operator": "equals"
+              }
+            ]
+          }
+        },
+        "maxMessage": "Distance cannot exceed 1,000,000 km",
+        "minMessage": "Distance must be greater than 0",
+        "requiredMessage": "Distance is required when using passenger.km unit"
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter remarks",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Category 6",
+  "resolver": {},
+  "description": "Emissions from sea-based business travel including ferry services"
+}

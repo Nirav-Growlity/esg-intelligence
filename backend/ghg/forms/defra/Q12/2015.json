@@ -1,0 +1,321 @@
+{
+  "icon": "?",
+  "scope": 3,
+  "title": "Business Travel (Land)",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Type of Fuel",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a fuel type"
+      },
+      "resetOnChange": [
+        "unit",
+        "consumption",
+        "distance",
+        "passengerCount"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit of measurement"
+      },
+      "resetOnChange": [
+        "consumption",
+        "distance",
+        "passengerCount"
+      ]
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Consumption",
+      "helpText": "Enter consumption",
+      "validation": {
+        "min": 0,
+        "required": true,
+        "maxMessage": "consumption cannot exceed 1,000,000",
+        "minMessage": "consumption must be greater than 0",
+        "requiredMessage": "consumption is required"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "unit",
+            "value": [
+              "passenger_km"
+            ],
+            "operator": "notIn"
+          },
+          {
+            "field": "type",
+            "value": [
+              "bus_local_bus_not_london",
+              "bus_local_london_bus",
+              "bus_average_local_bus",
+              "bus_coach",
+              "rail_national_rail",
+              "rail_international_rail",
+              "rail_light_rail_and_tram",
+              "rail_london_underground"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_of_passenger",
+      "type": "number",
+      "label": "Number of Passenger",
+      "helpText": "Enter Number of Passenger",
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "type",
+                "value": [
+                  "diesel_medium_car",
+                  "diesel_large_car",
+                  "diesel_average_car",
+                  "petrol_small_car",
+                  "petrol_medium_car",
+                  "petrol_large_car",
+                  "petrol_average_car",
+                  "hybrid_small_car",
+                  "hybrid_medium_car",
+                  "hybrid_large_car",
+                  "hybrid_average_car",
+                  "cng_medium_car",
+                  "cng_large_car",
+                  "cng_average_car",
+                  "lpg_medium_car",
+                  "lpg_large_car",
+                  "lpg_average_car",
+                  "plug_in_hybrid_electric_vehicle_small_car",
+                  "plug_in_hybrid_electric_vehicle_medium_car",
+                  "plug_in_hybrid_electric_vehicle_large_car",
+                  "plug_in_hybrid_electric_vehicle_average_car",
+                  "battery_electric_vehicle_small_car",
+                  "battery_electric_vehicle_medium_car",
+                  "battery_electric_vehicle_large_car",
+                  "battery_electric_vehicle_average_car",
+                  "motorbike_small",
+                  "motorbike_medium",
+                  "motorbike_large",
+                  "motorbike_average"
+                ],
+                "operator": "notIn"
+              },
+              {
+                "field": "unit",
+                "value": [
+                  "km",
+                  "miles"
+                ],
+                "operator": "notIn"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Number of Passenger is required when using passenger.km unit"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "type",
+            "value": [
+              "diesel_medium_car",
+              "diesel_large_car",
+              "diesel_average_car",
+              "petrol_small_car",
+              "petrol_medium_car",
+              "petrol_large_car",
+              "petrol_average_car",
+              "hybrid_small_car",
+              "hybrid_medium_car",
+              "hybrid_large_car",
+              "hybrid_average_car",
+              "cng_medium_car",
+              "cng_large_car",
+              "cng_average_car",
+              "lpg_medium_car",
+              "lpg_large_car",
+              "lpg_average_car",
+              "plug_in_hybrid_electric_vehicle_small_car",
+              "plug_in_hybrid_electric_vehicle_medium_car",
+              "plug_in_hybrid_electric_vehicle_large_car",
+              "plug_in_hybrid_electric_vehicle_average_car",
+              "battery_electric_vehicle_small_car",
+              "battery_electric_vehicle_medium_car",
+              "battery_electric_vehicle_large_car",
+              "battery_electric_vehicle_average_car",
+              "motorbike_small",
+              "motorbike_medium",
+              "motorbike_large",
+              "motorbike_average"
+            ],
+            "operator": "notIn"
+          },
+          {
+            "field": "unit",
+            "value": [
+              "km",
+              "miles"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "travel",
+      "type": "number",
+      "label": "Distance Travelled",
+      "helpText": "Enter Distance Travelled",
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "type",
+                "value": [
+                  "diesel_small_car",
+                  "diesel_medium_car",
+                  "diesel_large_car",
+                  "diesel_average_car",
+                  "petrol_small_car",
+                  "petrol_medium_car",
+                  "petrol_large_car",
+                  "petrol_average_car",
+                  "hybrid_small_car",
+                  "hybrid_medium_car",
+                  "hybrid_large_car",
+                  "hybrid_average_car",
+                  "cng_medium_car",
+                  "cng_large_car",
+                  "cng_average_car",
+                  "lpg_medium_car",
+                  "lpg_large_car",
+                  "lpg_average_car",
+                  "plug_in_hybrid_electric_vehicle_small_car",
+                  "plug_in_hybrid_electric_vehicle_medium_car",
+                  "plug_in_hybrid_electric_vehicle_large_car",
+                  "plug_in_hybrid_electric_vehicle_average_car",
+                  "battery_electric_vehicle_small_car",
+                  "battery_electric_vehicle_medium_car",
+                  "battery_electric_vehicle_large_car",
+                  "battery_electric_vehicle_average_car",
+                  "motorbike_small",
+                  "motorbike_medium",
+                  "motorbike_large",
+                  "motorbike_average"
+                ],
+                "operator": "notIn"
+              },
+              {
+                "field": "unit",
+                "value": [
+                  "km",
+                  "miles"
+                ],
+                "operator": "notIn"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Number of Passenger is required when using passenger.km unit"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "type",
+            "value": [
+              "diesel_small_car",
+              "diesel_medium_car",
+              "diesel_large_car",
+              "diesel_average_car",
+              "petrol_small_car",
+              "petrol_medium_car",
+              "petrol_large_car",
+              "petrol_average_car",
+              "hybrid_small_car",
+              "hybrid_medium_car",
+              "hybrid_large_car",
+              "hybrid_average_car",
+              "cng_medium_car",
+              "cng_large_car",
+              "cng_average_car",
+              "lpg_medium_car",
+              "lpg_large_car",
+              "lpg_average_car",
+              "plug_in_hybrid_electric_vehicle_small_car",
+              "plug_in_hybrid_electric_vehicle_medium_car",
+              "plug_in_hybrid_electric_vehicle_large_car",
+              "plug_in_hybrid_electric_vehicle_average_car",
+              "battery_electric_vehicle_small_car",
+              "battery_electric_vehicle_medium_car",
+              "battery_electric_vehicle_large_car",
+              "battery_electric_vehicle_average_car",
+              "motorbike_small",
+              "motorbike_medium",
+              "motorbike_large",
+              "motorbike_average"
+            ],
+            "operator": "notIn"
+          },
+          {
+            "field": "unit",
+            "value": [
+              "km",
+              "miles"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Category 6",
+  "resolver": {},
+  "description": "Emissions from land-based business travel including cars, motorbikes, taxis, buses, and rail"
+}

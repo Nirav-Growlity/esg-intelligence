@@ -1,0 +1,28 @@
+# ghg
+
+The GHG question forms (DEFRA Q1 to Q19, GHG Protocol C1 to C15): their structure, validation and the factor an entry would use. Proposal `question-and-factor-data.md`, 5.1 and 5.3. No models yet: entries arrive with M4. The factors themselves live in `factors`.
+
+## Owns
+
+- `forms/<method>/<code>/<year>.json`: form structure, one file per real version (`defra` Q1 to Q19 from 2015, `ghgp` C1 to C15 from 2020; the file in force is the latest at or before the year). Options and resolver trees are not in these files: fields point at `{"choiceList": "field:<id>"}` and resolvers at `{"choiceList": "resolver:<name>"}` or `{"resolverData": "<name>"}`, and the published year set supplies them. `forms/schema/form.schema.json` is the JSON Schema of `forms.Form`.
+- `management/commands/build_form_files.py` (`just forms-build`): regenerates the form files and the schema from the B1 export (`factors.seed.export_dir()` or a folder argument). Run it only when the export changes; it writes a new version file only where the structure differs from the previous year, and fails if DEFRA 2027 differs from 2026. Each run leaves exactly the `<year>.json` files it wrote in the method and code folders it manages; stale ones are removed, other files and `forms/schema` (apart from the schema file it writes) are untouched.
+- `forms.py`: the `Form` model (strict, camelCase), `load_form(method, code, year)` returning the shared, read-only structure in effect, or `None`.
+- `legacy_config.py`: `split(config, year)` and `join(structure, choice_lists, resolver_data)`. `join(split(c))` equals today's config without `emissionFactors`, `id` and `version`. The generator, the importer and the round-trip test all use these two, so they can't disagree. `load_config` parses with `Decimal` so factor digits stay as JavaScript printed them.
+- `validation.py`: a pure port of today's form engine (`validators.ts`, `resolvers.ts`, `calculate-emission.ts`, `calculate-ghg-emission.ts`): `validate` (field id to first message, in field order), the option, unit and source resolvers, `pick_factor` (Q codes) and `pick_factor_ghg` (C codes) raising `FactorLookupError` with today's messages. No Django or database. It reads today's config shape, where `emissionFactors` is `{context: {"<year>": {unit: ...}}}`.
+- `api.py`, under `/api/v1/ghg/`, signed-in users only (client roles and staff):
+  - `GET /forms/{method}/{code}?year=&month=&bulk=`: today's getFormConfig. `form` is the joined structure with options and resolver trees; `emissionFactors` is keyed under the requested year even when an earlier DEFRA year's set supplied it, and `factorYear` says which. 404 problem+json for an unknown method or code, a year before the first form version, or no published set (DEFRA before 2015, GHG Protocol years without a set). `month` (1 to 12) and `bulk` only change the India CEA factor of Q4 and Q19.
+  - `POST /forms/{method}/{code}/validate` with `{year, month?, bulk?, values}`: runs `validate`; with no field errors it picks the factor and returns it, or the `FactorLookupError` message as `factorError`. A read, not an operation: it saves nothing and writes no audit row. It uses `SessionAuth`, so CSRF is checked like any unsafe method.
+
+## Invariants
+
+- Factors go on the wire as decimal strings with the stored digits (`format(d, "f")`), never floats; a null factor stays null. Everything inside the API and the validation stays `Decimal`.
+- `load_form` returns shared parsed files: never mutate them. `join` builds new containers and the API only reads.
+- `values` in a validate request are flat scalars. A list or object would crash the resolvers, so the schema refuses it (422).
+- Validate picks a factor for DEFRA Q1 to Q11 only, the questions that today's `calculateEmission` sends through the generic `resolveEmissionFactor` and `pickFactorAndSource` (Q10 and Q11 included). Q12 to Q18 have their own handlers there, with their own keys, source fields (`emissionSource` or `source`) and messages (`api.OWN_HANDLER`); their pick arrives with the M4 calculations, and until then validate returns field errors only. The same for `ghgp`: today's GHG Protocol calculation chooses its unit field and dependency list per methodology and travel category (`sb_unit`, `ad_unit`, `ws_unit` and others, `calculate-ghg-emission.ts`); that arrives with C1 to C15 (M5), using `validation.pick_factor_ghg`.
+- The CEA month of a validate request is `month`, else the month in `values` (a number, a short name or a full name, via `validation.MONTH_MAP_TO_NUM`); when both are given and name different months the answer is 422. An unrecognised `values.month` is left to field validation and the month defaults to April.
+- `join` raises `MissingFormData` for a choice list or resolver data the published set doesn't supply; the API answers 409 problem+json naming the reference, for GET and validate alike. An empty published list is fine; a missing one is not.
+- Form files are generated, not edited by hand, unless a form really changes: then add a new year's file and keep the older ones. Entries keep working against the version in force for their year.
+
+## Tests
+
+`tests/test_form_files.py` (files match the model, the schema and the B1 export), `tests/test_form_validation.py` (the ported engine), `tests/test_factor_equivalence.py` (the rebuilt form against today's config, with the factors), `tests/test_forms_api.py` (auth and CSRF, 404s and 409s, fallback year, exact digits, CEA month and its derivation from `values`, validation messages, the factor pick and where it is withheld) on made-up sets and the real form files.

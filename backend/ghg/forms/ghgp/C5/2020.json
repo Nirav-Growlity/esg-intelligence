@@ -1,0 +1,684 @@
+{
+  "scope": 3,
+  "category": "C5",
+  "title": "Waste generated in operations",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_waste_treatment_method",
+      "type": "select",
+      "label": "Waste Treatment Method",
+      "placeholder": "Select Treatment Method",
+      "options": {
+        "static": {
+          "choiceList": "field:ad_waste_treatment_method"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_waste_treatment_method",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_waste_type",
+      "type": "text",
+      "label": "Waste Type (Mixed or Total)",
+      "placeholder": "Enter Waste Type",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_waste_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:ad_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_quantity_of_waste",
+      "type": "number",
+      "label": "Quantity of Waste",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_quantity_of_waste",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_treatment_percentage",
+      "type": "number",
+      "label": "Treatment Percentage",
+      "placeholder": "e.g. 0.30",
+      "validation": {
+        "required": true,
+        "min": 0,
+        "max": 1
+      },
+      "_renderKey": "average_data_method__ad_treatment_percentage",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_emission_factor",
+      "type": "number",
+      "label": "Emission Factor (KgCO2e/unit)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_emission_factor_source",
+      "type": "text",
+      "label": "Emission Factor Source",
+      "placeholder": "e.g. DEFRA",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_emission_factor_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_data_quality_rating",
+      "type": "number",
+      "label": "Data Quality Rating",
+      "placeholder": "1-5",
+      "validation": {
+        "required": false,
+        "min": 1,
+        "max": 5
+      },
+      "_renderKey": "average_data_method__ad_data_quality_rating",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "supplier_specific_method",
+      "_renderKey": "supplier_specific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_waste_management_provider",
+      "type": "text",
+      "label": "Waste Management Provider",
+      "placeholder": "Enter Provider Name",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_waste_management_provider",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_waste_type",
+      "type": "text",
+      "label": "Waste Type",
+      "placeholder": "e.g. Mixed Plastic Waste, Hazardous Waste",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_waste_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_waste_stream_description",
+      "type": "text",
+      "label": "Waste Stream Description",
+      "placeholder": "Enter Description",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_waste_stream_description",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_quantity_of_waste",
+      "type": "number",
+      "label": "Quantity of Waste",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "supplier_specific_method__ss_quantity_of_waste",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:ss_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_supplier_scope_1_waste_emissions",
+      "type": "number",
+      "label": "Supplier Scope 1 Emissions Allocated to Waste (kgCO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "supplier_specific_method__ss_supplier_scope_1_waste_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_supplier_scope_2_waste_emissions",
+      "type": "number",
+      "label": "Supplier Scope 2 Emissions Allocated to Waste (kgCO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "supplier_specific_method__ss_supplier_scope_2_waste_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_treatment_method",
+      "type": "text",
+      "label": "Treatment Method",
+      "placeholder": "e.g. Incineration, Recycling, Landfill",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_treatment_method",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_data_quality_rating",
+      "type": "number",
+      "label": "Data Quality Rating",
+      "placeholder": "1-5",
+      "validation": {
+        "required": false,
+        "min": 1,
+        "max": 5
+      },
+      "_renderKey": "supplier_specific_method__ss_data_quality_rating",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "supplier_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "supplier_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "waste_type_specific_method",
+      "_renderKey": "waste_type_specific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_type_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_type",
+      "type": "select",
+      "label": "Type of Waste",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a type of waste"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:ws_type"
+        }
+      },
+      "_renderKey": "waste_type_specific_method__ws_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_type_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_loop",
+      "type": "select",
+      "label": "Disposal Method",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a disposal method"
+      },
+      "options": {
+        "dependsOn": [
+          "ws_type"
+        ],
+        "resolver": "getLoopOptions"
+      },
+      "_renderKey": "waste_type_specific_method__ws_loop",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_type_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit of measurement"
+      },
+      "options": {
+        "dependsOn": [
+          "ws_type",
+          "ws_loop"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "_renderKey": "waste_type_specific_method__ws_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_type_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_consumption",
+      "type": "number",
+      "label": "Generation",
+      "helpText": "Enter Generation",
+      "validation": {
+        "required": true,
+        "min": 0,
+        "minMessage": "Generation must be greater than 0"
+      },
+      "_renderKey": "waste_type_specific_method__ws_consumption",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_type_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "waste_type_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_type_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "waste_type_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_type_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "_renderKey": "waste_type_specific_method__ws_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_type_specific_method"
+          }
+        ]
+      }
+    }
+  ],
+  "resolver": {
+    "getLoopOptions": {
+      "choiceList": "resolver:getLoopOptions"
+    }
+  }
+}

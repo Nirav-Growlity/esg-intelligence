@@ -82,6 +82,10 @@ gen-client:
 geo-export:
     {{python}} scripts/export_geo.py
 
+# Regenerate versioned GHG forms and their JSON Schema from the B1 export
+forms-build:
+    {{python}} backend/manage.py build_form_files
+
 # Browser tests (needs `just up` or `just dev` running)
 [working-directory: 'frontend']
 e2e:
