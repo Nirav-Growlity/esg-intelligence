@@ -1,0 +1,79 @@
+{
+  "icon": "❄️",
+  "scope": 1,
+  "title": "Fugitive Emissions",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Type of Refrigerant",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a Type of Refrigerant"
+      },
+      "resetOnChange": [
+        "unit",
+        "consumption"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "resetOnChange": [
+        "consumption"
+      ]
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Consumption",
+      "helpText": "Enter Consumption",
+      "validation": {
+        "min": 0,
+        "required": true,
+        "minMessage": "Consumption must be greater than 0",
+        "requiredMessage": "Consumption is required"
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Scope 1",
+  "resolver": {},
+  "description": "Emissions from refrigerant leakage and fugitive releases."
+}

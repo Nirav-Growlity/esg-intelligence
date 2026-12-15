@@ -1,0 +1,1467 @@
+{
+  "scope": 3,
+  "category": "C2",
+  "title": "Capital goods",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "ap_supplier_name",
+      "type": "text",
+      "label": "Supplier Name",
+      "placeholder": "Enter Supplier Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_product_based_method__ap_supplier_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ap_product_name",
+      "type": "text",
+      "label": "Product / Asset Name",
+      "placeholder": "Enter Product / Asset Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_product_based_method__ap_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ap_product_description",
+      "type": "text",
+      "label": "Product Description",
+      "placeholder": "Enter Product Description",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_product_based_method__ap_product_description",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ap_quantity",
+      "type": "number",
+      "label": "Quantity",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_product_based_method__ap_quantity",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ap_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "className": "col-span-1",
+      "options": {
+        "static": {
+          "choiceList": "field:ap_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_product_based_method__ap_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ap_total_mass_kg",
+      "type": "number",
+      "label": "Total Consumption",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_product_based_method__ap_total_mass_kg",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ap_emission_factor",
+      "type": "number",
+      "label": "Emission Factor",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Enter EF (kg CO2e per unit)",
+      "_renderKey": "average_product_based_method__ap_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ap_data_quality_rating",
+      "type": "number",
+      "label": "Data Quality Rating",
+      "placeholder": "1-5",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 1,
+        "max": 5
+      },
+      "_renderKey": "average_product_based_method__ap_data_quality_rating",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_product_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_product_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ap_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_product_based_method__ap_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_product_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_country",
+      "type": "select",
+      "label": "Country",
+      "placeholder": "Select Country",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:sb_country"
+        }
+      },
+      "resetOnChange": [
+        "sb_product_name",
+        "sb_unit",
+        "sb_source"
+      ],
+      "_renderKey": "average_spend_based_method__sb_country",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_product_name",
+      "type": "select",
+      "label": "Activity / Product",
+      "placeholder": "Select Activity",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "dependsOn": [
+          "sb_country"
+        ],
+        "resolver": "getProductNames"
+      },
+      "resetOnChange": [
+        "sb_unit",
+        "sb_source"
+      ],
+      "_renderKey": "average_spend_based_method__sb_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "dependsOn": [
+          "sb_country",
+          "sb_product_name"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "_renderKey": "average_spend_based_method__sb_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_source",
+      "type": "select",
+      "label": "Source",
+      "placeholder": "Select Source",
+      "className": "col-span-1",
+      "options": {
+        "dependsOn": [
+          "sb_country",
+          "sb_product_name",
+          "sb_unit"
+        ],
+        "resolver": "getAvailableSources"
+      },
+      "validation": {
+        "required": true
+      },
+      "visibility": {
+        "showInEntryTable": false,
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      },
+      "_renderKey": "average_spend_based_method__sb_source"
+    },
+    {
+      "id": "sb_product_description",
+      "type": "text",
+      "label": "Product Description",
+      "placeholder": "Enter Product Description",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_spend_based_method__sb_product_description",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_supplier_name",
+      "type": "text",
+      "label": "Supplier Name",
+      "placeholder": "Enter Supplier Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_spend_based_method__sb_supplier_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_purchase_value",
+      "type": "number",
+      "label": "Spend Amount",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_spend_based_method__sb_purchase_value",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_spend_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_spend_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_spend_based_method__sb_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_supplier_name",
+      "type": "text",
+      "label": "Supplier Name",
+      "placeholder": "Enter Supplier Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "hybrid_method__hb_supplier_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_product_asset_name",
+      "type": "text",
+      "label": "Product / Asset Name",
+      "placeholder": "Enter Product or Asset Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "hybrid_method__hb_product_asset_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_product_description",
+      "type": "text",
+      "label": "Product Description",
+      "placeholder": "Enter Product Description",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "hybrid_method__hb_product_description",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_quantity",
+      "type": "number",
+      "label": "Quantity",
+      "placeholder": "Enter Quantity",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "hybrid_method__hb_quantity",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "className": "col-span-1",
+      "options": {
+        "static": {
+          "choiceList": "field:hb_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "hybrid_method__hb_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_scope_1_emissions",
+      "type": "number",
+      "label": "Scope 1 (kg CO2e)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "hybrid_method__hb_scope_1_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_scope_2_emissions",
+      "type": "number",
+      "label": "Scope 2 (kg CO2e)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "hybrid_method__hb_scope_2_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_supplier_emissions",
+      "type": "number",
+      "label": "Supplier Emissions (kg CO2e)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "hybrid_method__hb_supplier_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_supplier_portion",
+      "type": "number",
+      "label": "Supplier %",
+      "placeholder": "0.0 - 1.0",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0,
+        "max": 1
+      },
+      "_renderKey": "hybrid_method__hb_supplier_portion",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_secondary_emissions",
+      "type": "number",
+      "label": "Secondary Emissions (kg CO2e)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "hybrid_method__hb_secondary_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_secondary_portion",
+      "type": "number",
+      "label": "Secondary %",
+      "placeholder": "0.0 - 1.0",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0,
+        "max": 1
+      },
+      "_renderKey": "hybrid_method__hb_secondary_portion",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "hybrid_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "hybrid_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "hybrid_method__hb_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_asset_name",
+      "type": "text",
+      "label": "Asset Name",
+      "placeholder": "Enter Asset Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_asset_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_asset_type",
+      "type": "text",
+      "label": "Asset Type",
+      "placeholder": "Enter Asset Type",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_asset_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_product_description",
+      "type": "text",
+      "label": "Product Description",
+      "placeholder": "Enter Product Description",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_product_description",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "className": "col-span-1",
+      "options": {
+        "static": {
+          "choiceList": "field:ss_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_quantity",
+      "type": "number",
+      "label": "Quantity",
+      "placeholder": "Enter Quantity",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "supplier_specific_method__ss_quantity",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_ef_source",
+      "type": "text",
+      "label": "EF Source",
+      "placeholder": "Enter EF Source",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_ef_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_cradle_to_gate_emission_factor",
+      "type": "number",
+      "label": "Cradle-to-Gate Emission Factor (kgCO2e/unit)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "supplier_specific_method__ss_cradle_to_gate_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_system_boundary",
+      "type": "text",
+      "label": "System Boundary",
+      "placeholder": "e.g., Cradle to Gate",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_system_boundary",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_purchase_year",
+      "type": "number",
+      "label": "Purchase Year",
+      "placeholder": "YYYY",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_purchase_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_verification_status",
+      "type": "select",
+      "label": "Verification Status",
+      "placeholder": "Select Status",
+      "className": "col-span-1",
+      "options": {
+        "static": {
+          "choiceList": "field:ss_verification_status"
+        }
+      },
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_verification_status",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_verification_body",
+      "type": "text",
+      "label": "Verification Body",
+      "placeholder": "e.g., TÜV Rheinland",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_verification_body",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_supplier_lca_source",
+      "type": "text",
+      "label": "Supplier LCA Source",
+      "placeholder": "e.g., Supplier LCA (ISO 14040/44)",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_supplier_lca_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_lca_year",
+      "type": "number",
+      "label": "LCA Year",
+      "placeholder": "YYYY",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_lca_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_data_quality_rating",
+      "type": "number",
+      "label": "Data Quality Rating",
+      "placeholder": "1-5",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 1,
+        "max": 5
+      },
+      "_renderKey": "supplier_specific_method__ss_data_quality_rating",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "supplier_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "supplier_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    }
+  ],
+  "resolver": {
+    "getProductNames": {
+      "choiceList": "resolver:getProductNames"
+    },
+    "getAvailableUnits": {
+      "choiceList": "resolver:getAvailableUnits"
+    },
+    "getAvailableSources": {
+      "choiceList": "resolver:getAvailableSources"
+    },
+    "india.manufacture_of_bricks_tiles_and_construction_products_in_baked_clay": {
+      "resolverData": "india.manufacture_of_bricks_tiles_and_construction_products_in_baked_clay"
+    },
+    "india.manufacture_of_fabricated_metal_products_except_machinery_and_equipment": {
+      "resolverData": "india.manufacture_of_fabricated_metal_products_except_machinery_and_equipment"
+    },
+    "india.manufacture_of_machinery_and_equipment_n_e_c": {
+      "resolverData": "india.manufacture_of_machinery_and_equipment_n_e_c"
+    },
+    "india.manufacture_of_office_machinery_and_computers": {
+      "resolverData": "india.manufacture_of_office_machinery_and_computers"
+    },
+    "india.manufacture_of_electrical_machinery_and_apparatus_n_e_c": {
+      "resolverData": "india.manufacture_of_electrical_machinery_and_apparatus_n_e_c"
+    },
+    "india.manufacture_of_radio_television_and_communication_equipment_and_apparatus": {
+      "resolverData": "india.manufacture_of_radio_television_and_communication_equipment_and_apparatus"
+    },
+    "india.construction": {
+      "resolverData": "india.construction"
+    },
+    "india.renting_of_machinery_and_equipment_without_operator_and_of_personal_and_household_goods": {
+      "resolverData": "india.renting_of_machinery_and_equipment_without_operator_and_of_personal_and_household_goods"
+    },
+    "china.construction": {
+      "resolverData": "china.construction"
+    },
+    "china.manufacture_of_bricks_tiles_and_construction_products_in_baked_clay": {
+      "resolverData": "china.manufacture_of_bricks_tiles_and_construction_products_in_baked_clay"
+    },
+    "china.manufacture_of_electrical_machinery_and_apparatus_n_e_c": {
+      "resolverData": "china.manufacture_of_electrical_machinery_and_apparatus_n_e_c"
+    },
+    "china.manufacture_of_fabricated_metal_products_except_machinery_and_equipment": {
+      "resolverData": "china.manufacture_of_fabricated_metal_products_except_machinery_and_equipment"
+    },
+    "china.manufacture_of_machinery_and_equipment_n_e_c": {
+      "resolverData": "china.manufacture_of_machinery_and_equipment_n_e_c"
+    },
+    "china.manufacture_of_office_machinery_and_computers": {
+      "resolverData": "china.manufacture_of_office_machinery_and_computers"
+    },
+    "china.manufacture_of_radio_television_and_communication_equipment_and_apparatus": {
+      "resolverData": "china.manufacture_of_radio_television_and_communication_equipment_and_apparatus"
+    },
+    "china.renting_of_machinery_and_equipment_without_operator_and_of_personal_and_household_goods": {
+      "resolverData": "china.renting_of_machinery_and_equipment_without_operator_and_of_personal_and_household_goods"
+    },
+    "united_kingdom.air_and_spacecraft_and_related_machinery": {
+      "resolverData": "united_kingdom.air_and_spacecraft_and_related_machinery"
+    },
+    "united_kingdom.building_of_ships_and_boats": {
+      "resolverData": "united_kingdom.building_of_ships_and_boats"
+    },
+    "united_kingdom.buildings_and_building_construction_works": {
+      "resolverData": "united_kingdom.buildings_and_building_construction_works"
+    },
+    "united_kingdom.construction": {
+      "resolverData": "united_kingdom.construction"
+    },
+    "united_kingdom.constructions_and_construction_works_for_civil_engineering": {
+      "resolverData": "united_kingdom.constructions_and_construction_works_for_civil_engineering"
+    },
+    "united_kingdom.electrical_equipment": {
+      "resolverData": "united_kingdom.electrical_equipment"
+    },
+    "united_kingdom.fabricated_metal_products_except_machinery_and_equipment_excluding_weapons_and_ammunition": {
+      "resolverData": "united_kingdom.fabricated_metal_products_except_machinery_and_equipment_excluding_weapons_and_ammunition"
+    },
+    "united_kingdom.fabricated_metal_products_excl_machinery_and_equipment_and_weapons_ammunition_25_1_3_25_5_9": {
+      "resolverData": "united_kingdom.fabricated_metal_products_excl_machinery_and_equipment_and_weapons_ammunition_25_1_3_25_5_9"
+    },
+    "united_kingdom.machinery_and_equipment_n_e_c": {
+      "resolverData": "united_kingdom.machinery_and_equipment_n_e_c"
+    },
+    "united_kingdom.manufacture_of_air_and_spacecraft_and_related_machinery": {
+      "resolverData": "united_kingdom.manufacture_of_air_and_spacecraft_and_related_machinery"
+    },
+    "united_kingdom.manufacture_of_bricks_tiles_and_construction_products_in_baked_clay": {
+      "resolverData": "united_kingdom.manufacture_of_bricks_tiles_and_construction_products_in_baked_clay"
+    },
+    "united_kingdom.manufacture_of_electrical_machinery_and_apparatus_n_e_c": {
+      "resolverData": "united_kingdom.manufacture_of_electrical_machinery_and_apparatus_n_e_c"
+    },
+    "united_kingdom.manufacture_of_fabricated_metal_products_except_machinery_and_equipment": {
+      "resolverData": "united_kingdom.manufacture_of_fabricated_metal_products_except_machinery_and_equipment"
+    },
+    "united_kingdom.manufacture_of_machinery_and_equipment_n_e_c": {
+      "resolverData": "united_kingdom.manufacture_of_machinery_and_equipment_n_e_c"
+    },
+    "united_kingdom.manufacture_of_office_machinery_and_computers": {
+      "resolverData": "united_kingdom.manufacture_of_office_machinery_and_computers"
+    },
+    "united_kingdom.manufacture_of_radio_television_and_communication_equipment_and_apparatus": {
+      "resolverData": "united_kingdom.manufacture_of_radio_television_and_communication_equipment_and_apparatus"
+    },
+    "united_kingdom.renting_of_machinery_and_equipment_without_operator_and_of_personal_and_household_goods": {
+      "resolverData": "united_kingdom.renting_of_machinery_and_equipment_without_operator_and_of_personal_and_household_goods"
+    },
+    "united_kingdom.services_to_buildings_and_landscape": {
+      "resolverData": "united_kingdom.services_to_buildings_and_landscape"
+    },
+    "united_kingdom.specialised_construction_works": {
+      "resolverData": "united_kingdom.specialised_construction_works"
+    },
+    "united_states.construction_sand_and_gravel_mining": {
+      "resolverData": "united_states.construction_sand_and_gravel_mining"
+    },
+    "united_states.new_single_family_housing_construction_except_for_sale_builders": {
+      "resolverData": "united_states.new_single_family_housing_construction_except_for_sale_builders"
+    },
+    "united_states.new_multifamily_housing_construction_except_for_sale_builders": {
+      "resolverData": "united_states.new_multifamily_housing_construction_except_for_sale_builders"
+    },
+    "united_states.industrial_building_construction": {
+      "resolverData": "united_states.industrial_building_construction"
+    },
+    "united_states.commercial_and_institutional_building_construction": {
+      "resolverData": "united_states.commercial_and_institutional_building_construction"
+    },
+    "united_states.water_and_sewer_line_and_related_structures_construction": {
+      "resolverData": "united_states.water_and_sewer_line_and_related_structures_construction"
+    },
+    "united_states.highway_street_and_bridge_construction": {
+      "resolverData": "united_states.highway_street_and_bridge_construction"
+    },
+    "united_states.other_heavy_and_civil_engineering_construction": {
+      "resolverData": "united_states.other_heavy_and_civil_engineering_construction"
+    },
+    "united_states.other_foundation_structure_and_building_exterior_contractors": {
+      "resolverData": "united_states.other_foundation_structure_and_building_exterior_contractors"
+    },
+    "united_states.other_building_equipment_contractors": {
+      "resolverData": "united_states.other_building_equipment_contractors"
+    },
+    "united_states.other_building_finishing_contractors": {
+      "resolverData": "united_states.other_building_finishing_contractors"
+    },
+    "united_states.prefabricated_wood_building_manufacturing": {
+      "resolverData": "united_states.prefabricated_wood_building_manufacturing"
+    },
+    "united_states.clay_building_material_and_refractories_manufacturing": {
+      "resolverData": "united_states.clay_building_material_and_refractories_manufacturing"
+    },
+    "united_states.prefabricated_metal_building_and_component_manufacturing": {
+      "resolverData": "united_states.prefabricated_metal_building_and_component_manufacturing"
+    },
+    "united_states.farm_machinery_and_equipment_manufacturing": {
+      "resolverData": "united_states.farm_machinery_and_equipment_manufacturing"
+    },
+    "united_states.lawn_and_garden_tractor_and_home_lawn_and_garden_equipment_manufacturing": {
+      "resolverData": "united_states.lawn_and_garden_tractor_and_home_lawn_and_garden_equipment_manufacturing"
+    },
+    "united_states.construction_machinery_manufacturing": {
+      "resolverData": "united_states.construction_machinery_manufacturing"
+    },
+    "united_states.mining_machinery_and_equipment_manufacturing": {
+      "resolverData": "united_states.mining_machinery_and_equipment_manufacturing"
+    },
+    "united_states.food_product_machinery_manufacturing": {
+      "resolverData": "united_states.food_product_machinery_manufacturing"
+    },
+    "united_states.semiconductor_machinery_manufacturing": {
+      "resolverData": "united_states.semiconductor_machinery_manufacturing"
+    },
+    "united_states.sawmill_woodworking_and_paper_machinery_manufacturing": {
+      "resolverData": "united_states.sawmill_woodworking_and_paper_machinery_manufacturing"
+    },
+    "united_states.printing_machinery_and_equipment_manufacturing": {
+      "resolverData": "united_states.printing_machinery_and_equipment_manufacturing"
+    },
+    "united_states.other_industrial_machinery_manufacturing": {
+      "resolverData": "united_states.other_industrial_machinery_manufacturing"
+    },
+    "united_states.photographic_and_photocopying_equipment_manufacturing": {
+      "resolverData": "united_states.photographic_and_photocopying_equipment_manufacturing"
+    },
+    "united_states.other_commercial_and_service_industry_machinery_manufacturing": {
+      "resolverData": "united_states.other_commercial_and_service_industry_machinery_manufacturing"
+    },
+    "united_states.industrial_and_commercial_fan_and_blower_and_air_purification_equipment_manufacturing": {
+      "resolverData": "united_states.industrial_and_commercial_fan_and_blower_and_air_purification_equipment_manufacturing"
+    },
+    "united_states.heating_equipment_except_warm_air_furnaces_manufacturing": {
+      "resolverData": "united_states.heating_equipment_except_warm_air_furnaces_manufacturing"
+    },
+    "united_states.air_conditioning_and_warm_air_heating_equipment_and_commercial_and_industrial_refrigeration_equipment_manufacturing": {
+      "resolverData": "united_states.air_conditioning_and_warm_air_heating_equipment_and_commercial_and_industrial_refrigeration_equipment_manufacturing"
+    },
+    "united_states.rolling_mill_and_other_metalworking_machinery_manufacturing": {
+      "resolverData": "united_states.rolling_mill_and_other_metalworking_machinery_manufacturing"
+    },
+    "united_states.other_engine_equipment_manufacturing": {
+      "resolverData": "united_states.other_engine_equipment_manufacturing"
+    },
+    "united_states.measuring_dispensing_and_other_pumping_equipment_manufacturing": {
+      "resolverData": "united_states.measuring_dispensing_and_other_pumping_equipment_manufacturing"
+    },
+    "united_states.conveyor_and_conveying_equipment_manufacturing": {
+      "resolverData": "united_states.conveyor_and_conveying_equipment_manufacturing"
+    },
+    "united_states.welding_and_soldering_equipment_manufacturing": {
+      "resolverData": "united_states.welding_and_soldering_equipment_manufacturing"
+    },
+    "united_states.packaging_machinery_manufacturing": {
+      "resolverData": "united_states.packaging_machinery_manufacturing"
+    },
+    "united_states.all_other_miscellaneous_general_purpose_machinery_manufacturing": {
+      "resolverData": "united_states.all_other_miscellaneous_general_purpose_machinery_manufacturing"
+    },
+    "united_states.computer_terminal_and_other_computer_peripheral_equipment_manufacturing": {
+      "resolverData": "united_states.computer_terminal_and_other_computer_peripheral_equipment_manufacturing"
+    },
+    "united_states.radio_and_television_broadcasting_and_wireless_communications_equipment_manufacturing": {
+      "resolverData": "united_states.radio_and_television_broadcasting_and_wireless_communications_equipment_manufacturing"
+    },
+    "united_states.other_communications_equipment_manufacturing": {
+      "resolverData": "united_states.other_communications_equipment_manufacturing"
+    },
+    "united_states.audio_and_video_equipment_manufacturing": {
+      "resolverData": "united_states.audio_and_video_equipment_manufacturing"
+    },
+    "united_states.other_lighting_equipment_manufacturing": {
+      "resolverData": "united_states.other_lighting_equipment_manufacturing"
+    },
+    "united_states.all_other_miscellaneous_electrical_equipment_and_component_manufacturing": {
+      "resolverData": "united_states.all_other_miscellaneous_electrical_equipment_and_component_manufacturing"
+    },
+    "united_states.other_aircraft_parts_and_auxiliary_equipment_manufacturing": {
+      "resolverData": "united_states.other_aircraft_parts_and_auxiliary_equipment_manufacturing"
+    },
+    "united_states.boat_building": {
+      "resolverData": "united_states.boat_building"
+    },
+    "united_states.dental_equipment_and_supplies_manufacturing": {
+      "resolverData": "united_states.dental_equipment_and_supplies_manufacturing"
+    },
+    "united_states.brick_stone_and_related_construction_material_merchant_wholesalers": {
+      "resolverData": "united_states.brick_stone_and_related_construction_material_merchant_wholesalers"
+    },
+    "united_states.other_construction_material_merchant_wholesalers": {
+      "resolverData": "united_states.other_construction_material_merchant_wholesalers"
+    },
+    "united_states.photographic_equipment_and_supplies_merchant_wholesalers": {
+      "resolverData": "united_states.photographic_equipment_and_supplies_merchant_wholesalers"
+    },
+    "united_states.office_equipment_merchant_wholesalers": {
+      "resolverData": "united_states.office_equipment_merchant_wholesalers"
+    },
+    "united_states.computer_and_computer_peripheral_equipment_and_software_merchant_wholesalers": {
+      "resolverData": "united_states.computer_and_computer_peripheral_equipment_and_software_merchant_wholesalers"
+    },
+    "united_states.other_commercial_equipment_merchant_wholesalers": {
+      "resolverData": "united_states.other_commercial_equipment_merchant_wholesalers"
+    },
+    "united_states.medical_dental_and_hospital_equipment_and_supplies_merchant_wholesalers": {
+      "resolverData": "united_states.medical_dental_and_hospital_equipment_and_supplies_merchant_wholesalers"
+    },
+    "united_states.other_professional_equipment_and_supplies_merchant_wholesalers": {
+      "resolverData": "united_states.other_professional_equipment_and_supplies_merchant_wholesalers"
+    },
+    "united_states.electrical_apparatus_and_equipment_wiring_supplies_and_related_equipment_merchant_wholesalers": {
+      "resolverData": "united_states.electrical_apparatus_and_equipment_wiring_supplies_and_related_equipment_merchant_wholesalers"
+    },
+    "united_states.other_electronic_parts_and_equipment_merchant_wholesalers": {
+      "resolverData": "united_states.other_electronic_parts_and_equipment_merchant_wholesalers"
+    },
+    "united_states.plumbing_and_heating_equipment_and_supplies_hydronics_merchant_wholesalers": {
+      "resolverData": "united_states.plumbing_and_heating_equipment_and_supplies_hydronics_merchant_wholesalers"
+    },
+    "united_states.warm_air_heating_and_air_conditioning_equipment_and_supplies_merchant_wholesalers": {
+      "resolverData": "united_states.warm_air_heating_and_air_conditioning_equipment_and_supplies_merchant_wholesalers"
+    },
+    "united_states.refrigeration_equipment_and_supplies_merchant_wholesalers": {
+      "resolverData": "united_states.refrigeration_equipment_and_supplies_merchant_wholesalers"
+    },
+    "united_states.construction_and_mining_except_oil_well_machinery_and_equipment_merchant_wholesalers": {
+      "resolverData": "united_states.construction_and_mining_except_oil_well_machinery_and_equipment_merchant_wholesalers"
+    },
+    "united_states.farm_and_garden_machinery_and_equipment_merchant_wholesalers": {
+      "resolverData": "united_states.farm_and_garden_machinery_and_equipment_merchant_wholesalers"
+    },
+    "united_states.industrial_machinery_and_equipment_merchant_wholesalers": {
+      "resolverData": "united_states.industrial_machinery_and_equipment_merchant_wholesalers"
+    },
+    "united_states.service_establishment_equipment_and_supplies_merchant_wholesalers": {
+      "resolverData": "united_states.service_establishment_equipment_and_supplies_merchant_wholesalers"
+    },
+    "united_states.other_building_material_dealers": {
+      "resolverData": "united_states.other_building_material_dealers"
+    },
+    "united_states.lessors_of_residential_buildings_and_dwellings": {
+      "resolverData": "united_states.lessors_of_residential_buildings_and_dwellings"
+    },
+    "united_states.lessors_of_nonresidential_buildings_excpet_miniwarehouses": {
+      "resolverData": "united_states.lessors_of_nonresidential_buildings_excpet_miniwarehouses"
+    },
+    "united_states.building_inspection_services": {
+      "resolverData": "united_states.building_inspection_services"
+    },
+    "united_states.other_services_to_buildings_and_dwellings": {
+      "resolverData": "united_states.other_services_to_buildings_and_dwellings"
+    },
+    "united_states.manufacture_of_bricks_tiles_and_construction_products_in_baked_clay": {
+      "resolverData": "united_states.manufacture_of_bricks_tiles_and_construction_products_in_baked_clay"
+    },
+    "united_states.manufacture_of_fabricated_metal_products_except_machinery_and_equipment": {
+      "resolverData": "united_states.manufacture_of_fabricated_metal_products_except_machinery_and_equipment"
+    },
+    "united_states.manufacture_of_machinery_and_equipment_n_e_c": {
+      "resolverData": "united_states.manufacture_of_machinery_and_equipment_n_e_c"
+    },
+    "united_states.manufacture_of_office_machinery_and_computers": {
+      "resolverData": "united_states.manufacture_of_office_machinery_and_computers"
+    },
+    "united_states.manufacture_of_electrical_machinery_and_apparatus_n_e_c": {
+      "resolverData": "united_states.manufacture_of_electrical_machinery_and_apparatus_n_e_c"
+    },
+    "united_states.manufacture_of_radio_television_and_communication_equipment_and_apparatus": {
+      "resolverData": "united_states.manufacture_of_radio_television_and_communication_equipment_and_apparatus"
+    },
+    "united_states.construction": {
+      "resolverData": "united_states.construction"
+    },
+    "united_states.renting_of_machinery_and_equipment_without_operator_and_of_personal_and_household_goods": {
+      "resolverData": "united_states.renting_of_machinery_and_equipment_without_operator_and_of_personal_and_household_goods"
+    }
+  }
+}

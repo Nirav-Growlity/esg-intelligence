@@ -1,0 +1,81 @@
+{
+  "scope": 3,
+  "title": "Food Consumption",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Food Type",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a food type"
+      },
+      "resetOnChange": [
+        "unit",
+        "consumption"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "resetOnChange": [
+        "consumption"
+      ]
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Consumption",
+      "helpText": "Enter the consumption",
+      "validation": {
+        "min": 0,
+        "required": true,
+        "minMessage": "Consumption must be greater than 0",
+        "requiredMessage": "Consumption is required"
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Category 6",
+  "resolver": {},
+  "description": "Emissions from food consumption during business activities"
+}

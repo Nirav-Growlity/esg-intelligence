@@ -1,0 +1,939 @@
+{
+  "scope": 3,
+  "category": "C1",
+  "title": "Purchased goods and services",
+  "emissionFactorSource": "C1",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      },
+      "resetOnChange": [
+        "type",
+        "loop",
+        "unit",
+        "consumption",
+        "currency",
+        "source",
+        "sb_country",
+        "sb_product_name",
+        "sb_unit",
+        "sb_source",
+        "sb_purchase_value",
+        "sb_currency",
+        "sb_fx_rate",
+        "sb_remark",
+        "sb_supplier_name",
+        "ss_supplier_name",
+        "ss_product_name",
+        "ss_unit",
+        "ss_quantity_purchased",
+        "ss_supplier_pcf",
+        "ss_pcf_unit",
+        "ss_boundary",
+        "ss_verification_status",
+        "ss_remarks",
+        "hb_supplier_name",
+        "hb_product_name",
+        "hb_unit",
+        "hb_quantity_purchased",
+        "hb_partial_supplier_emissions",
+        "hb_average_ef_missing_stages",
+        "hb_supplier_portion",
+        "hb_secondary_portion",
+        "hb_allocation_method",
+        "hb_remarks"
+      ]
+    },
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Type of Goods",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "resetOnChange": [
+        "loop",
+        "unit"
+      ],
+      "_renderKey": "average_data_method__type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "loop",
+      "type": "select",
+      "label": "Loop",
+      "options": {
+        "dependsOn": [
+          "type"
+        ],
+        "resolver": "getLoopOptions"
+      },
+      "validation": {
+        "required": true
+      },
+      "resetOnChange": [
+        "unit"
+      ],
+      "_renderKey": "average_data_method__loop",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "dependsOn": [
+          "type",
+          "loop"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Consumption",
+      "helpText": "Enter Consumption",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__consumption",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_supplier_name",
+      "type": "text",
+      "label": "Supplier Name",
+      "placeholder": "Enter Supplier Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "hybrid_method__hb_supplier_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_product_name",
+      "type": "text",
+      "label": "Product Name",
+      "placeholder": "Enter Product Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "hybrid_method__hb_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "className": "col-span-1",
+      "options": {
+        "static": {
+          "choiceList": "field:hb_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "hybrid_method__hb_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_quantity_purchased",
+      "type": "number",
+      "label": "Quantity",
+      "placeholder": "Enter Quantity",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "hybrid_method__hb_quantity_purchased",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_partial_supplier_emissions",
+      "type": "number",
+      "label": "Partial Supplier Emissions",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Enter supplier emissions for specific lifecycle stages",
+      "_renderKey": "hybrid_method__hb_partial_supplier_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_average_ef_missing_stages",
+      "type": "number",
+      "label": "Average EF for Missing Stages",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Enter secondary/average EF for remaining lifecycle stages",
+      "_renderKey": "hybrid_method__hb_average_ef_missing_stages",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_supplier_portion",
+      "type": "number",
+      "label": "Portion from Supplier (%)",
+      "placeholder": "e.g., 30",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "hybrid_method__hb_supplier_portion",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_secondary_portion",
+      "type": "number",
+      "label": "Portion from Secondary (%)",
+      "placeholder": "e.g., 70",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "hybrid_method__hb_secondary_portion",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_allocation_method",
+      "type": "text",
+      "label": "Allocation Method",
+      "placeholder": "e.g. Mass, Economic",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "hybrid_method__hb_allocation_method",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "hybrid_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "hybrid_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hb_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "hybrid_method__hb_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "hybrid_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_country",
+      "type": "select",
+      "label": "Country",
+      "placeholder": "Select Country",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Country is required"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:sb_country"
+        }
+      },
+      "resetOnChange": [
+        "sb_product_name",
+        "sb_unit",
+        "sb_source"
+      ],
+      "_renderKey": "spend_based_method__sb_country",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_product_name",
+      "type": "select",
+      "label": "Product Name",
+      "placeholder": "Select Product Name",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Product name is required"
+      },
+      "options": {
+        "dependsOn": [
+          "sb_country"
+        ],
+        "resolver": "getProductNames"
+      },
+      "resetOnChange": [
+        "sb_unit",
+        "sb_source"
+      ],
+      "_renderKey": "spend_based_method__sb_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Unit is required"
+      },
+      "options": {
+        "dependsOn": [
+          "sb_country",
+          "sb_product_name"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "_renderKey": "spend_based_method__sb_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_source",
+      "type": "select",
+      "label": "Source",
+      "placeholder": "Select Source",
+      "visibility": {
+        "showInEntryTable": false,
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      },
+      "options": {
+        "dependsOn": [
+          "sb_country",
+          "sb_product_name",
+          "sb_unit"
+        ],
+        "resolver": "getAvailableSources"
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "spend_based_method__sb_source"
+    },
+    {
+      "id": "sb_supplier_name",
+      "type": "text",
+      "label": "Supplier Name",
+      "helpText": "Enter Supplier Name",
+      "placeholder": "Enter Supplier Name",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "spend_based_method__sb_supplier_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_purchase_value",
+      "type": "number",
+      "label": "Purchase Value",
+      "helpText": "Enter Purchase Value",
+      "placeholder": "Enter Purchase Value",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Purchase value is required",
+        "min": 0,
+        "minMessage": "Purchase value must be greater than 0"
+      },
+      "_renderKey": "spend_based_method__sb_purchase_value",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_fx_rate",
+      "type": "number",
+      "label": "FX Rate Used",
+      "helpText": "1",
+      "placeholder": "1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "spend_based_method__sb_fx_rate",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "spend_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "spend_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sb_remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "placeholder": "Enter Remarks",
+      "_renderKey": "spend_based_method__sb_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_supplier_name",
+      "type": "text",
+      "label": "Supplier Name",
+      "placeholder": "Enter Supplier Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_supplier_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_product_name",
+      "type": "text",
+      "label": "Product Name",
+      "placeholder": "Enter Product Name",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_quantity_purchased",
+      "type": "number",
+      "label": "Quantity Purchased",
+      "placeholder": "Enter Quantity",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "supplier_specific_method__ss_quantity_purchased",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "className": "col-span-1",
+      "options": {
+        "static": {
+          "choiceList": "field:ss_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_supplier_pcf",
+      "type": "number",
+      "label": "Supplier PCF",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Product Carbon Footprint provided by supplier",
+      "_renderKey": "supplier_specific_method__ss_supplier_pcf",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_pcf_unit",
+      "type": "text",
+      "label": "PCF Unit",
+      "placeholder": "e.g., kg CO2e/kg",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "supplier_specific_method__ss_pcf_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_boundary",
+      "type": "text",
+      "label": "Boundary",
+      "placeholder": "e.g., Cradle-to-gate",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_boundary",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_verification_status",
+      "type": "select",
+      "label": "Verification Status",
+      "className": "col-span-1",
+      "options": {
+        "static": {
+          "choiceList": "field:ss_verification_status"
+        }
+      },
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_verification_status",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "supplier_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "supplier_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "supplier_specific_method__ss_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "supplier_specific_method"
+          }
+        ]
+      }
+    }
+  ],
+  "resolver": {
+    "getLoopOptions": {
+      "choiceList": "resolver:getLoopOptions"
+    },
+    "getProductNames": {
+      "choiceList": "resolver:getProductNames"
+    },
+    "getAvailableSources": {
+      "choiceList": "resolver:getAvailableSources"
+    }
+  }
+}

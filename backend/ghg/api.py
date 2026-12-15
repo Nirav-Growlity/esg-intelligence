@@ -1,0 +1,210 @@
+"""The entry forms for the GHG questions (proposal `question-and-factor-data.md`, 5.3): today's
+getFormConfig and getGhgFormConfig result, and the validation and factor pick an entry runs
+through. Reads only: nothing is saved and no audit row is written, so these are not operations.
+Any signed-in user, client roles and staff alike."""
+
+from typing import Annotated, Any
+
+from django.http import HttpRequest
+from ninja import Query, Router
+from ninja.errors import HttpError
+from pydantic import Field
+
+from accounts.http_auth import SessionAuth
+from core.problems import Problem
+from core.schema import Schema
+from factors.lookup import Factors, Resolved, resolve
+from factors.models import Method
+from ghg.forms import load_form
+from ghg.legacy_config import MissingFormData, join
+from ghg.validation import (
+    MONTH_MAP_TO_NUM,
+    FactorLookupError,
+    PickedFactor,
+    pick_factor,
+    validate,
+)
+
+# POST is a read here, but SessionAuth still checks CSRF on it like any unsafe method.
+router = Router(tags=["ghg"], by_alias=True, auth=SessionAuth())
+
+ERRORS: dict[int, Any] = {401: Problem, 403: Problem, 404: Problem, 409: Problem, 422: Problem}
+
+# DEFRA questions that today's calculateEmission sends to their own handler instead of the generic
+# resolveEmissionFactor (Q1 to Q11 use that one, Q10 and Q11 included; Q13 runs Q18's handler).
+OWN_HANDLER = frozenset({"Q12", "Q13", "Q14", "Q15", "Q16", "Q17", "Q18"})
+
+Year = Annotated[int, Field(ge=1900, le=2200)]
+Month = Annotated[int, Field(ge=1, le=12)]
+# Flat scalars, as today's forms hold them; a list or object would crash the resolvers.
+Scalar = str | int | float | bool | None
+
+
+# A factor goes on the wire as a string with the stored digits: a JSON number would round it.
+def _digits(value: Any) -> str:
+    return format(value, "f")
+
+
+class FormFactorUnit(Schema):
+    label: str
+    # {source key: {"name": str, "factor": str | null}}, plus `applicableMonths` on the CEA
+    # sources of a bulk read. Plain dicts because Ninja drops attributes a schema doesn't name,
+    # and `applicableMonths` must be absent, not null, where today's config has none.
+    source: dict[str, dict[str, Any]]
+
+
+class FormConfigOut(Schema):
+    method: str
+    code: str
+    year: int
+    # The year of the published set the factors came from; earlier than `year` for a DEFRA
+    # year with no set of its own.
+    factor_year: int
+    # Today's config without factors: fields, options and resolver trees.
+    form: dict[str, Any]
+    # {context: {"<year>": {unit: ...}}}, keyed by the requested year as today's config is.
+    emission_factors: dict[str, dict[str, dict[str, FormFactorUnit]]]
+
+
+class FormValidateIn(Schema):
+    year: Year
+    month: Month | None = None
+    bulk: bool = False
+    values: dict[str, Scalar]
+
+
+class PickedFactorOut(Schema):
+    factor: str
+    source_key: str | None
+    source_label: str | None
+    unit_label: str | None
+
+
+class FormValidateOut(Schema):
+    # Field id to message, in field order; empty when the values pass.
+    errors: dict[str, str]
+    # Only when `errors` is empty: the factor the entry would use, or why none can be picked.
+    factor: PickedFactorOut | None
+    factor_error: str | None
+
+
+def _load(
+    method: str, code: str, year: int, month: int | None, bulk: bool
+) -> tuple[dict[str, Any], Resolved]:
+    if method not in Method.values:
+        raise HttpError(404, "Unknown method.")
+    structure = load_form(method, code, year)
+    if structure is None:
+        raise HttpError(404, f"No {code} form for {year}.")
+    resolved = resolve(method, code, year, month, bulk)
+    if resolved is None:
+        raise HttpError(404, f"No emission factors published for {code} in {year}.")
+    try:
+        form = join(structure, resolved.choice_lists, resolved.resolver_data)
+    except MissingFormData as err:
+        # The published set doesn't match the form file; no number is affected, but the form
+        # can't be shown whole.
+        raise HttpError(409, f"Incomplete form data: {err.reference}") from err
+    return form, resolved
+
+
+def _config(form: dict[str, Any], factors: Factors, year: int) -> dict[str, Any]:
+    """The shape ghg.validation reads: factors under the requested year, exact Decimals."""
+    return {
+        **form,
+        "emissionFactors": {ctx: {str(year): units} for ctx, units in factors.items()},
+    }
+
+
+def _emission_factors(
+    factors: Factors, year: int
+) -> dict[str, dict[str, dict[str, FormFactorUnit]]]:
+    return {
+        ctx: {
+            str(year): {
+                unit_key: FormFactorUnit(
+                    label=unit["label"],
+                    source={
+                        key: {
+                            **src,
+                            "factor": None if src["factor"] is None else _digits(src["factor"]),
+                        }
+                        for key, src in unit["source"].items()
+                    },
+                )
+                for unit_key, unit in units.items()
+            }
+        }
+        for ctx, units in factors.items()
+    }
+
+
+@router.get(
+    "/forms/{method}/{code}",
+    response={200: FormConfigOut, **ERRORS},
+    operation_id="ghg_form_config",
+)
+def form_config(
+    request: HttpRequest,
+    method: str,
+    code: str,
+    year: Annotated[int, Query(ge=1900, le=2200)],
+    month: Annotated[int | None, Query(ge=1, le=12)] = None,
+    bulk: bool = False,
+) -> FormConfigOut:
+    """`month` and `bulk` only change the India CEA factor of Q4 and Q19."""
+    form, resolved = _load(method, code, year, month, bulk)
+    return FormConfigOut(
+        method=method,
+        code=code,
+        year=year,
+        factor_year=resolved.year,
+        form=form,
+        emission_factors=_emission_factors(resolved.factors, year),
+    )
+
+
+@router.post(
+    "/forms/{method}/{code}/validate",
+    response={200: FormValidateOut, **ERRORS},
+    operation_id="ghg_form_validate",
+)
+def form_validate(
+    request: HttpRequest, method: str, code: str, payload: FormValidateIn
+) -> FormValidateOut:
+    month = _entry_month(payload)
+    form, resolved = _load(method, code, payload.year, month, payload.bulk)
+    config = _config(form, resolved.factors, payload.year)
+    errors = validate(config, payload.values, year=payload.year, bulk=payload.bulk)
+    # GHG Protocol picks its unit field per methodology and travel category
+    # (calculate-ghg-emission.ts); until that arrives with C1 to C15 (M5), it returns no factor
+    # rather than a wrong "no unit" message. The same goes for the DEFRA questions whose
+    # calculateEmission handler builds its own key, source field and messages: their pick
+    # arrives with the M4 calculations.
+    if errors or method != Method.DEFRA or code in OWN_HANDLER:
+        return FormValidateOut(errors=errors, factor=None, factor_error=None)
+    try:
+        picked = pick_factor(config, payload.values, year=payload.year)
+    except FactorLookupError as err:
+        return FormValidateOut(errors={}, factor=None, factor_error=str(err))
+    return FormValidateOut(errors={}, factor=_picked(picked), factor_error=None)
+
+
+def _entry_month(payload: FormValidateIn) -> int | None:
+    """The month the CEA factor follows: `month`, else the entry's own `month` value, which the
+    form holds as a number, a short or a full name (bulk files send names)."""
+    typed = payload.values.get("month")
+    number = MONTH_MAP_TO_NUM.get(str(typed).strip().lower()) if typed is not None else None
+    derived = int(number) if number else None
+    if payload.month is not None and derived is not None and payload.month != derived:
+        raise HttpError(422, "Month does not match the month in values.")
+    return payload.month if payload.month is not None else derived
+
+
+def _picked(picked: PickedFactor) -> PickedFactorOut:
+    return PickedFactorOut(
+        factor=_digits(picked.factor),
+        source_key=picked.source_key,
+        source_label=picked.source_label,
+        unit_label=picked.unit_label,
+    )

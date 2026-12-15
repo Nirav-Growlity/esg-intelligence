@@ -1,0 +1,559 @@
+{
+  "scope": 3,
+  "category": "C15",
+  "title": "Investments",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_investee_name",
+      "type": "text",
+      "label": "Investee Company Name",
+      "placeholder": "e.g. ABC Chemicals Ltd",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_investee_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_investment_type",
+      "type": "text",
+      "label": "Type of Investment",
+      "placeholder": "e.g. Equity / Debt / JV / Others",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_investment_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "currency",
+      "type": "select",
+      "label": "Currency",
+      "placeholder": "Select Currency",
+      "options": {
+        "static": {
+          "choiceList": "field:currency"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a currency"
+      },
+      "_renderKey": "average_data_method__currency",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_investment_amount",
+      "type": "number",
+      "label": "Total Investment Amount",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_investment_amount",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_company_value",
+      "type": "number",
+      "label": "Total Company Value / Project Value",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_company_value",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_share_investment",
+      "type": "number",
+      "label": "Share of Investment (%)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "average_data_method__ad_share_investment",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_revenue",
+      "type": "number",
+      "label": "Investee Annual Revenue",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_revenue",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_emission_factor",
+      "type": "number",
+      "label": "EEIO Emission Factor (tCO₂e / currency)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_reporting_year",
+      "type": "text",
+      "label": "Reporting Year",
+      "placeholder": "Enter Year",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remark",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter any additional notes",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "investmentspecific_method",
+      "_renderKey": "investmentspecific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "is_investee_name",
+      "type": "text",
+      "label": "Investee Company Name",
+      "placeholder": "e.g. Acme Corp",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "investmentspecific_method__is_investee_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "is_investment_type",
+      "type": "text",
+      "label": "Type of Investment",
+      "placeholder": "e.g. Equity / Debt / JV / Others",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "investmentspecific_method__is_investment_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "currency",
+      "type": "select",
+      "label": "Currency",
+      "placeholder": "Select Currency",
+      "options": {
+        "static": {
+          "choiceList": "field:currency"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a currency"
+      },
+      "_renderKey": "investmentspecific_method__currency",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "is_investment_amount",
+      "type": "number",
+      "label": "Total Investment Amount",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "investmentspecific_method__is_investment_amount",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "is_total_value",
+      "type": "number",
+      "label": "Total Company Value / Project Value",
+      "placeholder": "0.00",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "investmentspecific_method__is_total_value",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "is_share_investment",
+      "type": "number",
+      "label": "Share of Investment (%)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "investmentspecific_method__is_share_investment",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "is_investee_scope_1",
+      "type": "number",
+      "label": "Investee Scope 1 Emissions (tCO₂e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "investmentspecific_method__is_investee_scope_1",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "is_investee_scope_2",
+      "type": "number",
+      "label": "Investee Scope 2 Emissions (tCO₂e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "investmentspecific_method__is_investee_scope_2",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "total_emissions",
+      "type": "number",
+      "label": "Total Emissions of Investee (tCO₂e)",
+      "placeholder": "0.00",
+      "disabled": true,
+      "visibility": {
+        "showInEntryTable": true,
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      },
+      "calculate": {
+        "operator": "add",
+        "fields": [
+          "is_investee_scope_1",
+          "is_investee_scope_2"
+        ]
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "investmentspecific_method__total_emissions"
+    },
+    {
+      "id": "is_reporting_year",
+      "type": "text",
+      "label": "Reporting Year",
+      "placeholder": "Enter Year",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "investmentspecific_method__is_reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "investmentspecific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "investmentspecific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "is_remark",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Any additional information",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "investmentspecific_method__is_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "investmentspecific_method"
+          }
+        ]
+      }
+    }
+  ]
+}

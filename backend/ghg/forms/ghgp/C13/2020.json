@@ -1,0 +1,823 @@
+{
+  "scope": 3,
+  "category": "C13",
+  "title": "Downstream leased assets",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "asset_specific_method",
+      "_renderKey": "asset_specific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_asset_id",
+      "type": "text",
+      "label": "Asset ID",
+      "placeholder": "e.g. A-001",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "asset_specific_method__as_asset_id",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_asset_type",
+      "type": "text",
+      "label": "Asset Type",
+      "placeholder": "e.g. Office Building",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "asset_specific_method__as_asset_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_location",
+      "type": "text",
+      "label": "Location",
+      "placeholder": "e.g. New York",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "asset_specific_method__as_location",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_fuel_type",
+      "type": "select",
+      "label": "Fuel Type",
+      "placeholder": "e.g. Natural Gas, Diesel, LPG",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:as_fuel_type"
+        }
+      },
+      "_renderKey": "asset_specific_method__as_fuel_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_fuel_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:as_fuel_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "asset_specific_method__as_fuel_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_fuel_consumed",
+      "type": "number",
+      "label": "Fuel Consumed",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "asset_specific_method__as_fuel_consumed",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_electricity_consumed",
+      "type": "number",
+      "label": "Electricity Consumed (kWh)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "asset_specific_method__as_electricity_consumed",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_scope_1",
+      "type": "number",
+      "label": "Scope 1 Emissions From Asset (kg CO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "asset_specific_method__as_scope_1",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_scope_2",
+      "type": "number",
+      "label": "Scope 2 Emissions From Asset (kg CO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "asset_specific_method__as_scope_2",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_process_fugitive",
+      "type": "number",
+      "label": "Process/Fugitive Emissions (kg CO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "asset_specific_method__as_process_fugitive",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_ef_source",
+      "type": "text",
+      "label": "Emission Factor Source",
+      "placeholder": "e.g. DEFRA 2023",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "asset_specific_method__as_ef_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "asset_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "asset_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "as_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Any additional information",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "asset_specific_method__as_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "asset_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_asset_id",
+      "type": "text",
+      "label": "Asset ID",
+      "placeholder": "e.g. A-001",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_asset_id",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_asset_type",
+      "type": "text",
+      "label": "Asset Type",
+      "placeholder": "e.g. Office Floor",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_asset_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_location",
+      "type": "text",
+      "label": "Location",
+      "placeholder": "e.g. New York",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_location",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_floor_area",
+      "type": "number",
+      "label": "Floor Area (m2)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_floor_area",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_emission_factor",
+      "type": "number",
+      "label": "Average Emission Factor (kg CO2e per m2 per year)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_ef_source",
+      "type": "text",
+      "label": "EF Source",
+      "placeholder": "e.g. CBECS / DEFRA 2023",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_ef_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Any additional information",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "lesor_specific_method",
+      "_renderKey": "lesor_specific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_asset_id",
+      "type": "text",
+      "label": "Asset ID",
+      "placeholder": "e.g. A-001",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "lesor_specific_method__ls_asset_id",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_asset_type",
+      "type": "text",
+      "label": "Asset Type",
+      "placeholder": "e.g. Office Floor",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "lesor_specific_method__ls_asset_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_location",
+      "type": "text",
+      "label": "Location",
+      "placeholder": "e.g. New York",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "lesor_specific_method__ls_location",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_total_scope_1",
+      "type": "number",
+      "label": "Total Scope 1 Emissions Reported by Lessor (kg CO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "lesor_specific_method__ls_total_scope_1",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_total_scope_2",
+      "type": "number",
+      "label": "Total Scope 2 Emissions Reported by Lessor (kg CO2e)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "lesor_specific_method__ls_total_scope_2",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_allocation_basis",
+      "type": "select",
+      "label": "Allocation Basis",
+      "placeholder": "Select Basis",
+      "options": {
+        "static": {
+          "choiceList": "field:ls_allocation_basis"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "lesor_specific_method__ls_allocation_basis",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_allocation_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:ls_allocation_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "lesor_specific_method__ls_allocation_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_total_asset_area",
+      "type": "number",
+      "label": "Total Asset Area or Usage",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "lesor_specific_method__ls_total_asset_area",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_company_share",
+      "type": "number",
+      "label": "Company's Share (%)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "lesor_specific_method__ls_company_share",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_allocated_scope_1",
+      "type": "number",
+      "label": "Allocated Scope 1 (kg CO2e)",
+      "placeholder": "0.00",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ls_total_scope_1",
+          "ls_company_share"
+        ],
+        "formula": "ls_total_scope_1 * (ls_company_share/100)"
+      },
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "className": "bg-gray-100",
+      "_renderKey": "lesor_specific_method__ls_allocated_scope_1",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_allocated_scope_2",
+      "type": "number",
+      "label": "Allocated Scope 2 (kg CO2e)",
+      "placeholder": "0.00",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ls_total_scope_2",
+          "ls_company_share"
+        ],
+        "formula": "ls_total_scope_2 * (ls_company_share/100)"
+      },
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "className": "bg-gray-100",
+      "_renderKey": "lesor_specific_method__ls_allocated_scope_2",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "lesor_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "lesor_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ls_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Any additional information",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "lesor_specific_method__ls_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "lesor_specific_method"
+          }
+        ]
+      }
+    }
+  ]
+}

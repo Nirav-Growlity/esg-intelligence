@@ -1,0 +1,71 @@
+{
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Type",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "placeholder": "Select Type",
+      "resetOnChange": [
+        "unit"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true
+      },
+      "placeholder": "Select Unit of Measurement",
+      "resetOnChange": []
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Consumption",
+      "helpText": "Enter Consumption",
+      "validation": {
+        "required": true
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "resolver": {}
+}

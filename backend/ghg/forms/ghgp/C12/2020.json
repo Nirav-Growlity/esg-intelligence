@@ -1,0 +1,869 @@
+{
+  "scope": 3,
+  "category": "C12",
+  "title": "End of life treatment of sold product",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_product_name",
+      "type": "text",
+      "label": "Product Name",
+      "placeholder": "e.g. PET Bottles",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_quantity_sold",
+      "type": "number",
+      "label": "Quantity Sold (units)",
+      "placeholder": "1,00,000",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_quantity_sold",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_weight_per_unit",
+      "type": "number",
+      "label": "Weight per Unit (kg)",
+      "placeholder": "0.03",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_weight_per_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_total_weight",
+      "type": "number",
+      "label": "Total Weight (kg)",
+      "className": "col-span-1",
+      "disabled": true,
+      "calculate": {
+        "operator": "multiply",
+        "fields": [
+          "ad_quantity_sold",
+          "ad_weight_per_unit"
+        ]
+      },
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_total_weight",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_avg_recycled",
+      "type": "number",
+      "label": "Avg. % Recycled",
+      "placeholder": "60",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "average_data_method__ad_avg_recycled",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_avg_landfilled",
+      "type": "number",
+      "label": "Avg. % Landfilled",
+      "placeholder": "30",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "average_data_method__ad_avg_landfilled",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_avg_incinerated",
+      "type": "number",
+      "label": "Avg. % Incinerated",
+      "placeholder": "10",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "average_data_method__ad_avg_incinerated",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_recycled_ef",
+      "type": "number",
+      "label": "Recycled EF (kg CO2e/kg)",
+      "placeholder": "0.10",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_recycled_ef",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_landfilled_ef",
+      "type": "number",
+      "label": "Landfilled EF (kg CO2e/kg)",
+      "placeholder": "1.20",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_landfilled_ef",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_incinerated_ef",
+      "type": "number",
+      "label": "Incinerated EF (kg CO2e/kg)",
+      "placeholder": "2.50",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_incinerated_ef",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_emission_factor",
+      "type": "number",
+      "label": "Estimated Emission Factor (kgCO₂e/kg)",
+      "placeholder": "0.67",
+      "className": "col-span-1",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ad_avg_recycled",
+          "ad_recycled_ef",
+          "ad_avg_landfilled",
+          "ad_landfilled_ef",
+          "ad_avg_incinerated",
+          "ad_incinerated_ef"
+        ],
+        "formula": "((ad_avg_recycled/100)*ad_recycled_ef) + ((ad_avg_landfilled/100)*ad_landfilled_ef) + ((ad_avg_incinerated/100)*ad_incinerated_ef)"
+      },
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_reporting_year",
+      "type": "text",
+      "label": "Reporting Year",
+      "placeholder": "Enter Reporting Year",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "material_composition_method",
+      "_renderKey": "material_composition_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_product_name",
+      "type": "text",
+      "label": "Product Name",
+      "placeholder": "e.g. PET Bottle",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "material_composition_method__mc_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_quantity_sold",
+      "type": "number",
+      "label": "Quantity Sold (units)",
+      "placeholder": "100,000",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "material_composition_method__mc_quantity_sold",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_weight_per_unit",
+      "type": "number",
+      "label": "Weight per Unit (kg)",
+      "placeholder": "0.03",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "material_composition_method__mc_weight_per_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_plastic_perc",
+      "type": "number",
+      "label": "Material Composition Plastic (%)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "material_composition_method__mc_plastic_perc",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_plastic_ef",
+      "type": "number",
+      "label": "Plastic EF (kg CO2e/kg)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "material_composition_method__mc_plastic_ef",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_paper_perc",
+      "type": "number",
+      "label": "Material Composition Paper (%)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "material_composition_method__mc_paper_perc",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_paper_ef",
+      "type": "number",
+      "label": "Paper EF (kg CO2e/kg)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "material_composition_method__mc_paper_ef",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_metal_perc",
+      "type": "number",
+      "label": "Material Composition Metal (%)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "material_composition_method__mc_metal_perc",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_metal_ef",
+      "type": "number",
+      "label": "Metal EF (kg CO2e/kg)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "material_composition_method__mc_metal_ef",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_other_perc",
+      "type": "number",
+      "label": "Material Composition Other (%)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "material_composition_method__mc_other_perc",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_other_ef",
+      "type": "number",
+      "label": "Other EF (kg CO2e/kg)",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "_renderKey": "material_composition_method__mc_other_ef",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_reporting_year",
+      "type": "select",
+      "label": "Reporting Year",
+      "placeholder": "Select Year",
+      "className": "col-span-1",
+      "options": {
+        "static": {
+          "choiceList": "field:mc_reporting_year"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "material_composition_method__mc_reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "material_composition_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "material_composition_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mc_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "material_composition_method__mc_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "material_composition_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "waste_specific_method",
+      "_renderKey": "waste_specific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_type",
+      "type": "select",
+      "label": "Type of Goods",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a type of goods"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:ws_type"
+        }
+      },
+      "_renderKey": "waste_specific_method__ws_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_loop",
+      "type": "select",
+      "label": "Loop",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a loop"
+      },
+      "options": {
+        "dependsOn": [
+          "ws_type"
+        ],
+        "resolver": "getLoopOptions"
+      },
+      "_renderKey": "waste_specific_method__ws_loop",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit of measurement"
+      },
+      "options": {
+        "dependsOn": [
+          "ws_type",
+          "ws_loop"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "_renderKey": "waste_specific_method__ws_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_consumption",
+      "type": "number",
+      "label": "Generation",
+      "helpText": "Enter Generation",
+      "validation": {
+        "required": true,
+        "min": 0,
+        "minMessage": "Generation must be greater than 0"
+      },
+      "_renderKey": "waste_specific_method__ws_consumption",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "waste_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "waste_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ws_remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "_renderKey": "waste_specific_method__ws_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "waste_specific_method"
+          }
+        ]
+      }
+    }
+  ],
+  "resolver": {
+    "getLoopOptions": {
+      "choiceList": "resolver:getLoopOptions"
+    }
+  }
+}

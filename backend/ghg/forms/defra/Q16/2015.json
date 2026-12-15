@@ -1,0 +1,287 @@
+{
+  "icon": "?",
+  "scope": 3,
+  "title": "Employee Commute",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Commute Type",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a commute type"
+      },
+      "resetOnChange": [
+        "class",
+        "air_type",
+        "unit",
+        "consumption",
+        "no_of_passenger",
+        "travel"
+      ]
+    },
+    {
+      "id": "class",
+      "type": "select",
+      "label": "Fuel Type",
+      "options": {
+        "resolver": "getFuelTypes",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "type",
+                "value": "cars_by_size",
+                "operator": "equals"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Please select a fuel type"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "type",
+            "value": [
+              "motorbike",
+              "taxis",
+              "bus",
+              "rail"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      },
+      "resetOnChange": [
+        "air_type",
+        "unit",
+        "consumption",
+        "no_of_passenger",
+        "travel"
+      ]
+    },
+    {
+      "id": "air_type",
+      "type": "select",
+      "label": "Vehicle Type",
+      "options": {
+        "resolver": "getVehicleType",
+        "dependsOn": {
+          "conditional": {
+            "cases": {
+              "default": [
+                "type"
+              ],
+              "cars_by_size": [
+                "type",
+                "class"
+              ]
+            },
+            "field": "type"
+          }
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a vehicle size/type"
+      },
+      "resetOnChange": [
+        "unit",
+        "consumption",
+        "no_of_passenger",
+        "travel"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type",
+          "class",
+          "air_type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "resetOnChange": [
+        "source",
+        "consumption",
+        "no_of_passenger",
+        "travel"
+      ]
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Distance Travelled",
+      "helpText": "Enter Distance Travelled",
+      "validation": {
+        "min": 0,
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "unit",
+                "operator": "isNotEmpty"
+              },
+              {
+                "field": "unit",
+                "value": [
+                  "passenger_km"
+                ],
+                "operator": "notIn"
+              }
+            ]
+          }
+        },
+        "minMessage": "Distance Travelled must be greater than 0",
+        "requiredMessage": "Distance Travelled is required"
+      },
+      "visibility": {
+        "table": {
+          "columnHeaderLabel": "Consumption"
+        },
+        "conditions": [
+          {
+            "field": "unit",
+            "value": [
+              "passenger_km"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no_of_passenger",
+      "type": "number",
+      "label": "Number of Passengers",
+      "helpText": "Enter Number of passengers",
+      "validation": {
+        "min": 1,
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "unit",
+                "value": "passenger_km",
+                "operator": "equals"
+              }
+            ]
+          }
+        },
+        "minMessage": "Number of passengers must be at least 1",
+        "requiredMessage": "Number of passengers is required"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "type",
+            "value": [
+              "cars_by_size",
+              "motorbike"
+            ],
+            "operator": "notIn"
+          },
+          {
+            "field": "unit",
+            "value": [
+              "km",
+              "miles"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "travel",
+      "type": "number",
+      "label": "Distance Travelled",
+      "helpText": "Enter Distance Travelled",
+      "validation": {
+        "min": 0,
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "unit",
+                "value": "passenger_km",
+                "operator": "equals"
+              }
+            ]
+          }
+        },
+        "minMessage": "Distance Travelled must be greater than 0",
+        "requiredMessage": "Distance Travelled is required"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "type",
+            "value": [
+              "cars_by_size",
+              "motorbike"
+            ],
+            "operator": "notIn"
+          },
+          {
+            "field": "unit",
+            "value": [
+              "km",
+              "miles"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Additional notes or comments",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Category 7",
+  "resolver": {
+    "getFuelTypes": {
+      "choiceList": "resolver:getFuelTypes"
+    },
+    "getVehicleType": {
+      "choiceList": "resolver:getVehicleType"
+    }
+  },
+  "description": "Emissions from employee commuting to and from work"
+}

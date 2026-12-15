@@ -1,8 +1,9 @@
 """Test data. Each helper writes under the scope the row needs, as the app role would."""
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import timedelta
+from decimal import Decimal
 from typing import Any
 
 from allauth.account.models import EmailAddress
@@ -13,6 +14,18 @@ from accounts.links import issue
 from accounts.models import AccountStatus, OneTimeLink, OneTimeLinkPurpose, User
 from audit.models import LoginLog
 from audit.writer import record
+from factors.models import (
+    DatasetStatus,
+    DatedFactor,
+    Factor,
+    FactorDataset,
+    FactorUnit,
+    FactorYearSet,
+    Method,
+    Publisher,
+    ValidityKind,
+    YearSetStatus,
+)
 from orgs.models import FeatureAccess, Organization
 from sites.models import Site, SiteAssignment
 from tenancy.scope import Scope, scoped
@@ -167,3 +180,80 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "sites.site": _site,
     "sites.siteassignment": _assignment,
 }
+
+
+# Factor year sets and CEA rows: platform-wide tables, so no scope is needed.
+def _dataset() -> FactorDataset:
+    return FactorDataset.objects.create(
+        publisher=Publisher.LEGACY,
+        edition="test",
+        validity_kind=ValidityKind.OPEN,
+        status=DatasetStatus.PUBLISHED,
+    )
+
+
+def make_set(
+    question: str,
+    year: int,
+    factors: Mapping[str, Mapping[str, tuple[str, Mapping[str, tuple[str, str | None]]]]],
+    *,
+    method: str = Method.DEFRA,
+    status: str = YearSetStatus.PUBLISHED,
+    revision: int = 1,
+) -> FactorYearSet:
+    year_set = FactorYearSet.objects.create(
+        method=method, question_code=question, year=year, revision=revision, status=status
+    )
+    dataset = _dataset()
+    for c, (ctx, units) in enumerate(factors.items()):
+        for u, (unit_key, (label, sources)) in enumerate(units.items()):
+            unit = FactorUnit.objects.create(
+                year_set=year_set,
+                context_key=ctx,
+                unit_key=unit_key,
+                label=label,
+                context_position=c,
+                unit_position=u,
+            )
+            for p, (key, (name, value)) in enumerate(sources.items()):
+                Factor.objects.create(
+                    unit=unit,
+                    source_key=key,
+                    name=name,
+                    position=p,
+                    factor=None if value is None else Decimal(value),
+                    dataset=dataset,
+                )
+    return year_set
+
+
+def cea(
+    period: str,
+    value: str,
+    start: tuple[int, int],
+    end: tuple[int | None, int | None],
+    *,
+    question: str = "Q4",
+    active: bool = True,
+) -> DatedFactor:
+    return DatedFactor.objects.create(
+        dataset=_dataset(),
+        question_code=question,
+        context_key="country_india",
+        unit_key="kwh",
+        period_key=period,
+        factor=Decimal(value),
+        source_name="CEA - Central Electricity Authority",
+        source_code="cea",
+        from_year=start[0],
+        from_month=start[1],
+        to_year=end[0],
+        to_month=end[1],
+        active=active,
+    )
+
+
+def fy(start_year: int, value: str, **kwargs: Any) -> DatedFactor:
+    """A financial year, April to March, as the seed rows are."""
+    period = f"FY{start_year}-{str(start_year + 1)[2:]}"
+    return cea(period, value, (start_year, 4), (start_year + 1, 3), **kwargs)

@@ -1,0 +1,74 @@
+{
+  "icon": "?",
+  "scope": 3,
+  "title": "Hotel Stay",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Name of Country",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a country"
+      },
+      "resetOnChange": [
+        "unit",
+        "no_of_rooms",
+        "no_of_nights"
+      ]
+    },
+    {
+      "id": "no_of_rooms",
+      "type": "number",
+      "label": "Number of occupied Rooms",
+      "helpText": "Enter Number of occupied Rooms",
+      "validation": {
+        "min": 1,
+        "required": true,
+        "minMessage": "Rooms must be at least 1",
+        "requiredMessage": "Number of rooms is required"
+      }
+    },
+    {
+      "id": "no_of_nights",
+      "type": "number",
+      "label": "Number of Nights Per Room",
+      "helpText": "Enter Number of Nights Per Room",
+      "validation": {
+        "min": 1,
+        "required": true,
+        "minMessage": "Nights must be at least 1",
+        "requiredMessage": "Number of nights is required"
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Category 6",
+  "resolver": {},
+  "description": "Emissions from hotel stays during business travel"
+}

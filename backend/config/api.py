@@ -10,7 +10,9 @@ from operations.registry import registered_operations
 
 # Writes: each app registers its operations in <app>/operations.py.
 autodiscover_modules("operations")
-# Reads: each app may expose a `router` of GET endpoints in <app>/api.py, mounted at /<app>.
+# Reads: each app may expose a `router` in <app>/api.py, mounted at /<app>. Anything that saves is
+# an operation; a POST here (ghg validate) only reads. Agent write limits key on the operation
+# registry, never on the HTTP method.
 read_routers: dict[str, Router] = {
     app: import_module(f"{app}.api").router
     for app in settings.LOCAL_APPS

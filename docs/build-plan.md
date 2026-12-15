@@ -50,15 +50,23 @@ Also: an org admin adds and edits their own org's users with their sites (`permi
 
 Read: `docs/proposals/question-and-factor-data.md` (all of it), `factors.md`, `question-catalog.md`, `catalog/`. Needs B1.
 
+Shipped in two parts (owner's decision, 2026-12-15).
+
+**M3a Forms, factor tables and the proof**
+
 - Form structure files in `backend/ghg/forms/`, one per real version, with a JSON Schema and a CI check.
 - Factor tables from proposal section 5.2. Runtime lookup that maps one-to-one to today's rules (section 5.3).
-- Importer that loads the B1 export.
-- Admin workflow: draft, import a DEFRA workbook, diff against last year, approval by someone other than the maker, publish (section 5.4).
+- Importer that loads the B1 export, committed as seed data.
 - The forms API that the frontend and agents use to render and validate each question.
+
+**M3b Publication workflow** (ADR 0013, ADR 0014)
+
+- Admin workflow: draft, import a DEFRA workbook, diff against last year, approval by someone other than the maker, publish (section 5.4).
+- CEA rows, the staff factors screen, and the two new staff grants.
 
 Defaults for the proposal's section 7 decisions: one shared lookup that matches what reports use today; migrate orphan contexts and empty source maps as they are and flag them; only platform staff approve a factor set; a year with no factor set falls back to the latest earlier year, as today.
 
-**Done when:** the factor-level check passes: every method, question, year and option combination returns the same factor as B1, bit-equal.
+**Done when:** the factor-level check passes: every method, question, year and option combination returns the same factor as B1, bit-equal (M3a). DEFRA years after the last set return that set, as reports do today; the importer report lists those extra keys for the owner's sign-off. M3b is done when a set goes from draft to published only through a second staff member.
 
 ## M4 Entries and calculation: DEFRA Q1–Q19
 

@@ -28,7 +28,7 @@ Four deliberate exceptions:
 
 | Layer | Choice |
 |---|---|
-| Backend | Python 3.15, Django 6.1 (6.2 LTS when it ships), Django Ninja (OpenAPI from Pydantic), uv, Ruff, mypy strict with django-stubs, pydantic-settings, structlog + django-structlog, Granian, WhiteNoise |
+| Backend | Python 3.15, Django 6.1 (6.2 LTS when it ships), Django Ninja (OpenAPI from Pydantic), uv, Ruff, mypy strict with django-stubs, pydantic-settings, structlog + django-structlog, Granian, WhiteNoise, python-calamine (reading uploaded spreadsheets) |
 | Migrations | django-linear-migrations, django-migration-linter; workflow in `docs/adr/0008-migration-workflow.md` |
 | API conventions | `/api/v1`, errors as RFC 9457 problem+json, UUIDv7 primary keys (Postgres `uuidv7()`) |
 | Jobs | Procrastinate (Postgres queue and cron, no Redis) |
