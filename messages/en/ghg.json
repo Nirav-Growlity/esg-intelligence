@@ -1,0 +1,245 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "Stationary Combustion",
+      "title": "GHG Inventory of Direct Emissions from Stationary Combustion"
+    },
+    "Q2": {
+      "name": "Mobile Combustion",
+      "title": "GHG Inventory of Direct Emissions from Mobile Combustion"
+    },
+    "Q3": {
+      "name": "Fugitive Emissions",
+      "title": "GHG Inventory of Direct Emissions from Fugitive Sources"
+    },
+    "Q4": {
+      "name": "Purchased Electricity",
+      "title": "Inventory of Indirect GHG Emissions from Purchased or Acquired Electricity"
+    },
+    "Q5": {
+      "name": "Purchased Heat and Steam",
+      "title": "Inventory of Indirect GHG Emissions from Purchased Heat and Steam"
+    },
+    "Q6": {
+      "name": "Water Supply",
+      "title": "Inventory of Total Fresh Water Consumption"
+    },
+    "Q7": {
+      "name": "Water Treatment",
+      "title": "Inventory of Total Water Treated"
+    },
+    "Q8": {
+      "name": "Purchased Goods",
+      "title": "Inventory of Indirect GHG Emissions from the Goods purchased by the organization"
+    },
+    "Q9": {
+      "name": "Waste Disposal",
+      "title": "Inventory of GHG Emissions from waste generated in Operations"
+    },
+    "Q10": {
+      "name": "Business Travel (Air)",
+      "title": "Inventory of GHG Emissions from transportation by Air"
+    },
+    "Q11": {
+      "name": "Business Travel (Sea)",
+      "title": "Inventory of GHG Emissions from transportation by Sea"
+    },
+    "Q12": {
+      "name": "Business Travel (Land)",
+      "title": "Inventory of GHG Emissions from transportation by Land"
+    },
+    "Q13": {
+      "name": "Upstream Activities",
+      "title": "Inventory of GHG Emissions from Upstream transportation of goods"
+    },
+    "Q14": {
+      "name": "Hotel Stay",
+      "title": "Inventory of Emissions associated with overnight hotel stays for work purpose"
+    },
+    "Q15": {
+      "name": "Food Consumption",
+      "title": "Inventory of GHG Emissions associated with preparation of food for the manpower of the company"
+    },
+    "Q16": {
+      "name": "Employee Commute",
+      "title": "Inventory of GHG Emissions due to Employee Commute from home to office and Vice Versa."
+    },
+    "Q17": {
+      "name": "Transmission & Distribution Loss",
+      "title": "Inventory of Transmission & Distribution Loss due to Imported Electricity"
+    },
+    "Q18": {
+      "name": "Downstream Activities",
+      "title": "Inventory of GHG Emissions from Downstream transportation of goods"
+    },
+    "Q19": {
+      "name": "Renewable Electricity Generation - Avoided Emission",
+      "title": "Renewable Electricity Generation - Avoided Emission"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (Direct)",
+    "2": "Scope 2 (Indirect)",
+    "3": "Scope 3 (DEFRA)",
+    "label": "Scopes",
+    "noQuestions": "No assessment questions are available for this scope.",
+    "locked": "Contact your administrator to enable this feature"
+  },
+  "page": {
+    "sites": "Sites",
+    "progress": "{answered} of {total}",
+    "progressLabel": "Questions answered",
+    "bulkImport": "Bulk Import",
+    "bulkImportLocked": "Contact your administrator to enable Bulk Import",
+    "viewHistory": "View History",
+    "skipNext": "Skip & Next",
+    "skipped": "Assessment skipped successfully",
+    "loadFailed": "GHG Assessment load failed for question {code}",
+    "siteMissing": "Site details could not be loaded. Please retry."
+  },
+  "form": {
+    "save": "Save",
+    "saveContinue": "Save & Continue",
+    "reset": "Reset",
+    "saved": "Saved successfully",
+    "future": "Future entries are not available to enter",
+    "select": "Select {label}",
+    "noOptions": "No options found",
+    "preview": "Emission",
+    "editing": "Editing entry",
+    "editTitle": "Edit Accepted Data?",
+    "editBody": "This data is Accepted. If you change it, it will go back to Review and will not show in reports until an admin approves it again.",
+    "editConfirm": "Edit"
+  },
+  "grid": {
+    "date": "Date",
+    "period": "Entry Period",
+    "status": "Approval Status",
+    "source": "Source",
+    "factor": "Emission Factor",
+    "emissions": "Emissions (tCO₂e)",
+    "avoided": "Avoided Emissions (tCO₂e)",
+    "remarks": "Evidence / Remarks",
+    "actions": "Actions",
+    "showing": "Showing {count} records",
+    "bulkDelete": "Bulk Delete",
+    "deleteCount": "Delete ({count})",
+    "empty": "No Record Found",
+    "waiting": "Waiting for approval",
+    "history": "View History",
+    "selectAll": "Select all entries",
+    "selectRow": "Select entry",
+    "statuses": {
+      "review": "In Review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "deleteTitle": "Delete Entry?",
+    "deleteBody": "Are you sure you want to delete this entry?",
+    "deleteWarning": "This action cannot be undone.",
+    "deleted": "Assessment deleted successfully",
+    "bulkTitle": "Confirm Bulk Delete",
+    "bulkBody": "Are you sure you want to permanently delete the selected {count} entries?",
+    "bulkWarning": "Warning: This action cannot be undone. All selected data will be permanently removed.",
+    "bulkConfirm": "Delete All Selected",
+    "bulkDeleted": "Assessments deleted successfully",
+    "selectOne": "Please select at least one entry to delete."
+  },
+  "footer": {
+    "from": "Emission From {name}",
+    "avoided": "Emission Avoided From {name}",
+    "unit": "tCO₂e",
+    "previousLabel": "Previous question",
+    "nextLabel": "Next question"
+  },
+  "history": {
+    "questionTitle": "Complete Question History",
+    "rowTitle": "Revision History - Entry #{id}",
+    "total": "{count} total revision(s) across all entries",
+    "rowTotal": "{count} revision(s)",
+    "actions": {
+      "insert": "Created",
+      "update": "Updated",
+      "delete": "Deleted",
+      "ghg_approval_approved": "Approved",
+      "ghg_approval_rejected": "Rejected",
+      "ghg_approval_self_override": "Self-approved override"
+    },
+    "entry": "Entry #{id}",
+    "unknownUser": "Unknown User",
+    "changedFields": "Changed {count} field(s): {labels}",
+    "changed": "Changed {count} field(s)",
+    "created": "Initial entry created",
+    "deleted": "Entry deleted",
+    "hideChanges": "Hide changes",
+    "viewEntry": "View complete entry",
+    "hideDetails": "Hide details",
+    "added": "Field added",
+    "removed": "Field removed",
+    "modified": "Modified",
+    "before": "Before",
+    "after": "After",
+    "empty": "Empty",
+    "approvalStatus": "Approval status: {status}",
+    "reason": "Reason: {reason}",
+    "none": "No revision history found",
+    "failed": "Failed to load revision history",
+    "retry": "Try again",
+    "emissions": "GHG Emissions (tCO2e)",
+    "factor": "Emission Factor",
+    "source": "Emission Source"
+  },
+  "bulk": {
+    "title": "Bulk Data Import",
+    "addRow": "Add Row",
+    "clearIssues": "Clear Issues",
+    "clearAll": "Clear All",
+    "download": "Download Template",
+    "downloading": "Calculating...",
+    "upload": "Upload File (Excel)",
+    "uploading": "Validating uploaded records...",
+    "save": "Save Entries",
+    "saveCount": "Save Entries ({count})",
+    "batch": "Processing batch {batch} of {total}...",
+    "total": "Total: {count}",
+    "valid": "{count} ready",
+    "invalid": "{count} with issues",
+    "columns": {
+      "index": "#",
+      "year": "Year",
+      "month": "Month",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "status": {
+      "empty": "Empty",
+      "ready": "Ready",
+      "server": "Server error",
+      "issues": "{count, plural, =1 {1 issue} other {# issues}}"
+    },
+    "select": "Click to select...",
+    "fillPrevious": "Fill previous fields first",
+    "duplicate": "Duplicate this row",
+    "deleteRow": "Delete this row",
+    "empty": "No Rows To Show",
+    "issuesTitle": "Issues to fix:",
+    "rowIssue": "Row {index}:",
+    "serverError": "Server error: {message}",
+    "fillOne": "Please fill in at least one row before submitting",
+    "fixErrors": "Please fix validation errors before submitting",
+    "cleared": "Cleared all rows with validation issues",
+    "templateFailed": "Template download failed.",
+    "badFile": "Please select a valid Excel file (.xlsx)",
+    "imported": "{count, plural, =1 {Imported 1 row successfully} other {Imported # rows successfully}}",
+    "importFailed": "Import failed. Please check the file format.",
+    "noTemplateSheet": "Excel file must contain a \"Template\" sheet. Please use the downloaded template.",
+    "noRows": "Excel file must contain headers and at least one data row",
+    "batchFailed": "Batch {batch} failed — import stopped. Fix the highlighted rows and retry.",
+    "done": "{count} entries imported successfully"
+  }
+}

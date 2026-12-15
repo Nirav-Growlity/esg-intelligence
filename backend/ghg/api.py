@@ -15,6 +15,8 @@ from core.problems import Problem
 from core.schema import Schema
 from factors.lookup import Factors, Resolved, resolve
 from factors.models import Method
+from ghg import calc
+from ghg.entries_api import router as entries_router
 from ghg.forms import load_form
 from ghg.legacy_config import MissingFormData, join
 from ghg.validation import (
@@ -27,11 +29,13 @@ from ghg.validation import (
 
 # POST is a read here, but SessionAuth still checks CSRF on it like any unsafe method.
 router = Router(tags=["ghg"], by_alias=True, auth=SessionAuth())
+router.add_router("", entries_router)
 
 ERRORS: dict[int, Any] = {401: Problem, 403: Problem, 404: Problem, 409: Problem, 422: Problem}
 
 # DEFRA questions that today's calculateEmission sends to their own handler instead of the generic
-# resolveEmissionFactor (Q1 to Q11 use that one, Q10 and Q11 included; Q13 runs Q18's handler).
+# resolveEmissionFactor (Q1 to Q11 and Q19 use that one; Q13 runs Q18's handler). Their pick is
+# the calculation's own (`ghg.calc.pick`): own keys, source fields and messages.
 OWN_HANDLER = frozenset({"Q12", "Q13", "Q14", "Q15", "Q16", "Q17", "Q18"})
 
 Year = Annotated[int, Field(ge=1900, le=2200)]
@@ -178,14 +182,16 @@ def form_validate(
     errors = validate(config, payload.values, year=payload.year, bulk=payload.bulk)
     # GHG Protocol picks its unit field per methodology and travel category
     # (calculate-ghg-emission.ts); until that arrives with C1 to C15 (M5), it returns no factor
-    # rather than a wrong "no unit" message. The same goes for the DEFRA questions whose
-    # calculateEmission handler builds its own key, source field and messages: their pick
-    # arrives with the M4 calculations.
-    if errors or method != Method.DEFRA or code in OWN_HANDLER:
+    # rather than a wrong "no unit" message.
+    if errors or method != Method.DEFRA:
         return FormValidateOut(errors=errors, factor=None, factor_error=None)
     try:
-        picked = pick_factor(config, payload.values, year=payload.year)
-    except FactorLookupError as err:
+        if code in OWN_HANDLER:
+            own = calc.pick(code, payload.year, payload.values, config)
+            picked = PickedFactor(own.factor, own.source_key, own.source_label, own.unit_label)
+        else:
+            picked = pick_factor(config, payload.values, year=payload.year)
+    except (FactorLookupError, calc.CalculationError) as err:
         return FormValidateOut(errors={}, factor=None, factor_error=str(err))
     return FormValidateOut(errors={}, factor=_picked(picked), factor_error=None)
 

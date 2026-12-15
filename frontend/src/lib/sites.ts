@@ -74,7 +74,7 @@ export function matchesSite(
 const SEARCH_FROM = 5
 
 /** Searches the rows once there are enough of them to need it. */
-export function useSiteSearch(rows: SiteRow[] | undefined) {
+export function useSiteSearch<T extends SiteRow>(rows: T[] | undefined) {
   const [query, setQuery] = useState('')
   const searchable = (rows?.length ?? 0) >= SEARCH_FROM
   return {

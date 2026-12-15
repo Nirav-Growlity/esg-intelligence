@@ -21,6 +21,7 @@ from accounts.models import ClientRole
 from audit.writer import record
 from core.schema import Schema
 from geo.fields import CountryCode, StateCode
+from ghg.operations import catch_up_unlocked_site, delete_site_entries
 from operations.core import Context, Operation, OperationError
 from operations.registry import register
 from orgs.models import Organization
@@ -259,8 +260,8 @@ class DeleteSite(Operation[SiteDeleteIn, Done]):
     """Soft delete. As today the site need not be live: a locked site can be deleted, and a
     deleted one deleted again, which rewrites when and by whom (sites.md, edge cases).
 
-    The cascade to the site's GHG entries arrives with entries (M4). ESG submissions,
-    snapshots and their cache are not part of the first release.
+    The site's undeleted GHG entries are soft-deleted with it. ESG submissions, snapshots and
+    their cache are not part of the first release, so their counts stay 0.
     """
 
     name = "sites.delete"
@@ -290,11 +291,19 @@ class DeleteSite(Operation[SiteDeleteIn, Done]):
             site.deleted_at = now
             site.deleted_by = ctx.signed_in().user.pk
             site.save(update_fields=["status", "deleted_at", "deleted_by", "updated_at"])
+            entries = delete_site_entries(org.pk, site, ctx.signed_in().user.pk)
             audit_site(
                 "delete",
                 site,
                 f"Deleted site {site.name} and its data",
-                before=values(site, ("name", "site_code", "type", "city", "country")),
+                before={
+                    **values(site, ("name", "site_code", "type", "city", "country")),
+                    "_meta": {
+                        "esg_dm_submissions_deleted": 0,
+                        "ghg_entries_deleted": entries,
+                        "snapshots_deleted": 0,
+                    },
+                },
             )
         return Done()
 
@@ -388,8 +397,8 @@ class UnlockIn(Schema):
 class UnlockSite(Operation[UnlockIn, Done]):
     """Staff only; the org must be under its limit (sites.md, "Unlock site").
 
-    With maker-checker off, today's unlock also approves the site's waiting entries; that
-    arrives with entries (M4) and approvals (M6).
+    With maker-checker off, the site catches up as if it had been live when the switch was
+    turned off: its rejected entries go and the rest are approved (maker-checker/setting.ts:51).
     """
 
     name = "sites.unlock"
@@ -424,6 +433,7 @@ class UnlockSite(Operation[UnlockIn, Done]):
             site.status = SiteStatus.LIVE
             site.save(update_fields=["status", "updated_at"])
             audit_site("unlock", site, f"Unlocked site {site.name}")
+            catch_up_unlocked_site(org, site, ctx.signed_in().user.pk)
         return Done()
 
 

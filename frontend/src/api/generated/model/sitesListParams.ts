@@ -7,4 +7,6 @@
 
 export type SitesListParams = {
   include_locked?: boolean
+  month?: number | null
+  year?: number | null
 }

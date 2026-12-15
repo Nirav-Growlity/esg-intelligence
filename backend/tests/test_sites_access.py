@@ -3,13 +3,22 @@
 ADR 0012)."""
 
 from collections.abc import Callable
+from decimal import Decimal
 
 import pytest
 from django.test import Client
 
 from accounts.models import User
-from orgs.models import Organization
-from tests.factories import assign_sites, make_org, make_site, make_user
+from orgs.models import FeatureAccess, Organization
+from tenancy.scope import scoped
+from tests.factories import (
+    assign_sites,
+    make_entry,
+    make_org,
+    make_site,
+    make_user,
+    org_scope,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -173,3 +182,72 @@ def test_geo_lists(signed_in: SignIn, org: Organization) -> None:
     assert {"code": "DE", "name": "Deutschland"} in german
     assert {"code": "IN-MH", "name": "Maharashtra"} in states
     assert client.get("/api/v1/geo/states?country=ZZ").json() == []
+
+
+# GHG progress per site (GetSites.tsx) and the one-site landing page (sites/page.tsx)
+
+
+def test_the_list_carries_each_sites_progress_for_the_month(signed_in: SignIn) -> None:
+    org = make_org(maker_checker_enabled=True)
+    site = make_site(org)
+    make_entry(org, site, question_code="Q1", emission=Decimal("1.5"))
+    make_entry(org, site, question_code="Q2", emission=Decimal("0.25"))
+    make_entry(org, site, question_code="Q2", emission=Decimal("2"), approval_status="review")
+    make_entry(org, site, question_code="Q3", info={"status": "skipped"}, emission=None)
+    make_entry(org, site, question_code="Q4", scope="2", emission=Decimal("3"), month=2)
+    make_entry(org, site, question_code="Q9", scope="3", emission=Decimal("4"))
+
+    body = signed_in(make_user(org, role="org_admin")).get(f"{LIST}?month=1&year=2025").json()
+
+    [row] = body["items"]
+    assert (body["month"], body["year"]) == (1, 2025)
+    assert row["completion"] == {
+        "1": {"answered": 3, "total": 3},
+        "2": {"answered": 0, "total": 3},
+        "3": {"answered": 1, "total": 13},
+        "3-ghg": {"answered": 0, "total": 15},
+    }
+    assert row["emission"] == {"1": "1.75", "2": "0", "3": "4", "3-ghg": "0"}
+    assert body["entryPage"] is None
+
+
+def test_a_locked_sites_entries_count_for_nothing_in_the_list(signed_in: SignIn) -> None:
+    org = make_org()
+    site = make_site(org, status="locked")
+    make_entry(org, site, question_code="Q1", emission=Decimal("1.5"))
+
+    client = signed_in(make_user(org, role="org_admin"))
+    body = client.get(f"{LIST}?include_locked=true&month=1&year=2025").json()
+
+    [row] = body["items"]
+    assert row["completion"]["1"] == {"answered": 0, "total": 3}
+    assert row["emission"]["1"] == "0"
+
+
+def test_a_user_with_one_site_lands_on_its_first_enabled_question(
+    signed_in: SignIn, org: Organization
+) -> None:
+    site = make_site(org)
+    user = manager(org)
+    assign_sites(user, site)
+    with scoped(org_scope(org)):
+        FeatureAccess.objects.create(org=org, feature_key="ghg.scope1", state="disabled")
+
+    page = signed_in(user).get(LIST).json()["entryPage"]
+
+    assert page == {"siteId": str(site.id), "questionCode": "Q4", "methodology": None}
+
+
+def test_with_no_ghg_scope_the_one_site_landing_has_no_question(
+    signed_in: SignIn, org: Organization
+) -> None:
+    site = make_site(org)
+    user = manager(org)
+    assign_sites(user, site)
+    with scoped(org_scope(org)):
+        for key in ("ghg.scope1", "ghg.scope2", "ghg.scope3.defra", "ghg.scope3.protocol"):
+            FeatureAccess.objects.create(org=org, feature_key=key, state="disabled")
+
+    page = signed_in(user).get(LIST).json()["entryPage"]
+
+    assert page == {"siteId": str(site.id), "questionCode": None, "methodology": None}

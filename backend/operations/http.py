@@ -178,7 +178,7 @@ def _install_problem_handlers(api: NinjaAPI) -> None:
 
     @api.exception_handler(OperationError)
     def operation(request: HttpRequest, exc: OperationError) -> HttpResponse:
-        return problem_response(exc.status, type_=exc.type_, detail=exc.detail)
+        return problem_response(exc.status, type_=exc.type_, detail=exc.detail, errors=exc.errors)
 
     @api.exception_handler(HttpError)
     def http(request: HttpRequest, exc: HttpError) -> HttpResponse:

@@ -26,6 +26,7 @@ from factors.models import (
     ValidityKind,
     YearSetStatus,
 )
+from ghg.models import Entry
 from orgs.models import FeatureAccess, Organization
 from sites.models import Site, SiteAssignment
 from tenancy.scope import Scope, scoped
@@ -168,6 +169,36 @@ def _assignment(org: Organization) -> models.Model:
     return SiteAssignment.objects.create(org=org, user=user, site=site)
 
 
+def make_entry(org: Organization, site: Site | None = None, **fields: Any) -> Entry:
+    """A saved Q2 entry (petrol, 40 litres at 2.1: calculation.md Q2 E1)."""
+    site = site or make_site(org)
+    values: dict[str, Any] = {
+        "question_code": "Q2",
+        "scope": "1",
+        "month": 1,
+        "year": 2025,
+        "info": {
+            "type": "petrol",
+            "unit": "litres",
+            "consumption": "40",
+            "emissionFactor": Decimal("2.1"),
+            "emissionSource": "defra_v_1_0",
+            "emissionSourceLabel": "Defra v 1.0",
+            "emissions": Decimal("0.084"),
+            "unitLabel": "litres",
+        },
+        "emission": Decimal("0.084"),
+        "approval_status": "approved",
+        **fields,
+    }
+    with scoped(org_scope(org)):
+        return Entry.objects.create(org=org, site=site, **values)
+
+
+def _entry(org: Organization) -> models.Model:
+    return make_entry(org)
+
+
 # One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
 # any isolated model missing here, so a new table can't skip the check.
 ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
@@ -179,6 +210,7 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "audit.loginlog": _login_log,
     "sites.site": _site,
     "sites.siteassignment": _assignment,
+    "ghg.entry": _entry,
 }
 
 

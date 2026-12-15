@@ -70,31 +70,33 @@ function SiteCell({ site }: { site: SiteRow }) {
   )
 }
 
-export function SiteTable({
+export function SiteTable<T extends SiteRow>({
   rows,
   loading,
   error,
   emptyText,
-  extraColumn,
+  extraColumns = [],
   actions,
 }: {
-  rows: SiteRow[] | undefined
+  rows: T[] | undefined
   loading: boolean
   error: boolean
   emptyText: string
-  extraColumn?: { header: string; cell: (site: SiteRow) => ReactNode }
-  actions?: (site: SiteRow) => ReactNode
+  extraColumns?: { header: string; cell: (site: T) => ReactNode }[]
+  actions?: (site: T) => ReactNode
 }) {
   const t = useTranslations('sites.columns')
   const tc = useTranslations('app.common')
-  const columns = 1 + (extraColumn ? 1 : 0) + (actions ? 1 : 0)
+  const columns = 1 + extraColumns.length + (actions ? 1 : 0)
   return (
     <div className="overflow-x-auto rounded-[14px] border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
             <TableHead>{t('site')}</TableHead>
-            {extraColumn && <TableHead>{extraColumn.header}</TableHead>}
+            {extraColumns.map((column) => (
+              <TableHead key={column.header}>{column.header}</TableHead>
+            ))}
             {actions && <TableHead className="w-32 text-right">{t('actions')}</TableHead>}
           </TableRow>
         </TableHeader>
@@ -111,7 +113,9 @@ export function SiteTable({
                 <TableCell>
                   <SiteCell site={site} />
                 </TableCell>
-                {extraColumn && <TableCell>{extraColumn.cell(site)}</TableCell>}
+                {extraColumns.map((column) => (
+                  <TableCell key={column.header}>{column.cell(site)}</TableCell>
+                ))}
                 {actions && <TableCell className="text-right">{actions(site)}</TableCell>}
               </TableRow>
             ))

@@ -57,3 +57,11 @@ Removed: nothing. Added: the snapshot-deletion side effect.
 Edge cases and open questions re-checked: none closed or opened by the new code.
 
 Gaps: other modified files in the assessment tree that this doc does not cite (`GhgProtocolSelector.tsx`, revision drawers, scope-summary and summary pages) were not read.
+
+## Corrections found while building M4 (2026-12-15)
+
+1. Quirk 12 is wrong. Update and delete read the entry through `workflowDb`, which carries the site-lock plugin (`src/db/database.tsx:45`, `src/lib/site-lock/plugin.ts:33-36`): a locked site's entries are hidden from those lookups too, so both answer `Entry not found`, like every other read. The rebuild keeps that (`Entry.objects.live()`).
+2. E9 and quirk 15: the per-entry revision lookup also requires `is_deleted = 0` (`src/app/api/assessment/v2/revisions/[entryId]/route.ts:44-50`), so a deleted entry's history is reachable from neither endpoint, not "still reachable by id".
+3. E3: update builds `new FormResolvers(formConfig, year)` with no context (`src/app/api/assessment/v2/update/route.ts:163`), so `isNewEntry` is always true there: Q10's airports are required on every edit, and `travel` (required when `isEditingHistoricalEntry`) never is. Old Q4 payloads without `source` and Q8 payloads without `loop` fail today's edit validation for the same reason (seen on golden rows).
+4. E11 and the site list: `getGhgAssessmentEntryUrl` (the one-site landing) picks Q16, not Q6, for Scope 3 DEFRA (`src/lib/feature-access/routes.ts:20-27`); C1 carries `average_data_method`.
+5. Site delete also soft-deletes the site's `entries` and `ghg_protocol_entries` and records their count as `before._meta.ghg_entries_deleted` (`src/app/api/(admin)/site/delete/route.tsx:142-181`). Unlock's catch-up audits each deleted rejected entry as `maker_checker_disabled_delete` with the detail appended to the summary, its Q17 children as `system` with "Its Q4 entry was rejected" (`src/lib/maker-checker/setting.ts:160-170`, `src/models/log-models/ghgAudit.ts:84-90`).

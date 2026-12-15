@@ -17,8 +17,12 @@ def _catalog(locale: str, namespace: str) -> dict[str, Any]:
 
 def message(key: str, values: dict[str, Any] | None = None, *, locale: str = "en") -> str:
     """`key` is "<namespace>.<path>", e.g. "mail.invite.subject" in messages/<locale>/mail.json."""
-    namespace = key.split(".", 1)[0]
-    node: Any = _catalog(locale, namespace)
-    for part in key.split("."):
+    parts = key.split(".")
+    node: Any = _catalog(locale, parts[0])
+    # Files the frontend shares hold their keys bare (it nests each file under its namespace);
+    # backend-only files such as mail.json repeat the namespace at the top.
+    if parts[0] not in node:
+        parts = parts[1:]
+    for part in parts:
         node = node[part]
     return str(IcuMessageFormat(node, locale=locale).format(values or {}))

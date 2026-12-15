@@ -1,0 +1,371 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
+import { RotateCcw } from 'lucide-react'
+import { useEffect, useMemo } from 'react'
+import { type Control, useForm, useWatch } from 'react-hook-form'
+import { toast } from 'sonner'
+import { useTranslations } from 'use-intl'
+import { z } from 'zod'
+
+import { ApiError } from '@/api/fetcher'
+import { ghgCreateEntry, ghgUpdateEntry } from '@/api/generated/ghg/ghg'
+import type { EntryRow } from '@/api/generated/model'
+import { SearchSelect } from '@/components/search-select'
+import { SimpleSelect } from '@/components/simple-select'
+import { Button } from '@/components/ui/button'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { NumberInput } from '@/components/ghg/number-input'
+import { Input } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
+import { errorMessage } from '@/lib/errors'
+import { useRefreshEntries, useReportNumber } from '@/lib/ghg/api'
+import {
+  asText,
+  autoSelections,
+  type EngineContext,
+  fieldOptions,
+  type FormConfig,
+  type FormField,
+  isVisible,
+  resetsFor,
+  showsRequired,
+  validate,
+  type Values,
+} from '@/lib/ghg/form-engine'
+import { entryParams } from '@/lib/ghg/questions'
+import { nextMonth } from '@/lib/period'
+import { useDebounced } from '@/lib/use-debounced'
+
+// Fields the form draws; file fields wait for attachments (M9), the rest render nothing today.
+const DRAWN = new Set(['select', 'number', 'text', 'url', 'airport_autocomplete'])
+// Long lists are typed to filter, as today's searchable selects are.
+const SEARCH_FROM = 8
+
+/** Today's form engine on react-hook-form: the question's fields in order, shown, filled and
+ * cleared by the form's own rules; the server checks everything again. */
+export function EntryForm({
+  config,
+  code,
+  siteId,
+  month,
+  year,
+  editing,
+  onDone,
+}: {
+  config: FormConfig
+  code: string
+  siteId: string
+  month: number
+  year: number
+  editing: EntryRow | null
+  onDone: () => void
+}) {
+  const t = useTranslations('ghg.form')
+  const tc = useTranslations('app.common')
+  const navigate = useNavigate()
+  const refresh = useRefreshEntries()
+  const context: EngineContext = useMemo(
+    () => ({ defaultValues: editing ? editing.info : {} }),
+    [editing],
+  )
+  const schema = useMemo(
+    () =>
+      z.record(z.string(), z.unknown()).superRefine((values, ctx) => {
+        for (const [path, message] of Object.entries(validate(config, values, year, { context }))) {
+          ctx.addIssue({ code: 'custom', path: [path], message })
+        }
+      }),
+    [config, year, context],
+  )
+  const form = useForm<Values>({
+    resolver: zodResolver(schema),
+    defaultValues: context.defaultValues,
+  })
+  const values = useWatch({ control: form.control }) as Values
+  const { errors, isSubmitting } = form.formState
+
+  // A visible select with one option takes it (FormEngine.tsx:342).
+  useEffect(() => {
+    for (const [id, value] of Object.entries(autoSelections(config, values, year, context))) {
+      form.setValue(id, value)
+    }
+  }, [config, values, year, context, form])
+
+  const change = (id: string, value: unknown) => {
+    form.setValue(id, value, { shouldValidate: form.formState.isSubmitted })
+    for (const [target, cleared] of Object.entries(resetsFor(config, id))) {
+      form.setValue(target, cleared)
+    }
+  }
+
+  const save = async (payload: Values): Promise<boolean> => {
+    try {
+      if (editing) {
+        await ghgUpdateEntry(
+          { entryId: editing.id, questionCode: code, year, formPayload: payload },
+          { dryRun: false },
+        )
+      } else {
+        await ghgCreateEntry(
+          { siteId, month, year, questionCode: code, formPayload: payload },
+          { dryRun: false },
+        )
+      }
+      toast.success(t('saved'))
+      form.reset({})
+      onDone()
+      await refresh()
+      return true
+    } catch (error) {
+      if (error instanceof ApiError) {
+        for (const [field, message] of Object.entries(error.fieldErrors)) {
+          const id = field.replace(/^formPayload\./, '')
+          if (id !== field) form.setError(id, { message })
+        }
+        if (error.problem.detail === 'Entry not found') onDone()
+      }
+      toast.error(errorMessage(error, tc('somethingWrong')))
+      return false
+    }
+  }
+
+  const toNextMonth = () => {
+    const next = nextMonth(month, year)
+    if (next.future) {
+      toast.error(t('future'))
+      return
+    }
+    void navigate({
+      to: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
+      params: entryParams(siteId, code),
+      search: { month: String(next.month), year: String(next.year) },
+    })
+  }
+
+  const saveAndContinue = async () => {
+    const filled = Object.entries(form.getValues()).some(
+      ([key, value]) =>
+        key !== 'remark' &&
+        key !== 'remarks' &&
+        value !== null &&
+        value !== undefined &&
+        value !== '',
+    )
+    if (!filled) {
+      onDone()
+      toNextMonth()
+      return
+    }
+    await form.handleSubmit(async (payload) => {
+      if (await save(payload)) toNextMonth()
+    })()
+  }
+
+  const fields = config.fields.filter(
+    (f) => DRAWN.has(f.type) && isVisible(config, f, values, year, context),
+  )
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => void form.handleSubmit(save)(event)}
+      className="grid gap-5"
+    >
+      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+        {fields.map((field) => (
+          <EntryField
+            key={field.id}
+            field={field}
+            control={form.control}
+            options={field.type === 'select' ? fieldOptions(config, field, values, year) : []}
+            error={errors[field.id]?.message}
+            disabled={Boolean(field.disabled) || (editing !== null && field.type === 'select')}
+            onChange={(value) => change(field.id, value)}
+          />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+        <Button
+          type="button"
+          variant="ghost"
+          className="mr-auto"
+          onClick={() => {
+            form.reset({})
+            onDone()
+          }}
+        >
+          <RotateCcw data-icon="inline-start" />
+          {t('reset')}
+        </Button>
+        <EmissionPreview
+          config={config}
+          values={values}
+          context={context}
+          code={code}
+          siteId={siteId}
+          month={month}
+          year={year}
+          entryId={editing?.id ?? null}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isSubmitting}
+          onClick={() => void saveAndContinue()}
+        >
+          {t('saveContinue')}
+        </Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting && <Spinner data-icon="inline-start" />}
+          {t('save')}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+function EntryField({
+  field,
+  control,
+  options,
+  error,
+  disabled,
+  onChange,
+}: {
+  field: FormField
+  control: Control<Values>
+  options: { value: string; label: string; group?: string }[]
+  error: string | undefined
+  disabled: boolean
+  onChange: (value: unknown) => void
+}) {
+  const t = useTranslations('ghg.form')
+  const value: unknown = useWatch({ control, name: field.id })
+  const id = `entry-${field.id}`
+  const label = field.label || field.id
+  const text = value === null || value === undefined ? '' : asText(value)
+  const choices = options.map((o) => ({
+    value: o.value,
+    label: o.group ? `${o.group} - ${o.label}` : o.label,
+  }))
+
+  let control_
+  if (field.type === 'select') {
+    const props = {
+      id,
+      value: text,
+      options: choices,
+      placeholder: t('select', { label }),
+      disabled,
+      invalid: Boolean(error),
+      onChange: (next: string) => onChange(next || null),
+    }
+    control_ =
+      choices.length > SEARCH_FROM ? (
+        <SearchSelect {...props} emptyText={t('noOptions')} />
+      ) : (
+        <SimpleSelect {...props} />
+      )
+  } else if (field.type === 'number') {
+    control_ = (
+      <NumberInput
+        id={id}
+        value={value}
+        disabled={disabled}
+        invalid={Boolean(error)}
+        placeholder={field.placeholder ?? undefined}
+        onChange={onChange}
+      />
+    )
+  } else {
+    // Airport search needs an airport list the app doesn't have yet; the code shows as stored.
+    const airport = field.type === 'airport_autocomplete'
+    control_ = (
+      <Input
+        id={id}
+        type={field.type === 'url' ? 'url' : 'text'}
+        value={text}
+        disabled={disabled || airport}
+        aria-invalid={Boolean(error) || undefined}
+        placeholder={field.placeholder ?? undefined}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    )
+  }
+
+  return (
+    <Field data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor={id}>
+        {label}
+        {showsRequired(field) && (
+          <span aria-hidden className="text-destructive">
+            *
+          </span>
+        )}
+      </FieldLabel>
+      {control_}
+      <FieldError errors={[error ? { message: error } : undefined]} />
+    </Field>
+  )
+}
+
+/** The emission this entry would save, from a dry run of the create or update operation; it
+ * never writes. Shown once the form's own rules pass. */
+function EmissionPreview({
+  config,
+  values,
+  context,
+  code,
+  siteId,
+  month,
+  year,
+  entryId,
+}: {
+  config: FormConfig
+  values: Values
+  context: EngineContext
+  code: string
+  siteId: string
+  month: number
+  year: number
+  entryId: string | null
+}) {
+  const t = useTranslations('ghg')
+  const number = useReportNumber()
+  const settled = useDebounced(values, 500)
+  const ready = Object.keys(validate(config, settled, year, { context })).length === 0
+  const preview = useQuery({
+    queryKey: ['ghg-preview', siteId, code, month, year, entryId, settled],
+    queryFn: async ({ signal }) => {
+      const out = entryId
+        ? await ghgUpdateEntry(
+            { entryId, questionCode: code, year, formPayload: settled },
+            { dryRun: true },
+            { signal },
+          )
+        : await ghgCreateEntry(
+            { siteId, month, year, questionCode: code, formPayload: settled },
+            { dryRun: true },
+            { signal },
+          )
+      return out.result.entries[0]?.emission ?? null
+    },
+    enabled: ready,
+    retry: false,
+    staleTime: Infinity,
+  })
+  if (!ready || preview.isError) return null
+  return (
+    <output
+      aria-live="polite"
+      className="mr-2 flex items-baseline gap-1.5 text-sm text-muted-foreground"
+    >
+      <span>{t('form.preview')}</span>
+      <span className="text-base font-semibold text-foreground tabular-nums">
+        {preview.isPending ? '…' : number(preview.data)}
+      </span>
+      <span>{t('footer.unit')}</span>
+    </output>
+  )
+}

@@ -1,4 +1,4 @@
-import { calendarNow, parsePeriodSearch, sitesPeriod } from './period'
+import { calendarNow, entryPeriod, nextMonth, parsePeriodSearch, sitesPeriod } from './period'
 
 // 14 June 2026, 10:00 in Kolkata.
 const JUNE = new Date('2026-06-14T04:30:00Z')
@@ -85,5 +85,48 @@ describe('parsePeriodSearch', () => {
   it('reads numbers the router parsed back as strings', () => {
     expect(parsePeriodSearch({ month: 3, year: 2025 })).toEqual({ month: '3', year: '2025' })
     expect(parsePeriodSearch({ month: { x: 1 } })).toEqual({ month: undefined, year: undefined })
+  })
+})
+
+describe('entryPeriod', () => {
+  // 15 Dec 2026, 10:00 in Kolkata.
+  const now = new Date('2026-12-15T04:30:00Z')
+
+  it('keeps a past or current month', () => {
+    expect(entryPeriod({ month: '3', year: '2025' }, now)).toEqual({
+      month: 3,
+      year: 2025,
+      redirect: false,
+    })
+    expect(entryPeriod({ month: '12', year: '2026' }, now)).toEqual({
+      month: 12,
+      year: 2026,
+      redirect: false,
+    })
+  })
+
+  it('sends a missing, bad or future period to the current month', () => {
+    const current = { month: 12, year: 2026, redirect: true }
+    expect(entryPeriod({}, now)).toEqual(current)
+    expect(entryPeriod({ month: '13', year: '2025' }, now)).toEqual(current)
+    expect(entryPeriod({ month: '1', year: '2027' }, now)).toEqual(current)
+  })
+
+  it('rewrites a loose period to its canonical form', () => {
+    expect(entryPeriod({ month: '03', year: '2025' }, now)).toEqual({
+      month: 3,
+      year: 2025,
+      redirect: true,
+    })
+  })
+})
+
+describe('nextMonth', () => {
+  const now = new Date('2026-06-15T04:30:00Z')
+
+  it('wraps December into January and flags the future', () => {
+    expect(nextMonth(12, 2025, now)).toEqual({ month: 1, year: 2026, future: false })
+    expect(nextMonth(5, 2026, now)).toEqual({ month: 6, year: 2026, future: false })
+    expect(nextMonth(6, 2026, now)).toEqual({ month: 7, year: 2026, future: true })
   })
 })

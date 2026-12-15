@@ -1,0 +1,96 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useFormatter } from 'use-intl'
+
+import {
+  getGhgEntriesQueryKey,
+  getGhgQuestionRevisionsQueryKey,
+  getGhgScopeQuestionsQueryKey,
+  ghgFormConfig,
+  useGhgEntries,
+  useGhgScopeQuestions,
+} from '@/api/generated/ghg/ghg'
+import { getSitesListQueryKey } from '@/api/generated/sites/sites'
+
+import type { FormConfig } from './form-engine'
+
+/** The DEFRA form in force for the year, with its factors, in the engine's shape. `month`
+ * and `bulk` change only the India CEA sources of Q4 and Q19. */
+export function useFormConfig(code: string, year: number, month?: number, bulk = false) {
+  return useQuery({
+    queryKey: ['ghg-form', code, year, month ?? null, bulk],
+    queryFn: async ({ signal }) => {
+      const out = await ghgFormConfig('defra', code, { year, month, bulk }, { signal })
+      return {
+        ...(out.form as object),
+        emissionFactors: out.emissionFactors,
+      } as unknown as FormConfig
+    },
+    staleTime: 5 * 60_000,
+  })
+}
+
+export interface EntryPeriod {
+  siteId: string
+  code: string
+  month: number
+  year: number
+}
+
+/** The scope's questions with their filled markers, and the progress bar's counts (E11). */
+export function useScopeQuestions({
+  siteId,
+  scope,
+  month,
+  year,
+}: Omit<EntryPeriod, 'code'> & { scope: string }) {
+  return useGhgScopeQuestions({ scope, siteId, month: String(month), year: String(year) })
+}
+
+export function useEntryRows({ siteId, code, month, year }: EntryPeriod) {
+  return useGhgEntries({ siteId, questionCode: code, month: String(month), year: String(year) })
+}
+
+/** Everything a write can change: the grid, the menu's markers and progress, the history,
+ * the site list's columns. */
+export function useRefreshEntries() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all([
+      ...[
+        getGhgEntriesQueryKey(),
+        getGhgScopeQuestionsQueryKey(),
+        getGhgQuestionRevisionsQueryKey(),
+        getSitesListQueryKey(),
+      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      // A row's own history: `/api/v1/ghg/entries/<id>/revisions`.
+      queryClient.invalidateQueries({
+        predicate: (query) => String(query.queryKey[0]).startsWith(ROW_HISTORY),
+      }),
+    ])
+}
+
+const ROW_HISTORY = '/api/v1/ghg/entries/'
+
+/** Numbers as reports show them: whole numbers without decimals, others with exactly five,
+ * in the reader's locale; nothing to show is "-" (number-format.ts). */
+export function useReportNumber() {
+  const format = useFormatter()
+  return (value: unknown): string => {
+    if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) {
+      return '-'
+    }
+    const n = Number(value)
+    if (!Number.isFinite(n)) return '-'
+    const x = Object.is(n, -0) ? 0 : n
+    return Number.isInteger(x)
+      ? format.number(x, { maximumFractionDigits: 0 })
+      : format.number(x, { minimumFractionDigits: 5, maximumFractionDigits: 5 })
+  }
+}
+
+/** Totals with exactly two decimals (format-amount.tsx), in the reader's locale. */
+export function useAmount() {
+  const format = useFormatter()
+  return (value: number) =>
+    format.number(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}

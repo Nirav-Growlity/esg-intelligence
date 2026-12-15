@@ -37,6 +37,7 @@ import { Route as AdminOrganizationCreateRouteImport } from './routes/admin/orga
 import { Route as AdminUserIndexRouteImport } from './routes/admin/user.index'
 import { Route as AdminUserSettingRouteImport } from './routes/admin/user.setting'
 import { Route as AdminOrganizationOrgIdSitesRouteImport } from './routes/admin/organization.$orgId_.sites'
+import { Route as OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport } from './routes/_org/ghg-emission.$siteId.$scopeSlug.$categorySlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -178,6 +179,12 @@ const AdminOrganizationOrgIdSitesRoute =
     path: '/organization/$orgId/sites',
     getParentRoute: () => AdminRoute,
   } as any)
+const OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute =
+  OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport.update({
+    id: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
+    path: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
+    getParentRoute: () => OrgRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/user/': typeof AdminUserIndexRoute
   '/admin/organization/$orgId/sites': typeof AdminOrganizationOrgIdSitesRoute
+  '/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -235,6 +243,7 @@ export interface FileRoutesByTo {
   '/admin/organization': typeof AdminOrganizationIndexRoute
   '/admin/user': typeof AdminUserIndexRoute
   '/admin/organization/$orgId/sites': typeof AdminOrganizationOrgIdSitesRoute
+  '/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -266,6 +275,7 @@ export interface FileRoutesById {
   '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/user/': typeof AdminUserIndexRoute
   '/admin/organization/$orgId_/sites': typeof AdminOrganizationOrgIdSitesRoute
+  '/_org/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -297,6 +307,7 @@ export interface FileRouteTypes {
     | '/admin/organization/'
     | '/admin/user/'
     | '/admin/organization/$orgId/sites'
+    | '/ghg-emission/$siteId/$scopeSlug/$categorySlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/admin/organization'
     | '/admin/user'
     | '/admin/organization/$orgId/sites'
+    | '/ghg-emission/$siteId/$scopeSlug/$categorySlug'
   id:
     | '__root__'
     | '/'
@@ -355,6 +367,7 @@ export interface FileRouteTypes {
     | '/admin/organization/'
     | '/admin/user/'
     | '/admin/organization/$orgId_/sites'
+    | '/_org/ghg-emission/$siteId/$scopeSlug/$categorySlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -570,6 +583,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrganizationOrgIdSitesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_org/ghg-emission/$siteId/$scopeSlug/$categorySlug': {
+      id: '/_org/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+      path: '/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+      fullPath: '/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+      preLoaderRoute: typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport
+      parentRoute: typeof OrgRoute
+    }
   }
 }
 
@@ -578,6 +598,7 @@ interface OrgRouteChildren {
   OrgSitesRoute: typeof OrgSitesRoute
   OrgSettingTabRoute: typeof OrgSettingTabRoute
   OrgUserSettingRoute: typeof OrgUserSettingRoute
+  OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute: typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
 }
 
 const OrgRouteChildren: OrgRouteChildren = {
@@ -585,6 +606,8 @@ const OrgRouteChildren: OrgRouteChildren = {
   OrgSitesRoute: OrgSitesRoute,
   OrgSettingTabRoute: OrgSettingTabRoute,
   OrgUserSettingRoute: OrgUserSettingRoute,
+  OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute:
+    OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute,
 }
 
 const OrgRouteWithChildren = OrgRoute._addFileChildren(OrgRouteChildren)

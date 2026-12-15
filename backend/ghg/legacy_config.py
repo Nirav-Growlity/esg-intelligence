@@ -8,6 +8,7 @@ round-trip test all use these two functions, so the three can't disagree.
 Parse the config with `load_config` so factor digits stay exactly as today's JSON printed them.
 """
 
+import copy
 import json
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -178,7 +179,7 @@ def join(
                 lists = by_name.get(static["choiceList"])
                 if not lists:
                     raise MissingFormData(static["choiceList"])
-                f = {**f, "options": {**options, "static": lists[0].options}}
+                f = {**f, "options": {**options, "static": copy.deepcopy(lists[0].options)}}
             fields.append(f)
         out["fields"] = fields
 
@@ -188,19 +189,20 @@ def join(
             if "resolverData" in ref:
                 if ref["resolverData"] not in resolver_data:
                     raise MissingFormData(ref["resolverData"])
-                resolver[rname] = resolver_data[ref["resolverData"]]
+                resolver[rname] = copy.deepcopy(resolver_data[ref["resolverData"]])
                 continue
             if ref["choiceList"] not in by_name:
                 raise MissingFormData(ref["choiceList"])
             tree: Any = {}
             for cl in by_name[ref["choiceList"]]:
+                # Copies: published sets are cached and shared between requests (factors.lookup).
                 if not cl.path:
-                    tree = cl.options
+                    tree = copy.deepcopy(cl.options)
                     continue
                 node = tree
                 for key in cl.path[:-1]:
                     node = node.setdefault(key, {})
-                node[cl.path[-1]] = cl.options
+                node[cl.path[-1]] = copy.deepcopy(cl.options)
             resolver[rname] = tree
         out["resolver"] = resolver
     return out

@@ -413,9 +413,9 @@ def q15_set() -> None:
     add_choices(year_set, "field:type", ["meat"])
 
 
-def test_a_question_with_its_own_handler_gets_no_factor_pick(signed_in: SignIn) -> None:
+def test_a_question_with_its_own_handler_gets_the_calculations_pick(signed_in: SignIn) -> None:
     # Q12 to Q18 pick their factor with their own keys, source fields and messages in today's
-    # calculateEmission; the generic pick would answer differently. Their pick arrives with M4.
+    # calculateEmission; validate uses that same pick (ghg.calc.pick), so preview and save agree.
     q15_set()
     values = {"type": "meat", "unit": "kg", "consumption": 2}
 
@@ -423,7 +423,47 @@ def test_a_question_with_its_own_handler_gets_no_factor_pick(signed_in: SignIn) 
         signed_in(client_user()), validate_url("defra", "Q15"), {"year": 2025, "values": values}
     ).json()
 
-    assert body == {"errors": {}, "factor": None, "factorError": None}
+    assert body == {
+        "errors": {},
+        "factor": {
+            "factor": "3.5",
+            "sourceKey": "defra",
+            "sourceLabel": "Defra",
+            "unitLabel": "Kilograms",
+        },
+        "factorError": None,
+    }
+
+
+def test_an_own_handler_reports_its_own_message(signed_in: SignIn) -> None:
+    year_set = make_set("Q12", 2025, {"car": {"km": ("Km", {"defra": ("Defra", "0.17")})}})
+    add_choices(year_set, "field:type", ["car", "taxi"])
+    values = {"type": "taxi", "unit": "km", "consumption": 5}
+
+    body = post_json(
+        signed_in(client_user()), validate_url("defra", "Q12"), {"year": 2025, "values": values}
+    ).json()
+
+    assert body == {
+        "errors": {},
+        "factor": None,
+        "factorError": "Emission factor not found for fuel type: taxi",
+    }
+
+
+def test_q14_picks_under_hotel_stay(signed_in: SignIn) -> None:
+    year_set = make_set(
+        "Q14", 2025, {"hotel_stay_uk": {"hotel_stay": ("Hotel stay", {"defra": ("Defra", "10.4")})}}
+    )
+    add_choices(year_set, "field:type", ["hotel_stay_uk"])
+    values = {"type": "hotel_stay_uk", "no_of_rooms": 3, "no_of_nights": 2}
+
+    body = post_json(
+        signed_in(client_user()), validate_url("defra", "Q14"), {"year": 2025, "values": values}
+    ).json()
+
+    assert body["errors"] == {}
+    assert (body["factor"]["factor"], body["factor"]["unitLabel"]) == ("10.4", "Hotel stay")
 
 
 def test_a_question_with_its_own_handler_still_reports_field_errors(signed_in: SignIn) -> None:

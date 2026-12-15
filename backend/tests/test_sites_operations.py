@@ -9,11 +9,19 @@ from django.db import DatabaseError, IntegrityError, transaction
 from django.test import Client
 
 from audit.models import AuditLog
+from ghg.models import Entry
 from orgs.models import Organization
 from sites.models import Site, SiteAssignment
 from tenancy.scope import Scope, scoped
 from tests.conftest import post_json
-from tests.factories import assign_sites, make_org, make_site, make_user, org_scope
+from tests.factories import (
+    assign_sites,
+    make_entry,
+    make_org,
+    make_site,
+    make_user,
+    org_scope,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -651,3 +659,81 @@ def test_audit_rows_name_their_site_even_after_delete(
 
     [row] = [r for r in page["rows"] if r["objectType"] == "sites"]
     assert (row["siteId"], row["siteName"]) == (str(site.id), "Chakan")
+
+
+# GHG entries of a deleted or unlocked site (M4)
+
+
+def entry_rows(org: Organization) -> list[Entry]:
+    with scoped(Scope(kind="platform")):
+        return list(Entry.objects.filter(org_id=org.pk).order_by("created_at", "pk"))
+
+
+def test_deleting_a_site_deletes_its_entries(admin_client: Client, org: Organization) -> None:
+    site, other = make_site(org), make_site(org)
+    make_entry(org, site)
+    make_entry(org, site, approval_status="review")
+    kept = make_entry(org, other)
+
+    assert post_json(admin_client, DELETE, {"siteId": str(site.id)}).status_code == 200
+
+    rows = entry_rows(org)
+    assert [r.pk for r in rows if r.deleted_at is None] == [kept.pk]
+    assert all(r.deleted_by is not None for r in rows if r.deleted_at is not None)
+    [row] = audit_rows(action="delete")
+    assert row.old_data is not None
+    assert row.old_data["_meta"] == {
+        "esg_dm_submissions_deleted": 0,
+        "ghg_entries_deleted": 2,
+        "snapshots_deleted": 0,
+    }
+
+
+def test_unlocking_with_maker_checker_off_catches_the_site_up(signed_in: SignIn) -> None:
+    org = make_org(site_limit=2)
+    site = make_site(org, status="locked", name="Chakan")
+    review = make_entry(org, site, approval_status="review")
+    rejected = make_entry(org, site, question_code="Q4", scope="2", approval_status="rejected")
+    child = make_entry(org, site, question_code="Q17", scope="3", parent=rejected)
+
+    response = post_json(
+        super_admin_client(signed_in), UNLOCK, {"siteId": str(site.id), "orgId": str(org.id)}
+    )
+
+    assert response.status_code == 200
+    rows = {r.pk: r for r in entry_rows(org)}
+    assert rows[review.pk].approval_status == "approved"
+    assert rows[review.pk].deleted_at is None
+    assert rows[rejected.pk].deleted_at is not None
+    assert rows[child.pk].deleted_at is not None
+    with scoped(Scope(kind="platform")):
+        deleted = list(
+            AuditLog.objects.filter(action="maker_checker_disabled_delete").order_by("action_at")
+        )
+    assert [(a.object_id, a.source) for a in deleted] == [
+        (rejected.pk, "web"),
+        (child.pk, "system"),
+    ]
+    assert deleted[0].summary == (
+        "Deleted Purchased Electricity · Chakan · Jan 2025 · "
+        "Rejected, removed when the site was unlocked with approvals off"
+    )
+    assert deleted[1].summary.endswith("· Its Q4 entry was rejected")
+    with scoped(Scope(kind="platform")):
+        [approved] = AuditLog.objects.filter(action="maker_checker_unlock_approve")
+    assert (approved.object_id, approved.source) == (review.pk, "system")
+    assert approved.old_data == {"approval_status": "review"}
+    assert approved.new_data == {"approval_status": "approved"}
+    assert approved.summary.endswith("· Approved when the site was unlocked with approvals off")
+
+
+def test_unlocking_with_maker_checker_on_leaves_entries_alone(signed_in: SignIn) -> None:
+    org = make_org(site_limit=2, maker_checker_enabled=True)
+    site = make_site(org, status="locked")
+    make_entry(org, site, approval_status="review")
+    make_entry(org, site, approval_status="rejected")
+
+    post_json(super_admin_client(signed_in), UNLOCK, {"siteId": str(site.id), "orgId": str(org.id)})
+
+    assert sorted(r.approval_status for r in entry_rows(org)) == ["rejected", "review"]
+    assert all(r.deleted_at is None for r in entry_rows(org))

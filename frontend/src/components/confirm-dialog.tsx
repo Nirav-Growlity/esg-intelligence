@@ -19,6 +19,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   body,
+  warning,
   confirmLabel,
   busyLabel,
   variant = 'destructive',
@@ -28,6 +29,8 @@ export function ConfirmDialog({
   onOpenChange: (open: boolean) => void
   title: string
   body?: string
+  /** A second, emphasised line under the body (today's "This action cannot be undone."). */
+  warning?: string
   confirmLabel: string
   busyLabel?: string
   variant?: 'destructive' | 'default'
@@ -49,6 +52,7 @@ export function ConfirmDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {body && <AlertDialogDescription>{body}</AlertDialogDescription>}
+          {warning && <p className="text-sm font-medium text-destructive">{warning}</p>}
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{t('cancel')}</AlertDialogCancel>

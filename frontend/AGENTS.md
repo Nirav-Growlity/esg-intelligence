@@ -25,6 +25,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - TypeScript stays on 6.0: typescript-eslint supports `<6.1`.
 - `ajv@^8` is a dev dependency only so Orval's ajv-draft-04 finds its peer.
 - `cn` is a real package (shadcn's class merger); `@/lib/utils` re-exports it.
+- `xlsx` is SheetJS CE 0.20.3 from the SheetJS CDN tarball, not npm (ADR 0017). Import it with `await import('xlsx')` so it stays in its own chunk.
 
 ## Messages
 
@@ -40,6 +41,14 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - Countries and states are ISO codes picked from `/api/v1/geo` lists (ADR 0012, `src/lib/geo.ts`, `src/components/geo-fields.tsx`); a code the list lacks shows as the code.
 - Layout: one top bar for both panels (`src/components/app-shell.tsx`), as the current app has it: logo, section links (admin "More" holds Role Management), theme switch, the org's settings gear, user menu on the right.
 
+## GHG entries
+
+- `/ghg-emission/$siteId/$scopeSlug/$categorySlug?month&year` (`src/routes/_org/ghg-emission...tsx`): one question's form, its month of rows, history, bulk import, and the scope's question menu. `beforeLoad` maps slugs to a question code (legacy slugs and fallbacks included), sends a feature that isn't enabled to `/feature-unavailable`, and redirects a missing, future or non-canonical period or slug.
+- `src/lib/ghg/`: `questions.ts` (codes, slugs, scope order, features, `siteEntry`), `form-engine.ts` (today's form engine: visibility, dependent options, resets, auto-select, `validate`), `bulk.ts` (bulk import parsing and row rules), `revisions.ts` (history diffs), `totals.ts` (the footer sum), `api.ts` (form config, rows, scope questions, cache refresh, report number formats). Pure functions are tested; keep behaviour there, not in components.
+- `src/components/ghg/`: `entry-form`, `entry-grid`, `entry-footer`, `scope-nav`, `history` (question and row drawers), `bulk-import` (dialog grid, template, upload, batches of 50), `number-input`.
+- Shared: `src/components/period-picker.tsx` (month and year, no future months), `SiteTable` takes `extraColumns`, `ConfirmDialog` takes a `warning` line. Registry additions for this screen: `breadcrumb`, `progress`, `spinner`.
+- Writes go through the operations' `dryRun` flag: the emission preview is a dry run of create and never saves.
+
 ## Browser tests
 
-`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`.
+`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`. `ghg-entries.spec.ts` uses the same user, which must be an org admin with a site and Scope 1 enabled (an admin's entries are approved on save, so the test can delete its row).

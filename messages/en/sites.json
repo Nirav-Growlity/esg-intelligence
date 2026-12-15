@@ -10,7 +10,9 @@
   "columns": {
     "site": "Site Name",
     "expiryDate": "Expiry Date",
-    "actions": "Actions"
+    "actions": "Actions",
+    "completion": "Completion",
+    "total": "Total GHG Emissions (tCO₂e)"
   },
   "empty": "No sites found for the selected period.",
   "emptySettings": "No sites found",
@@ -112,5 +114,16 @@
     "emailAdmin": "Email Admin",
     "signOut": "Sign Out",
     "signingOut": "Signing out…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Calculate"
   }
 }

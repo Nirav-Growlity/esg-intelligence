@@ -19,6 +19,8 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0013](0013-factor-publication.md) | Factor publication | Year sets published whole through draft, approval by someone other than the maker, and publish; `emission_factors.manage` and `.approve` grants (overrides immediate factor writes) |
 | [0014](0014-spreadsheet-reader.md) | Spreadsheet reader | python-calamine reads uploaded `.xlsx` workbooks |
 | [0015](0015-desnz-mapping-and-import.md) | DESNZ mapping and import | Committed mapping profile keyed by DESNZ row ID; one upload fills every DEFRA draft of its year, starting drafts where none is open |
+| [0016](0016-entry-arithmetic-and-period.md) | Entry arithmetic and period storage | The per-row calculation runs in binary64 in one module and stores the text JavaScript would; month stored as 1 to 12 (overrides "never float" for that step, and the month stored as sent) |
+| [0017](0017-spreadsheets-in-the-browser.md) | Spreadsheets in the browser | SheetJS CE 0.20.3 from its CDN tarball parses bulk uploads and writes templates in the browser |
 
 ## Open for later milestones
 
@@ -36,17 +38,17 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
 - M6: staff other than Super Admin get 403 on organization and user changes, which today are held for Super Admin approval; edit-access grants during "login as" also arrive with M6. The permission-matrix tests mark these rows `xfail`.
 - M9: audit log export (CSV, XLSX) and archives. XLSX needs a library outside the stack, so ask then. Super Admin notifications about staff changes also arrive with notifications.
-- M4: deleting a site deletes its entries and their files (sites.md, "Delete"); a locked site's entries drop out of every read. The `/sites` page gains its scope completion and emission columns, and a user with one site goes straight to it.
-- M4 and M6: unlocking a site catches up approvals that were waiting on it (sites.md, "Unlock").
 - M6: site changes by staff other than Super Admin are held for approval (403 until then), the site list shows "Waiting for approval", and a second change to a held site answers 409. Today the hold comes before the site lookup (a missing target answers 404 "Record not found"); M2's lock, unlock and delete look the site up first, so reorder them when the hold lands.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
 - Organization logo and reporting frameworks: with the modules that use them (reports, M8 or M9).
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
-- M3a's forms API picks a DEFRA factor only for Q1 to Q11.
 - Store uploaded DESNZ workbooks in object storage (`FactorDataset.source_file_key`) when storage lands; M3b keeps only the SHA-256.
 - M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
-- M4: cache resolved year sets by id before bulk entry (published sets never change; each call loads a whole set today). Port the Q12 to Q18 factor picks with their own keys and messages. State how `Decimal` arithmetic reproduces today's JavaScript doubles before the golden match.
+- Q10 (flights) needs today's airport list for its autocomplete and distance (`airport-data-js@2.0.0`, outside the stack). Until the owner picks the source, Q10 can't be completed in the new entry screen; the API takes Q10 rows as today.
+- Site fuel calorific value overrides (today's `site_fuel_cv_overrides`) have no storage yet. When they land, create, update and bulk entry pass them to `ghg.calc.calculate(cv_override=)`; they change Q1 `info.energy`, not the emission.
+- M9: entry file fields (Supporting Document) and the files a site delete removes.
+- The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; it has not run yet.
 - M5: the GHG Protocol factor pick per methodology (`sb_unit`, `ad_unit`, `ws_unit`; `validation.pick_factor_ghg`).
 - M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
 - M11: re-run B1 on the environment going live and import that export.
