@@ -8,13 +8,14 @@ import { goTo, loadSession, useSession } from '@/lib/session'
 const LABELS = {
   '/admin/organization': 'organizations',
   '/admin/user': 'users',
+  '/admin/emission-factors': 'emissionFactors',
   '/admin/role-management': 'roleManagement',
   '/admin/audit-logs': 'growlityAuditLogs',
   '/admin/admin-logs': 'adminLogs',
 } as const
 
-// Role Management sits under "More" in the current app's admin header.
-const IN_MORE = new Set<string>(['/admin/role-management'])
+// Emission Factors and Role Management sit under "More" in the current app's admin header.
+const IN_MORE = new Set<string>(['/admin/emission-factors', '/admin/role-management'])
 
 /** The staff panel. Each section also checks its own grant (`requireGrant`). */
 export const Route = createFileRoute('/admin')({

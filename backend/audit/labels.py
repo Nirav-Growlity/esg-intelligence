@@ -26,6 +26,7 @@ ACTIONS = {
     "restore": "Restored",
     "revoke": "Cancelled",
     "approve": "Approved",
+    "publish": "Published",
     "review": "Reviewed",
     "send": "Sent",
     "send_actions": "Sent actions",

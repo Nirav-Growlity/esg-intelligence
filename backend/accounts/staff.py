@@ -24,6 +24,8 @@ STAFF_PERMISSIONS: tuple[str, ...] = (
     "supplier_assessment.view",
     "supplier_assessment.manage",
     "emission_factors.view",
+    "emission_factors.manage",
+    "emission_factors.approve",
     "question_builder.view",
     "ai_settings.view",
     "duckdb_analytics.view",
@@ -45,6 +47,8 @@ DEFAULT_GRANTS: dict[str, tuple[str, ...]] = {
         "users.update",
         "audit_logs.view",
         "emission_factors.view",
+        "emission_factors.manage",
+        "emission_factors.approve",
         "question_builder.view",
     ),
     PlatformRole.ADMIN_USER: (

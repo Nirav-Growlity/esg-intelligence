@@ -109,6 +109,8 @@
       "supplier_assessment__view": "Supplier Assessment",
       "supplier_assessment__manage": "Supplier Assessment: manage",
       "emission_factors__view": "Emission Factors",
+      "emission_factors__manage": "Emission Factors: manage",
+      "emission_factors__approve": "Emission Factors: approve",
       "question_builder__view": "Question Builder",
       "audit_logs__view": "Audit Logs",
       "admin_logs__view": "Admin Logs",

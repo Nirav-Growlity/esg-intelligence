@@ -82,6 +82,8 @@ const GROUPS = [
       'supplier_assessment.view',
       'supplier_assessment.manage',
       'emission_factors.view',
+      'emission_factors.manage',
+      'emission_factors.approve',
       'question_builder.view',
     ],
   },

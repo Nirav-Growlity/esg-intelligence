@@ -95,10 +95,28 @@ class FactorYearSet(models.Model):
     approved_at = models.DateTimeField(null=True, blank=True)
     published_by = models.UUIDField(null=True, blank=True)
     published_at = models.DateTimeField(null=True, blank=True)
+    # The published set a draft was copied from; publishing refuses a draft whose year has
+    # since gained another published set (ADR 0013).
+    base_set = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    # Everyone who started, edited or imported into the draft: none of them may approve or
+    # publish it, so one person alone can never publish a set (ADR 0013).
+    # User ids as strings.
+    contributors = models.JSONField(default=list, blank=True)
+    # The dataset that records hand edits made in this draft, created on the first edit.
+    edit_dataset = models.ForeignKey(
+        "FactorDataset", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
 
     class Meta:
         db_table = "factors_year_set"
         constraints = [
+            models.UniqueConstraint(
+                fields=["method", "question_code", "year"],
+                condition=models.Q(status="draft"),
+                name="factors_year_set_one_draft",
+            ),
             models.UniqueConstraint(
                 fields=["method", "question_code", "year", "revision"],
                 name="factors_year_set_revision_unique",
@@ -118,6 +136,50 @@ class FactorYearSet(models.Model):
 
     def __str__(self) -> str:
         return f"{self.method} {self.question_code} {self.year} r{self.revision}"
+
+
+class WorkbookUpload(models.Model):
+    """One DESNZ flat-file workbook staff uploaded: its hash and the rows the mapping profile
+    does not map (proposal 5.4, steps 2 and 3). The file itself is not kept yet."""
+
+    tenancy: ClassVar[Kind] = "global"
+
+    id = uuidv7_pk()
+    file_name = models.TextField()
+    sha256 = models.CharField(max_length=64)
+    year = models.SmallIntegerField()
+    version = models.TextField(blank=True)
+    created_by = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    # Workbook rows (kg CO2e totals) the profile maps to nothing, in workbook order.
+    unmapped = models.JSONField(default=list)
+
+    class Meta:
+        db_table = "factors_workbook_upload"
+
+    def __str__(self) -> str:
+        return f"{self.file_name} {self.sha256[:12]}"
+
+
+class FactorImport(models.Model):
+    """What one upload did to one draft. Each draft gets its own dataset, so discarding a
+    draft never touches a dataset another set still uses."""
+
+    tenancy: ClassVar[Kind] = "global"
+
+    id = uuidv7_pk()
+    upload = models.ForeignKey(WorkbookUpload, on_delete=models.PROTECT, related_name="+")
+    year_set = models.ForeignKey(FactorYearSet, on_delete=models.CASCADE, related_name="+")
+    dataset = models.ForeignKey(FactorDataset, on_delete=models.PROTECT, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    # Counts, plus this question's empty, renamed and missing workbook rows.
+    summary = models.JSONField(default=dict)
+
+    class Meta:
+        db_table = "factors_import"
+
+    def __str__(self) -> str:
+        return f"{self.upload_id} {self.year_set_id}"
 
 
 class ChoiceList(models.Model):
@@ -278,6 +340,12 @@ class DatedFactor(models.Model):
     class Meta:
         db_table = "factors_dated_factor"
         constraints = [
+            # A deactivated period may be created again (factors.md, edge case 13).
+            models.UniqueConstraint(
+                fields=["question_code", "context_key", "period_key"],
+                condition=models.Q(active=True),
+                name="factors_dated_factor_active_period",
+            ),
             models.CheckConstraint(
                 condition=models.Q(from_month__gte=1, from_month__lte=12),
                 name="factors_dated_factor_from_month",

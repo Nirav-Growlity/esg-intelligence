@@ -12,13 +12,16 @@ import {
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 
-/** A destructive confirmation. `onConfirm` resolving true closes the dialog. */
+/** A confirmation, destructive unless `variant` says otherwise. `onConfirm` resolving true
+ * closes the dialog. */
 export function ConfirmDialog({
   open,
   onOpenChange,
   title,
   body,
   confirmLabel,
+  busyLabel,
+  variant = 'destructive',
   onConfirm,
 }: {
   open: boolean
@@ -26,6 +29,8 @@ export function ConfirmDialog({
   title: string
   body?: string
   confirmLabel: string
+  busyLabel?: string
+  variant?: 'destructive' | 'default'
   onConfirm: () => Promise<boolean>
 }) {
   const t = useTranslations('app.common')
@@ -47,8 +52,8 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{t('cancel')}</AlertDialogCancel>
-          <Button variant="destructive" disabled={busy} onClick={() => void confirm()}>
-            {busy ? t('deleting') : confirmLabel}
+          <Button variant={variant} disabled={busy} onClick={() => void confirm()}>
+            {busy ? (busyLabel ?? t('deleting')) : confirmLabel}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -26,6 +26,7 @@ describe('messagesFor', () => {
       'app',
       'audit',
       'auth',
+      'factors',
       'sites',
     ])
   })

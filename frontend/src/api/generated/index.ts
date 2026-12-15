@@ -1,6 +1,7 @@
 export * from './accounts/accounts'
 export * from './audit/audit'
 export * from './core/core'
+export * from './factors/factors'
 export * from './geo/geo'
 export * from './ghg/ghg'
 export * from './org-users/org-users'
