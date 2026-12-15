@@ -66,7 +66,7 @@ Shipped in two parts (owner's decision, 2026-12-15).
 
 Defaults for the proposal's section 7 decisions: one shared lookup that matches what reports use today; migrate orphan contexts and empty source maps as they are and flag them; only platform staff approve a factor set; a year with no factor set falls back to the latest earlier year, as today.
 
-**Done when:** the factor-level check passes: every method, question, year and option combination returns the same factor as B1, bit-equal (M3a). DEFRA years after the last set return that set, as reports do today; the importer report lists those extra keys for the owner's sign-off. M3b is done when a set goes from draft to published only through a second staff member.
+**Done when:** the factor-level check passes: every method, question, year and option combination returns the same factor as B1, bit-equal (M3a). DEFRA years after the last set return that set, as reports do today; the importer report lists those extra keys. Signed off by the owner on 2026-12-15: 2027 entries may use the 218 units today's 2027 entry form lacks (Q3 165, Q4 26, Q8 25, Q19 2); every factor both offer is identical. M3b is done when a set goes from draft to published only through a second staff member.
 
 ## M4 Entries and calculation: DEFRA Q1–Q19
 
