@@ -7,6 +7,7 @@ import pytest
 from django.test import Client
 from django.utils import timezone
 
+from accounts.staff import STAFF_PERMISSIONS
 from audit.models import AuditLog
 from orgs.models import Organization
 from tenancy.scope import Scope, scoped
@@ -195,4 +196,4 @@ def test_session_gives_super_admin_every_grant(signed_in: SignIn) -> None:
 
     assert body["org"] is None
     assert body["staff"]["role"] == "super_admin"
-    assert len(body["staff"]["grants"]) == 24
+    assert len(body["staff"]["grants"]) == len(STAFF_PERMISSIONS)

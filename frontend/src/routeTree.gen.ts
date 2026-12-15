@@ -24,6 +24,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccessDeniedRouteImport } from './routes/admin/access-denied'
 import { Route as AdminAdminLogsRouteImport } from './routes/admin/admin-logs'
 import { Route as AdminAuditLogsRouteImport } from './routes/admin/audit-logs'
+import { Route as AdminEmissionFactorsRouteImport } from './routes/admin/emission-factors'
 import { Route as AdminRoleManagementRouteImport } from './routes/admin/role-management'
 import { Route as InvitationTokenRouteImport } from './routes/invitation.$token'
 import { Route as ResetPasswordIndexRouteImport } from './routes/reset-password.index'
@@ -111,6 +112,11 @@ const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
   path: '/audit-logs',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEmissionFactorsRoute = AdminEmissionFactorsRouteImport.update({
+  id: '/emission-factors',
+  path: '/emission-factors',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminRoleManagementRoute = AdminRoleManagementRouteImport.update({
   id: '/role-management',
   path: '/role-management',
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
   '/invitation/$token': typeof InvitationTokenRoute
   '/reset-password/$key': typeof ResetPasswordKeyRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
   '/invitation/$token': typeof InvitationTokenRoute
   '/reset-password/$key': typeof ResetPasswordKeyRoute
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/admin/access-denied': typeof AdminAccessDeniedRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
   '/invitation/$token': typeof InvitationTokenRoute
   '/reset-password/$key': typeof ResetPasswordKeyRoute
@@ -274,6 +283,7 @@ export interface FileRouteTypes {
     | '/admin/access-denied'
     | '/admin/admin-logs'
     | '/admin/audit-logs'
+    | '/admin/emission-factors'
     | '/admin/role-management'
     | '/invitation/$token'
     | '/reset-password/$key'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/admin/access-denied'
     | '/admin/admin-logs'
     | '/admin/audit-logs'
+    | '/admin/emission-factors'
     | '/admin/role-management'
     | '/invitation/$token'
     | '/reset-password/$key'
@@ -330,6 +341,7 @@ export interface FileRouteTypes {
     | '/admin/access-denied'
     | '/admin/admin-logs'
     | '/admin/audit-logs'
+    | '/admin/emission-factors'
     | '/admin/role-management'
     | '/invitation/$token'
     | '/reset-password/$key'
@@ -467,6 +479,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAuditLogsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/emission-factors': {
+      id: '/admin/emission-factors'
+      path: '/emission-factors'
+      fullPath: '/admin/emission-factors'
+      preLoaderRoute: typeof AdminEmissionFactorsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/role-management': {
       id: '/admin/role-management'
       path: '/role-management'
@@ -574,6 +593,7 @@ interface AdminRouteChildren {
   AdminAccessDeniedRoute: typeof AdminAccessDeniedRoute
   AdminAdminLogsRoute: typeof AdminAdminLogsRoute
   AdminAuditLogsRoute: typeof AdminAuditLogsRoute
+  AdminEmissionFactorsRoute: typeof AdminEmissionFactorsRoute
   AdminRoleManagementRoute: typeof AdminRoleManagementRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminOrganizationOrgIdRoute: typeof AdminOrganizationOrgIdRoute
@@ -588,6 +608,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAccessDeniedRoute: AdminAccessDeniedRoute,
   AdminAdminLogsRoute: AdminAdminLogsRoute,
   AdminAuditLogsRoute: AdminAuditLogsRoute,
+  AdminEmissionFactorsRoute: AdminEmissionFactorsRoute,
   AdminRoleManagementRoute: AdminRoleManagementRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminOrganizationOrgIdRoute: AdminOrganizationOrgIdRoute,

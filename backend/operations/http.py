@@ -5,7 +5,7 @@ import structlog
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
-from ninja import Body, NinjaAPI, Query, Router
+from ninja import Body, File, NinjaAPI, Query, Router, UploadedFile
 from ninja.errors import AuthenticationError, HttpError, ValidationError
 from pydantic import create_model
 from pydantic.alias_generators import to_camel
@@ -48,30 +48,65 @@ def build_api(
     return api
 
 
-def _mount(router: Router, action: str, op_class: OperationClass) -> None:
-    input_model = op_class.input
-    result_model = create_model(
+# Room for the multipart boundaries and headers around the file itself.
+MULTIPART_OVERHEAD = 64 * 1024
+
+
+class UploadAuth(SessionAuth):
+    """SessionAuth plus a size check on the declared length, before Ninja reads the body."""
+
+    def __init__(self, max_bytes: int) -> None:
+        super().__init__()
+        self.max_bytes = max_bytes
+
+    def __call__(self, request: HttpRequest) -> Principal:
+        # Before the CSRF check, which parses a multipart body to look for a form token.
+        length = request.META.get("CONTENT_LENGTH") or ""
+        if not length.isdigit():
+            raise HttpError(411, "The upload has no length.")
+        if int(length) > self.max_bytes + MULTIPART_OVERHEAD:
+            raise HttpError(413, _too_large(self.max_bytes))
+        return super().__call__(request)
+
+
+def _too_large(max_bytes: int) -> str:
+    return f"The file is larger than {max_bytes // (1024 * 1024)} MB."
+
+
+def _context(request: HttpRequest, dry_run: bool) -> Context:
+    principal = request.auth if isinstance(request.auth, Principal) else None  # type: ignore[attr-defined]
+    request_id = structlog.contextvars.get_contextvars().get("request_id")
+    return Context(
+        actor=Actor(kind="user", user_id=principal.user.pk) if principal else ANONYMOUS,
+        dry_run=dry_run,
+        principal=principal,
+        request_id=str(request_id) if request_id else None,
+        request=request,
+    )
+
+
+def _result_model(op_class: OperationClass) -> Any:
+    return create_model(
         f"{op_class.__name__}Result",
         __base__=Schema,
         dry_run=(bool, ...),
         result=(op_class.output, ...),
     )
 
+
+def _mount(router: Router, action: str, op_class: OperationClass) -> None:
+    if getattr(op_class, "upload", False):
+        _mount_upload(router, action, op_class)
+        return
+    input_model = op_class.input
+    result_model = _result_model(op_class)
+
     def view(
         request: HttpRequest,
         payload: Annotated[input_model, Body()],  # type: ignore[valid-type]
         dry_run: Annotated[bool, Query(alias="dryRun")] = False,
     ) -> Any:
-        principal = request.auth if isinstance(request.auth, Principal) else None  # type: ignore[attr-defined]
-        request_id = structlog.contextvars.get_contextvars().get("request_id")
-        ctx = Context(
-            actor=Actor(kind="user", user_id=principal.user.pk) if principal else ANONYMOUS,
-            dry_run=dry_run,
-            principal=principal,
-            request_id=str(request_id) if request_id else None,
-            request=request,
-        )
-        result = run_operation(op_class(), ctx, payload)
+        result = run_operation(op_class(), _context(request, dry_run), payload)
         return result_model(dry_run=dry_run, result=result)
 
     router.post(
@@ -80,6 +115,37 @@ def _mount(router: Router, action: str, op_class: OperationClass) -> None:
         response={
             200: result_model,
             **{code: Problem for code in (400, 401, 403, 404, 409, 422)},
+        },
+        operation_id=op_class.name.replace(".", "_"),
+        summary=op_class.name,
+    )(view)
+
+
+def _mount_upload(router: Router, action: str, op_class: OperationClass) -> None:
+    """An operation whose input is one uploaded file, sent as multipart `file`. It has no
+    JSON route, so whatever the operation derives from the bytes (a hash) can't be supplied
+    by the caller. The input schema takes `file_name` and `content`."""
+    max_bytes: int = op_class.max_upload_bytes  # type: ignore[attr-defined]
+    result_model = _result_model(op_class)
+
+    def view(
+        request: HttpRequest,
+        file: File[UploadedFile],
+        dry_run: Annotated[bool, Query(alias="dryRun")] = False,
+    ) -> Any:
+        content = file.read(max_bytes + 1)
+        if len(content) > max_bytes:
+            raise HttpError(413, _too_large(max_bytes))
+        payload = op_class.input(file_name=(file.name or "upload")[:255], content=content)
+        result = run_operation(op_class(), _context(request, dry_run), payload)
+        return result_model(dry_run=dry_run, result=result)
+
+    router.post(
+        f"/{action}",
+        auth=UploadAuth(max_bytes),
+        response={
+            200: result_model,
+            **{code: Problem for code in (400, 401, 403, 404, 409, 411, 413, 422)},
         },
         operation_id=op_class.name.replace(".", "_"),
         summary=op_class.name,

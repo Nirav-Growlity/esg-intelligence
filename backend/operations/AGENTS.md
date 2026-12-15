@@ -15,7 +15,8 @@ The operation layer: every write in the platform is one `Operation`. The API, th
 3. Override `authorize`. The default denies, so forgetting it fails closed. Checks that need loaded rows (org, site lock) raise `PermissionDenied` from `execute`.
 4. Business-rule refusals raise `OperationError(status, type, detail)`.
 5. Decorate with `@register`.
-6. Set `auth = "public"` for the few operations nobody is signed in for (accepting an invitation); they are still CSRF-checked. Set `allowed_while_impersonating = True` only for writes login as may make (stop login as).
+6. An operation whose input is one uploaded file sets `upload = True` and `max_upload_bytes`; `http.py` mounts it as multipart `file` with no JSON route, refuses a declared length over the cap before CSRF parses the body, and builds the input from `file_name` and `content` (`factors.import_workbook`).
+7. Set `auth = "public"` for the few operations nobody is signed in for (accepting an invitation); they are still CSRF-checked. Set `allowed_while_impersonating = True` only for writes login as may make (stop login as).
 
 ## Changing the caller's session
 
