@@ -12,3 +12,4 @@ dist/
 backend/staticfiles/
 frontend/test-results/
 frontend/playwright-report/
+dist-print/

@@ -32,6 +32,7 @@ LOCAL_APPS = [
     "approvals",
     "dashboard",
     "intensity",
+    "reports",
 ]
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",
@@ -44,6 +45,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.headless",
+    "procrastinate.contrib.django",
     *LOCAL_APPS,
 ]
 # Migration tooling is a dev dependency, absent from the production image.
@@ -243,3 +245,22 @@ LOGGING = {
 }
 # Reading request.user outside the request's transaction would skip the tenancy scope.
 DJANGO_STRUCTLOG_USER_ID_FIELD = None
+
+# Reports (ADRs 0020 to 0022).
+GOTENBERG_URL = env.gotenberg_url
+REPORT_PRINT_DIR = env.report_print_dir or None
+STORAGE = {
+    "endpoint_url": env.storage_endpoint_url,
+    "public_endpoint_url": env.storage_public_endpoint_url or env.storage_endpoint_url,
+    "bucket": env.storage_bucket,
+    "access_key": env.storage_access_key,
+    "secret_key": env.storage_secret_key,
+    "region": env.storage_region,
+}
+REPORT_AI = {
+    "claude_api_key": env.claude_api_key,
+    "claude_model": env.claude_model,
+    "openai_api_key": env.openai_api_key,
+    "cover_planner_model": env.openai_cover_planner_model,
+    "cover_image_model": env.openai_cover_image_model,
+}

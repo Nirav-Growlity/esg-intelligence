@@ -39,6 +39,7 @@ Four deliberate exceptions:
 | Frontend | React 19, Vite, Bun, TanStack Router/Query/Table v9 (no TanStack Start), shadcn/ui on Base UI, Tailwind 4, lucide icons, react-hook-form + Zod, Zustand, date-fns, Uppy, SheetJS CE (bulk `.xlsx` in the browser, ADR 0017), airport-data-js 2.0.0 (flight search and distance, ADR 0018), sonner, ECharts, Motion + GSAP (tw-animate-css for simple cases), API client generated from OpenAPI by Orval |
 | Frontend tooling | ESLint + Prettier, Vitest + Testing Library |
 | Services | Gotenberg (PDF), ZeptoMail over SMTP (Mailpit locally), Cloudflare R2 (RustFS locally), Sentry |
+| Reports | XlsxWriter (Excel), python-pptx (PowerPoint), python-docx (Word, native charts via python-pptx), httpx (Gotenberg), boto3 (R2), Anthropic SDK for report text and OpenAI SDK for the cover image (ADRs 0020 to 0022) |
 | Tests | pytest + pytest-django, Testcontainers (real Postgres), Hypothesis for calculations, Playwright end to end |
 | Delivery | One production Docker image (SPA served by Django), `docker compose up` for the full local stack, `compose.prod.yml` for hosting, GitHub Actions, just, lefthook, Renovate |
 

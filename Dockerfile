@@ -9,7 +9,8 @@ RUN bun install --frozen-lockfile
 COPY frontend/ ./
 # The SPA bundles the shared message files from ../messages.
 COPY messages/ /app/messages/
-RUN bun run build
+# The SPA and the print entry the dashboard PDF is rendered from (ADR 0022).
+RUN bun run build && bun run build:print
 
 FROM python:3.15-slim-trixie AS backend-base
 COPY --from=astral/uv:0.13.15 /uv /usr/local/bin/uv
@@ -36,7 +37,12 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-ins
 COPY backend/ ./
 COPY messages/ /app/messages/
 COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
+# Report rendering: the dashboard print bundle and the ECharts build the PDF deck draws with.
+COPY --from=frontend-build /app/frontend/dist-print /app/frontend-print
+COPY --from=frontend-build /app/frontend/node_modules/echarts/dist/echarts.min.js \
+    /app/frontend/node_modules/echarts/dist/echarts.min.js
 ENV FRONTEND_DIST=/app/frontend-dist \
+    REPORT_PRINT_DIR=/app/frontend-print \
     MESSAGES_DIR=/app/messages
 RUN DJANGO_SECRET_KEY=build-only DATABASE_URL=postgresql://build@localhost/build \
     python manage.py collectstatic --noinput

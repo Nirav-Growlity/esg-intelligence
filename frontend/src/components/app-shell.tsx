@@ -34,6 +34,8 @@ export interface NavItem {
   label: string
   /** A count beside the label (the Super Admin's waiting approvals). */
   badge?: ReactNode
+  /** Other paths that belong to this section (the GHG report under Reports). */
+  activeFor?: string[]
   items?: { to: string; label: string }[]
 }
 
@@ -139,8 +141,9 @@ function TopNav({ items, profileHref }: { items: NavItem[]; profileHref: string 
   const t = useTranslations('app.nav')
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   // The profile page lives under /admin/user but belongs to no section.
-  const isActive = (to: string) =>
-    pathname !== profileHref && (pathname === to || pathname.startsWith(`${to}/`))
+  const isActive = (to: string, also: string[] = []) =>
+    pathname !== profileHref &&
+    [to, ...also].some((path) => pathname === path || pathname.startsWith(`${path}/`))
   if (!items.length) return null
   return (
     <NavigationMenu aria-label={t('label')} className="hidden flex-none md:flex">
@@ -172,9 +175,9 @@ function TopNav({ items, profileHref }: { items: NavItem[]; profileHref: string 
           ) : (
             <NavigationMenuItem key={item.to}>
               <NavigationMenuLink
-                active={isActive(item.to)}
+                active={isActive(item.to, item.activeFor)}
                 render={<Link to={item.to} />}
-                className={cn(TOP_LINK, isActive(item.to) && TOP_ACTIVE)}
+                className={cn(TOP_LINK, isActive(item.to, item.activeFor) && TOP_ACTIVE)}
               >
                 {item.label}
                 {item.badge}

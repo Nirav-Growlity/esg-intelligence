@@ -82,6 +82,7 @@ export function MultiSearchSelect({
   placeholder,
   emptyText,
   invalid,
+  'aria-label': ariaLabel,
 }: {
   id?: string
   value: string[]
@@ -90,6 +91,7 @@ export function MultiSearchSelect({
   placeholder?: string
   emptyText: string
   invalid?: boolean
+  'aria-label'?: string
 }) {
   const errorId = useFieldErrorId()
   const anchor = useComboboxAnchor()
@@ -112,6 +114,7 @@ export function MultiSearchSelect({
               ))}
               <ComboboxChipsInput
                 id={id}
+                aria-label={ariaLabel}
                 placeholder={chosen.length ? undefined : placeholder}
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? errorId : undefined}
