@@ -1,4 +1,14 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
+import {
+  Building2,
+  Database,
+  History,
+  Inbox,
+  type LucideIcon,
+  ScrollText,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
 import { AppShell, type NavItem } from '@/components/app-shell'
@@ -15,6 +25,15 @@ const LABELS = {
   '/admin/audit-logs': 'growlityAuditLogs',
   '/admin/admin-logs': 'adminLogs',
 } as const
+
+const ICONS: Record<keyof typeof LABELS, LucideIcon> = {
+  '/admin/organization': Building2,
+  '/admin/user': Users,
+  '/admin/emission-factors': Database,
+  '/admin/role-management': ShieldCheck,
+  '/admin/audit-logs': ScrollText,
+  '/admin/admin-logs': History,
+}
 
 // Emission Factors and Role Management sit under "More" in the current app's admin header.
 const IN_MORE = new Set<string>(['/admin/emission-factors', '/admin/role-management'])
@@ -41,10 +60,12 @@ function AdminLayout() {
   const sections = ADMIN_SECTIONS.filter((s) => grants.includes(s.grant)).map((s) => ({
     to: s.path,
     label: t(LABELS[s.path]),
+    icon: ICONS[s.path],
   }))
   const more = sections.filter((s) => IN_MORE.has(s.to))
   const nav: NavItem[] = sections.filter((s) => !IN_MORE.has(s.to))
   if (approvalsPath) {
+    const waiting = counts ? counts.changes + counts.access : 0
     const at = nav.filter((s) => BEFORE_APPROVALS.has(s.to)).length
     nav.splice(
       at,
@@ -53,9 +74,15 @@ function AdminLayout() {
         ? {
             to: approvalsPath,
             label: ta('approvals'),
-            badge: <CountBadge count={counts ? counts.changes + counts.access : 0} />,
+            icon: Inbox,
+            ...(waiting > 0
+              ? {
+                  badge: <CountBadge count={waiting} />,
+                  badgeLabel: ta('waiting', { count: waiting }),
+                }
+              : {}),
           }
-        : { to: approvalsPath, label: ta('accessRequests') },
+        : { to: approvalsPath, label: ta('accessRequests'), icon: Inbox },
     )
   }
   if (more.length) nav.push({ to: '#more', label: t('more'), items: more })

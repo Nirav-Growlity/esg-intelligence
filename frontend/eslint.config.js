@@ -6,7 +6,15 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'src/api/generated', 'src/routeTree.gen.ts', 'src/components/ui'] },
+  {
+    ignores: [
+      'dist',
+      'src/api/generated',
+      'src/routeTree.gen.ts',
+      'src/components/ui',
+      'src/hooks',
+    ],
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.strictTypeChecked, prettier],

@@ -2,7 +2,7 @@
 
 # Skills
 
-Use the skill that fits the work without waiting to be asked, and say in one line which one you loaded. Skills shape how the work is done; they never override `AGENTS.md`, the specs or the ADRs. The look is settled in ADR 0002 (brand blue `#4186f3`, Helvetica, shadcn on Base UI, compact density, light and dark), so design skills refine within it and never restyle it. The UI carries no help text.
+Use the skill that fits the work without waiting to be asked, and say in one line which one you loaded. Skills shape how the work is done; they never override `AGENTS.md`, the specs or the ADRs. The look is settled in ADR 0002 as amended by ADR 0023 (brand blue `#4186f3`, Inter, shadcn on Base UI, compact density, collapsible sidebar shell, light and dark), so design skills refine within it and never restyle it. The UI carries no help text.
 
 | When the work is | Load |
 |---|---|
