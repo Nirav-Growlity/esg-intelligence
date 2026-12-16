@@ -26,6 +26,7 @@ import type {
   DeleteSiteResult,
   FacilityAreaIn,
   FacilityAreaOut,
+  HeldResult,
   LockIn,
   LockSitesResult,
   OrgSitesOut,
@@ -262,8 +263,8 @@ export const sitesCreate = async (
   siteCreateIn: SiteCreateIn,
   params?: SitesCreateParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<CreateSiteResult> => {
-  return apiFetch<CreateSiteResult>(getSitesCreateUrl(params), {
+): Promise<CreateSiteResult | HeldResult> => {
+  return apiFetch<CreateSiteResult | HeldResult>(getSitesCreateUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -357,8 +358,8 @@ export const sitesDelete = async (
   siteDeleteIn: SiteDeleteIn,
   params?: SitesDeleteParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<DeleteSiteResult> => {
-  return apiFetch<DeleteSiteResult>(getSitesDeleteUrl(params), {
+): Promise<DeleteSiteResult | HeldResult> => {
+  return apiFetch<DeleteSiteResult | HeldResult>(getSitesDeleteUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -621,8 +622,8 @@ export const sitesLock = async (
   lockIn: LockIn,
   params?: SitesLockParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<LockSitesResult> => {
-  return apiFetch<LockSitesResult>(getSitesLockUrl(params), {
+): Promise<LockSitesResult | HeldResult> => {
+  return apiFetch<LockSitesResult | HeldResult>(getSitesLockUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -966,8 +967,8 @@ export const sitesUnlock = async (
   unlockIn: UnlockIn,
   params?: SitesUnlockParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<UnlockSiteResult> => {
-  return apiFetch<UnlockSiteResult>(getSitesUnlockUrl(params), {
+): Promise<UnlockSiteResult | HeldResult> => {
+  return apiFetch<UnlockSiteResult | HeldResult>(getSitesUnlockUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -1061,8 +1062,8 @@ export const sitesUpdate = async (
   siteUpdateIn: SiteUpdateIn,
   params?: SitesUpdateParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<UpdateSiteResult> => {
-  return apiFetch<UpdateSiteResult>(getSitesUpdateUrl(params), {
+): Promise<UpdateSiteResult | HeldResult> => {
+  return apiFetch<UpdateSiteResult | HeldResult>(getSitesUpdateUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),

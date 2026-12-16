@@ -19,16 +19,21 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as NoAssignRouteImport } from './routes/no-assign'
 import { Route as SiteLockedRouteImport } from './routes/site-locked'
 import { Route as OrgAuditLogsRouteImport } from './routes/_org/audit-logs'
+import { Route as OrgDashboardRouteImport } from './routes/_org/dashboard'
+import { Route as OrgIntensityMetricsRouteImport } from './routes/_org/intensity-metrics'
 import { Route as OrgSitesRouteImport } from './routes/_org/sites'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAccessDeniedRouteImport } from './routes/admin/access-denied'
+import { Route as AdminAccessRequestsRouteImport } from './routes/admin/access-requests'
 import { Route as AdminAdminLogsRouteImport } from './routes/admin/admin-logs'
+import { Route as AdminApprovalsRouteImport } from './routes/admin/approvals'
 import { Route as AdminAuditLogsRouteImport } from './routes/admin/audit-logs'
 import { Route as AdminEmissionFactorsRouteImport } from './routes/admin/emission-factors'
 import { Route as AdminRoleManagementRouteImport } from './routes/admin/role-management'
 import { Route as InvitationTokenRouteImport } from './routes/invitation.$token'
 import { Route as ResetPasswordIndexRouteImport } from './routes/reset-password.index'
 import { Route as ResetPasswordKeyRouteImport } from './routes/reset-password.$key'
+import { Route as OrgApprovalPendingReviewRouteImport } from './routes/_org/approval.pending-review'
 import { Route as OrgSettingTabRouteImport } from './routes/_org/setting.$tab'
 import { Route as OrgUserSettingRouteImport } from './routes/_org/user.setting'
 import { Route as AdminOrganizationIndexRouteImport } from './routes/admin/organization.index'
@@ -36,8 +41,15 @@ import { Route as AdminOrganizationOrgIdRouteImport } from './routes/admin/organ
 import { Route as AdminOrganizationCreateRouteImport } from './routes/admin/organization.create'
 import { Route as AdminUserIndexRouteImport } from './routes/admin/user.index'
 import { Route as AdminUserSettingRouteImport } from './routes/admin/user.setting'
+import { Route as OrgApprovalGhgEmissionIndexRouteImport } from './routes/_org/approval.ghg-emission.index'
+import { Route as OrgApprovalGhgEmissionSiteIdRouteImport } from './routes/_org/approval.ghg-emission.$siteId'
+import { Route as OrgGhgEmissionSiteIdCalorificValuesRouteImport } from './routes/_org/ghg-emission.$siteId.calorific-values'
+import { Route as OrgGhgEmissionSiteIdOperatingFiguresRouteImport } from './routes/_org/ghg-emission.$siteId.operating-figures'
+import { Route as OrgGhgEmissionDashboardIndexRouteImport } from './routes/_org/ghg-emission.dashboard.index'
+import { Route as OrgGhgEmissionDashboardSiteRouteImport } from './routes/_org/ghg-emission.dashboard.$site'
 import { Route as AdminOrganizationOrgIdSitesRouteImport } from './routes/admin/organization.$orgId_.sites'
 import { Route as OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport } from './routes/_org/ghg-emission.$siteId.$scopeSlug.$categorySlug'
+import { Route as OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRouteImport } from './routes/_org/ghg-emission.$siteId.scope-3.$categorySlug.$methodologySlug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -88,6 +100,16 @@ const OrgAuditLogsRoute = OrgAuditLogsRouteImport.update({
   path: '/audit-logs',
   getParentRoute: () => OrgRoute,
 } as any)
+const OrgDashboardRoute = OrgDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => OrgRoute,
+} as any)
+const OrgIntensityMetricsRoute = OrgIntensityMetricsRouteImport.update({
+  id: '/intensity-metrics',
+  path: '/intensity-metrics',
+  getParentRoute: () => OrgRoute,
+} as any)
 const OrgSitesRoute = OrgSitesRouteImport.update({
   id: '/sites',
   path: '/sites',
@@ -103,9 +125,19 @@ const AdminAccessDeniedRoute = AdminAccessDeniedRouteImport.update({
   path: '/access-denied',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAccessRequestsRoute = AdminAccessRequestsRouteImport.update({
+  id: '/access-requests',
+  path: '/access-requests',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAdminLogsRoute = AdminAdminLogsRouteImport.update({
   id: '/admin-logs',
   path: '/admin-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminApprovalsRoute = AdminApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
@@ -138,6 +170,12 @@ const ResetPasswordKeyRoute = ResetPasswordKeyRouteImport.update({
   path: '/reset-password/$key',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrgApprovalPendingReviewRoute =
+  OrgApprovalPendingReviewRouteImport.update({
+    id: '/approval/pending-review',
+    path: '/approval/pending-review',
+    getParentRoute: () => OrgRoute,
+  } as any)
 const OrgSettingTabRoute = OrgSettingTabRouteImport.update({
   id: '/setting/$tab',
   path: '/setting/$tab',
@@ -173,6 +211,42 @@ const AdminUserSettingRoute = AdminUserSettingRouteImport.update({
   path: '/user/setting',
   getParentRoute: () => AdminRoute,
 } as any)
+const OrgApprovalGhgEmissionIndexRoute =
+  OrgApprovalGhgEmissionIndexRouteImport.update({
+    id: '/approval/ghg-emission/',
+    path: '/approval/ghg-emission/',
+    getParentRoute: () => OrgRoute,
+  } as any)
+const OrgApprovalGhgEmissionSiteIdRoute =
+  OrgApprovalGhgEmissionSiteIdRouteImport.update({
+    id: '/approval/ghg-emission/$siteId',
+    path: '/approval/ghg-emission/$siteId',
+    getParentRoute: () => OrgRoute,
+  } as any)
+const OrgGhgEmissionSiteIdCalorificValuesRoute =
+  OrgGhgEmissionSiteIdCalorificValuesRouteImport.update({
+    id: '/ghg-emission/$siteId/calorific-values',
+    path: '/ghg-emission/$siteId/calorific-values',
+    getParentRoute: () => OrgRoute,
+  } as any)
+const OrgGhgEmissionSiteIdOperatingFiguresRoute =
+  OrgGhgEmissionSiteIdOperatingFiguresRouteImport.update({
+    id: '/ghg-emission/$siteId/operating-figures',
+    path: '/ghg-emission/$siteId/operating-figures',
+    getParentRoute: () => OrgRoute,
+  } as any)
+const OrgGhgEmissionDashboardIndexRoute =
+  OrgGhgEmissionDashboardIndexRouteImport.update({
+    id: '/ghg-emission/dashboard/',
+    path: '/ghg-emission/dashboard/',
+    getParentRoute: () => OrgRoute,
+  } as any)
+const OrgGhgEmissionDashboardSiteRoute =
+  OrgGhgEmissionDashboardSiteRouteImport.update({
+    id: '/ghg-emission/dashboard/$site',
+    path: '/ghg-emission/dashboard/$site',
+    getParentRoute: () => OrgRoute,
+  } as any)
 const AdminOrganizationOrgIdSitesRoute =
   AdminOrganizationOrgIdSitesRouteImport.update({
     id: '/organization/$orgId_/sites',
@@ -183,6 +257,12 @@ const OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute =
   OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport.update({
     id: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
     path: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
+    getParentRoute: () => OrgRoute,
+  } as any)
+const OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute =
+  OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRouteImport.update({
+    id: '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug',
+    path: '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug',
     getParentRoute: () => OrgRoute,
   } as any)
 
@@ -196,9 +276,13 @@ export interface FileRoutesByFullPath {
   '/no-assign': typeof NoAssignRoute
   '/site-locked': typeof SiteLockedRoute
   '/audit-logs': typeof OrgAuditLogsRoute
+  '/dashboard': typeof OrgDashboardRoute
+  '/intensity-metrics': typeof OrgIntensityMetricsRoute
   '/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/access-requests': typeof AdminAccessRequestsRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
+  '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
@@ -206,6 +290,7 @@ export interface FileRoutesByFullPath {
   '/reset-password/$key': typeof ResetPasswordKeyRoute
   '/admin/': typeof AdminIndexRoute
   '/reset-password/': typeof ResetPasswordIndexRoute
+  '/approval/pending-review': typeof OrgApprovalPendingReviewRoute
   '/setting/$tab': typeof OrgSettingTabRoute
   '/user/setting': typeof OrgUserSettingRoute
   '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
@@ -213,8 +298,15 @@ export interface FileRoutesByFullPath {
   '/admin/user/setting': typeof AdminUserSettingRoute
   '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/user/': typeof AdminUserIndexRoute
+  '/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
+  '/ghg-emission/$siteId/calorific-values': typeof OrgGhgEmissionSiteIdCalorificValuesRoute
+  '/ghg-emission/$siteId/operating-figures': typeof OrgGhgEmissionSiteIdOperatingFiguresRoute
+  '/ghg-emission/dashboard/$site': typeof OrgGhgEmissionDashboardSiteRoute
   '/admin/organization/$orgId/sites': typeof AdminOrganizationOrgIdSitesRoute
+  '/approval/ghg-emission/': typeof OrgApprovalGhgEmissionIndexRoute
+  '/ghg-emission/dashboard/': typeof OrgGhgEmissionDashboardIndexRoute
   '/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
+  '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug': typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -225,9 +317,13 @@ export interface FileRoutesByTo {
   '/no-assign': typeof NoAssignRoute
   '/site-locked': typeof SiteLockedRoute
   '/audit-logs': typeof OrgAuditLogsRoute
+  '/dashboard': typeof OrgDashboardRoute
+  '/intensity-metrics': typeof OrgIntensityMetricsRoute
   '/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/access-requests': typeof AdminAccessRequestsRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
+  '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
@@ -235,6 +331,7 @@ export interface FileRoutesByTo {
   '/reset-password/$key': typeof ResetPasswordKeyRoute
   '/admin': typeof AdminIndexRoute
   '/reset-password': typeof ResetPasswordIndexRoute
+  '/approval/pending-review': typeof OrgApprovalPendingReviewRoute
   '/setting/$tab': typeof OrgSettingTabRoute
   '/user/setting': typeof OrgUserSettingRoute
   '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
@@ -242,8 +339,15 @@ export interface FileRoutesByTo {
   '/admin/user/setting': typeof AdminUserSettingRoute
   '/admin/organization': typeof AdminOrganizationIndexRoute
   '/admin/user': typeof AdminUserIndexRoute
+  '/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
+  '/ghg-emission/$siteId/calorific-values': typeof OrgGhgEmissionSiteIdCalorificValuesRoute
+  '/ghg-emission/$siteId/operating-figures': typeof OrgGhgEmissionSiteIdOperatingFiguresRoute
+  '/ghg-emission/dashboard/$site': typeof OrgGhgEmissionDashboardSiteRoute
   '/admin/organization/$orgId/sites': typeof AdminOrganizationOrgIdSitesRoute
+  '/approval/ghg-emission': typeof OrgApprovalGhgEmissionIndexRoute
+  '/ghg-emission/dashboard': typeof OrgGhgEmissionDashboardIndexRoute
   '/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
+  '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug': typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -257,9 +361,13 @@ export interface FileRoutesById {
   '/no-assign': typeof NoAssignRoute
   '/site-locked': typeof SiteLockedRoute
   '/_org/audit-logs': typeof OrgAuditLogsRoute
+  '/_org/dashboard': typeof OrgDashboardRoute
+  '/_org/intensity-metrics': typeof OrgIntensityMetricsRoute
   '/_org/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
+  '/admin/access-requests': typeof AdminAccessRequestsRoute
   '/admin/admin-logs': typeof AdminAdminLogsRoute
+  '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
   '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
@@ -267,6 +375,7 @@ export interface FileRoutesById {
   '/reset-password/$key': typeof ResetPasswordKeyRoute
   '/admin/': typeof AdminIndexRoute
   '/reset-password/': typeof ResetPasswordIndexRoute
+  '/_org/approval/pending-review': typeof OrgApprovalPendingReviewRoute
   '/_org/setting/$tab': typeof OrgSettingTabRoute
   '/_org/user/setting': typeof OrgUserSettingRoute
   '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
@@ -274,8 +383,15 @@ export interface FileRoutesById {
   '/admin/user/setting': typeof AdminUserSettingRoute
   '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/user/': typeof AdminUserIndexRoute
+  '/_org/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
+  '/_org/ghg-emission/$siteId/calorific-values': typeof OrgGhgEmissionSiteIdCalorificValuesRoute
+  '/_org/ghg-emission/$siteId/operating-figures': typeof OrgGhgEmissionSiteIdOperatingFiguresRoute
+  '/_org/ghg-emission/dashboard/$site': typeof OrgGhgEmissionDashboardSiteRoute
   '/admin/organization/$orgId_/sites': typeof AdminOrganizationOrgIdSitesRoute
+  '/_org/approval/ghg-emission/': typeof OrgApprovalGhgEmissionIndexRoute
+  '/_org/ghg-emission/dashboard/': typeof OrgGhgEmissionDashboardIndexRoute
   '/_org/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
+  '/_org/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug': typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -289,9 +405,13 @@ export interface FileRouteTypes {
     | '/no-assign'
     | '/site-locked'
     | '/audit-logs'
+    | '/dashboard'
+    | '/intensity-metrics'
     | '/sites'
     | '/admin/access-denied'
+    | '/admin/access-requests'
     | '/admin/admin-logs'
+    | '/admin/approvals'
     | '/admin/audit-logs'
     | '/admin/emission-factors'
     | '/admin/role-management'
@@ -299,6 +419,7 @@ export interface FileRouteTypes {
     | '/reset-password/$key'
     | '/admin/'
     | '/reset-password/'
+    | '/approval/pending-review'
     | '/setting/$tab'
     | '/user/setting'
     | '/admin/organization/$orgId'
@@ -306,8 +427,15 @@ export interface FileRouteTypes {
     | '/admin/user/setting'
     | '/admin/organization/'
     | '/admin/user/'
+    | '/approval/ghg-emission/$siteId'
+    | '/ghg-emission/$siteId/calorific-values'
+    | '/ghg-emission/$siteId/operating-figures'
+    | '/ghg-emission/dashboard/$site'
     | '/admin/organization/$orgId/sites'
+    | '/approval/ghg-emission/'
+    | '/ghg-emission/dashboard/'
     | '/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+    | '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -318,9 +446,13 @@ export interface FileRouteTypes {
     | '/no-assign'
     | '/site-locked'
     | '/audit-logs'
+    | '/dashboard'
+    | '/intensity-metrics'
     | '/sites'
     | '/admin/access-denied'
+    | '/admin/access-requests'
     | '/admin/admin-logs'
+    | '/admin/approvals'
     | '/admin/audit-logs'
     | '/admin/emission-factors'
     | '/admin/role-management'
@@ -328,6 +460,7 @@ export interface FileRouteTypes {
     | '/reset-password/$key'
     | '/admin'
     | '/reset-password'
+    | '/approval/pending-review'
     | '/setting/$tab'
     | '/user/setting'
     | '/admin/organization/$orgId'
@@ -335,8 +468,15 @@ export interface FileRouteTypes {
     | '/admin/user/setting'
     | '/admin/organization'
     | '/admin/user'
+    | '/approval/ghg-emission/$siteId'
+    | '/ghg-emission/$siteId/calorific-values'
+    | '/ghg-emission/$siteId/operating-figures'
+    | '/ghg-emission/dashboard/$site'
     | '/admin/organization/$orgId/sites'
+    | '/approval/ghg-emission'
+    | '/ghg-emission/dashboard'
     | '/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+    | '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
   id:
     | '__root__'
     | '/'
@@ -349,9 +489,13 @@ export interface FileRouteTypes {
     | '/no-assign'
     | '/site-locked'
     | '/_org/audit-logs'
+    | '/_org/dashboard'
+    | '/_org/intensity-metrics'
     | '/_org/sites'
     | '/admin/access-denied'
+    | '/admin/access-requests'
     | '/admin/admin-logs'
+    | '/admin/approvals'
     | '/admin/audit-logs'
     | '/admin/emission-factors'
     | '/admin/role-management'
@@ -359,6 +503,7 @@ export interface FileRouteTypes {
     | '/reset-password/$key'
     | '/admin/'
     | '/reset-password/'
+    | '/_org/approval/pending-review'
     | '/_org/setting/$tab'
     | '/_org/user/setting'
     | '/admin/organization/$orgId'
@@ -366,8 +511,15 @@ export interface FileRouteTypes {
     | '/admin/user/setting'
     | '/admin/organization/'
     | '/admin/user/'
+    | '/_org/approval/ghg-emission/$siteId'
+    | '/_org/ghg-emission/$siteId/calorific-values'
+    | '/_org/ghg-emission/$siteId/operating-figures'
+    | '/_org/ghg-emission/dashboard/$site'
     | '/admin/organization/$orgId_/sites'
+    | '/_org/approval/ghg-emission/'
+    | '/_org/ghg-emission/dashboard/'
     | '/_org/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+    | '/_org/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -457,6 +609,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgAuditLogsRouteImport
       parentRoute: typeof OrgRoute
     }
+    '/_org/dashboard': {
+      id: '/_org/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof OrgDashboardRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/intensity-metrics': {
+      id: '/_org/intensity-metrics'
+      path: '/intensity-metrics'
+      fullPath: '/intensity-metrics'
+      preLoaderRoute: typeof OrgIntensityMetricsRouteImport
+      parentRoute: typeof OrgRoute
+    }
     '/_org/sites': {
       id: '/_org/sites'
       path: '/sites'
@@ -478,11 +644,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAccessDeniedRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/access-requests': {
+      id: '/admin/access-requests'
+      path: '/access-requests'
+      fullPath: '/admin/access-requests'
+      preLoaderRoute: typeof AdminAccessRequestsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/admin-logs': {
       id: '/admin/admin-logs'
       path: '/admin-logs'
       fullPath: '/admin/admin-logs'
       preLoaderRoute: typeof AdminAdminLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/approvals': {
+      id: '/admin/approvals'
+      path: '/approvals'
+      fullPath: '/admin/approvals'
+      preLoaderRoute: typeof AdminApprovalsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/audit-logs': {
@@ -526,6 +706,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/reset-password/$key'
       preLoaderRoute: typeof ResetPasswordKeyRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_org/approval/pending-review': {
+      id: '/_org/approval/pending-review'
+      path: '/approval/pending-review'
+      fullPath: '/approval/pending-review'
+      preLoaderRoute: typeof OrgApprovalPendingReviewRouteImport
+      parentRoute: typeof OrgRoute
     }
     '/_org/setting/$tab': {
       id: '/_org/setting/$tab'
@@ -576,6 +763,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUserSettingRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/_org/approval/ghg-emission/': {
+      id: '/_org/approval/ghg-emission/'
+      path: '/approval/ghg-emission'
+      fullPath: '/approval/ghg-emission/'
+      preLoaderRoute: typeof OrgApprovalGhgEmissionIndexRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/approval/ghg-emission/$siteId': {
+      id: '/_org/approval/ghg-emission/$siteId'
+      path: '/approval/ghg-emission/$siteId'
+      fullPath: '/approval/ghg-emission/$siteId'
+      preLoaderRoute: typeof OrgApprovalGhgEmissionSiteIdRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/ghg-emission/$siteId/calorific-values': {
+      id: '/_org/ghg-emission/$siteId/calorific-values'
+      path: '/ghg-emission/$siteId/calorific-values'
+      fullPath: '/ghg-emission/$siteId/calorific-values'
+      preLoaderRoute: typeof OrgGhgEmissionSiteIdCalorificValuesRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/ghg-emission/$siteId/operating-figures': {
+      id: '/_org/ghg-emission/$siteId/operating-figures'
+      path: '/ghg-emission/$siteId/operating-figures'
+      fullPath: '/ghg-emission/$siteId/operating-figures'
+      preLoaderRoute: typeof OrgGhgEmissionSiteIdOperatingFiguresRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/ghg-emission/dashboard/': {
+      id: '/_org/ghg-emission/dashboard/'
+      path: '/ghg-emission/dashboard'
+      fullPath: '/ghg-emission/dashboard/'
+      preLoaderRoute: typeof OrgGhgEmissionDashboardIndexRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/ghg-emission/dashboard/$site': {
+      id: '/_org/ghg-emission/dashboard/$site'
+      path: '/ghg-emission/dashboard/$site'
+      fullPath: '/ghg-emission/dashboard/$site'
+      preLoaderRoute: typeof OrgGhgEmissionDashboardSiteRouteImport
+      parentRoute: typeof OrgRoute
+    }
     '/admin/organization/$orgId_/sites': {
       id: '/admin/organization/$orgId_/sites'
       path: '/organization/$orgId/sites'
@@ -590,31 +819,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport
       parentRoute: typeof OrgRoute
     }
+    '/_org/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug': {
+      id: '/_org/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
+      path: '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
+      fullPath: '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
+      preLoaderRoute: typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRouteImport
+      parentRoute: typeof OrgRoute
+    }
   }
 }
 
 interface OrgRouteChildren {
   OrgAuditLogsRoute: typeof OrgAuditLogsRoute
+  OrgDashboardRoute: typeof OrgDashboardRoute
+  OrgIntensityMetricsRoute: typeof OrgIntensityMetricsRoute
   OrgSitesRoute: typeof OrgSitesRoute
+  OrgApprovalPendingReviewRoute: typeof OrgApprovalPendingReviewRoute
   OrgSettingTabRoute: typeof OrgSettingTabRoute
   OrgUserSettingRoute: typeof OrgUserSettingRoute
+  OrgApprovalGhgEmissionSiteIdRoute: typeof OrgApprovalGhgEmissionSiteIdRoute
+  OrgGhgEmissionSiteIdCalorificValuesRoute: typeof OrgGhgEmissionSiteIdCalorificValuesRoute
+  OrgGhgEmissionSiteIdOperatingFiguresRoute: typeof OrgGhgEmissionSiteIdOperatingFiguresRoute
+  OrgGhgEmissionDashboardSiteRoute: typeof OrgGhgEmissionDashboardSiteRoute
+  OrgApprovalGhgEmissionIndexRoute: typeof OrgApprovalGhgEmissionIndexRoute
+  OrgGhgEmissionDashboardIndexRoute: typeof OrgGhgEmissionDashboardIndexRoute
   OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute: typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
+  OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute: typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute
 }
 
 const OrgRouteChildren: OrgRouteChildren = {
   OrgAuditLogsRoute: OrgAuditLogsRoute,
+  OrgDashboardRoute: OrgDashboardRoute,
+  OrgIntensityMetricsRoute: OrgIntensityMetricsRoute,
   OrgSitesRoute: OrgSitesRoute,
+  OrgApprovalPendingReviewRoute: OrgApprovalPendingReviewRoute,
   OrgSettingTabRoute: OrgSettingTabRoute,
   OrgUserSettingRoute: OrgUserSettingRoute,
+  OrgApprovalGhgEmissionSiteIdRoute: OrgApprovalGhgEmissionSiteIdRoute,
+  OrgGhgEmissionSiteIdCalorificValuesRoute:
+    OrgGhgEmissionSiteIdCalorificValuesRoute,
+  OrgGhgEmissionSiteIdOperatingFiguresRoute:
+    OrgGhgEmissionSiteIdOperatingFiguresRoute,
+  OrgGhgEmissionDashboardSiteRoute: OrgGhgEmissionDashboardSiteRoute,
+  OrgApprovalGhgEmissionIndexRoute: OrgApprovalGhgEmissionIndexRoute,
+  OrgGhgEmissionDashboardIndexRoute: OrgGhgEmissionDashboardIndexRoute,
   OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute:
     OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute,
+  OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute:
+    OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute,
 }
 
 const OrgRouteWithChildren = OrgRoute._addFileChildren(OrgRouteChildren)
 
 interface AdminRouteChildren {
   AdminAccessDeniedRoute: typeof AdminAccessDeniedRoute
+  AdminAccessRequestsRoute: typeof AdminAccessRequestsRoute
   AdminAdminLogsRoute: typeof AdminAdminLogsRoute
+  AdminApprovalsRoute: typeof AdminApprovalsRoute
   AdminAuditLogsRoute: typeof AdminAuditLogsRoute
   AdminEmissionFactorsRoute: typeof AdminEmissionFactorsRoute
   AdminRoleManagementRoute: typeof AdminRoleManagementRoute
@@ -629,7 +890,9 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAccessDeniedRoute: AdminAccessDeniedRoute,
+  AdminAccessRequestsRoute: AdminAccessRequestsRoute,
   AdminAdminLogsRoute: AdminAdminLogsRoute,
+  AdminApprovalsRoute: AdminApprovalsRoute,
   AdminAuditLogsRoute: AdminAuditLogsRoute,
   AdminEmissionFactorsRoute: AdminEmissionFactorsRoute,
   AdminRoleManagementRoute: AdminRoleManagementRoute,

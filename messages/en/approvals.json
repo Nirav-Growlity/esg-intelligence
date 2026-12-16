@@ -1,0 +1,218 @@
+{
+  "nav": {
+    "approvals": "Approvals",
+    "accessRequests": "Access Requests",
+    "waiting": "{count} waiting"
+  },
+  "ghg": {
+    "title": "GHG Emission Approval",
+    "year": "Year",
+    "month": "Month",
+    "allMonths": "All months",
+    "disabled": "Maker-Checker is not enabled for this organization. Ask your platform administrator to enable it in organization settings.",
+    "loadFailed": "Failed to load the GHG approval queue.",
+    "filters": {
+      "title": "Filter entries",
+      "reset": "Reset filters",
+      "scope": "Scope",
+      "approvalStatus": "Approval Status",
+      "question": "Question",
+      "methodology": "Methodology",
+      "allMethodologies": "All methodologies",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "Approval totals",
+      "awaitingReview": "Awaiting review",
+      "accepted": "Accepted",
+      "rejected": "Rejected"
+    },
+    "statuses": {
+      "review": "Under Review",
+      "approved": "Accepted",
+      "rejected": "Rejected",
+      "mixed": "Mixed status"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHG Protocol"
+    },
+    "totalEmissions": "Total emissions",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "Entries",
+      "range": "{start}–{end} of {total} entries",
+      "date": "Date",
+      "entryPeriod": "Entry Period",
+      "site": "Site",
+      "methodology": "Methodology",
+      "source": "Source",
+      "emissionFactor": "Emission Factor",
+      "ghgEmissions": "GHG Emissions (tCO₂e)",
+      "supportingDocs": "Supporting Document",
+      "attached": "Attached",
+      "remarks": "Remarks",
+      "status": "Status",
+      "comment": "Comment",
+      "action": "Action",
+      "view": "View",
+      "approve": "Approve",
+      "reject": "Reject",
+      "caption": "GHG approval entries for {question}, {scope}, {period}, {site}",
+      "selectAll": "Select all {count} selectable entries across all pages",
+      "selectRow": "Select entry {row}: {context}",
+      "approveRow": "Approve entry {row}: {context}",
+      "rejectRow": "Reject entry {row}: {context}"
+    },
+    "selection": {
+      "count": "{count, plural, one {# entry selected} other {# entries selected}}",
+      "approve": "Approve selected",
+      "reject": "Reject selected"
+    },
+    "empty": {
+      "title": "No entries found",
+      "body": "No GHG entries match the selected filters."
+    },
+    "noSite": "No sites",
+    "dialog": {
+      "approveTitle": "Approve GHG entries",
+      "rejectTitle": "Reject GHG entries",
+      "commentLabel": "Approval comment",
+      "reasonLabel": "Rejection reason",
+      "confirmApprove": "Confirm approval ({count})",
+      "confirmReject": "Confirm rejection ({count})",
+      "saving": "Saving..."
+    },
+    "toasts": {
+      "approved": "Selected GHG entries approved.",
+      "rejected": "Selected GHG entries rejected.",
+      "unableToSave": "Unable to save this decision."
+    }
+  },
+  "pendingReview": {
+    "title": "GHG Emission - Pending Review",
+    "showAll": "Show all",
+    "badge": "{count, plural, =0 {0 entries in review} =1 {1 entry in review} other {# entries in review}}",
+    "off": "Maker-Checker is off for this organization, so no data is waiting for review.",
+    "empty": "No data in review",
+    "columns": {
+      "site": "Site",
+      "monthYear": "Month / Year",
+      "inReview": "In Review",
+      "actions": "Actions"
+    },
+    "verify": "Verify",
+    "verifyLabel": "Verify {site}, {period}",
+    "invalidMonth": "Invalid month"
+  },
+  "changes": {
+    "tab": "Changes",
+    "views": {
+      "pending": "Pending",
+      "history": "History"
+    },
+    "columns": {
+      "change": "Change",
+      "requestedBy": "Requested by",
+      "sent": "Sent",
+      "status": "Status"
+    },
+    "statuses": {
+      "pending": "Waiting",
+      "applying": "Applying",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "empty": "Nothing here.",
+    "lastFailed": "Last approve failed: {error}",
+    "deletes": "Approving deletes this record.",
+    "decided": "{status} by {name} on {time}",
+    "decidedNoName": "{status} on {time}",
+    "field": "Field",
+    "before": "Before",
+    "after": "After",
+    "note": "Note",
+    "approve": "Approve",
+    "reject": "Reject",
+    "applying": "Applying...",
+    "approved": "Change approved",
+    "rejected": "Change rejected. Nothing was changed.",
+    "unableToSave": "Unable to save the decision"
+  },
+  "access": {
+    "tab": "Access Requests",
+    "title": "Access Requests",
+    "views": {
+      "pending": "Pending",
+      "active": "Active",
+      "history": "History"
+    },
+    "view": "View",
+    "columns": {
+      "organization": "Organization",
+      "requestedBy": "Requested By",
+      "reason": "Reason",
+      "duration": "Duration",
+      "ends": "Ends",
+      "sent": "Sent",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "states": {
+      "pending": "Pending",
+      "approved": "Active",
+      "expired": "Expired",
+      "rejected": "Rejected",
+      "revoked": "Revoked",
+      "cancelled": "Cancelled"
+    },
+    "activeUntil": "Active until {time}",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "actions": {
+      "review": "Review",
+      "manage": "Manage",
+      "view": "View"
+    },
+    "asked": "{name} ({role}) asked for {hours} on {time}",
+    "reason": "Reason",
+    "endsAt": "Access ends {time}",
+    "cancelledOn": "Cancelled by the requester on {time}",
+    "decided": "Decided by {name} on {time}",
+    "decidedNoName": "Decided on {time}",
+    "giveAccessFor": "Give Access For",
+    "note": "Note",
+    "reject": "Reject",
+    "approve": "Approve",
+    "revoke": "Revoke Access",
+    "empty": "No Record Found",
+    "approved": "Access approved",
+    "rejected": "Request rejected",
+    "revoked": "Access ended",
+    "unableToSave": "Unable to save the decision",
+    "request": {
+      "title": "Request Edit Access",
+      "organization": "Organization",
+      "chooseOrganization": "Select Organization",
+      "duration": "Duration",
+      "reason": "Reason",
+      "send": "Send Request",
+      "sending": "Sending...",
+      "pendingExists": "You already have a pending request for this organization",
+      "activeExists": "You already have access to this organization",
+      "sent": "Sent to Super Admin for approval",
+      "unableToSend": "Unable to send the request"
+    },
+    "mine": {
+      "title": "My Requests",
+      "cancel": "Cancel request",
+      "cancelled": "Request cancelled",
+      "manageData": "Manage Data"
+    }
+  },
+  "requestEditAccess": "Request edit access",
+  "waitingForApproval": "Waiting for approval"
+}

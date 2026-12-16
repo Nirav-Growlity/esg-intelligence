@@ -104,6 +104,12 @@ def number(value: Any) -> float:
     return NAN
 
 
+def number_or(value: Any, default: float) -> float:
+    """`Number(value) || default`: NaN and 0 both give the default."""
+    x = number(value)
+    return x if x != 0 and not math.isnan(x) else default
+
+
 def js_string(value: Any) -> str:
     """`String(value)` for a scalar (used where JavaScript coerces to text)."""
     if value is UNDEFINED:
@@ -218,6 +224,11 @@ def is_finite(x: float) -> bool:
 def mul(a: float, b: float) -> float:
     """`a * b`."""
     return a * b
+
+
+def add(a: float, b: float) -> float:
+    """`a + b` on two numbers (never string concatenation: callers pass `Number()` results)."""
+    return a + b
 
 
 def div(a: float, b: float) -> float:

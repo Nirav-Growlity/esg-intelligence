@@ -41,11 +41,13 @@ import type {
   GhgEntriesParams,
   GhgEntryRevisionsParams,
   GhgFormConfigParams,
+  GhgProtocolMetadataParams,
   GhgQuestionRevisionsParams,
   GhgScopeQuestionsParams,
   GhgSkipEntryParams,
   GhgUpdateEntryParams,
   Problem,
+  ProtocolMetadataOut,
   QuestionRevisionsOut,
   ScopeQuestionsOut,
   SkipEntryIn,
@@ -516,7 +518,8 @@ export const getGhgEntriesUrl = (params: GhgEntriesParams) => {
 }
 
 /**
- * The site's live entries of one question and month, newest first, skips left out.
+ * The site's live entries of one question and month, newest first, skips left out. For a
+ * C code, `methodology` keeps the rows of that methodology, as today's grid shows them.
  * @summary Entries
  */
 export const ghgEntries = async (
@@ -566,7 +569,8 @@ export type GhgEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof ghgEnt
 export type GhgEntriesQueryError = ErrorType<Problem>
 
 /**
- * The site's live entries of one question and month, newest first, skips left out.
+ * The site's live entries of one question and month, newest first, skips left out. For a
+ * C code, `methodology` keeps the rows of that methodology, as today's grid shows them.
  * @summary Entries
  */
 export function useGhgEntries<
@@ -591,7 +595,8 @@ export function useGhgEntries<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
 }
 /**
- * The site's live entries of one question and month, newest first, skips left out.
+ * The site's live entries of one question and month, newest first, skips left out. For a
+ * C code, `methodology` keeps the rows of that methodology, as today's grid shows them.
  * @summary Entries
  */
 export function useGhgEntries<
@@ -616,7 +621,8 @@ export function useGhgEntries<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
 }
 /**
- * The site's live entries of one question and month, newest first, skips left out.
+ * The site's live entries of one question and month, newest first, skips left out. For a
+ * C code, `methodology` keeps the rows of that methodology, as today's grid shows them.
  * @summary Entries
  */
 export function useGhgEntries<
@@ -633,7 +639,8 @@ export function useGhgEntries<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
 }
 /**
- * The site's live entries of one question and month, newest first, skips left out.
+ * The site's live entries of one question and month, newest first, skips left out. For a
+ * C code, `methodology` keeps the rows of that methodology, as today's grid shows them.
  * @summary Entries
  */
 export function useGhgEntries<
@@ -1084,6 +1091,181 @@ export const useGhgFormValidate = <TError = ErrorType<Problem>, TContext = unkno
 > => {
   return useMutation(getGhgFormValidateMutationOptions(options), queryClient)
 }
+export const getGhgProtocolMetadataUrl = (params?: GhgProtocolMetadataParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/protocol/metadata?${stringifiedParams}`
+    : `/api/v1/ghg/protocol/metadata`
+}
+
+/**
+ * The categories with a form and a published set for the year. Today reads the year's
+ * folder of form files; options now come with the published set, which is exact-year for the
+ * GHG Protocol, so a year without sets has no categories, as a year without a folder had.
+ * @summary Protocol Metadata
+ */
+export const ghgProtocolMetadata = async (
+  params?: GhgProtocolMetadataParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ProtocolMetadataOut> => {
+  return apiFetch<ProtocolMetadataOut>(getGhgProtocolMetadataUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getGhgProtocolMetadataQueryKey = (params?: GhgProtocolMetadataParams) => {
+  const queryKey = [`/api/v1/ghg/protocol/metadata`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getGhgProtocolMetadataQueryOptions = <
+  TData = Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgProtocolMetadataParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGhgProtocolMetadataQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ghgProtocolMetadata>>> = ({ signal }) =>
+    ghgProtocolMetadata(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError> }
+}
+
+export type GhgProtocolMetadataQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ghgProtocolMetadata>>
+>
+export type GhgProtocolMetadataQueryError = ErrorType<Problem>
+
+/**
+ * The categories with a form and a published set for the year. Today reads the year's
+ * folder of form files; options now come with the published set, which is exact-year for the
+ * GHG Protocol, so a year without sets has no categories, as a year without a folder had.
+ * @summary Protocol Metadata
+ */
+export function useGhgProtocolMetadata<
+  TData = Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+  TError = ErrorType<Problem>,
+>(
+  params: undefined | GhgProtocolMetadataParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+          TError,
+          Awaited<ReturnType<typeof ghgProtocolMetadata>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError>
+}
+/**
+ * The categories with a form and a published set for the year. Today reads the year's
+ * folder of form files; options now come with the published set, which is exact-year for the
+ * GHG Protocol, so a year without sets has no categories, as a year without a folder had.
+ * @summary Protocol Metadata
+ */
+export function useGhgProtocolMetadata<
+  TData = Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgProtocolMetadataParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+          TError,
+          Awaited<ReturnType<typeof ghgProtocolMetadata>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError>
+}
+/**
+ * The categories with a form and a published set for the year. Today reads the year's
+ * folder of form files; options now come with the published set, which is exact-year for the
+ * GHG Protocol, so a year without sets has no categories, as a year without a folder had.
+ * @summary Protocol Metadata
+ */
+export function useGhgProtocolMetadata<
+  TData = Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgProtocolMetadataParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError>
+}
+/**
+ * The categories with a form and a published set for the year. Today reads the year's
+ * folder of form files; options now come with the published set, which is exact-year for the
+ * GHG Protocol, so a year without sets has no categories, as a year without a folder had.
+ * @summary Protocol Metadata
+ */
+export function useGhgProtocolMetadata<
+  TData = Awaited<ReturnType<typeof ghgProtocolMetadata>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgProtocolMetadataParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError>
+} {
+  const queryOptions = getGhgProtocolMetadataQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgProtocolMetadata>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getGhgScopeQuestionsUrl = (params?: GhgScopeQuestionsParams) => {
   const normalizedParams = new URLSearchParams()
 
@@ -1249,6 +1431,7 @@ export const getGhgQuestionRevisionsUrl = (params?: GhgQuestionRevisionsParams) 
 }
 
 /**
+ * `methodology` narrows a C code's rows to `info.methodology`; a Q code ignores it.
  * @summary Question Revisions
  */
 export const ghgQuestionRevisions = async (
@@ -1301,7 +1484,10 @@ export type GhgQuestionRevisionsQueryResult = NonNullable<
 >
 export type GhgQuestionRevisionsQueryError = ErrorType<Problem>
 
-/** @summary Question Revisions */
+/**
+ * `methodology` narrows a C code's rows to `info.methodology`; a Q code ignores it.
+ * @summary Question Revisions
+ */
 export function useGhgQuestionRevisions<
   TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
   TError = ErrorType<Problem>,
@@ -1325,7 +1511,10 @@ export function useGhgQuestionRevisions<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError>
 }
-/** @summary Question Revisions */
+/**
+ * `methodology` narrows a C code's rows to `info.methodology`; a Q code ignores it.
+ * @summary Question Revisions
+ */
 export function useGhgQuestionRevisions<
   TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
   TError = ErrorType<Problem>,
@@ -1349,7 +1538,10 @@ export function useGhgQuestionRevisions<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError>
 }
-/** @summary Question Revisions */
+/**
+ * `methodology` narrows a C code's rows to `info.methodology`; a Q code ignores it.
+ * @summary Question Revisions
+ */
 export function useGhgQuestionRevisions<
   TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
   TError = ErrorType<Problem>,
@@ -1365,7 +1557,10 @@ export function useGhgQuestionRevisions<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError>
 }
-/** @summary Question Revisions */
+/**
+ * `methodology` narrows a C code's rows to `info.methodology`; a Q code ignores it.
+ * @summary Question Revisions
+ */
 export function useGhgQuestionRevisions<
   TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
   TError = ErrorType<Problem>,

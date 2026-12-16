@@ -26,7 +26,6 @@ CREATE = "/api/v1/orgs/create"
 UPDATE = "/api/v1/orgs/update"
 DELETE = "/api/v1/orgs/delete"
 MEASUREMENT = "/api/v1/orgs/change_measurement_year"
-M6 = "Changes by staff other than Super Admin need approval, which arrives in M6."
 ADMIN_GRANTS = [
     "organizations.view",
     "organizations.create",
@@ -709,14 +708,14 @@ def test_admin_details_need_every_admin_field(signed_in: SignIn) -> None:
     }
 
 
-def test_non_super_admin_staff_update_waits_for_m6(signed_in: SignIn) -> None:
+def test_non_super_admin_staff_update_is_held_for_approval(signed_in: SignIn) -> None:
     org = make_org(company_name="Old Name")
     client = signed_in(staff(*ADMIN_GRANTS))
 
     response = post_json(client, UPDATE, update_body(org, companyName="New Name"))
 
-    assert response.status_code == 403
-    assert response.json()["detail"] == M6
+    assert response.status_code == 202
+    assert response.json()["pending"] is True
     assert reload(org).company_name == "Old Name"
 
 
@@ -795,14 +794,14 @@ def test_staff_without_delete_grant_cannot_delete(signed_in: SignIn) -> None:
     assert response.json()["detail"] == "You do not have access to this action."
 
 
-def test_non_super_admin_delete_waits_for_m6(signed_in: SignIn) -> None:
+def test_non_super_admin_delete_is_held_for_approval(signed_in: SignIn) -> None:
     org = make_org()
     client = signed_in(staff(*ADMIN_GRANTS, "organizations.delete"))
 
     response = post_json(client, DELETE, {"id": str(org.id), "orgCode": org.org_code})
 
-    assert response.status_code == 403
-    assert response.json()["detail"] == M6
+    assert response.status_code == 202
+    assert response.json()["pending"] is True
     assert reload(org).is_deleted is False
 
 

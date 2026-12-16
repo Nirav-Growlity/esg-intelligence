@@ -35,7 +35,10 @@ Some saves change the session itself: a password change keeps this session valid
 - An agent actor can only dry-run. `run_operation` refuses a save from an agent, so no entry point can bypass it.
 - The org and actor come from the scope the HTTP auth set (`tenancy.scope.current()`), not from the input. Staff operations check their grant in `authorize`, then act in one named org with `scoped(current().acting_in(org_id))`.
 - Every save writes at least one audit record (`audit.writer.record`); `run_operation` raises if it wrote none.
-- Login as is read-only: a save from an impersonated session gets 403 `impersonation_read_only`, unless the operation allows it or the impersonator is Super Admin.
+- Login as is read-only: a save from an impersonated session gets 403 `impersonation_read_only`, unless the operation allows it, the impersonator is Super Admin, or the impersonator holds an active edit-access grant for that org (judged when the request came in, `accounts.principal`).
+- A staff write that needs Super Admin approval sets `may_hold = True` and raises `Held` from `execute` (`approvals.holds`). The change request and its audit row commit, nothing else changes, and the route answers 202 `{pending, changeRequestId, detail}`.
+- An `OperationError(..., keep_writes=True)` commits what `execute` wrote before raising it; every other error rolls back. A failed approve uses it to put its request back to pending; a batch whose changes each commit on their own today uses it to keep the ones before the failure (`intensity.save_fuel_cv_settings`). Raise it only after `execute` recorded audit, or the runner refuses the save.
+- `success_status = 201` for an operation whose save creates what the caller asked for (an access request); the default is 200.
 - Transaction-scoped Postgres settings go through `SELECT set_config(name, %s, true)` with a parameter, never an f-string (`tenancy.scope`).
 - Every write route checks CSRF, in Ninja `auth=` (`accounts.http_auth`), which runs before body validation.
 

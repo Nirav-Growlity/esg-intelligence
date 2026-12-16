@@ -3,11 +3,14 @@ import type { SessionOut } from '@/api/generated/model'
 import {
   adminGate,
   canReadOrgAudit,
+  DASHBOARD_HOME,
   effectiveState,
   firstAdminPath,
   landingFor,
   ORG_HOME,
   orgGate,
+  orgHome,
+  showsGhgDashboard,
 } from './access'
 
 const ORG = {
@@ -42,6 +45,7 @@ function session(overrides: Partial<SessionOut> & { role?: string; platformRole?
 }
 
 const GHG_ON = { ghg: 'enabled' }
+const DASHBOARDS_ON = { dashboards: 'enabled', 'dashboards.ghg': 'enabled' }
 
 describe('effectiveState', () => {
   it('is enabled only when every level of the path is enabled', () => {
@@ -93,12 +97,29 @@ describe('landingFor', () => {
     expect(landingFor(session(), { ghg: 'locked' })).toBe('/feature-unavailable')
   })
 
+  it('opens the GHG dashboard when the org has it, as today', () => {
+    expect(landingFor(session({ role: 'user' }), { ...GHG_ON, ...DASHBOARDS_ON })).toBe(
+      DASHBOARD_HOME,
+    )
+    expect(landingFor(session(), { ghg: 'locked', ...DASHBOARDS_ON })).toBe('/feature-unavailable')
+  })
+
   it('sends a client the site gate stops to its page first', () => {
     expect(landingFor(session({ role: 'user', siteGate: 'no_assign' }), GHG_ON)).toBe('/no-assign')
     expect(landingFor(session({ role: 'user', siteGate: 'site_locked' }), GHG_ON)).toBe(
       '/site-locked',
     )
     expect(landingFor(session({ siteGate: 'lock_sites' }), { ghg: 'locked' })).toBe('/lock-sites')
+  })
+})
+
+describe('orgHome', () => {
+  it('is the GHG dashboard only when both its keys are on, else the site list', () => {
+    expect(orgHome({ ...GHG_ON, ...DASHBOARDS_ON })).toBe('/ghg-emission/dashboard/allsites')
+    expect(orgHome(GHG_ON)).toBe('/sites')
+    expect(orgHome({ ...GHG_ON, dashboards: 'enabled', 'dashboards.ghg': 'locked' })).toBe('/sites')
+    expect(orgHome({ ...GHG_ON, dashboards: 'hidden', 'dashboards.ghg': 'enabled' })).toBe('/sites')
+    expect(showsGhgDashboard({ ghg: 'hidden', ...DASHBOARDS_ON })).toBe(false)
   })
 })
 

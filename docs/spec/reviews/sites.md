@@ -75,3 +75,12 @@ Source: `D:/esgtech-maindev` (origin/main-dev). Drift list `tmp/drift/sites.md` 
 - The settings badge counts the org's live sites; today's counts the listed rows, so a manager saw only their assigned sites counted against the org-wide limit (a wrong display, AGENTS.md exception 2).
 - Setting the facility area writes an audit row (AGENTS.md: every write is audited).
 - The edit dialog shows the server's message for a refused save instead of "Something went wrong" (sites.md FIX, a wrong message).
+
+## Corrections found while building M7
+
+- **Site list emissions move onto the totals engine (A9, A10; ADR 0019).** Today `GetSites.tsx:31` sums `emission` per scope key over `entries` and `ghg_protocol_entries`. The rebuild takes each site's figures for the month from `ghg.totals.engine`, the dashboard and report path, so the list gives the same numbers as the dashboard:
+  - Q19 is in no scope: it no longer adds to the Scope 2 emission (`GetReportSummary.tsx:406-416`, `GetGHGDashboardData.ts:222`). It still counts as an answered Scope 2 question in completion, which counts distinct codes as today.
+  - "3-ghg" emission is GHG Protocol Scope 3 by the lowest-method rule per category and site-month (`ghgProtocolServerCalculator.ts:35-57`), not the plain sum of every method's rows.
+  - Rows are counted as today: undeleted rows of live sites, approved only while maker-checker is on (`approvedSql`, `predicate.ts:6-18`); skipped rows add nothing to emission but count as answered.
+- C1 to C15 rows now share `ghg_entry` with scope "3-ghg" (ADR 0019). Completion and emission tell them apart by code (C*), not by scope; "3-ghg completion" is the number of distinct categories with a counted row, out of 15, as today's `COUNT(DISTINCT ques_code)` over `ghg_protocol_entries`.
+- Tests: `tests/test_site_summary_totals.py` (Q19, the lowest-method rule, approval and lock transitions, the list endpoint); `tests/test_sites_access.py` needed no change, since its rows hold one method and no Q19.

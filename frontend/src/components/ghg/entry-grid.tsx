@@ -33,6 +33,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { errorMessage } from '@/lib/errors'
 import { useRefreshEntries, useReportNumber } from '@/lib/ghg/api'
 import { asText, type FormConfig, type FormField, selectText } from '@/lib/ghg/form-engine'
+import { factorColumns, forMethodology } from '@/lib/ghg/protocol'
+import type { Step } from '@/lib/ghg/questions'
 import { useFormatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -47,11 +49,13 @@ const PAGE_SIZE = 10
 const isRemark = (f: FormField) =>
   f.label?.toLowerCase() === 'remarks' || f.id.endsWith('remarks') || f.id.endsWith('remark')
 
-/** The answer columns of the grid (AssessmentEntriesGridV2.tsx:276-336). */
-function gridFields(config: FormConfig): FormField[] {
+/** The answer columns of the grid; a category's only its methodology's
+ * (AssessmentEntriesGridV2.tsx:276-336). */
+function gridFields(config: FormConfig, methodology?: string): FormField[] {
   return config.fields.filter(
     (f) =>
       f.visibility?.showInEntryTable !== false &&
+      (!methodology || forMethodology(f, methodology)) &&
       f.id !== 'methodology' &&
       !isRemark(f) &&
       f.type !== 'file' &&
@@ -68,7 +72,7 @@ const inReview = (row: EntryRow) => row.approvalStatus === 'review'
  * history, edit and delete per row and a bulk delete mode. */
 export function EntryGrid({
   config,
-  code,
+  step,
   year,
   rows,
   loading,
@@ -79,7 +83,7 @@ export function EntryGrid({
   onDeleted,
 }: {
   config: FormConfig | undefined
-  code: string
+  step: Step
   year: number
   rows: EntryRow[] | undefined
   loading: boolean
@@ -100,14 +104,17 @@ export function EntryGrid({
   const [confirmBulk, setConfirmBulk] = useState(false)
   const [deleting, setDeleting] = useState<EntryRow | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
+  const { code, methodology } = step
   const data = useMemo(() => rows ?? [], [rows])
   const withStatus = data.some((row) => row.approvalStatus !== null)
+  const shown = factorColumns(code, data)
 
   const columns = useMemo(() => {
     if (!config) return []
-    const answer = (field: FormField) =>
+    // A category's form repeats ids across methodologies, so columns are keyed by position.
+    const answer = (field: FormField, index: number) =>
       helper.display({
-        id: `field-${field.id}`,
+        id: `field-${index}-${field.id}`,
         header: field.visibility?.table?.columnHeaderLabel?.trim() || field.label || field.id,
         cell: ({ row }) => {
           const info = row.original.info
@@ -174,20 +181,28 @@ export function EntryGrid({
             }),
           ]
         : []),
-      ...gridFields(config).map(answer),
-      helper.display({
-        id: 'source',
-        header: t('source'),
-        cell: ({ row }) => {
-          const info = row.original.info
-          return asText(info.emissionSourceLabel || info.emissionSource || '-')
-        },
-      }),
-      helper.display({
-        id: 'factor',
-        header: t('factor'),
-        cell: ({ row }) => number(row.original.info.emissionFactor),
-      }),
+      ...gridFields(config, methodology).map(answer),
+      ...(shown.source
+        ? [
+            helper.display({
+              id: 'source',
+              header: t('source'),
+              cell: ({ row }) => {
+                const info = row.original.info
+                return asText(info.emissionSourceLabel || info.emissionSource || '-')
+              },
+            }),
+          ]
+        : []),
+      ...(shown.factor
+        ? [
+            helper.display({
+              id: 'factor',
+              header: t('factor'),
+              cell: ({ row }) => number(row.original.info.emissionFactor),
+            }),
+          ]
+        : []),
       helper.display({
         id: 'emission',
         header: code.startsWith('Q19') ? t('avoided') : t('emissions'),
@@ -238,6 +253,9 @@ export function EntryGrid({
     config,
     bulk,
     withStatus,
+    shown.source,
+    shown.factor,
+    methodology,
     code,
     year,
     t,

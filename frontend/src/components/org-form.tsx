@@ -15,6 +15,7 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { useRefreshUsers } from '@/lib/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 
@@ -113,6 +114,7 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
   const ta = useTranslations('admin.organizations')
   const navigate = useNavigate()
   const refresh = useRefreshUsers()
+  const refreshApprovals = useRefreshApprovals()
   const create = useOrgsCreate()
   const update = useOrgsUpdate()
   const form = useForm<Values>({ defaultValues: initialValues(org) })
@@ -147,8 +149,12 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
     }
     try {
       if (org) {
-        await update.mutateAsync({ data: { ...common, id: org.id, orgCode: org.orgCode } })
-        toast.success(ta('updated'))
+        const saved = await update.mutateAsync({
+          data: { ...common, id: org.id, orgCode: org.orgCode },
+        })
+        // Admin and Admin User changes wait for a Super Admin (202).
+        toast.success(savedText(saved, ta('updated')))
+        await refreshApprovals()
       } else {
         await create.mutateAsync({
           data: { ...common, adminName, adminEmail, adminMobile, adminDesignation },

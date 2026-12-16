@@ -22,6 +22,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0016](0016-entry-arithmetic-and-period.md) | Entry arithmetic and period storage | The per-row calculation runs in binary64 in one module and stores the text JavaScript would; month stored as 1 to 12 (overrides "never float" for that step, and the month stored as sent) |
 | [0017](0017-spreadsheets-in-the-browser.md) | Spreadsheets in the browser | SheetJS CE 0.20.3 from its CDN tarball parses bulk uploads and writes templates in the browser |
 | [0018](0018-airport-distances.md) | Airport distances | `airport-data-js` pinned to 2.0.0 in the browser for flight search and distance, as today |
+| [0019](0019-combined-ghg-milestones.md) | Combined GHG milestones M5 to M7 | Built together before B2; C rows in `ghg_entry`; B2 terms; site intensity screen; totals tolerance; resend invite applies directly |
 
 ## Open for later milestones
 
@@ -37,9 +38,8 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 
 - Playwright runs locally (`just e2e`), not in CI. Add a CI job against compose when the e2e suite grows.
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
-- M6: staff other than Super Admin get 403 on organization and user changes, which today are held for Super Admin approval; edit-access grants during "login as" also arrive with M6. The permission-matrix tests mark these rows `xfail`.
+- M8 or M9: a held organization logo change (today's `file_json` on a change request) arrives with the logo.
 - M9: audit log export (CSV, XLSX) and archives. XLSX needs a library outside the stack, so ask then. Super Admin notifications about staff changes also arrive with notifications.
-- M6: site changes by staff other than Super Admin are held for approval (403 until then), the site list shows "Waiting for approval", and a second change to a held site answers 409. Today the hold comes before the site lookup (a missing target answers 404 "Record not found"); M2's lock, unlock and delete look the site up first, so reorder them when the hold lands.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
 - Organization logo and reporting frameworks: with the modules that use them (reports, M8 or M9).
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
@@ -47,10 +47,8 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
 - Calculated distances for every travel question worldwide (road, rail, sea, from start and end points) are wanted later; options in `docs/proposals/travel-distances.md`. New behaviour, so it needs an ADR and new form versions.
-- Site fuel calorific value overrides (today's `site_fuel_cv_overrides`) have no storage yet. When they land, create, update and bulk entry pass them to `ghg.calc.calculate(cv_override=)`; they change Q1 `info.energy`, not the emission.
 - M9: entry file fields (Supporting Document) and the files a site delete removes.
 - The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; it has not run yet.
-- M5: the GHG Protocol factor pick per methodology (`sb_unit`, `ad_unit`, `ws_unit`; `validation.pick_factor_ghg`).
 - M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
 - M11: re-run B1 on the environment going live and import that export.
 - Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.

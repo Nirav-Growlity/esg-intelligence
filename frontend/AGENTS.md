@@ -45,11 +45,27 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 ## GHG entries
 
 - `/ghg-emission/$siteId/$scopeSlug/$categorySlug?month&year` (`src/routes/_org/ghg-emission...tsx`): one question's form, its month of rows, history, bulk import, and the scope's question menu. `beforeLoad` maps slugs to a question code (legacy slugs and fallbacks included), sends a feature that isn't enabled to `/feature-unavailable`, and redirects a missing, future or non-canonical period or slug.
-- `src/lib/ghg/`: `questions.ts` (codes, slugs, scope order, features, `siteEntry`), `form-engine.ts` (today's form engine: visibility, dependent options, resets, auto-select, `validate`), `bulk.ts` (bulk import parsing and row rules), `revisions.ts` (history diffs), `totals.ts` (the footer sum), `api.ts` (form config, rows, scope questions, cache refresh, report number formats), `airports.ts` (airport search, lookup and flight distance), `use-airport-travel.ts` (fills `travel` from the two airports). Pure functions are tested; keep behaviour there, not in components.
-- `src/components/ghg/`: `entry-form`, `entry-grid`, `entry-footer`, `scope-nav`, `history` (question and row drawers), `bulk-import` (dialog grid, template, upload, batches of 50), `number-input`, `airport-combobox` (any `airport_autocomplete` field), `flight-route` (the route calculator on entries saved without airports).
+- `/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug?month&year`: a GHG Protocol category (C1–C15) on one methodology. A category reached through the question route (`scope-3-ghg`, or `?methodology=`) is sent on here. Both routes render `src/components/ghg/entry-page.tsx`; link to either with `EntryLink` or `useGoToEntry` (`entryTarget` picks the route).
+- `src/lib/ghg/`: `questions.ts` (codes, slugs, scope order, categories and methodologies, Previous/Next walk, features, `entryTarget`, `siteEntry`), `protocol.ts` (category metadata and methodology names), `form-engine.ts` (today's form engine: visibility, dependent options, resets, auto-select, `validate`), `bulk.ts` (bulk import parsing and row rules), `revisions.ts` (history diffs), `totals.ts` (the footer sum), `api.ts` (form config, rows, scope questions, cache refresh, report number formats), `airports.ts` (airport search, lookup and flight distance), `use-airport-travel.ts` (fills `travel` from the two airports). Pure functions are tested; keep behaviour there, not in components.
+- `src/components/ghg/`: `entry-form`, `entry-grid`, `entry-footer`, `scope-nav`, `history` (question and row drawers), `bulk-import` (dialog grid, template, upload, batches of 50), `entry-page`, `entry-link`, `number-input`, `airport-combobox` (any `airport_autocomplete` field), `flight-route` (the route calculator on entries saved without airports).
 - Shared: `src/components/period-picker.tsx` (month and year, no future months), `SiteTable` takes `extraColumns`, `ConfirmDialog` takes a `warning` line. Registry additions for this screen: `breadcrumb`, `progress`, `spinner`.
 - Writes go through the operations' `dryRun` flag: the emission preview is a dry run of create and never saves.
 
+## Dashboard
+
+- `/ghg-emission/dashboard/$site` (`allsites` or a site id; `/ghg-emission/dashboard` is all sites). Every filter lives in the URL (`src/lib/dashboard/filters.ts`); `/dashboard` redirects its old parameters here. `landingFor` sends people who see it here first (`showsGhgDashboard`, `src/lib/access.ts`).
+- `src/lib/dashboard/`: filters, site choice, number formats and the ECharts option builders. `src/components/charts/echart.tsx` is the one ECharts wrapper: it registers only the charts the screens draw, with the SVG renderer.
+- A single site's view adds `SiteIntensityPanel` (`src/components/intensity`).
+
+## Approvals
+
+- Org admin with maker-checker on: `/approval/pending-review` (waiting entries per site and month) and `/approval/ghg-emission/$siteId` (decide entries). Super Admin: `/admin/approvals` (held staff changes) and `/admin/access-requests`.
+- A staff write held for Super Admin approval answers 202 `{pending, changeRequestId, detail}` instead of its result. Every dialog that saves an org, site or user checks `isHeld` and toasts `savedText` (`src/lib/approvals/held.ts`), then refreshes the waiting marks.
+
+## Intensity
+
+- `/intensity-metrics` (org admin, top-bar link): org intensity metrics. `/ghg-emission/$siteId/operating-figures` and `/ghg-emission/$siteId/calorific-values`: a site's operating figures and its fuel calorific values. `src/lib/intensity/` holds the row and draft rules.
+
 ## Browser tests
 
-`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`. `ghg-entries.spec.ts` uses the same user, which must be an org admin with a site and Scope 1 enabled (an admin's entries are approved on save, so the test can delete its row).
+`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`. `ghg-entries.spec.ts` uses the same user, which must be an org admin with a site and Scope 1 enabled (an admin's entries are approved on save, so the test can delete its row). `ghg-protocol.spec.ts` needs the GHG Protocol enabled for that org; `approvals.spec.ts` also needs a Super Admin in `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD`.

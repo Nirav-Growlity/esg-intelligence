@@ -35,12 +35,17 @@ import {
   cellOptions,
   cellValue,
   gridConfig,
+  hasPeriodColumns,
   headerText,
+  isC6Distance,
   isRowEmpty,
   periodFields,
   rowErrors,
   rowsFromSheet,
   setCell,
+  TRAVEL_CATEGORIES,
+  type TravelCategory,
+  templateFields,
   templateFileName,
   templateLists,
 } from '@/lib/ghg/bulk'
@@ -74,12 +79,14 @@ const newRow = (values: Values = {}): GridRow => ({ id: crypto.randomUUID(), val
 const rowYear = (row: Values, year: number) => Number(row.year) || year
 
 /** The bulk import dialog (BulkImportGrid.tsx): an editable grid of entries, filled by hand,
- * by pasting cells from a spreadsheet or by uploading the template, saved 50 rows a batch. */
+ * by pasting cells from a spreadsheet or by uploading the template, saved 50 rows a batch. A
+ * category's grid holds its methodology's fields and no period columns. */
 export function BulkImport({
   open,
   onClose,
   siteId,
   code,
+  methodology,
   month,
   year,
 }: {
@@ -87,6 +94,7 @@ export function BulkImport({
   onClose: () => void
   siteId: string
   code: string
+  methodology?: string
   month: number
   year: number
 }) {
@@ -102,6 +110,7 @@ export function BulkImport({
           <BulkGrid
             siteId={siteId}
             code={code}
+            methodology={methodology}
             month={month}
             year={year}
             submitting={submitting}
@@ -117,6 +126,7 @@ export function BulkImport({
 function BulkGrid({
   siteId,
   code,
+  methodology,
   month,
   year,
   submitting,
@@ -125,6 +135,7 @@ function BulkGrid({
 }: {
   siteId: string
   code: string
+  methodology?: string
   month: number
   year: number
   submitting: { batch: number; total: number } | null
@@ -140,16 +151,23 @@ function BulkGrid({
       query.data
         ? gridConfig(
             query.data,
-            periodFields(year, { year: t('columns.year'), month: t('columns.month') }),
+            hasPeriodColumns(code)
+              ? periodFields(year, { year: t('columns.year'), month: t('columns.month') })
+              : [],
+            methodology,
           )
         : undefined,
-    [query.data, year, t],
+    [query.data, code, methodology, year, t],
   )
+  // A category's rows carry its methodology, so its fields show and validate.
+  const seed = useMemo<Values>(() => (methodology ? { methodology } : {}), [methodology])
+  const blank = () => newRow({ ...seed })
+  const [travel, setTravel] = useState<TravelCategory | null>(null)
   const airports = query.data ? hasAirportFields(query.data) : false
   useEffect(() => {
     if (airports) void loadAirports()
   }, [airports])
-  const [rows, setRows] = useState<GridRow[]>(() => [newRow()])
+  const [rows, setRows] = useState<GridRow[]>(() => [newRow({ ...seed })])
   const [downloading, setDownloading] = useState(false)
   const [importing, setImporting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -199,7 +217,7 @@ function BulkGrid({
       const next = [...current]
       lines.forEach((line, i) => {
         const at = startRow + i
-        const existing = next.at(at) ?? newRow()
+        const existing = next.at(at) ?? blank()
         let values = existing.values
         line.split('\t').forEach((raw, j) => {
           const field = grid.fields.at(startCol + j)
@@ -213,18 +231,44 @@ function BulkGrid({
     })
   }
 
+  // C6 distance: the template is per travel category, and the category fills every row
+  // already started (BulkImportGrid.tsx:2190-2220).
+  const chooseTravel = (value: TravelCategory) => {
+    setTravel(value)
+    const field = grid?.fields.find((f) => f.id === 'travel_category')
+    if (!grid || !field) return
+    setRows((current) =>
+      current.map((row) =>
+        isRowEmpty(grid.fields, row.values)
+          ? row
+          : {
+              id: row.id,
+              values: setCell(grid, row.values, field, value, rowYear(row.values, year)),
+            },
+      ),
+    )
+  }
+
   const downloadTemplate = async () => {
     if (!grid) return
     setDownloading(true)
     try {
       const XLSX = await import('xlsx')
+      // Without a chosen category, the first row's names the template (BulkImportGrid.tsx:1431).
+      const firstTravel = rows
+        .map((row) => row.values.travel_category)
+        .find((value): value is TravelCategory =>
+          TRAVEL_CATEGORIES.includes(value as TravelCategory),
+        )
+      const category = travel ?? (isC6Distance(code, methodology) ? firstTravel : undefined)
+      const sheet = { ...grid, fields: templateFields(grid.fields, category) }
       const book = XLSX.utils.book_new()
       XLSX.utils.book_append_sheet(
         book,
-        XLSX.utils.aoa_to_sheet([grid.fields.map(headerText)]),
+        XLSX.utils.aoa_to_sheet([sheet.fields.map(headerText)]),
         'Template',
       )
-      const lists = templateLists(grid, year)
+      const lists = templateLists(sheet, year)
       const longest = Math.max(0, ...lists.map((l) => l.values.length))
       const matrix = Array.from({ length: longest }, (_, r) =>
         lists.map((l) => l.values[r] ?? null),
@@ -242,7 +286,7 @@ function BulkGrid({
             }
           }),
       }
-      XLSX.writeFile(book, templateFileName(code, year))
+      XLSX.writeFile(book, templateFileName(code, year, methodology, category))
     } catch {
       toast.error(t('templateFailed'))
     } finally {
@@ -272,7 +316,11 @@ function BulkGrid({
       const imported = airports
         ? await Promise.all(read.map((row) => applyAirportDistance(row, distanceKm)))
         : read
-      setRows(imported.map((values) => newRow(values)))
+      setRows(
+        imported.map((values) =>
+          newRow({ ...values, ...seed, ...(travel ? { travel_category: travel } : {}) }),
+        ),
+      )
       toast.success(t('imported', { count: imported.length }))
     } catch (error) {
       toast.error(error instanceof Error && error.message ? error.message : t('importFailed'))
@@ -306,7 +354,7 @@ function BulkGrid({
             month: String(month),
             year: String(year),
             questionCode: code,
-            entries: batch.map((n) => n.row.values),
+            entries: batch.map((n) => ({ ...n.row.values, ...seed })),
             rowIndices: batch.map((n) => n.index),
             importId,
           },
@@ -354,7 +402,7 @@ function BulkGrid({
       }),
       ...grid.fields.map((field, col) =>
         helper.display({
-          id: field.id,
+          id: `${col}-${field.id}`,
           header: () => headerText(field),
           cell: ({ row }) => (
             <Cell
@@ -405,7 +453,7 @@ function BulkGrid({
               onClick={() =>
                 setRows((current) => {
                   const next = current.filter((r) => r.id !== row.original.id)
-                  return next.length ? next : [newRow()]
+                  return next.length ? next : [blank()]
                 })
               }
             >
@@ -434,7 +482,7 @@ function BulkGrid({
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
-          onClick={() => setRows((current) => [...current, newRow()])}
+          onClick={() => setRows((current) => [...current, blank()])}
           disabled={busy}
         >
           <Plus />
@@ -450,7 +498,7 @@ function BulkGrid({
               const bad = new Set(invalid.map((c) => c.row.id))
               setRows((current) => {
                 const next = current.filter((row) => !bad.has(row.id))
-                return next.length ? next : [newRow()]
+                return next.length ? next : [blank()]
               })
               toast.success(t('cleared'))
             }}
@@ -463,12 +511,26 @@ function BulkGrid({
           size="sm"
           variant="outline"
           disabled={!active.length || busy}
-          onClick={() => setRows([newRow()])}
+          onClick={() => setRows([blank()])}
         >
           <Trash2 />
           {t('clearAll')}
         </Button>
         <div className="mx-1 hidden h-5 w-px bg-border sm:block" />
+        {isC6Distance(code, methodology) && (
+          <SimpleSelect
+            value={travel ?? ''}
+            aria-label={t('travelCategory')}
+            placeholder={t('chooseCategory')}
+            className="h-8 w-56"
+            disabled={!grid || busy}
+            options={TRAVEL_CATEGORIES.map((value) => ({
+              value,
+              label: t(`travelCategories.${value}`),
+            }))}
+            onChange={(value) => chooseTravel(value as TravelCategory)}
+          />
+        )}
         <Button
           size="sm"
           variant="outline"

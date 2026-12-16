@@ -9,7 +9,9 @@ from django.test import Client
 
 from accounts.models import User
 from orgs.models import Organization
+from sites.models import Site, SiteStatus
 from tenancy.scope import Scope, scoped
+from tests.approvals_requests_factories import change_request, client_for, decide_change, staff
 from tests.conftest import post_json
 from tests.factories import assign_sites, make_org, make_site, make_user, org_scope
 from tests.test_orgs_permissions import ACTORS
@@ -17,7 +19,6 @@ from tests.test_orgs_permissions import ACTORS
 pytestmark = pytest.mark.django_db
 
 SignIn = Callable[..., Client]
-M6 = pytest.mark.xfail(reason="M6: held for Super Admin approval", strict=True)
 Write = Callable[[Organization, User], tuple[str, dict[str, Any]]]
 
 
@@ -149,17 +150,33 @@ def test_write_matrix(signed_in: SignIn, actor: str, action: str, status: int) -
     assert _call(signed_in, actor, action) == status
 
 
-@pytest.mark.parametrize(("actor", "action"), HELD)
-def test_staff_other_than_super_admin_wait_for_m6(
-    signed_in: SignIn, actor: str, action: str
-) -> None:
-    assert _call(signed_in, actor, action) == 403
+# What each held change leaves in the org once a Super Admin approves it.
+APPLIED: dict[str, Callable[[Organization], bool]] = {
+    "create": lambda org: Site.objects.filter(org=org, site_code="PUNE01").exists(),
+    "update": lambda org: Site.objects.filter(org=org, name="Renamed").exists(),
+    "lock": lambda org: Site.objects.filter(org=org, status=SiteStatus.LOCKED).exists(),
+    "unlock": lambda org: not Site.objects.filter(org=org, status=SiteStatus.LOCKED).exists(),
+}
 
 
-@M6
 @pytest.mark.parametrize(("actor", "action"), HELD)
-def test_staff_changes_apply_after_approval(signed_in: SignIn, actor: str, action: str) -> None:
-    assert _call(signed_in, actor, action) == 200
+def test_staff_changes_wait_then_apply_after_approval(actor: str, action: str) -> None:
+    org = make_org()
+    make_user(org, role="org_admin")
+    user = staff(actor)
+    path, body = WRITES[action](org, user)
+
+    held = post_json(client_for(user), path, body)
+    with scoped(Scope(kind="platform")):
+        applied_before = APPLIED[action](org)
+    decided = decide_change(client_for(staff("super_admin")), held.json()["changeRequestId"])
+
+    assert held.status_code == 202, held.content
+    assert not applied_before
+    assert decided.status_code == 200, decided.content
+    assert change_request(held.json()["changeRequestId"]).status == "approved"
+    with scoped(Scope(kind="platform")):
+        assert APPLIED[action](org)
 
 
 @pytest.mark.parametrize("role", ["owner", "manager"])

@@ -1,11 +1,12 @@
 from collections.abc import Iterable, Mapping
 from typing import Annotated, Any
+from uuid import UUID
 
 import structlog
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
-from ninja import Body, File, NinjaAPI, Query, Router, UploadedFile
+from ninja import Body, File, NinjaAPI, Query, Router, Status, UploadedFile
 from ninja.errors import AuthenticationError, HttpError, ValidationError
 from pydantic import create_model
 from pydantic.alias_generators import to_camel
@@ -15,7 +16,7 @@ from accounts.principal import Principal, SessionEnded
 from core.api import router as core_router
 from core.problems import Problem, problem_response
 from core.schema import Schema
-from operations.core import ANONYMOUS, Actor, Context, OperationError, run_operation
+from operations.core import ANONYMOUS, Actor, Context, Held, OperationError, run_operation
 from operations.registry import OperationClass
 
 log = structlog.get_logger(__name__)
@@ -94,6 +95,44 @@ def _result_model(op_class: OperationClass) -> Any:
     )
 
 
+class HeldResult(Schema):
+    """202: the change waits for Super Admin approval (approvals.md, "Admin change requests")."""
+
+    dry_run: bool
+    pending: bool = True
+    # None for a dry run: the request it would store was rolled back.
+    change_request_id: UUID | None
+    detail: str
+
+
+def _responses(op_class: OperationClass, result_model: Any, problems: Iterable[int]) -> Any:
+    responses: dict[int, Any] = {200: result_model}
+    if op_class.success_status != 200:
+        responses[op_class.success_status] = result_model
+    if op_class.may_hold:
+        responses[202] = HeldResult
+    return {**responses, **{code: Problem for code in problems}}
+
+
+def _run(
+    op_class: OperationClass, result_model: Any, request: HttpRequest, dry_run: bool, payload: Any
+) -> Any:
+    """Runs the operation and picks the success status. A held change was saved as a request
+    (its transaction commits), so it answers 202, not an error."""
+    try:
+        result = run_operation(op_class(), _context(request, dry_run), payload)
+    except Held as held:
+        return Status(
+            202,
+            HeldResult(
+                dry_run=dry_run, change_request_id=held.change_request_id, detail=held.detail
+            ),
+        )
+    # A preview created nothing.
+    status = 200 if dry_run else op_class.success_status
+    return Status(status, result_model(dry_run=dry_run, result=result))
+
+
 def _mount(router: Router, action: str, op_class: OperationClass) -> None:
     if getattr(op_class, "upload", False):
         _mount_upload(router, action, op_class)
@@ -106,16 +145,12 @@ def _mount(router: Router, action: str, op_class: OperationClass) -> None:
         payload: Annotated[input_model, Body()],  # type: ignore[valid-type]
         dry_run: Annotated[bool, Query(alias="dryRun")] = False,
     ) -> Any:
-        result = run_operation(op_class(), _context(request, dry_run), payload)
-        return result_model(dry_run=dry_run, result=result)
+        return _run(op_class, result_model, request, dry_run, payload)
 
     router.post(
         f"/{action}",
         auth=PublicAuth() if op_class.auth == "public" else SessionAuth(),
-        response={
-            200: result_model,
-            **{code: Problem for code in (400, 401, 403, 404, 409, 422)},
-        },
+        response=_responses(op_class, result_model, (400, 401, 403, 404, 409, 422)),
         operation_id=op_class.name.replace(".", "_"),
         summary=op_class.name,
     )(view)
@@ -137,16 +172,12 @@ def _mount_upload(router: Router, action: str, op_class: OperationClass) -> None
         if len(content) > max_bytes:
             raise HttpError(413, _too_large(max_bytes))
         payload = op_class.input(file_name=(file.name or "upload")[:255], content=content)
-        result = run_operation(op_class(), _context(request, dry_run), payload)
-        return result_model(dry_run=dry_run, result=result)
+        return _run(op_class, result_model, request, dry_run, payload)
 
     router.post(
         f"/{action}",
         auth=UploadAuth(max_bytes),
-        response={
-            200: result_model,
-            **{code: Problem for code in (400, 401, 403, 404, 409, 411, 413, 422)},
-        },
+        response=_responses(op_class, result_model, (400, 401, 403, 404, 409, 411, 413, 422)),
         operation_id=op_class.name.replace(".", "_"),
         summary=op_class.name,
     )(view)

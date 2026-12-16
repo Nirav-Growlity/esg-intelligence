@@ -2,6 +2,7 @@
 
 Staff act on an org they don't belong to: after the permission check, every write runs under
 `acting_in(org)`, so row-level security sees the target org and the audit row is filed there.
+Updates and deletes by staff other than Super Admin wait for approval (approvals.holds).
 """
 
 import json
@@ -27,6 +28,8 @@ from accounts.fields import EMAIL, invalid, length
 from accounts.invitations import invite
 from accounts.models import AccountStatus, ClientRole, User
 from accounts.principal import Principal
+from approvals.holds import hold
+from approvals.maker_checker import set_maker_checker
 from audit.writer import record
 from core.schema import Schema
 from geo.fields import CountryCode, StateCode
@@ -41,12 +44,6 @@ NOT_AUTHORIZED = "You are not authorized to update this organization."
 NOT_FOUND = OperationError(404, "not_found", "Organization not found.")
 EMAIL_TAKEN = OperationError(
     409, "user_already_exists", "A user with this email address already exists."
-)
-# Staff change requests (approvals.md) arrive in M6; until then only Super Admin applies them.
-HELD_FOR_APPROVAL = OperationError(
-    403,
-    "approval_required",
-    "Changes by staff other than Super Admin need approval, which arrives in M6.",
 )
 DEFAULT_LIMITS: dict[str, int] = {"premium": 20, "pro": 10, "basic": 5}
 AUDIT_FIELDS = (
@@ -543,6 +540,7 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
     name = "orgs.update"
     input = OrgUpdateIn
     output = Done
+    may_hold = True
 
     def authorize(self, ctx: Context, data: OrgUpdateIn) -> None:
         principal = ctx.signed_in()
@@ -570,7 +568,7 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
             if with_admin:
                 _raise_field_errors(_admin_details_errors(data))
             if principal.staff is not None:
-                return self._staff_update(principal, org, data, with_admin=with_admin)
+                return self._staff_update(ctx, org, data, with_admin=with_admin)
             return self._own_update(org, data)
 
     def _target(self, principal: Principal, data: OrgUpdateIn) -> UUID:
@@ -630,8 +628,9 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
         return Done()
 
     def _staff_update(
-        self, principal: Principal, org: Organization, data: OrgUpdateIn, *, with_admin: bool
+        self, ctx: Context, org: Organization, data: OrgUpdateIn, *, with_admin: bool
     ) -> Done:
+        principal = ctx.signed_in()
         plan = data.subscription or org.subscription
         states = _staff_matrix(
             plan,
@@ -653,18 +652,19 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
                 "Add an org admin before turning on Maker-Checker:"
                 " only an org admin can approve entries.",
             )
-        if principal.staff is None or not principal.staff.is_super_admin:
-            raise HELD_FOR_APPROVAL
+        # After the checks above, as today (organization/update/route.tsx:282).
+        hold(ctx, "organization.update", data, target_id=org.pk)
         before = snapshot(org)
         states_before = features.org_states(org)
+        # The flag and its data effects: approving or deleting entries, or 409 while entries
+        # wait for review (approvals.maker_checker). Same transaction as the rest of the save.
+        set_maker_checker(org, checker, principal.user.pk)
         values = {
             **self._profile(data),
             "scope_3_selection": features.scope3_from(states, data.scope_3_selection),
             "expiry_date": data.expiry_date,
             "site_limit": data.site_limit,
             "user_limit": data.user_limit,
-            # Data effects of the switch (approving or deleting entries) arrive with M6.
-            "maker_checker_enabled": checker,
         }
         if data.subscription:
             values["subscription"] = data.subscription
@@ -718,13 +718,14 @@ class DeleteOrganization(Operation[DeleteIn, Done]):
     name = "orgs.delete"
     input = DeleteIn
     output = Done
+    may_hold = True
 
     def authorize(self, ctx: Context, data: DeleteIn) -> None:
-        staff = ctx.signed_in().require_staff("organizations.delete")
-        if not staff.is_super_admin:
-            raise HELD_FOR_APPROVAL
+        ctx.signed_in().require_staff("organizations.delete")
 
     def execute(self, ctx: Context, data: DeleteIn) -> Done:
+        # Before anything else, as today (organization/delete/route.tsx:19).
+        hold(ctx, "organization.delete", data, target_id=data.id)
         actor = ctx.signed_in().user.pk
         now = timezone.now()
         with scoped(current().acting_in(data.id)):

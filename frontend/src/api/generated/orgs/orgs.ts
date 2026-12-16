@@ -27,6 +27,7 @@ import type {
   DeleteOrganizationResult,
   FeatureMatrix,
   FeatureStates,
+  HeldResult,
   MeasurementYearIn,
   OrgCreateIn,
   OrgDetail,
@@ -315,8 +316,8 @@ export const orgsDelete = async (
   deleteIn: DeleteIn,
   params?: OrgsDeleteParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<DeleteOrganizationResult> => {
-  return apiFetch<DeleteOrganizationResult>(getOrgsDeleteUrl(params), {
+): Promise<DeleteOrganizationResult | HeldResult> => {
+  return apiFetch<DeleteOrganizationResult | HeldResult>(getOrgsDeleteUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -856,8 +857,8 @@ export const orgsUpdate = async (
   orgUpdateIn: OrgUpdateIn,
   params?: OrgsUpdateParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<UpdateOrganizationResult> => {
-  return apiFetch<UpdateOrganizationResult>(getOrgsUpdateUrl(params), {
+): Promise<UpdateOrganizationResult | HeldResult> => {
+  return apiFetch<UpdateOrganizationResult | HeldResult>(getOrgsUpdateUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),

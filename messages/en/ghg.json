@@ -75,12 +75,73 @@
     "Q19": {
       "name": "Renewable Electricity Generation - Avoided Emission",
       "title": "Renewable Electricity Generation - Avoided Emission"
+    },
+    "C1": {
+      "name": "Category 1: Purchased Goods & Services",
+      "title": "Category 1: Purchased Goods & Services"
+    },
+    "C2": {
+      "name": "Category 2: Capital Goods",
+      "title": "Category 2: Capital Goods"
+    },
+    "C3": {
+      "name": "Category 3: Fuel & Energy Activities",
+      "title": "Category 3: Fuel & Energy Activities"
+    },
+    "C4": {
+      "name": "Category 4: Upstream Transportation & Distribution",
+      "title": "Category 4: Upstream Transportation & Distribution"
+    },
+    "C5": {
+      "name": "Category 5: Waste Generated in Operations",
+      "title": "Category 5: Waste Generated in Operations"
+    },
+    "C6": {
+      "name": "Category 6: Business Travel",
+      "title": "Category 6: Business Travel"
+    },
+    "C7": {
+      "name": "Category 7: Employee Commuting",
+      "title": "Category 7: Employee Commuting"
+    },
+    "C8": {
+      "name": "Category 8: Upstream Leased Assets",
+      "title": "Category 8: Upstream Leased Assets"
+    },
+    "C9": {
+      "name": "Category 9: Downstream Transportation & Distribution",
+      "title": "Category 9: Downstream Transportation & Distribution"
+    },
+    "C10": {
+      "name": "Category 10: Processing of Sold Products",
+      "title": "Category 10: Processing of Sold Products"
+    },
+    "C11": {
+      "name": "Category 11: Use of Sold Products",
+      "title": "Category 11: Use of Sold Products"
+    },
+    "C12": {
+      "name": "Category 12: End-of-Life Treatment of Sold Products",
+      "title": "Category 12: End-of-Life Treatment of Sold Products"
+    },
+    "C13": {
+      "name": "Category 13: Downstream Leased Assets",
+      "title": "Category 13: Downstream Leased Assets"
+    },
+    "C14": {
+      "name": "Category 14: Franchises",
+      "title": "Category 14: Franchises"
+    },
+    "C15": {
+      "name": "Category 15: Investments",
+      "title": "Category 15: Investments"
     }
   },
   "scopes": {
     "1": "Scope 1",
     "2": "Scope 2",
-    "3": "Scope 3"
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
   },
   "scopeNav": {
     "1": "Scope 1 (Direct)",
@@ -88,7 +149,31 @@
     "3": "Scope 3 (DEFRA)",
     "label": "Scopes",
     "noQuestions": "No assessment questions are available for this scope.",
-    "locked": "Contact your administrator to enable this feature"
+    "locked": "Contact your administrator to enable this feature",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "Methodologies"
+  },
+  "methodologies": {
+    "average_data_method": "Average - Data Method",
+    "spend_based_method": "Spend - Based Method",
+    "supplier_specific_method": "Supplier - Specific Method",
+    "hybrid_method": "Hybrid Method",
+    "average_product_based_method": "Average Product - Based Method",
+    "average_spend_based_method": "Average Spend - Based Method",
+    "distance_based_method": "Distance - Based Method",
+    "fuel_based_method": "Fuel - Based Method",
+    "site_specific_method": "Site - Specific Method",
+    "waste_type_specific_method": "Waste Type - Specific Method",
+    "asset_specific_method": "Asset - Specific Method",
+    "lesor_specific_method": "Lessor - Specific Method",
+    "direct_use_phase_emissions": "Direct Use - Phase Method",
+    "indirect_use_phase_method": "Indirect Use - Phase Method",
+    "waste_specific_method": "Waste - Specific Method",
+    "material_composition_method": "Material Composition - Method",
+    "frenchises_specific_method": "Franchises - Specific Method",
+    "franchises_specific_method": "Franchises - Specific Method",
+    "investmentspecific_method": "Investment - Specific Method",
+    "investment_specific_method": "Investment - Specific Method"
   },
   "page": {
     "sites": "Sites",
@@ -100,6 +185,7 @@
     "skipNext": "Skip & Next",
     "skipped": "Assessment skipped successfully",
     "loadFailed": "GHG Assessment load failed for question {code}",
+    "protocolLoadFailed": "GHG Protocol Assessment load failed for question {code}",
     "siteMissing": "Site details could not be loaded. Please retry."
   },
   "form": {
@@ -248,6 +334,14 @@
     "noTemplateSheet": "Excel file must contain a \"Template\" sheet. Please use the downloaded template.",
     "noRows": "Excel file must contain headers and at least one data row",
     "batchFailed": "Batch {batch} failed — import stopped. Fix the highlighted rows and retry.",
-    "done": "{count} entries imported successfully"
+    "done": "{count} entries imported successfully",
+    "travelCategory": "Download For Category",
+    "chooseCategory": "-- Choose Category --",
+    "travelCategories": {
+      "air": "Business Travel (Air)",
+      "land": "Business Travel (Land)",
+      "sea": "Business Travel (Sea)",
+      "hotel": "Hotel Stay"
+    }
   }
 }

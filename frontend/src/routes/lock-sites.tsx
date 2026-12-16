@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ORG_HOME } from '@/lib/access'
+import { isHeld } from '@/lib/approvals/held'
 import { errorMessage } from '@/lib/errors'
 import { useCountryName } from '@/lib/geo'
 import { requireSiteGate, useSession } from '@/lib/session'
@@ -55,8 +56,9 @@ function LockSitesPage() {
 
   const confirm = async () => {
     try {
-      const { result } = await lock.mutateAsync({ data: { siteIds: chosen } })
-      toast.success(tl('locked', { count: result.locked }))
+      // The org admin's own lock is never held, but the route's type allows a 202.
+      const saved = await lock.mutateAsync({ data: { siteIds: chosen } })
+      toast.success(isHeld(saved) ? saved.detail : tl('locked', { count: saved.result.locked }))
       await queryClient.invalidateQueries()
       await navigate({ to: ORG_HOME })
     } catch (error) {

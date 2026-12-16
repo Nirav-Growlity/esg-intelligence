@@ -15,9 +15,9 @@ The tenant record and its feature matrix (organizations.md, permissions.md "Feat
 - Deleting an org marks every site it still has deleted. `country` and `state` are ISO codes (ADR 0012); the org list search also matches country names.
 - Plan-derived keys (`decarbonization`, `supplier_assessment.text_translation`, `kpi_monitoring`, `reports.kpi`) follow the plan on every read and save; only a custom plan keeps a chosen value.
 - A non-custom plan always gets its preset; a custom plan needs a full, valid matrix. `scope_3_selection` is derived from the saved matrix when staff save.
-- Login as never edits the org, not even for Super Admin. Staff other than Super Admin get 403 on update and delete until change requests arrive (M6).
+- Login as never edits the org, not even for Super Admin. Staff other than Super Admin have update and delete held for Super Admin approval (202, `approvals.holds`); create is never held.
 - Every write audits with module `organization`, object type `organizations`, summary `"<Created|Updated|Deleted> organization <name>"` (updates add ` · ` and the changed fields).
-- Not yet built: logo, framework rows, Super Admin notifications, maker-checker data effects (M6), ISIC sector list and lock.
+- Not yet built: logo, framework rows, Super Admin notifications, ISIC sector list and lock.
 
 ## Tests
 

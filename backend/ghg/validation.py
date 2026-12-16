@@ -685,8 +685,6 @@ def _lookup_factor_entry(
     factor_entry = (year_bucket or {}).get(unit_value)
 
     if not isinstance(factor_entry, Mapping):
-        if missing_entry_message == "__ghg__":
-            raise FactorLookupError(f"Emission factor not found for key: {key}")
         raise FactorLookupError(missing_entry_message)
 
     return factor_entry, str(unit_value)
@@ -772,36 +770,38 @@ def pick_factor_ghg(
     *,
     year: int | str,
     unit_field_id: str = "unit",
-    depends_on_override: Sequence[str] | Mapping[str, Any] | None = None,
+    depends_on_override: Sequence[str] | None = None,
 ) -> PickedFactor:
     """Resolve factor + source for GHG Protocol C1-C15 (calculate-ghg-emission.ts:14-66).
 
-    Uses payload.source or first key; missing source or non-numeric factor yields 0.
+    Uses payload.source or first key; a missing source or non-numeric factor yields 0
+    (`Number(factor) || 0`). The calculation's own resolver, so the two can't disagree.
     """
-    factor_entry, unit_value = _lookup_factor_entry(
-        config,
-        payload,
-        year=year,
-        unit_field_id=unit_field_id,
-        depends_on_override=depends_on_override,
-        missing_entry_message="__ghg__",
-    )
+    # Imported here: ghg.calc imports this module.
+    from ghg.calc import jsnum
+    from ghg.calc.handlers import NOT_FINITE, CalculationError
+    from ghg.calc.protocol import exact_factor, resolve_factor
 
-    sources = factor_entry.get("source")
-    source_map: Mapping[str, Any] = sources if isinstance(sources, Mapping) else {}
-    source_keys = list(source_map.keys())
-    source_key = payload.get("source") or (source_keys[0] if source_keys else None)
-    source_data = source_map.get(source_key) if source_key else None
+    try:
+        resolved = resolve_factor(
+            config,
+            payload,
+            year,
+            unit_field_id,
+            list(depends_on_override) if depends_on_override else None,
+        )
+        factor = exact_factor(resolved)
+    except CalculationError as err:
+        raise FactorLookupError(str(err)) from None
+    except jsnum.NotFinite:
+        raise FactorLookupError(NOT_FINITE) from None
 
-    raw_factor = source_data.get("factor") if isinstance(source_data, Mapping) else None
-    parsed = _parse_decimal(raw_factor) if raw_factor is not None else None
-    factor = parsed if parsed is not None else Decimal("0")
-
-    source_label = (source_data.get("name") if isinstance(source_data, Mapping) else None) or "-"
+    def text(value: Any) -> str | None:
+        return None if value is None or value is jsnum.UNDEFINED else jsnum.js_string(value)
 
     return PickedFactor(
         factor=factor,
-        source_key=str(source_key) if source_key is not None else None,
-        source_label=source_label,
-        unit_label=factor_entry.get("label") or unit_value or None,
+        source_key=text(resolved.source_key),
+        source_label=text(resolved.source_label),
+        unit_label=text(resolved.unit_label),
     )

@@ -27,6 +27,22 @@ def policies(table: str, statements: dict[str, str]) -> migrations.RunSQL:
     return migrations.RunSQL(sql, reverse_sql=_disable(table, list(statements)))
 
 
+def platform_policies(table: str, *, auth_reads_own: str | None = None) -> migrations.RunSQL:
+    """Staff-only rows: read and written in platform scope, which code enters only after a
+    staff permission check. No org scope sees them, not even the org a row names.
+    `auth_reads_own` names the column the sign-in path may read its own rows by."""
+    statements = {
+        "platform_all": (
+            "FOR ALL USING (app_scope() = 'platform') WITH CHECK (app_scope() = 'platform')"
+        ),
+    }
+    if auth_reads_own is not None:
+        statements["auth_read_own"] = (
+            f"FOR SELECT USING (app_scope() = 'auth' AND {auth_reads_own} = app_user_id())"
+        )
+    return policies(table, statements)
+
+
 def org_policies(table: str, column: str = "org_id") -> migrations.RunSQL:
     """Rows belong to one org. Staff read every org in platform scope; a write names one org."""
     mine = f"{column} = app_org_id()"

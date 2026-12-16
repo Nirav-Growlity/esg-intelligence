@@ -1,10 +1,9 @@
 """Who may call each account, user and role-management endpoint (permissions.md, "Who may do
 what"; accounts.md, "Actors and permissions").
 
-A = allowed, D = denied (403), H = held for Super Admin approval today, which arrives in M6;
-until then it is refused, so those rows are expected failures. Writes run as dry runs (the
-check is the same and nothing is saved), except the name change, which login as refuses only
-when saving.
+A = allowed, D = denied (403), H = held for Super Admin approval (202). Writes run as dry runs
+(the check is the same and nothing is saved), except the name change, which login as refuses
+only when saving. Held changes applying after approval are tested below, as real saves.
 """
 
 from collections.abc import Callable
@@ -17,6 +16,9 @@ from django.test import Client
 from accounts.models import AccountStatus, User
 from accounts.staff import DEFAULT_GRANTS
 from orgs.models import Organization
+from tenancy.scope import Scope, scoped
+from tests.approvals_requests_factories import client_for, decide_change
+from tests.approvals_requests_factories import staff as staff_with
 from tests.conftest import post_json
 from tests.factories import make_org, make_user
 
@@ -38,7 +40,8 @@ MATRIX = {
     "users.create": "A H D D D D D D",
     "users.update": "A H D D D D D D",
     "users.delete": "A D D D D D D D",
-    "accounts.resend_invite": "A H D D D D D D",
+    # Applies directly for anyone holding users.update, never held (ADR 0019).
+    "accounts.resend_invite": "A A D D D D D D",
     "GET users": "A A A D D D D D",
     "GET org_users": "D D D A A D A A",
     "GET platform_users": "A D D D D D D D",
@@ -76,7 +79,7 @@ def caller_client(name: str, world: World, signed_in: Callable[..., Client]) -> 
     return signed_in(world.org_admin, as_staff=impersonator)
 
 
-def call(action: str, client: Client, world: World) -> Any:
+def call(action: str, client: Client, world: World, *, dry_run: bool = True) -> Any:
     org = str(world.org.id)
     if action.startswith("GET "):
         path = action.removeprefix("GET ")
@@ -105,23 +108,16 @@ def call(action: str, client: Client, world: World) -> Any:
     }
     module, name = action.split(".")
     # Login as is read-only for saves only; a preview passes, so this one really saves.
-    query = "" if action == "accounts.change_name" else "?dryRun=true"
+    query = "" if action == "accounts.change_name" or not dry_run else "?dryRun=true"
     return post_json(client, f"/api/v1/{module}/{name}{query}", bodies[action])
 
 
 def cases() -> list[Any]:
-    params = []
-    for action, row in MATRIX.items():
-        for caller, expected in zip(CALLERS, row.split(), strict=True):
-            marks = (
-                [pytest.mark.xfail(reason="M6: held for Super Admin approval", strict=True)]
-                if expected == "H"
-                else []
-            )
-            params.append(
-                pytest.param(action, caller, expected, marks=marks, id=f"{action}-{caller}")
-            )
-    return params
+    return [
+        pytest.param(action, caller, expected, id=f"{action}-{caller}")
+        for action, row in MATRIX.items()
+        for caller, expected in zip(CALLERS, row.split(), strict=True)
+    ]
 
 
 @pytest.mark.parametrize(("action", "caller", "expected"), cases())
@@ -138,8 +134,34 @@ def test_matrix(signed_in: Callable[..., Client], action: str, caller: str, expe
 
     response = call(action, client, world)
 
-    if expected == "D":
-        assert response.status_code == 403, response.content
-    else:
-        # Allowed now (A), or once M6 holds the change for approval (H, 202).
-        assert response.status_code in (200, 202), response.content
+    status = {"A": 200, "D": 403, "H": 202}[expected]
+    assert response.status_code == status, response.content
+
+
+# What each held user change leaves behind once a Super Admin approves it.
+HELD_APPLIED: dict[str, Callable[[World], bool]] = {
+    "users.create": lambda world: User.objects.filter(email="nina@acme.example").exists(),
+    "users.update": lambda world: User.objects.get(pk=world.manager.pk).role == "owner",
+    "users.delete": lambda world: User.objects.get(pk=world.manager.pk).is_deleted,
+}
+
+
+@pytest.mark.parametrize("action", sorted(HELD_APPLIED))
+def test_held_user_changes_apply_after_approval(action: str) -> None:
+    org = make_org()
+    world = World(
+        org=org,
+        org_admin=make_user(org, role="org_admin"),
+        manager=make_user(org, role="manager"),
+        invited=make_user(org, role="manager", password=None, status=AccountStatus.INVITED),
+        admin_user=staff("admin_user"),
+    )
+    admin = staff_with("admin", "users.delete")
+
+    held = call(action, client_for(admin), world, dry_run=False)
+    assert held.status_code == 202, held.content
+    decided = decide_change(client_for(staff("super_admin")), held.json()["changeRequestId"])
+
+    assert decided.status_code == 200, decided.content
+    with scoped(Scope(kind="platform")):
+        assert HELD_APPLIED[action](world)

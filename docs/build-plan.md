@@ -81,6 +81,9 @@ Read: `entries.md`, `calculation.md`, `_platform/json-shapes.md`, `catalog/`.
 
 ## M5 GHG Protocol C1–C15
 
+M5, M6 and M7 are built together in one commit, M5 and M7 before B2, each signed off on its own (ADR 0019).
+
+
 Read: the C1–C15 sections of `entries.md` and `calculation.md`, `question-catalog.md`. Needs B2.
 
 **Done when:** every C1–C15 row that B2 verifies matches.

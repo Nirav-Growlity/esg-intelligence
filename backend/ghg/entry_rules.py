@@ -226,19 +226,22 @@ def reaches(user: User, site_id: UUID) -> bool:
     return reachable_sites(user).filter(pk=site_id).exists()
 
 
-def review_lock(org: Organization, ids: list[UUID]) -> str | None:
+def review_lock(org: Organization, ids: list[UUID], *, linked: bool = True) -> str | None:
     """entryReviewLockMessage: with maker-checker on, an entry in review, or a live Q4/Q17
     partner of one of them in review, blocks the change. Off, nothing is locked, since nobody
-    could decide the entry."""
+    could decide the entry. GHG Protocol rows have no partners, so their lock is the plain one
+    (`linked=False`), as today's check of `ghg_protocol_entries` is."""
     if not org.maker_checker_enabled:
         return None
     entries = Entry.objects.filter(org_id=org.pk)
     if entries.filter(pk__in=ids, approval_status=ApprovalStatus.REVIEW).exists():
         return IN_REVIEW
+    if not linked:
+        return None
     parents = entries.filter(pk__in=ids).values("parent_id")
-    linked = (
+    partners = (
         Entry.objects.live()
         .filter(org_id=org.pk, approval_status=ApprovalStatus.REVIEW)
         .filter(Q(parent_id__in=ids) | Q(pk__in=parents))
     )
-    return LINKED_IN_REVIEW if linked.exists() else None
+    return LINKED_IN_REVIEW if partners.exists() else None

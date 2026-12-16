@@ -10,4 +10,5 @@ export type GhgEntriesParams = {
   questionCode: string
   month: string
   year: string
+  methodology?: string | null
 }

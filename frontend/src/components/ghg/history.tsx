@@ -40,12 +40,14 @@ function usePeriodLabel() {
     })
 }
 
-/** Every change to the question's entries of the month, 20 a page (E10). */
+/** Every change to the question's entries of the month, 20 a page; a category's only those of
+ * the methodology (E10). */
 export function QuestionHistory({
   open,
   onClose,
   siteId,
   code,
+  methodology,
   month,
   year,
   config,
@@ -54,6 +56,7 @@ export function QuestionHistory({
   onClose: () => void
   siteId: string
   code: string
+  methodology?: string
   month: number
   year: number
   config: FormConfig | undefined
@@ -62,7 +65,14 @@ export function QuestionHistory({
   const period = usePeriodLabel()
   const [page, setPage] = useState(1)
   const query = useGhgQuestionRevisions(
-    { questionCode: code, month: String(month), year: String(year), siteId, page },
+    {
+      questionCode: code,
+      month: String(month),
+      year: String(year),
+      siteId,
+      page,
+      ...(methodology ? { methodology } : {}),
+    },
     { query: { enabled: open } },
   )
   const data = query.data

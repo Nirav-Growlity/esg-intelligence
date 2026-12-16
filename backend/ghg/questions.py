@@ -1,4 +1,5 @@
-"""The DEFRA questions Q1 to Q19: scope, feature, slug and order (today's `questions` rows).
+"""The DEFRA questions Q1 to Q19 and the GHG Protocol categories C1 to C15: scope, feature, slug
+and order (today's `questions` rows and `ghg-slug-resolver.ts`).
 
 Today these rows live only in the database. The scopes are the stored `entries.scope` values of
 the golden export (every Q6 to Q18 row is "3", Q4, Q5 and Q19 are "2"); the slugs are
@@ -108,7 +109,124 @@ def feature_for_code(code: str) -> str | None:
     return "ghg.scope3.defra"
 
 
-def lookup(code: str) -> Question | None:
-    """Today's `questions` row for a sent code. MySQL compares codes case-insensitively, so
-    `q1` finds Q1; the calculation still dispatches on the code as sent."""
-    return QUESTIONS.get(code.upper())
+def lookup(code: str) -> Question | Category | None:
+    """Today's `questions` row for a sent code, a DEFRA question or a GHG Protocol category.
+    MySQL compares codes case-insensitively, so `q1` finds Q1 and `c1` C1; the calculation still
+    dispatches on the code as sent."""
+    upper = code.upper()
+    return QUESTIONS.get(upper) or CATEGORIES.get(upper)
+
+
+# GHG Protocol categories (ghg-slug-resolver.ts GHG_PROTOCOL_CAT_MAP). Their rows are stored in
+# `ghg_entry` beside the DEFRA rows with scope "3-ghg" (ADR 0019); every read and total tells the
+# two apart by code family, never by scope.
+PROTOCOL_SCOPE: Final = "3-ghg"
+
+
+@dataclass(frozen=True)
+class Category:
+    code: str
+    slug: str
+    # Methodologies in the order Previous, Next and Skip walk them (GHG_PROTOCOL_METHODOLOGIES).
+    # The menu lists the form's own options instead (E12); a value here with no handler saves 0.
+    methodologies: tuple[str, ...]
+
+    @property
+    def number(self) -> int:
+        return int(self.code[1:])
+
+    scope: str = PROTOCOL_SCOPE
+    feature: str = "ghg.scope3.protocol"
+
+
+CATEGORIES: Final[dict[str, Category]] = {
+    c.code: c
+    for c in (
+        Category(
+            "C1",
+            "purchased-goods-services",
+            (
+                "average_data_method",
+                "spend_based_method",
+                "supplier_specific_method",
+                "hybrid_method",
+            ),
+        ),
+        Category(
+            "C2",
+            "capital-goods",
+            (
+                "average_product_based_method",
+                "average_spend_based_method",
+                "supplier_specific_method",
+                "hybrid_method",
+            ),
+        ),
+        Category(
+            "C3", "fuel-energy-activities", ("average_data_method", "supplier_specific_method")
+        ),
+        Category(
+            "C4",
+            "upstream-transportation-distribution",
+            ("distance_based_method", "spend_based_method", "fuel_based_method"),
+        ),
+        Category(
+            "C5",
+            "waste-generated-in-operations",
+            ("waste_type_specific_method", "supplier_specific_method", "average_data_method"),
+        ),
+        Category(
+            "C6",
+            "business-travel",
+            ("distance_based_method", "spend_based_method", "fuel_based_method"),
+        ),
+        Category(
+            "C7",
+            "employee-commuting",
+            (
+                "distance_based_method",
+                "spend_based_method",
+                "fuel_based_method",
+                "average_data_method",
+            ),
+        ),
+        Category(
+            "C8",
+            "upstream-leased-assets",
+            ("asset_specific_method", "lesor_specific_method", "average_data_method"),
+        ),
+        Category(
+            "C9",
+            "downstream-transportation-distribution",
+            ("distance_based_method", "spend_based_method", "fuel_based_method"),
+        ),
+        Category(
+            "C10", "processing-of-sold-products", ("site_specific_method", "average_data_method")
+        ),
+        Category("C11", "use-of-sold-products", ("site_specific_method", "average_data_method")),
+        Category(
+            "C12", "end-of-life-treatment", ("waste_type_specific_method", "average_data_method")
+        ),
+        Category(
+            "C13",
+            "downstream-leased-assets",
+            ("asset_specific_method", "lesor_specific_method", "average_data_method"),
+        ),
+        Category("C14", "franchises", ("franchise_specific_method", "average_data_method")),
+        Category("C15", "investments", ("investment_specific_method", "average_data_method")),
+    )
+}
+
+
+def is_protocol_code(code: str) -> bool:
+    """C1 to C15 in any case."""
+    return _PROTOCOL_CODE.fullmatch(code.upper()) is not None
+
+
+def category_from_slug(category_slug: str) -> Category:
+    """`ghgProtocolSlugToQuesCode`: an unknown slug falls back to C1."""
+    lower = category_slug.lower()
+    for c in CATEGORIES.values():
+        if c.slug == lower:
+            return c
+    return CATEGORIES["C1"]

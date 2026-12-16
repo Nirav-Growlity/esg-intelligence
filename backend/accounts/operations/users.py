@@ -2,8 +2,10 @@
 
 Today any signed-in org user could call these routes and submit any role (permissions.md FIX,
 security finding S7); here only staff with the users.* grant may, and the role list is closed.
-Changes by Admin and Admin User are held for Super Admin approval today; until approvals exist
-(M6) they are refused. New users are invited (ADR 0010), never mailed a password.
+Creates, updates and deletes by Admin and Admin User wait for Super Admin approval
+(approvals.holds), each held after the checks today's route runs first. Resending an invite
+applies directly for anyone holding users.update (ADR 0019). New users are invited (ADR 0010),
+never mailed a password.
 """
 
 import secrets
@@ -18,6 +20,7 @@ from accounts.fields import Designation, Email, Mobile, UserName, invalid
 from accounts.invitations import invite
 from accounts.models import AccountStatus, ClientRole, User
 from accounts.principal import StaffContext
+from approvals.holds import hold
 from audit.writer import record
 from core.schema import Schema
 from operations.core import Context, Operation, OperationError
@@ -25,8 +28,6 @@ from operations.registry import register
 from orgs.models import Organization, Plan
 from tenancy.scope import current, scoped
 
-# Until M6 brings approvals, a change Admin and Admin User would send for approval is refused.
-HELD = "Only Super Admin can make this change."
 ORG_NOT_FOUND = OperationError(404, "not_found", "Organization not found")
 USER_NOT_FOUND = OperationError(404, "not_found", "User not found.")
 PLAN_USER_LIMIT: dict[str, int] = {Plan.PREMIUM: 20, Plan.PRO: 10, Plan.BASIC: 5}
@@ -47,10 +48,7 @@ Role = Annotated[str, AfterValidator(_role)]
 
 
 def staff_writer(ctx: Context, grant: str) -> StaffContext:
-    staff = ctx.signed_in().require_staff(grant)
-    if not staff.is_super_admin:
-        raise OperationError(403, "held_for_approval", HELD)
-    return staff
+    return ctx.signed_in().require_staff(grant)
 
 
 def user_limit(org: Organization) -> int | None:
@@ -108,6 +106,7 @@ class CreateUser(Operation[UserCreateIn, NewUser]):
     name = "users.create"
     input = UserCreateIn
     output = NewUser
+    may_hold = True
 
     def authorize(self, ctx: Context, data: UserCreateIn) -> None:
         staff_writer(ctx, "users.create")
@@ -138,6 +137,8 @@ class CreateUser(Operation[UserCreateIn, NewUser]):
                 )
             if at_user_limit(org):
                 raise OperationError(400, "user_limit", "Please upgrade to add more.")
+            # After the email, org admin and limit checks, as today (user/insert/route.tsx:102).
+            hold(ctx, "user.insert", data, org_id=org.pk)
             user = User(
                 org=org,
                 name=data.name,
@@ -182,6 +183,7 @@ class UpdateUser(Operation[UserUpdateIn, Done]):
     name = "users.update"
     input = UserUpdateIn
     output = Done
+    may_hold = True
 
     def authorize(self, ctx: Context, data: UserUpdateIn) -> None:
         staff_writer(ctx, "users.update")
@@ -199,6 +201,8 @@ class UpdateUser(Operation[UserUpdateIn, Done]):
             )
         if data.role == ClientRole.ORG_ADMIN and not data.is_active:
             raise OperationError(409, "org_admin_inactive", "An org admin must be active.")
+        # After the org admin checks, as today (user/update/route.tsx:62).
+        hold(ctx, "user.update", data, target_id=user.pk)
         with scoped(current().acting_in(user.org_id)):
             previous = (
                 User.objects.filter(
@@ -240,6 +244,7 @@ class DeleteUser(Operation[UserRef, Done]):
     name = "users.delete"
     input = UserRef
     output = Done
+    may_hold = True
 
     def authorize(self, ctx: Context, data: UserRef) -> None:
         staff_writer(ctx, "users.delete")
@@ -253,6 +258,8 @@ class DeleteUser(Operation[UserRef, Done]):
                 "org_admin_delete",
                 "Organization Admin cannot be deleted. Make another user org admin first.",
             )
+        # After the org admin refusal, as today (user/delete/route.tsx:48).
+        hold(ctx, "user.delete", data, target_id=user.pk)
         with scoped(current().acting_in(user.org_id)):
             before = {"name": user.name, "email": user.email, "role": user.role}
             user.email = deleted_email(user.email)
@@ -283,7 +290,8 @@ class DeleteUser(Operation[UserRef, Done]):
 
 @register
 class ResendInvite(Operation[UserRef, Done]):
-    """A new 72-hour link for an account that has not set its password (ADR 0010, rule 4)."""
+    """A new 72-hour link for an account that has not set its password (ADR 0010, rule 4).
+    Never held: anyone holding users.update resends directly (ADR 0019)."""
 
     name = "accounts.resend_invite"
     input = UserRef

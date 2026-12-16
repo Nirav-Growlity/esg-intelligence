@@ -27,8 +27,9 @@ from factors.models import (
     YearSetStatus,
 )
 from ghg.models import Entry
+from intensity.models import OrgIntensityMetric, SiteOperationalMetric
 from orgs.models import FeatureAccess, Organization
-from sites.models import Site, SiteAssignment
+from sites.models import Site, SiteAssignment, SiteFuelCvOverride
 from tenancy.scope import Scope, scoped
 
 PASSWORD = "Sup3r-secret!"
@@ -199,6 +200,41 @@ def _entry(org: Organization) -> models.Model:
     return make_entry(org)
 
 
+def make_org_metric(org: Organization, **fields: Any) -> OrgIntensityMetric:
+    values: dict[str, Any] = {"reporting_year": 2025, "reporting_month": 4, **fields}
+    with scoped(org_scope(org)):
+        return OrgIntensityMetric.objects.create(org=org, **values)
+
+
+def make_site_metric(site: Site, **fields: Any) -> SiteOperationalMetric:
+    values: dict[str, Any] = {"reporting_year": 2025, "reporting_month": 4, **fields}
+    with scoped(Scope(kind="org", org_id=site.org_id)):
+        return SiteOperationalMetric.objects.create(org_id=site.org_id, site=site, **values)
+
+
+def make_cv_override(site: Site, **fields: Any) -> SiteFuelCvOverride:
+    values: dict[str, Any] = {
+        "fuel_type_key": "gaseous_fuels_natural_gas",
+        "unit": "cubic_metres",
+        "net_cv_value": Decimal("0.038"),
+        **fields,
+    }
+    with scoped(Scope(kind="org", org_id=site.org_id)):
+        return SiteFuelCvOverride.objects.create(org_id=site.org_id, site=site, **values)
+
+
+def _org_metric(org: Organization) -> models.Model:
+    return make_org_metric(org)
+
+
+def _site_metric(org: Organization) -> models.Model:
+    return make_site_metric(make_site(org))
+
+
+def _cv_override(org: Organization) -> models.Model:
+    return make_cv_override(make_site(org))
+
+
 # One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
 # any isolated model missing here, so a new table can't skip the check.
 ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
@@ -211,6 +247,9 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "sites.site": _site,
     "sites.siteassignment": _assignment,
     "ghg.entry": _entry,
+    "intensity.orgintensitymetric": _org_metric,
+    "intensity.siteoperationalmetric": _site_metric,
+    "sites.sitefuelcvoverride": _cv_override,
 }
 
 

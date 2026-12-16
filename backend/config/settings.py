@@ -29,6 +29,9 @@ LOCAL_APPS = [
     "sites",
     "factors",
     "ghg",
+    "approvals",
+    "dashboard",
+    "intensity",
 ]
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",

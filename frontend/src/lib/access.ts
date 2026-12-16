@@ -15,8 +15,22 @@ export function effectiveState(states: FeatureStates, key: string): FeatureState
   return 'enabled'
 }
 
-// The GHG dashboard is today's landing page; until it is built, the org opens on its sites.
+// The site list: open to every client of an org with GHG on.
 export const ORG_HOME = '/sites'
+export const DASHBOARD_HOME = '/ghg-emission/dashboard/allsites'
+
+/** The GHG dashboard needs both keys, as its API does (dashboard.md "Actors"). */
+export function showsGhgDashboard(features: FeatureStates): boolean {
+  return (
+    effectiveState(features, 'ghg') === 'enabled' &&
+    effectiveState(features, 'dashboards.ghg') === 'enabled'
+  )
+}
+
+/** Today's landing (src/app/page.tsx:34-37): the GHG dashboard when it is on, else the sites. */
+export function orgHome(features: FeatureStates): typeof DASHBOARD_HOME | typeof ORG_HOME {
+  return showsGhgDashboard(features) ? DASHBOARD_HOME : ORG_HOME
+}
 
 // Where the server's site gate sends a client before any org page (sites.md, accounts.md).
 const SITE_GATE_PAGES = {
@@ -46,7 +60,8 @@ export function landingFor(
   if (session.staff && panel !== 'org') return '/choose-panel'
   const blocked = sitePage(session)
   if (blocked) return blocked
-  return effectiveState(features ?? {}, 'ghg') === 'enabled' ? ORG_HOME : '/feature-unavailable'
+  const states = features ?? {}
+  return effectiveState(states, 'ghg') === 'enabled' ? orgHome(states) : '/feature-unavailable'
 }
 
 export function adminGate(session: SessionOut | null): 'ok' | Destination {
@@ -70,6 +85,19 @@ export const ADMIN_SECTIONS = [
   { path: '/admin/audit-logs', grant: 'audit_logs.view' },
   { path: '/admin/admin-logs', grant: 'admin_logs.view' },
 ] as const
+
+export const SUPER_ADMIN = 'super_admin'
+export const CONTEXT_SWITCH = 'organizations.context_switch'
+
+/** The staff bar's approvals entry, after Users: the Super Admin's queue, or for other staff
+ * who log in as clients their edit-access requests (AdminLayout.tsx:104-108). */
+export function approvalsNavPath(
+  staff: { role: string; grants: readonly string[] } | null,
+): '/admin/approvals' | '/admin/access-requests' | null {
+  if (!staff) return null
+  if (staff.role === SUPER_ADMIN) return '/admin/approvals'
+  return staff.grants.includes(CONTEXT_SWITCH) ? '/admin/access-requests' : null
+}
 
 export function firstAdminPath(grants: readonly string[]): string {
   return ADMIN_SECTIONS.find((s) => grants.includes(s.grant))?.path ?? '/admin/access-denied'

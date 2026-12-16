@@ -1,30 +1,44 @@
-import { Link, useNavigate } from '@tanstack/react-router'
 import { Check, ChevronRight, Lock } from 'lucide-react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
+import { EntryLink } from '@/components/ghg/entry-link'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { effectiveState } from '@/lib/access'
-import { useScopeQuestions } from '@/lib/ghg/api'
-import { byScope, entryParams, featureFor, SCOPE_TABS, type Scope } from '@/lib/ghg/questions'
+import { useProtocolMetadata, useScopeQuestions } from '@/lib/ghg/api'
+import {
+  byScope,
+  CATEGORIES,
+  featureFor,
+  SCOPE_TABS,
+  type ScopeKey,
+  type Step,
+} from '@/lib/ghg/questions'
+import { useStepNames } from '@/lib/ghg/use-step-names'
+import { useGoToEntry } from '@/lib/ghg/use-go-to-entry'
 import { useFeatures } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
 interface Place {
   siteId: string
-  code: string
-  scope: Scope
+  scope: ScopeKey
   month: number
   year: number
 }
 
-/** Scope 1, 2 and 3 (DEFRA): a hidden feature drops its tab, a locked one says so. */
-export function ScopeTabs({ siteId, scope, month, year }: Omit<Place, 'code'>) {
+/** Scope 1, 2, 3 DEFRA and 3 GHG Protocol (from 2020): a hidden feature drops its tab, a
+ * locked one says so. */
+export function ScopeTabs({ siteId, scope, month, year }: Place) {
   const t = useTranslations('ghg')
   const features = useFeatures()
-  const navigate = useNavigate()
-  const tabs = SCOPE_TABS.filter((tab) => effectiveState(features, tab.feature) !== 'hidden')
+  const goTo = useGoToEntry()
+  const tabs = SCOPE_TABS.filter(
+    (tab) =>
+      effectiveState(features, tab.feature) !== 'hidden' &&
+      (tab.fromYear === undefined || year >= tab.fromYear),
+  )
+  const both = tabs.some((tab) => tab.scope === '3') && tabs.some((tab) => tab.scope === '3-ghg')
   return (
     <Tabs
       value={scope}
@@ -35,20 +49,16 @@ export function ScopeTabs({ siteId, scope, month, year }: Omit<Place, 'code'>) {
           toast.info(t('scopeNav.locked'))
           return
         }
-        void navigate({
-          to: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
-          params: entryParams(siteId, tab.landing),
-          search: { month: String(month), year: String(year) },
-        })
+        void goTo(siteId, tab.landing, { month: String(month), year: String(year) })
       }}
     >
-      <TabsList aria-label={t('scopeNav.label')}>
+      <TabsList aria-label={t('scopeNav.label')} className="max-w-full overflow-x-auto">
         {tabs.map((tab) => (
           <TabsTrigger key={tab.scope} value={tab.scope} title={t(`scopeNav.${tab.scope}`)}>
             {effectiveState(features, tab.feature) === 'locked' && (
               <Lock data-icon="inline-start" />
             )}
-            {t(`scopes.${tab.scope}`)}
+            {tab.scope === '3' && both ? t('scopeNav.3') : t(`scopes.${tab.scope}`)}
           </TabsTrigger>
         ))}
       </TabsList>
@@ -56,18 +66,26 @@ export function ScopeTabs({ siteId, scope, month, year }: Omit<Place, 'code'>) {
   )
 }
 
-/** The questions of the scope in order, numbered "<scope>.<n>", the open one highlighted and
- * the filled ones marked (MenuNav.tsx). */
-export function QuestionMenu({ siteId, code, scope, month, year }: Place) {
+/** The scope's questions or categories in order, numbered "<scope>.<n>", the open one
+ * highlighted and the filled ones marked; the open category lists its form's methodologies
+ * (MenuNav.tsx). */
+export function QuestionMenu({ siteId, step, scope, month, year }: Place & { step: Step }) {
   const t = useTranslations('ghg')
   const features = useFeatures()
+  const protocol = scope === '3-ghg'
+  const names = useStepNames(year, protocol)
+  const metadata = useProtocolMetadata(year, protocol)
   const scopeQuestions = useScopeQuestions({ siteId, scope, month, year })
   const filled = new Set(
     scopeQuestions.data?.questions.filter((q) => q.filled).map((q) => q.code) ?? [],
   )
-  const items = byScope(scope).filter(
-    (q) => effectiveState(features, featureFor(q.code)) !== 'hidden',
-  )
+  const codes =
+    scope === '3-ghg' ? CATEGORIES.map((c) => c.code) : byScope(scope).map((q) => q.code)
+  const items = codes.filter((code) => effectiveState(features, featureFor(code)) !== 'hidden')
+  const search = { month: String(month), year: String(year) }
+  const number = protocol ? '3' : scope
+  const optionsOf = (code: string) =>
+    (protocol && metadata.data?.find((c) => c.code === code)?.methodologies) || []
   return (
     <nav aria-label={t(`scopeNav.${scope}`)} className="grid content-start gap-2">
       <h2 className="px-2 text-sm font-semibold">{t(`scopeNav.${scope}`)}</h2>
@@ -75,16 +93,18 @@ export function QuestionMenu({ siteId, code, scope, month, year }: Place) {
         <p className="px-2 text-sm text-muted-foreground">{t('scopeNav.noQuestions')}</p>
       ) : (
         <ol className="grid gap-0.5">
-          {items.map((q, index) => {
-            const current = q.code === code
-            const locked = effectiveState(features, featureFor(q.code)) === 'locked'
-            const done = filled.has(q.code)
+          {items.map((code, index) => {
+            const current = code === step.code
+            const locked = effectiveState(features, featureFor(code)) === 'locked'
+            const done = filled.has(code)
+            const options = optionsOf(code)
+            const target: Step = current ? step : { code, methodology: options.at(0)?.value }
             const content = (
               <>
                 <span className="w-8 shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {scope}.{index + 1}
+                  {number}.{index + 1}
                 </span>
-                <span className="min-w-0 flex-1 truncate">{t(`questions.${q.code}.name`)}</span>
+                <span className="min-w-0 flex-1 truncate">{t(`questions.${code}.name`)}</span>
                 {locked ? (
                   <Lock className="size-3.5 text-muted-foreground" aria-hidden />
                 ) : done ? (
@@ -103,7 +123,7 @@ export function QuestionMenu({ siteId, code, scope, month, year }: Place) {
                   : 'text-muted-foreground',
             )
             return (
-              <li key={q.code}>
+              <li key={code}>
                 {locked ? (
                   <button
                     type="button"
@@ -113,15 +133,43 @@ export function QuestionMenu({ siteId, code, scope, month, year }: Place) {
                     {content}
                   </button>
                 ) : (
-                  <Link
-                    to="/ghg-emission/$siteId/$scopeSlug/$categorySlug"
-                    params={entryParams(siteId, q.code)}
-                    search={{ month: String(month), year: String(year) }}
+                  <EntryLink
+                    siteId={siteId}
+                    step={target}
+                    search={search}
                     aria-current={current ? 'page' : undefined}
                     className={row}
                   >
                     {content}
-                  </Link>
+                  </EntryLink>
+                )}
+                {current && !locked && options.length > 0 && (
+                  <ul
+                    aria-label={t('scopeNav.methodologiesLabel')}
+                    className="mt-0.5 mb-1 ml-5 grid gap-0.5 border-l pl-2"
+                  >
+                    {options.map((option) => {
+                      const active = option.value === step.methodology
+                      return (
+                        <li key={option.value}>
+                          <EntryLink
+                            siteId={siteId}
+                            step={{ code, methodology: option.value }}
+                            search={search}
+                            aria-current={active ? 'page' : undefined}
+                            className={cn(
+                              'block truncate rounded-md px-2 py-1 text-xs transition-colors hover:bg-muted',
+                              active
+                                ? 'font-medium text-primary'
+                                : 'text-muted-foreground hover:text-foreground',
+                            )}
+                          >
+                            {names.methodologyName(code, option.value)}
+                          </EntryLink>
+                        </li>
+                      )
+                    })}
+                  </ul>
                 )}
               </li>
             )
