@@ -26,6 +26,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - `ajv@^8` is a dev dependency only so Orval's ajv-draft-04 finds its peer.
 - `cn` is a real package (shadcn's class merger); `@/lib/utils` re-exports it.
 - `xlsx` is SheetJS CE 0.20.3 from the SheetJS CDN tarball, not npm (ADR 0017). Import it with `await import('xlsx')` so it stays in its own chunk.
+- `airport-data-js` is pinned to exactly 2.0.0, today's library (ADR 0018): later versions move airports and change stored flight distances, so Renovate skips it. Only `src/lib/ghg/airports.ts` imports it, lazily (a 3 MB chunk). Its CC BY 4.0 credit is in `public/third-party-notices.txt`.
 
 ## Messages
 
@@ -44,8 +45,8 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 ## GHG entries
 
 - `/ghg-emission/$siteId/$scopeSlug/$categorySlug?month&year` (`src/routes/_org/ghg-emission...tsx`): one question's form, its month of rows, history, bulk import, and the scope's question menu. `beforeLoad` maps slugs to a question code (legacy slugs and fallbacks included), sends a feature that isn't enabled to `/feature-unavailable`, and redirects a missing, future or non-canonical period or slug.
-- `src/lib/ghg/`: `questions.ts` (codes, slugs, scope order, features, `siteEntry`), `form-engine.ts` (today's form engine: visibility, dependent options, resets, auto-select, `validate`), `bulk.ts` (bulk import parsing and row rules), `revisions.ts` (history diffs), `totals.ts` (the footer sum), `api.ts` (form config, rows, scope questions, cache refresh, report number formats). Pure functions are tested; keep behaviour there, not in components.
-- `src/components/ghg/`: `entry-form`, `entry-grid`, `entry-footer`, `scope-nav`, `history` (question and row drawers), `bulk-import` (dialog grid, template, upload, batches of 50), `number-input`.
+- `src/lib/ghg/`: `questions.ts` (codes, slugs, scope order, features, `siteEntry`), `form-engine.ts` (today's form engine: visibility, dependent options, resets, auto-select, `validate`), `bulk.ts` (bulk import parsing and row rules), `revisions.ts` (history diffs), `totals.ts` (the footer sum), `api.ts` (form config, rows, scope questions, cache refresh, report number formats), `airports.ts` (airport search, lookup and flight distance), `use-airport-travel.ts` (fills `travel` from the two airports). Pure functions are tested; keep behaviour there, not in components.
+- `src/components/ghg/`: `entry-form`, `entry-grid`, `entry-footer`, `scope-nav`, `history` (question and row drawers), `bulk-import` (dialog grid, template, upload, batches of 50), `number-input`, `airport-combobox` (any `airport_autocomplete` field), `flight-route` (the route calculator on entries saved without airports).
 - Shared: `src/components/period-picker.tsx` (month and year, no future months), `SiteTable` takes `extraColumns`, `ConfirmDialog` takes a `warning` line. Registry additions for this screen: `breadcrumb`, `progress`, `spinner`.
 - Writes go through the operations' `dryRun` flag: the emission preview is a dry run of create and never saves.
 

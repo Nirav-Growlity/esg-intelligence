@@ -48,6 +48,7 @@ export interface FormField {
   disabled?: boolean | null
   calculate?: unknown
   placeholder?: string | null
+  widget?: { type: string } | null
 }
 
 export interface FactorSource {
@@ -297,6 +298,21 @@ export function conditionsHold(conditions: Condition[], values: Values): boolean
   })
 }
 
+/** resolvers.ts:295-299: an entry opened for edit that was saved without airport codes. */
+export function editingHistoricalEntry(context: EngineContext): boolean {
+  const dv = context.defaultValues ?? {}
+  return Boolean(dv.id) && !dv.origin_airport && !dv.air_origin
+}
+
+/** Forms with both airport fields get the airport list and the flight distance
+ * (FormEngine.tsx:122-125). */
+export function hasAirportFields(config: FormConfig): boolean {
+  return (
+    config.fields.some((f) => f.id === 'origin_airport') &&
+    config.fields.some((f) => f.id === 'destination_airport')
+  )
+}
+
 function runResolver(
   config: FormConfig,
   name: string,
@@ -318,7 +334,7 @@ function runResolver(
     case 'isNewEntry':
       return isNew
     case 'isEditingHistoricalEntry':
-      return Boolean(dv.id) && !dv.origin_airport && !dv.air_origin
+      return editingHistoricalEntry(context)
     case 'hasAirportCodes':
       return hasCodes
     case 'showAirportFields':

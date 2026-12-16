@@ -165,24 +165,33 @@ export function applyTravelRule(row: Values): Values {
   return next
 }
 
-/** Rows with both airports and no distance get the rounded airport distance in `travel` and
- * `consumption` (BulkImportGrid.tsx:1788-1811). */
-export function applyAirportDistance(
+/** Rows with both airports and no distance get the rounded airport distance, when above 0,
+ * in `travel` and `consumption` (BulkImportGrid.tsx:1788-1811). */
+export async function applyAirportDistance(
   row: Values,
-  distance: ((origin: string, destination: string) => number | null) | null,
-): Values {
-  const { origin_airport: origin, destination_airport: destination } = row
+  distance: (origin: string, destination: string) => Promise<number | null>,
+): Promise<Values> {
+  const origin = row.origin_airport || row.air_origin
+  const destination = row.destination_airport || row.air_destination
   if (
-    !distance ||
     !origin ||
     !destination ||
     (row.travel !== null && row.travel !== undefined && row.travel !== 0)
   ) {
     return row
   }
-  const km = distance(asText(origin), asText(destination))
-  if (km === null || !Number.isFinite(km)) return row
+  const km = await distance(
+    asText(origin).trim().toUpperCase(),
+    asText(destination).trim().toUpperCase(),
+  )
+  if (km === null || !(km > 0)) return row
   return { ...row, travel: Math.round(km), consumption: Math.round(km) }
+}
+
+/** The airport columns an uploaded sheet is read for, though the template leaves them out
+ * (BulkImportGrid.tsx:1541-1542). */
+export function airportColumns(form: FormConfig): FormField[] {
+  return form.fields.filter((f) => f.id === 'origin_airport' || f.id === 'destination_airport')
 }
 
 /** A row is empty when no field holds a value. */
@@ -249,13 +258,18 @@ export function headerText(field: FormField): string {
 }
 
 /** Uploaded sheet rows to grid rows: row 1 holds the headers, matched to fields by label
- * (with or without " *", ignoring case), each column used once; blank rows are skipped. */
+ * (with or without " *", ignoring case), each column used once; blank rows are skipped.
+ * `extra` fields are read from the sheet without being grid columns. */
 export function rowsFromSheet(
   config: FormConfig,
   matrix: unknown[][],
   year: number,
-  distance: ((origin: string, destination: string) => number | null) | null = null,
+  extra: FormField[] = [],
 ): Values[] {
+  const fields = [
+    ...config.fields,
+    ...extra.filter((f) => !config.fields.some((g) => g.id === f.id)),
+  ]
   const [headers = [], ...body] = matrix
   const keys = headers.map((h) =>
     asText(h ?? '')
@@ -264,7 +278,7 @@ export function rowsFromSheet(
   )
   const used = new Set<number>()
   const columns: { field: FormField; index: number }[] = []
-  for (const field of config.fields) {
+  for (const field of fields) {
     const label = (field.label || field.id).trim().toLowerCase()
     const index = keys.findIndex((k, i) => !used.has(i) && (k === label || k === `${label} *`))
     if (index === -1) continue
@@ -278,7 +292,7 @@ export function rowsFromSheet(
       return cell !== null && cell !== undefined && asText(cell).trim() !== ''
     })
     if (!present.length) continue
-    let row: Values = Object.fromEntries(config.fields.map((f) => [f.id, null]))
+    let row: Values = Object.fromEntries(fields.map((f) => [f.id, null]))
     for (const { field, index } of columns) {
       const cell = cells[index]
       if (cell === null || cell === undefined || asText(cell).trim() === '') continue
@@ -292,7 +306,7 @@ export function rowsFromSheet(
       }
       row[field.id] = cellValue(config, field, row, raw, year)
     }
-    rows.push(applyAirportDistance(applyTravelRule(row), distance))
+    rows.push(applyTravelRule(row))
   }
   return rows
 }

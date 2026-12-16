@@ -11,22 +11,27 @@ import { z } from 'zod'
 import { ApiError } from '@/api/fetcher'
 import { ghgCreateEntry, ghgUpdateEntry } from '@/api/generated/ghg/ghg'
 import type { EntryRow } from '@/api/generated/model'
+import { AirportCombobox } from '@/components/ghg/airport-combobox'
+import { FlightRoute } from '@/components/ghg/flight-route'
+import { NumberInput } from '@/components/ghg/number-input'
 import { SearchSelect } from '@/components/search-select'
 import { SimpleSelect } from '@/components/simple-select'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
-import { NumberInput } from '@/components/ghg/number-input'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { errorMessage } from '@/lib/errors'
+import { loadAirports, roundedDistance } from '@/lib/ghg/airports'
 import { useRefreshEntries, useReportNumber } from '@/lib/ghg/api'
 import {
   asText,
   autoSelections,
+  editingHistoricalEntry,
   type EngineContext,
   fieldOptions,
   type FormConfig,
   type FormField,
+  hasAirportFields,
   isVisible,
   resetsFor,
   showsRequired,
@@ -34,11 +39,14 @@ import {
   type Values,
 } from '@/lib/ghg/form-engine'
 import { entryParams } from '@/lib/ghg/questions'
+import { isIata, useAirportTravel } from '@/lib/ghg/use-airport-travel'
 import { nextMonth } from '@/lib/period'
 import { useDebounced } from '@/lib/use-debounced'
 
 // Fields the form draws; file fields wait for attachments (M9), the rest render nothing today.
 const DRAWN = new Set(['select', 'number', 'text', 'url', 'airport_autocomplete'])
+const isRouteWidget = (field: FormField) =>
+  field.type === 'widget' && field.widget?.type === 'airport_selector'
 // Long lists are typed to filter, as today's searchable selects are.
 const SEARCH_FROM = 8
 
@@ -91,6 +99,27 @@ export function EntryForm({
       form.setValue(id, value)
     }
   }, [config, values, year, context, form])
+
+  const airports = hasAirportFields(config)
+  // An entry saved without airports gets the route calculator instead of the airport fields.
+  const routeWidget = airports && editingHistoricalEntry(context)
+  useEffect(() => {
+    if (airports) void loadAirports()
+  }, [airports])
+  useAirportTravel(form, config, year, context)
+
+  // FormEngine.tsx:443-479: the route calculator sets both airports, then `travel` from them,
+  // or clears it while either is missing.
+  const pickRoute = async (origin: string | null, destination: string | null) => {
+    form.setValue('origin_airport', origin, { shouldValidate: true, shouldDirty: true })
+    form.setValue('destination_airport', destination, { shouldValidate: true, shouldDirty: true })
+    if (isIata(origin) && isIata(destination)) {
+      const km = await roundedDistance(origin, destination)
+      if (km !== null) form.setValue('travel', String(km), { shouldDirty: true })
+    } else {
+      form.setValue('travel', '', { shouldDirty: true })
+    }
+  }
 
   const change = (id: string, value: unknown) => {
     form.setValue(id, value, { shouldValidate: form.formState.isSubmitted })
@@ -163,7 +192,10 @@ export function EntryForm({
   }
 
   const fields = config.fields.filter(
-    (f) => DRAWN.has(f.type) && isVisible(config, f, values, year, context),
+    (f) =>
+      (DRAWN.has(f.type) || isRouteWidget(f)) &&
+      !(routeWidget && f.type === 'airport_autocomplete') &&
+      isVisible(config, f, values, year, context),
   )
 
   return (
@@ -173,17 +205,25 @@ export function EntryForm({
       className="grid gap-5"
     >
       <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
-        {fields.map((field) => (
-          <EntryField
-            key={field.id}
-            field={field}
-            control={form.control}
-            options={field.type === 'select' ? fieldOptions(config, field, values, year) : []}
-            error={errors[field.id]?.message}
-            disabled={Boolean(field.disabled) || (editing !== null && field.type === 'select')}
-            onChange={(value) => change(field.id, value)}
-          />
-        ))}
+        {fields.map((field) =>
+          isRouteWidget(field) ? (
+            <FlightRoute
+              key={field.id}
+              label={field.label || field.id}
+              onRoute={(origin, destination) => void pickRoute(origin, destination)}
+            />
+          ) : (
+            <EntryField
+              key={field.id}
+              field={field}
+              control={form.control}
+              options={field.type === 'select' ? fieldOptions(config, field, values, year) : []}
+              error={errors[field.id]?.message}
+              disabled={Boolean(field.disabled) || (editing !== null && field.type === 'select')}
+              onChange={(value) => change(field.id, value)}
+            />
+          ),
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
         <Button
@@ -278,15 +318,24 @@ function EntryField({
         onChange={onChange}
       />
     )
+  } else if (field.type === 'airport_autocomplete') {
+    control_ = (
+      <AirportCombobox
+        id={id}
+        value={text}
+        disabled={disabled}
+        invalid={Boolean(error)}
+        placeholder={field.placeholder ?? undefined}
+        onChange={onChange}
+      />
+    )
   } else {
-    // Airport search needs an airport list the app doesn't have yet; the code shows as stored.
-    const airport = field.type === 'airport_autocomplete'
     control_ = (
       <Input
         id={id}
         type={field.type === 'url' ? 'url' : 'text'}
         value={text}
-        disabled={disabled || airport}
+        disabled={disabled}
         aria-invalid={Boolean(error) || undefined}
         placeholder={field.placeholder ?? undefined}
         onChange={(event) => onChange(event.target.value)}

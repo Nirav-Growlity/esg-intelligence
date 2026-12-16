@@ -116,6 +116,14 @@
     "editBody": "This data is Accepted. If you change it, it will go back to Review and will not show in reports until an admin approves it again.",
     "editConfirm": "Edit"
   },
+  "airports": {
+    "search": "Search airport",
+    "noResults": "No airports found",
+    "origin": "Origin Airport",
+    "destination": "Destination Airport",
+    "distance": "{origin} to {destination}: {km, number} km ({miles, number} mi)",
+    "reset": "Reset"
+  },
   "grid": {
     "date": "Date",
     "period": "Entry Period",

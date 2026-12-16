@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { distanceKm, loadAirports } from './airports'
 import {
+  airportColumns,
   applyAirportDistance,
   applyTravelRule,
   cellValue,
@@ -157,16 +159,44 @@ describe('distance rules', () => {
     expect(applyTravelRule({ unit: 'km', consumption: 1 })).toEqual({ unit: 'km', consumption: 1 })
   })
 
-  it('writes the rounded airport distance to travel and consumption', () => {
+  it('writes the rounded airport distance to travel and consumption', async () => {
     const row = { origin_airport: 'BOM', destination_airport: 'DEL', travel: null }
-    expect(applyAirportDistance(row, () => 1137.6)).toMatchObject({
+    const fixed = (km: number | null) => () => Promise.resolve(km)
+    expect(await applyAirportDistance(row, fixed(1137.6))).toMatchObject({
       travel: 1138,
       consumption: 1138,
     })
-    expect(applyAirportDistance({ ...row, travel: 5 }, () => 1137.6)).toMatchObject({ travel: 5 })
-    expect(applyAirportDistance(row, () => null)).toBe(row)
-    expect(applyAirportDistance(row, null)).toBe(row)
+    expect(await applyAirportDistance({ ...row, travel: 0 }, fixed(1137.6))).toMatchObject({
+      travel: 1138,
+    })
+    expect(await applyAirportDistance({ ...row, travel: 5 }, fixed(1137.6))).toMatchObject({
+      travel: 5,
+    })
+    expect(await applyAirportDistance(row, fixed(null))).toBe(row)
+    expect(await applyAirportDistance(row, fixed(0))).toBe(row)
+    expect(await applyAirportDistance({ origin_airport: 'BOM', travel: null }, fixed(1))).toEqual({
+      origin_airport: 'BOM',
+      travel: null,
+    })
   })
+
+  it('applies the real airport distance, codes trimmed and upper-cased', async () => {
+    await loadAirports()
+    const row = { origin_airport: ' del', destination_airport: 'LHR ', travel: null }
+    expect(await applyAirportDistance(row, distanceKm)).toMatchObject({
+      origin_airport: ' del',
+      travel: 6732,
+      consumption: 6732,
+    })
+    expect(
+      await applyAirportDistance(
+        { air_origin: 'BOM', air_destination: 'DEL', travel: null },
+        distanceKm,
+      ),
+    ).toMatchObject({ travel: 1137, consumption: 1137 })
+    const unknown = { origin_airport: 'ZZZ', destination_airport: 'DEL', travel: null }
+    expect(await applyAirportDistance(unknown, distanceKm)).toBe(unknown)
+  }, 30_000)
 })
 
 describe('rowsFromSheet', () => {
@@ -191,6 +221,33 @@ describe('rowsFromSheet', () => {
       travel: 1200,
     })
     expect(rows[1]).toMatchObject({ month: '4', type: 'diesel_car', consumption: 80, travel: null })
+  })
+
+  it('reads the airport columns the template leaves out', () => {
+    const rows = rowsFromSheet(
+      config,
+      [
+        ['Year', 'Month', 'Type', 'Origin Airport', 'Destination Airport'],
+        ['2025', 'Mar', 'Bus', 'BOM', 'DEL'],
+        ['2025', 'Mar', 'Bus', null, null],
+      ],
+      2025,
+      airportColumns({
+        ...form,
+        fields: [
+          ...form.fields,
+          {
+            id: 'destination_airport',
+            type: 'airport_autocomplete',
+            label: 'Destination Airport',
+            hideInExcel: true,
+          },
+        ].map((f) => (f.id === 'origin_airport' ? { ...f, label: 'Origin Airport' } : f)),
+      }),
+    )
+    expect(rows[0]).toMatchObject({ origin_airport: 'BOM', destination_airport: 'DEL' })
+    expect(rows[1]).toMatchObject({ origin_airport: null, destination_airport: null })
+    expect(config.fields.some((f) => f.id === 'origin_airport')).toBe(false)
   })
 })
 

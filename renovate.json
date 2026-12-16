@@ -31,6 +31,13 @@
       "allowedVersions": "<6.1"
     },
     {
+      "description": "Pinned to 2.0.0: later versions move airport coordinates and change stored flight distances (ADR 0018)",
+      "matchPackageNames": [
+        "airport-data-js"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Postgres major upgrades need a dump and restore",
       "matchDatasources": [
         "docker"

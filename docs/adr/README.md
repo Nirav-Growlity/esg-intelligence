@@ -21,6 +21,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0015](0015-desnz-mapping-and-import.md) | DESNZ mapping and import | Committed mapping profile keyed by DESNZ row ID; one upload fills every DEFRA draft of its year, starting drafts where none is open |
 | [0016](0016-entry-arithmetic-and-period.md) | Entry arithmetic and period storage | The per-row calculation runs in binary64 in one module and stores the text JavaScript would; month stored as 1 to 12 (overrides "never float" for that step, and the month stored as sent) |
 | [0017](0017-spreadsheets-in-the-browser.md) | Spreadsheets in the browser | SheetJS CE 0.20.3 from its CDN tarball parses bulk uploads and writes templates in the browser |
+| [0018](0018-airport-distances.md) | Airport distances | `airport-data-js` pinned to 2.0.0 in the browser for flight search and distance, as today |
 
 ## Open for later milestones
 
@@ -45,7 +46,7 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - Store uploaded DESNZ workbooks in object storage (`FactorDataset.source_file_key`) when storage lands; M3b keeps only the SHA-256.
 - M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
-- Q10 (flights) needs today's airport list for its autocomplete and distance (`airport-data-js@2.0.0`, outside the stack). Until the owner picks the source, Q10 can't be completed in the new entry screen; the API takes Q10 rows as today.
+- Calculated distances for every travel question worldwide (road, rail, sea, from start and end points) are wanted later; options in `docs/proposals/travel-distances.md`. New behaviour, so it needs an ADR and new form versions.
 - Site fuel calorific value overrides (today's `site_fuel_cv_overrides`) have no storage yet. When they land, create, update and bulk entry pass them to `ghg.calc.calculate(cv_override=)`; they change Q1 `info.energy`, not the emission.
 - M9: entry file fields (Supporting Document) and the files a site delete removes.
 - The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; it has not run yet.

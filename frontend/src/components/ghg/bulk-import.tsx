@@ -1,6 +1,6 @@
 import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
 import { Copy, FileDown, FileUp, Plus, Trash2, XCircle } from 'lucide-react'
-import { type ClipboardEvent, useMemo, useRef, useState } from 'react'
+import { type ClipboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
@@ -26,8 +26,11 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { errorMessage } from '@/lib/errors'
+import { distanceKm, loadAirports } from '@/lib/ghg/airports'
 import { useFormConfig, useRefreshEntries } from '@/lib/ghg/api'
 import {
+  airportColumns,
+  applyAirportDistance,
   BATCH_SIZE,
   cellOptions,
   cellValue,
@@ -45,6 +48,7 @@ import {
   asText,
   type FormConfig,
   type FormField,
+  hasAirportFields,
   isVisible,
   type Values,
 } from '@/lib/ghg/form-engine'
@@ -141,6 +145,10 @@ function BulkGrid({
         : undefined,
     [query.data, year, t],
   )
+  const airports = query.data ? hasAirportFields(query.data) : false
+  useEffect(() => {
+    if (airports) void loadAirports()
+  }, [airports])
   const [rows, setRows] = useState<GridRow[]>(() => [newRow()])
   const [downloading, setDownloading] = useState(false)
   const [importing, setImporting] = useState(false)
@@ -243,7 +251,7 @@ function BulkGrid({
   }
 
   const upload = async (file: File) => {
-    if (!grid) return
+    if (!grid || !query.data) return
     if (!XLSX_TYPES.has(file.type) && !file.name.endsWith('.xlsx')) {
       toast.error(t('badFile'))
       return
@@ -260,8 +268,10 @@ function BulkGrid({
         blankrows: false,
       })
       if (matrix.length < 2) throw new Error(t('noRows'))
-      // Q10's distance comes from an airport list the platform does not have yet.
-      const imported = rowsFromSheet(grid, matrix, year, null)
+      const read = rowsFromSheet(grid, matrix, year, airportColumns(query.data))
+      const imported = airports
+        ? await Promise.all(read.map((row) => applyAirportDistance(row, distanceKm)))
+        : read
       setRows(imported.map((values) => newRow(values)))
       toast.success(t('imported', { count: imported.length }))
     } catch (error) {
