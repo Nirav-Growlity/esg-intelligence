@@ -49,7 +49,7 @@ ERRORS: dict[int, Any] = {400: Problem, 401: Problem, 403: Problem, 404: Problem
 RENDER_FAILED: Final = "The report could not be generated."
 XLSX_RESPONSE: Final = {
     "responses": {
-        "200": {
+        200: {
             "description": "The workbook",
             "content": {ghg_excel.CONTENT_TYPE: {"schema": {"type": "string", "format": "binary"}}},
         }
