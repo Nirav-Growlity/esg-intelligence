@@ -42,6 +42,15 @@ services:
 
   gotenberg:
     image: gotenberg/gotenberg:9.13.1
+    # Renders only what a request carries: no network, no downloads, no webhooks (ADR 0022).
+    command:
+      - gotenberg
+      - --chromium-deny-private-ips=true
+      - --chromium-deny-public-ips=true
+      - --api-disable-download-from=true
+      - --webhook-disable=true
+      - --libreoffice-disable-routes=true
+      - --api-timeout=180s
     ports: ["127.0.0.1:3000:3000"]
 
   api:
@@ -52,12 +61,37 @@ services:
       MIGRATE_DATABASE_URL: postgresql://esg_owner:esg_owner@postgres:5432/esg
       EMAIL_HOST: mailpit
       MESSAGES_DIR: /app/messages
+      GOTENBERG_URL: http://gotenberg:3000
+      STORAGE_ENDPOINT_URL: http://rustfs:9000
+      STORAGE_PUBLIC_ENDPOINT_URL: http://localhost:9000
     ports: ["127.0.0.1:8000:8000"]
     volumes:
       - ./backend:/app/backend
       - ./messages:/app/messages
+      # Report rendering reads the print bundle and ECharts from here (`bun run build:print`).
+      - ./frontend:/app/frontend:ro
     depends_on:
       postgres: { condition: service_healthy }
+
+  # Report jobs (Procrastinate). Restart it after changing task code.
+  worker:
+    <<: *dev-env
+    build: { context: ., target: dev }
+    # A Word report runs up to 295 s; more slots keep it from holding up dashboard PDFs.
+    command: ["python", "manage.py", "procrastinate", "worker", "--concurrency", "4"]
+    # The api service migrates on start; until it has, the worker exits and is restarted.
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://esg_app:esg_app@postgres:5432/esg
+      MESSAGES_DIR: /app/messages
+      GOTENBERG_URL: http://gotenberg:3000
+      STORAGE_ENDPOINT_URL: http://rustfs:9000
+      STORAGE_PUBLIC_ENDPOINT_URL: http://localhost:9000
+    volumes:
+      - ./backend:/app/backend
+      - ./messages:/app/messages
+      - ./frontend:/app/frontend:ro
+    depends_on: [api]
 
   web:
     image: oven/bun:1.4.5

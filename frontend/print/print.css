@@ -1,0 +1,39 @@
+@import '../src/index.css';
+
+/* The print root is frontend/print; the screens' classes live in frontend/src. */
+@source '../src';
+@source '.';
+
+/* The page is always 1400 px wide, whatever viewport Chromium starts with, so the layouts up to
+   xl hold from the first render: charts measure their box once, before any resize. */
+@theme {
+  --breakpoint-sm: 0px;
+  --breakpoint-md: 0px;
+  --breakpoint-lg: 0px;
+  --breakpoint-xl: 0px;
+}
+
+/* Today's capture styles (route.ts:44-77): no motion, a 1400 px page on #f7f8fa, a 1340 px
+   container, cards kept whole. */
+*,
+*::before,
+*::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html,
+body {
+  width: 1400px;
+  background: #f7f8fa;
+}
+
+.print-container {
+  width: 1340px;
+  margin: 0 auto;
+}
+
+[data-slot='card'],
+table {
+  break-inside: avoid;
+}

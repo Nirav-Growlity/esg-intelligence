@@ -32,6 +32,24 @@ class Env(BaseSettings):
     email_use_tls: bool = False
     # Quoted: an unquoted "." in the display name is rejected by the SMTP backend.
     default_from_email: str = '"ESGtech.ai" <no-reply@esgtech.ai>'
+    # PDF rendering (ADR 0005 D7). Reachable only inside the compose network.
+    gotenberg_url: str = "http://localhost:3000"
+    # The built dashboard print entry (default: frontend/dist-print in the repository).
+    report_print_dir: str = ""
+    # Object storage, S3 API (R2 in production, RustFS locally; ADR 0020). The public endpoint
+    # signs download links when the browser reaches storage at another address than the app.
+    storage_endpoint_url: str = ""
+    storage_public_endpoint_url: str = ""
+    storage_bucket: str = ""
+    storage_access_key: str = ""
+    storage_secret_key: str = ""
+    storage_region: str = "auto"
+    # Report text and cover art (ADR 0021). No key means template text and no cover.
+    claude_api_key: str = ""
+    claude_model: str = "claude-haiku-5-5"
+    openai_api_key: str = ""
+    openai_cover_planner_model: str = "gpt-6-luna"
+    openai_cover_image_model: str = "gpt-image-2.5-flare"
 
     @field_validator("django_allowed_hosts", "django_csrf_trusted_origins", mode="before")
     @classmethod

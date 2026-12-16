@@ -23,12 +23,15 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0017](0017-spreadsheets-in-the-browser.md) | Spreadsheets in the browser | SheetJS CE 0.20.3 from its CDN tarball parses bulk uploads and writes templates in the browser |
 | [0018](0018-airport-distances.md) | Airport distances | `airport-data-js` pinned to 2.0.0 in the browser for flight search and distance, as today |
 | [0019](0019-combined-ghg-milestones.md) | Combined GHG milestones M5 to M7 | Built together before B2; C rows in `ghg_entry`; B2 terms; site intensity screen; totals tolerance; resend invite applies directly |
+| [0020](0020-report-files.md) | Report files on the server | XlsxWriter, python-pptx, python-docx (native Word chart), httpx for Gotenberg, boto3 for R2; signed links, report jobs and cleanup as today |
+| [0021](0021-report-ai-providers.md) | AI providers for reports | Anthropic SDK (`claude-haiku-5-5`) writes the Word narratives, OpenAI SDK draws the cover, as today |
+| [0022](0022-report-rendering.md) | Report rendering, page sizes and report sums | Today's page sizes; dashboard PDF from a print bundle fed by server data (A5, A40); Gotenberg without network; the three entry sums of today's reports kept |
 
 ## Open for later milestones
 
 - C4 rich-text editor: M8.
 - UI SDK as a shadcn base, and whether allauth's OAuth provider replaces django-oauth-toolkit: M10.
-- Staging host, container registry, secrets tooling, domains, AI provider, MCP auth details: at the milestone that needs them.
+- Staging host, container registry, secrets tooling, domains, MCP auth details: at the milestone that needs them. The AI provider for reports is settled in ADR 0021; the product agents (M10) choose their own.
 
 ## Settled in M1
 
@@ -52,3 +55,10 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
 - M11: re-run B1 on the environment going live and import that export.
 - Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.
+- The Playwright specs `frontend/e2e/approvals.spec.ts` and `frontend/e2e/ghg-protocol.spec.ts` have never run. They need the stack plus `E2E_EMAIL`/`E2E_PASSWORD` (org admin) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` (Super Admin).
+- The M5 to M7 screens have had no phone-width check.
+- The dashboard chunk is about 600 kB; split it when the dashboard next changes.
+- Reports: the synchronous GHG PDF and client-ready deck renders call Gotenberg inside the request transaction (`ATOMIC_REQUESTS` plus the tenancy scope), holding a database connection for the render. Build the data in the transaction and render after it when load calls for it.
+- Reports: a job whose worker dies mid-build stays "processing" until the daily cleanup; the screens stop waiting at their own limits. Mark a "processing" status older than the build limit as failed in `reports/jobs.py` `read`.
+- Reports: after the Word job's deadline, AI calls already started run to completion in their threads and are billed. Pass the remaining deadline as each SDK call's timeout if the cost matters.
+- The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.

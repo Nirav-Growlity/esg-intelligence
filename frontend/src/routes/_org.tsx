@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useRouterState } from '@tanstack/react-router'
-import { Settings } from 'lucide-react'
+import { Lock, Settings } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
 import { AppShell } from '@/components/app-shell'
@@ -26,13 +26,26 @@ function OrgLayout() {
   const t = useTranslations('sites')
   const td = useTranslations('dashboard')
   const ti = useTranslations('intensity')
+  const tr = useTranslations('reports')
+  const reports = effectiveState(features, 'reports')
   // Dashboard opens the GHG dashboard when the org has it; Measure opens the site list;
-  // org admins also get Intensity Metrics, as today's top bar (UserLayout.tsx:470).
+  // org admins also get Intensity Metrics, as today's top bar (UserLayout.tsx:470). Reports
+  // closes the bar unless its key is hidden, locked ones with a lock (UserLayout.tsx:362, :571).
   const nav = [
     ...(showsGhgDashboard(features) ? [{ to: '/ghg-emission/dashboard', label: td('nav') }] : []),
     { to: '/sites', label: t('measure') },
     ...(session.user.role === 'org_admin'
       ? [{ to: '/intensity-metrics', label: ti('title') }]
+      : []),
+    ...(reports !== 'hidden'
+      ? [
+          {
+            to: '/reports',
+            label: tr('nav'),
+            activeFor: ['/ghg-emission/report'],
+            badge: reports === 'locked' ? <Lock className="size-3.5" aria-hidden /> : undefined,
+          },
+        ]
       : []),
   ]
   return (

@@ -28,6 +28,16 @@ services:
       timeout: 3s
       retries: 3
 
+  # Report jobs: Procrastinate on the same image (ADR 0020).
+  worker:
+    image: ${APP_IMAGE:-esg-app:local}
+    build: { context: ., target: prod }
+    env_file: .env
+    # A Word report runs up to 295 s; more slots keep it from holding up dashboard PDFs.
+    command: ["python", "manage.py", "procrastinate", "worker", "--concurrency", "4"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
   # Migrations run as their own step before new code serves traffic (ADR 0008).
   migrate:
     image: ${APP_IMAGE:-esg-app:local}
@@ -61,6 +71,15 @@ services:
 
   gotenberg:
     image: gotenberg/gotenberg:9.13.1
+    # Renders only what a request carries: no network, no downloads, no webhooks (ADR 0022).
+    command:
+      - gotenberg
+      - --chromium-deny-private-ips=true
+      - --chromium-deny-public-ips=true
+      - --api-disable-download-from=true
+      - --webhook-disable=true
+      - --libreoffice-disable-routes=true
+      - --api-timeout=180s
 
 volumes:
   postgres-data:

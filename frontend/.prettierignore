@@ -5,3 +5,4 @@ openapi.json
 bun.lock
 test-results
 playwright-report
+dist-print
