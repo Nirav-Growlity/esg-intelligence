@@ -447,7 +447,8 @@ export const getSitesListUrl = (params?: SitesListParams) => {
 
 /**
  * The caller's own sites: every site of the org for the org admin (locked ones too when
- * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites").
+ * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites"),
+ * with each site's GHG progress for the month (this month when not given).
  * @summary Site List
  */
 export const sitesList = async (
@@ -498,7 +499,8 @@ export type SitesListQueryError = ErrorType<Problem>
 
 /**
  * The caller's own sites: every site of the org for the org admin (locked ones too when
- * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites").
+ * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites"),
+ * with each site's GHG progress for the month (this month when not given).
  * @summary Site List
  */
 export function useSitesList<
@@ -524,7 +526,8 @@ export function useSitesList<
 }
 /**
  * The caller's own sites: every site of the org for the org admin (locked ones too when
- * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites").
+ * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites"),
+ * with each site's GHG progress for the month (this month when not given).
  * @summary Site List
  */
 export function useSitesList<
@@ -550,7 +553,8 @@ export function useSitesList<
 }
 /**
  * The caller's own sites: every site of the org for the org admin (locked ones too when
- * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites").
+ * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites"),
+ * with each site's GHG progress for the month (this month when not given).
  * @summary Site List
  */
 export function useSitesList<
@@ -568,7 +572,8 @@ export function useSitesList<
 }
 /**
  * The caller's own sites: every site of the org for the org admin (locked ones too when
- * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites").
+ * asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites"),
+ * with each site's GHG progress for the month (this month when not given).
  * @summary Site List
  */
 export function useSitesList<

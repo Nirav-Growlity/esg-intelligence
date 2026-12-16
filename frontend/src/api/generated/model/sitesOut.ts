@@ -4,11 +4,15 @@
  * Growlity ESG Intelligence API
  * OpenAPI spec version: 1
  */
-import type { SiteRow } from './siteRow'
+import type { EntryPageOut } from './entryPageOut'
+import type { SiteListRow } from './siteListRow'
 
 export interface SitesOut {
   canEdit: boolean
-  items: SiteRow[]
+  entryPage: EntryPageOut | null
+  items: SiteListRow[]
   liveCount: number
+  month: number
   siteLimit: number | null
+  year: number
 }

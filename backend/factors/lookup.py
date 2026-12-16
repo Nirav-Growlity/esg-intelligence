@@ -12,6 +12,7 @@ getGhgFormConfig factor buckets, read from published year sets.
 
 from dataclasses import dataclass
 from decimal import Decimal
+from functools import lru_cache
 from typing import Any, NamedTuple
 from uuid import UUID
 
@@ -71,11 +72,10 @@ def resolve(
     year_set = _published_set(method, question_code, year)
     if year_set is None:
         return None
-    factors = _factors(year_set.pk)
+    factors, choice_lists, resolver_data = _published_contents(year_set.pk)
     if method == Method.DEFRA and question_code in CEA_QUESTIONS and year_set.year == year:
-        # `factors` was built for this call alone, so injecting in place mutates nothing shared.
+        factors = _with_own_cea_unit(factors)
         _inject_cea(factors, year, month, bulk)
-    choice_lists, resolver_data = _choices(year_set.pk)
     return Resolved(
         year_set_id=year_set.pk,
         method=method,
@@ -85,6 +85,26 @@ def resolve(
         choice_lists=choice_lists,
         resolver_data=resolver_data,
     )
+
+
+# A published set's rows never change, so its contents are read once per process. Callers
+# share the result and must not mutate it; the CEA injection works on its own copy.
+@lru_cache(maxsize=512)
+def _published_contents(
+    year_set_id: UUID,
+) -> tuple[Factors, list[ChoiceListData], dict[str, Any]]:
+    choice_lists, resolver_data = _choices(year_set_id)
+    return _factors(year_set_id), choice_lists, resolver_data
+
+
+def _with_own_cea_unit(factors: Factors) -> Factors:
+    """A copy along the one path `_inject_cea` writes to; everything else stays shared."""
+    context = factors.get(CEA_CONTEXT)
+    if context is None or CEA_UNIT not in context:
+        return factors
+    unit = context[CEA_UNIT]
+    own_unit = {**unit, "source": dict(unit["source"])}
+    return {**factors, CEA_CONTEXT: {**context, CEA_UNIT: own_unit}}
 
 
 def _published_set(method: str, question_code: str, year: int) -> FactorYearSet | None:

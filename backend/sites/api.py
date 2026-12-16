@@ -2,12 +2,13 @@
 
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Annotated, Any
 from uuid import UUID
 
 from django.db.models import QuerySet
 from django.http import HttpRequest
-from ninja import Router
+from django.utils import timezone
+from ninja import Query, Router
 from ninja.errors import HttpError
 
 from accounts.http_auth import SessionAuth
@@ -15,6 +16,7 @@ from accounts.models import ClientRole, User
 from accounts.principal import Principal
 from core.problems import Problem
 from core.schema import Schema
+from ghg.site_summary import SCOPE_TOTALS, entry_page, site_summaries
 from orgs.models import Organization
 from orgs.operations import may_edit_own_org
 from sites.access import SiteGate, reachable_sites, reaches_all_sites, site_gate
@@ -47,8 +49,32 @@ class SiteRow(Schema):
     created_at: datetime
 
 
+class ScopeProgress(Schema):
+    answered: int
+    total: int
+
+
+class SiteListRow(SiteRow):
+    # Per scope key ("1", "2", "3", "3-ghg") for the month asked: questions with an approved row
+    # (skips count) against the scope's questions, and the approved emission sum (GetSites.tsx).
+    completion: dict[str, ScopeProgress]
+    emission: dict[str, Decimal]
+
+
+class EntryPageOut(Schema):
+    """Where someone other than the org admin with exactly one site lands instead of the list
+    (sites/page.tsx). `question_code` None: no GHG scope is enabled (/feature-unavailable)."""
+
+    site_id: UUID
+    question_code: str | None
+    methodology: str | None
+
+
 class SitesOut(Schema):
-    items: list[SiteRow]
+    items: list[SiteListRow]
+    month: int
+    year: int
+    entry_page: EntryPageOut | None
     # Live sites only: locked and deleted ones don't count against the limit.
     live_count: int
     site_limit: int | None
@@ -61,9 +87,15 @@ def _rows(sites: QuerySet[Site]) -> list[SiteRow]:
 
 
 @router.get("/list", response={200: SitesOut, **ERRORS}, operation_id="sites_list")
-def site_list(request: HttpRequest, include_locked: bool = False) -> SitesOut:
+def site_list(
+    request: HttpRequest,
+    include_locked: bool = False,
+    month: Annotated[int | None, Query(ge=1, le=12)] = None,
+    year: Annotated[int | None, Query(ge=1, le=32767)] = None,
+) -> SitesOut:
     """The caller's own sites: every site of the org for the org admin (locked ones too when
-    asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites")."""
+    asked, as in settings), the assigned live sites for everyone else (sites.md, "/sites"),
+    with each site's GHG progress for the month (this month when not given)."""
     user = _principal(request).user
     if user.org_id is None:
         raise HttpError(404, "Organization not found.")
@@ -73,8 +105,33 @@ def site_list(request: HttpRequest, include_locked: bool = False) -> SitesOut:
         sites = Site.objects.filter(org_id=org.pk, status__in=states)
     else:
         sites = reachable_sites(user)
+    today = timezone.localdate()
+    month, year = month or today.month, year or today.year
+    rows = _rows(sites)
+    summaries = site_summaries(org, [r.id for r in rows], month, year)
+    page = None
+    if len(rows) == 1 and user.role != ClientRole.ORG_ADMIN:
+        target = entry_page(org)
+        page = EntryPageOut(
+            site_id=rows[0].id,
+            question_code=target.question_code if target else None,
+            methodology=target.methodology if target else None,
+        )
     return SitesOut(
-        items=_rows(sites),
+        items=[
+            SiteListRow(
+                **r.model_dump(),
+                completion={
+                    key: ScopeProgress(answered=summaries[r.id].answered[key], total=total)
+                    for key, total in SCOPE_TOTALS.items()
+                },
+                emission=summaries[r.id].emission,
+            )
+            for r in rows
+        ],
+        month=month,
+        year=year,
+        entry_page=page,
         live_count=live_count(org.pk),
         site_limit=site_limit(org),
         can_edit=may_edit_own_org(user),

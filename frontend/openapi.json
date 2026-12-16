@@ -220,6 +220,129 @@
         "title": "AssignedSite",
         "type": "object"
       },
+      "BulkCreateEntriesResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/BulkSaved"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "BulkCreateEntriesResult",
+        "type": "object"
+      },
+      "BulkCreateIn": {
+        "properties": {
+          "entries": {
+            "title": "Entries"
+          },
+          "importId": {
+            "title": "Importid"
+          },
+          "month": {
+            "title": "Month"
+          },
+          "questionCode": {
+            "title": "Questioncode"
+          },
+          "rowIndices": {
+            "title": "Rowindices"
+          },
+          "siteId": {
+            "title": "Siteid"
+          },
+          "startIndex": {
+            "default": 0,
+            "title": "Startindex",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year"
+          }
+        },
+        "title": "BulkCreateIn",
+        "type": "object"
+      },
+      "BulkDeleteEntriesResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DeletedEntries"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "BulkDeleteEntriesResult",
+        "type": "object"
+      },
+      "BulkDeleteIn": {
+        "properties": {
+          "entryIds": {
+            "title": "Entryids"
+          },
+          "questionCode": {
+            "title": "Questioncode"
+          }
+        },
+        "title": "BulkDeleteIn",
+        "type": "object"
+      },
+      "BulkSaved": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/BulkSavedRow"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "results",
+          "total"
+        ],
+        "title": "BulkSaved",
+        "type": "object"
+      },
+      "BulkSavedRow": {
+        "properties": {
+          "entry": {
+            "$ref": "#/components/schemas/SavedEntry"
+          },
+          "index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Index"
+          }
+        },
+        "required": [
+          "index",
+          "entry"
+        ],
+        "title": "BulkSavedRow",
+        "type": "object"
+      },
       "Catalog": {
         "properties": {
           "questions": {
@@ -728,6 +851,44 @@
         "title": "CreateCeaResult",
         "type": "object"
       },
+      "CreateEntryIn": {
+        "properties": {
+          "formPayload": {
+            "title": "Formpayload"
+          },
+          "month": {
+            "title": "Month"
+          },
+          "questionCode": {
+            "title": "Questioncode"
+          },
+          "siteId": {
+            "title": "Siteid"
+          },
+          "year": {
+            "title": "Year"
+          }
+        },
+        "title": "CreateEntryIn",
+        "type": "object"
+      },
+      "CreateEntryResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SavedEntries"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "CreateEntryResult",
+        "type": "object"
+      },
       "CreateOrgUserResult": {
         "properties": {
           "dryRun": {
@@ -896,6 +1057,35 @@
         "title": "DeactivateCeaResult",
         "type": "object"
       },
+      "DeleteEntryIn": {
+        "properties": {
+          "entryId": {
+            "title": "Entryid"
+          },
+          "questionCode": {
+            "title": "Questioncode"
+          }
+        },
+        "title": "DeleteEntryIn",
+        "type": "object"
+      },
+      "DeleteEntryResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DeletedEntries"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "DeleteEntryResult",
+        "type": "object"
+      },
       "DeleteIn": {
         "properties": {
           "id": {
@@ -981,6 +1171,19 @@
           "result"
         ],
         "title": "DeleteUserResult",
+        "type": "object"
+      },
+      "DeletedEntries": {
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "title": "DeletedEntries",
         "type": "object"
       },
       "DiffView": {
@@ -1413,6 +1616,211 @@
           "result"
         ],
         "title": "EditDraftResult",
+        "type": "object"
+      },
+      "EntryChange": {
+        "properties": {
+          "changed": {
+            "title": "Changed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "changed"
+        ],
+        "title": "EntryChange",
+        "type": "object"
+      },
+      "EntryList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EntryRow"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "EntryList",
+        "type": "object"
+      },
+      "EntryPageOut": {
+        "description": "Where someone other than the org admin with exactly one site lands instead of the list\n(sites/page.tsx). `question_code` None: no GHG scope is enabled (/feature-unavailable).",
+        "properties": {
+          "methodology": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methodology"
+          },
+          "questionCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questioncode"
+          },
+          "siteId": {
+            "format": "uuid",
+            "title": "Siteid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId",
+          "questionCode",
+          "methodology"
+        ],
+        "title": "EntryPageOut",
+        "type": "object"
+      },
+      "EntryRevisionsOut": {
+        "properties": {
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "title": "Revisions",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revisions",
+          "total"
+        ],
+        "title": "EntryRevisionsOut",
+        "type": "object"
+      },
+      "EntryRow": {
+        "properties": {
+          "approvalComment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvalcomment"
+          },
+          "approvalStatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvalstatus"
+          },
+          "approvedBy": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvedby"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "emission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emission"
+          },
+          "hasFile": {
+            "title": "Hasfile",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "info": {
+            "additionalProperties": true,
+            "title": "Info",
+            "type": "object"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "questionCode": {
+            "title": "Questioncode",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "questionCode",
+          "month",
+          "year",
+          "emission",
+          "info",
+          "createdAt",
+          "approvalStatus",
+          "approvedBy",
+          "approvalComment",
+          "hasFile"
+        ],
+        "title": "EntryRow",
+        "type": "object"
+      },
+      "EntryUpdate": {
+        "properties": {
+          "changed": {
+            "title": "Changed",
+            "type": "boolean"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/SavedEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "changed",
+          "entries"
+        ],
+        "title": "EntryUpdate",
         "type": "object"
       },
       "FacilityAreaIn": {
@@ -4355,6 +4763,24 @@
         "title": "Problem",
         "type": "object"
       },
+      "Progress": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "answered",
+          "total"
+        ],
+        "title": "Progress",
+        "type": "object"
+      },
       "PublishDraftResult": {
         "properties": {
           "dryRun": {
@@ -4416,6 +4842,60 @@
           "count"
         ],
         "title": "QuestionOption",
+        "type": "object"
+      },
+      "QuestionRevisionsOut": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/Revision"
+            },
+            "title": "Revisions",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revisions",
+          "total",
+          "page",
+          "limit"
+        ],
+        "title": "QuestionRevisionsOut",
+        "type": "object"
+      },
+      "QuestionRow": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "filled": {
+            "title": "Filled",
+            "type": "boolean"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "slug",
+          "filled"
+        ],
+        "title": "QuestionRow",
         "type": "object"
       },
       "RemovePlatformUserResult": {
@@ -4505,6 +4985,75 @@
         "title": "ResendInviteResult",
         "type": "object"
       },
+      "Revision": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actorEmail": {
+            "title": "Actoremail",
+            "type": "string"
+          },
+          "actorName": {
+            "title": "Actorname",
+            "type": "string"
+          },
+          "actorRole": {
+            "title": "Actorrole",
+            "type": "string"
+          },
+          "after": {
+            "title": "After"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "before": {
+            "title": "Before"
+          },
+          "changedFields": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Changedfields",
+            "type": "array"
+          },
+          "entryId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entryid"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action",
+          "at",
+          "entryId",
+          "actorName",
+          "actorEmail",
+          "actorRole",
+          "changedFields",
+          "before",
+          "after"
+        ],
+        "title": "Revision",
+        "type": "object"
+      },
       "Row": {
         "properties": {
           "context": {
@@ -4556,6 +5105,120 @@
           "factor"
         ],
         "title": "Row",
+        "type": "object"
+      },
+      "SavedEntries": {
+        "properties": {
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/SavedEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "title": "SavedEntries",
+        "type": "object"
+      },
+      "SavedEntry": {
+        "description": "One row a write saved, or would save in a dry run (then `id` is None).",
+        "properties": {
+          "approvalStatus": {
+            "title": "Approvalstatus",
+            "type": "string"
+          },
+          "emission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emission"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "info": {
+            "additionalProperties": true,
+            "title": "Info",
+            "type": "object"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "questionCode": {
+            "title": "Questioncode",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "questionCode",
+          "month",
+          "year",
+          "emission",
+          "approvalStatus",
+          "info"
+        ],
+        "title": "SavedEntry",
+        "type": "object"
+      },
+      "ScopeProgress": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "answered",
+          "total"
+        ],
+        "title": "ScopeProgress",
+        "type": "object"
+      },
+      "ScopeQuestionsOut": {
+        "properties": {
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionRow"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "questions",
+          "progress"
+        ],
+        "title": "ScopeQuestionsOut",
         "type": "object"
       },
       "SessionOrg": {
@@ -5178,6 +5841,97 @@
         "title": "SiteDeleteIn",
         "type": "object"
       },
+      "SiteListRow": {
+        "properties": {
+          "about": {
+            "title": "About",
+            "type": "string"
+          },
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "completion": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ScopeProgress"
+            },
+            "title": "Completion",
+            "type": "object"
+          },
+          "country": {
+            "title": "Country",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "emission": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Emission",
+            "type": "object"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "landmark": {
+            "title": "Landmark",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "siteCode": {
+            "title": "Sitecode",
+            "type": "string"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          },
+          "zipCode": {
+            "title": "Zipcode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "siteCode",
+          "name",
+          "address",
+          "landmark",
+          "country",
+          "state",
+          "city",
+          "zipCode",
+          "type",
+          "about",
+          "status",
+          "createdAt",
+          "completion",
+          "emission"
+        ],
+        "title": "SiteListRow",
+        "type": "object"
+      },
       "SiteRow": {
         "properties": {
           "about": {
@@ -5381,15 +6135,29 @@
             "title": "Canedit",
             "type": "boolean"
           },
+          "entryPage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntryPageOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "items": {
             "items": {
-              "$ref": "#/components/schemas/SiteRow"
+              "$ref": "#/components/schemas/SiteListRow"
             },
             "title": "Items",
             "type": "array"
           },
           "liveCount": {
             "title": "Livecount",
+            "type": "integer"
+          },
+          "month": {
+            "title": "Month",
             "type": "integer"
           },
           "siteLimit": {
@@ -5402,15 +6170,60 @@
               }
             ],
             "title": "Sitelimit"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
           }
         },
         "required": [
           "items",
+          "month",
+          "year",
+          "entryPage",
           "liveCount",
           "siteLimit",
           "canEdit"
         ],
         "title": "SitesOut",
+        "type": "object"
+      },
+      "SkipEntryIn": {
+        "properties": {
+          "month": {
+            "title": "Month"
+          },
+          "questionCode": {
+            "title": "Questioncode"
+          },
+          "remark": {
+            "title": "Remark"
+          },
+          "siteId": {
+            "title": "Siteid"
+          },
+          "year": {
+            "title": "Year"
+          }
+        },
+        "title": "SkipEntryIn",
+        "type": "object"
+      },
+      "SkipEntryResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/EntryChange"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "SkipEntryResult",
         "type": "object"
       },
       "Snapshot": {
@@ -5780,6 +6593,41 @@
           "result"
         ],
         "title": "UpdateCeaResult",
+        "type": "object"
+      },
+      "UpdateEntryIn": {
+        "properties": {
+          "entryId": {
+            "title": "Entryid"
+          },
+          "formPayload": {
+            "title": "Formpayload"
+          },
+          "questionCode": {
+            "title": "Questioncode"
+          },
+          "year": {
+            "title": "Year"
+          }
+        },
+        "title": "UpdateEntryIn",
+        "type": "object"
+      },
+      "UpdateEntryResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/EntryUpdate"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "UpdateEntryResult",
         "type": "object"
       },
       "UpdateOrgUserResult": {
@@ -10596,6 +11444,639 @@
         ]
       }
     },
+    "/api/v1/ghg/bulk_create_entries": {
+      "post": {
+        "operationId": "ghg_bulk_create_entries",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkCreateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkCreateEntriesResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "ghg.bulk_create_entries",
+        "tags": [
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/bulk_delete_entries": {
+      "post": {
+        "operationId": "ghg_bulk_delete_entries",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkDeleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkDeleteEntriesResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "ghg.bulk_delete_entries",
+        "tags": [
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/create_entry": {
+      "post": {
+        "operationId": "ghg_create_entry",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEntryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateEntryResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "ghg.create_entry",
+        "tags": [
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/delete_entry": {
+      "post": {
+        "operationId": "ghg_delete_entry",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteEntryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteEntryResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "ghg.delete_entry",
+        "tags": [
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/entries": {
+      "get": {
+        "description": "The site's live entries of one question and month, newest first, skips left out.",
+        "operationId": "ghg_entries",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "siteId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Siteid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "questionCode",
+            "required": true,
+            "schema": {
+              "title": "Questioncode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "title": "Month",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryList"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Entries",
+        "tags": [
+          "ghg",
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/entries/{entry_id}/revisions": {
+      "get": {
+        "operationId": "ghg_entry_revisions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "title": "Entry Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "questionCode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Questioncode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntryRevisionsOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Entry Revisions",
+        "tags": [
+          "ghg",
+          "ghg"
+        ]
+      }
+    },
     "/api/v1/ghg/forms/{method}/{code}": {
       "get": {
         "description": "`month` and `bulk` only change the India CEA factor of Q4 and Q19.",
@@ -10833,6 +12314,492 @@
           }
         ],
         "summary": "Form Validate",
+        "tags": [
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/questions": {
+      "get": {
+        "operationId": "ghg_scope_questions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "1",
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "siteId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Siteid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeQuestionsOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Scope Questions",
+        "tags": [
+          "ghg",
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/revisions": {
+      "get": {
+        "operationId": "ghg_question_revisions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "questionCode",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Questioncode"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "siteId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Siteid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionRevisionsOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Question Revisions",
+        "tags": [
+          "ghg",
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/skip_entry": {
+      "post": {
+        "operationId": "ghg_skip_entry",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SkipEntryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkipEntryResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "ghg.skip_entry",
+        "tags": [
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/update_entry": {
+      "post": {
+        "operationId": "ghg_update_entry",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEntryIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateEntryResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "ghg.update_entry",
         "tags": [
           "ghg"
         ]
@@ -12849,7 +14816,7 @@
     },
     "/api/v1/sites/list": {
       "get": {
-        "description": "The caller's own sites: every site of the org for the org admin (locked ones too when\nasked, as in settings), the assigned live sites for everyone else (sites.md, \"/sites\").",
+        "description": "The caller's own sites: every site of the org for the org admin (locked ones too when\nasked, as in settings), the assigned live sites for everyone else (sites.md, \"/sites\"),\nwith each site's GHG progress for the month (this month when not given).",
         "operationId": "sites_list",
         "parameters": [
           {
@@ -12860,6 +14827,42 @@
               "default": false,
               "title": "Include Locked",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 12,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 32767,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Year"
             }
           }
         ],

@@ -34,9 +34,9 @@ Four deliberate exceptions:
 | Jobs | Procrastinate (Postgres queue and cron, no Redis) |
 | Database | PostgreSQL 18, Row-Level Security on `org_id` |
 | Auth | django-allauth headless with session cookies (password, MFA, later OIDC/SAML), django-oauth-toolkit for agent tokens |
-| Numbers | `Decimal` everywhere in calculations, never `float`; displayed per user locale with `Intl.NumberFormat` |
+| Numbers | `Decimal` everywhere in calculations, never `float`, except the per-row step in `ghg/calc/jsnum.py` that reproduces today's stored values (ADR 0016); displayed per user locale with `Intl.NumberFormat` |
 | Translations | ICU JSON message files shared by both sides: use-intl in the frontend, icu-messageformat in Django |
-| Frontend | React 19, Vite, Bun, TanStack Router/Query/Table v9 (no TanStack Start), shadcn/ui on Base UI, Tailwind 4, lucide icons, react-hook-form + Zod, Zustand, date-fns, Uppy, sonner, ECharts, Motion + GSAP (tw-animate-css for simple cases), API client generated from OpenAPI by Orval |
+| Frontend | React 19, Vite, Bun, TanStack Router/Query/Table v9 (no TanStack Start), shadcn/ui on Base UI, Tailwind 4, lucide icons, react-hook-form + Zod, Zustand, date-fns, Uppy, SheetJS CE (bulk `.xlsx` in the browser, ADR 0017), airport-data-js 2.0.0 (flight search and distance, ADR 0018), sonner, ECharts, Motion + GSAP (tw-animate-css for simple cases), API client generated from OpenAPI by Orval |
 | Frontend tooling | ESLint + Prettier, Vitest + Testing Library |
 | Services | Gotenberg (PDF), ZeptoMail over SMTP (Mailpit locally), Cloudflare R2 (RustFS locally), Sentry |
 | Tests | pytest + pytest-django, Testcontainers (real Postgres), Hypothesis for calculations, Playwright end to end |

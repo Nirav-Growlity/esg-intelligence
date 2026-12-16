@@ -148,3 +148,18 @@ def test_rebuild_leaves_exactly_the_files_it_wrote(tmp_path: Path) -> None:
     assert {p.relative_to(tmp_path) for p in tmp_path.rglob("*.json")} == written | {
         path.relative_to(tmp_path) for path in kept if path.suffix == ".json"
     }
+
+
+def test_join_leaves_the_published_lists_untouched() -> None:
+    # Published sets are cached and shared between requests (factors.lookup), so join must copy.
+    child = ChoiceListData("resolver:tree", ("a",), [{"value": "b"}])
+    field = ChoiceListData("field:type", (), [{"value": "x"}])
+    structure = {
+        "fields": [{"id": "type", "options": {"static": {"choiceList": "field:type"}}}],
+        "resolver": {"tree": {"choiceList": "resolver:tree"}},
+    }
+    first = join(structure, [child, field], {})
+    first["fields"][0]["options"]["static"].append({"value": "y"})
+    first["resolver"]["tree"]["a"].append({"value": "z"})
+    assert child.options == [{"value": "b"}]
+    assert field.options == [{"value": "x"}]

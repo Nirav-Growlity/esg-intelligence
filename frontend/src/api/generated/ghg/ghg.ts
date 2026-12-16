@@ -21,11 +21,37 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  BulkCreateEntriesResult,
+  BulkCreateIn,
+  BulkDeleteEntriesResult,
+  BulkDeleteIn,
+  CreateEntryIn,
+  CreateEntryResult,
+  DeleteEntryIn,
+  DeleteEntryResult,
+  EntryList,
+  EntryRevisionsOut,
   FormConfigOut,
   FormValidateIn,
   FormValidateOut,
+  GhgBulkCreateEntriesParams,
+  GhgBulkDeleteEntriesParams,
+  GhgCreateEntryParams,
+  GhgDeleteEntryParams,
+  GhgEntriesParams,
+  GhgEntryRevisionsParams,
   GhgFormConfigParams,
+  GhgQuestionRevisionsParams,
+  GhgScopeQuestionsParams,
+  GhgSkipEntryParams,
+  GhgUpdateEntryParams,
   Problem,
+  QuestionRevisionsOut,
+  ScopeQuestionsOut,
+  SkipEntryIn,
+  SkipEntryResult,
+  UpdateEntryIn,
+  UpdateEntryResult,
 } from '../model'
 
 import { apiFetch } from '../../fetcher'
@@ -81,6 +107,715 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
     })
   }
   return result
+}
+
+export const getGhgBulkCreateEntriesUrl = (params?: GhgBulkCreateEntriesParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/bulk_create_entries?${stringifiedParams}`
+    : `/api/v1/ghg/bulk_create_entries`
+}
+
+/**
+ * @summary ghg.bulk_create_entries
+ */
+export const ghgBulkCreateEntries = async (
+  bulkCreateIn: BulkCreateIn,
+  params?: GhgBulkCreateEntriesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<BulkCreateEntriesResult> => {
+  return apiFetch<BulkCreateEntriesResult>(getGhgBulkCreateEntriesUrl(params), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkCreateIn),
+  })
+}
+
+export const getGhgBulkCreateEntriesMutationKey = () => ['ghgBulkCreateEntries'] as const
+
+export const getGhgBulkCreateEntriesMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ghgBulkCreateEntries>>,
+    TError,
+    GhgBulkCreateEntriesMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ghgBulkCreateEntries>>,
+  TError,
+  GhgBulkCreateEntriesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getGhgBulkCreateEntriesMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ghgBulkCreateEntries>>,
+    GhgBulkCreateEntriesMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return ghgBulkCreateEntries(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type GhgBulkCreateEntriesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof ghgBulkCreateEntries>>
+>
+export type GhgBulkCreateEntriesMutationBody = BulkCreateIn
+export type GhgBulkCreateEntriesMutationError = ErrorType<Problem>
+export type GhgBulkCreateEntriesMutationVariables = {
+  data: BulkCreateIn
+  params?: GhgBulkCreateEntriesParams
+}
+
+/** @summary ghg.bulk_create_entries */
+export const useGhgBulkCreateEntries = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof ghgBulkCreateEntries>>,
+      TError,
+      GhgBulkCreateEntriesMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof ghgBulkCreateEntries>>,
+  TError,
+  GhgBulkCreateEntriesMutationVariables,
+  TContext
+> => {
+  return useMutation(getGhgBulkCreateEntriesMutationOptions(options), queryClient)
+}
+export const getGhgBulkDeleteEntriesUrl = (params?: GhgBulkDeleteEntriesParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/bulk_delete_entries?${stringifiedParams}`
+    : `/api/v1/ghg/bulk_delete_entries`
+}
+
+/**
+ * @summary ghg.bulk_delete_entries
+ */
+export const ghgBulkDeleteEntries = async (
+  bulkDeleteIn: BulkDeleteIn,
+  params?: GhgBulkDeleteEntriesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<BulkDeleteEntriesResult> => {
+  return apiFetch<BulkDeleteEntriesResult>(getGhgBulkDeleteEntriesUrl(params), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkDeleteIn),
+  })
+}
+
+export const getGhgBulkDeleteEntriesMutationKey = () => ['ghgBulkDeleteEntries'] as const
+
+export const getGhgBulkDeleteEntriesMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ghgBulkDeleteEntries>>,
+    TError,
+    GhgBulkDeleteEntriesMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ghgBulkDeleteEntries>>,
+  TError,
+  GhgBulkDeleteEntriesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getGhgBulkDeleteEntriesMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ghgBulkDeleteEntries>>,
+    GhgBulkDeleteEntriesMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return ghgBulkDeleteEntries(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type GhgBulkDeleteEntriesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof ghgBulkDeleteEntries>>
+>
+export type GhgBulkDeleteEntriesMutationBody = BulkDeleteIn
+export type GhgBulkDeleteEntriesMutationError = ErrorType<Problem>
+export type GhgBulkDeleteEntriesMutationVariables = {
+  data: BulkDeleteIn
+  params?: GhgBulkDeleteEntriesParams
+}
+
+/** @summary ghg.bulk_delete_entries */
+export const useGhgBulkDeleteEntries = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof ghgBulkDeleteEntries>>,
+      TError,
+      GhgBulkDeleteEntriesMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof ghgBulkDeleteEntries>>,
+  TError,
+  GhgBulkDeleteEntriesMutationVariables,
+  TContext
+> => {
+  return useMutation(getGhgBulkDeleteEntriesMutationOptions(options), queryClient)
+}
+export const getGhgCreateEntryUrl = (params?: GhgCreateEntryParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/create_entry?${stringifiedParams}`
+    : `/api/v1/ghg/create_entry`
+}
+
+/**
+ * @summary ghg.create_entry
+ */
+export const ghgCreateEntry = async (
+  createEntryIn: CreateEntryIn,
+  params?: GhgCreateEntryParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CreateEntryResult> => {
+  return apiFetch<CreateEntryResult>(getGhgCreateEntryUrl(params), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createEntryIn),
+  })
+}
+
+export const getGhgCreateEntryMutationKey = () => ['ghgCreateEntry'] as const
+
+export const getGhgCreateEntryMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ghgCreateEntry>>,
+    TError,
+    GhgCreateEntryMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ghgCreateEntry>>,
+  TError,
+  GhgCreateEntryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getGhgCreateEntryMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ghgCreateEntry>>,
+    GhgCreateEntryMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return ghgCreateEntry(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type GhgCreateEntryMutationResult = NonNullable<Awaited<ReturnType<typeof ghgCreateEntry>>>
+export type GhgCreateEntryMutationBody = CreateEntryIn
+export type GhgCreateEntryMutationError = ErrorType<Problem>
+export type GhgCreateEntryMutationVariables = { data: CreateEntryIn; params?: GhgCreateEntryParams }
+
+/** @summary ghg.create_entry */
+export const useGhgCreateEntry = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof ghgCreateEntry>>,
+      TError,
+      GhgCreateEntryMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof ghgCreateEntry>>,
+  TError,
+  GhgCreateEntryMutationVariables,
+  TContext
+> => {
+  return useMutation(getGhgCreateEntryMutationOptions(options), queryClient)
+}
+export const getGhgDeleteEntryUrl = (params?: GhgDeleteEntryParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/delete_entry?${stringifiedParams}`
+    : `/api/v1/ghg/delete_entry`
+}
+
+/**
+ * @summary ghg.delete_entry
+ */
+export const ghgDeleteEntry = async (
+  deleteEntryIn: DeleteEntryIn,
+  params?: GhgDeleteEntryParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<DeleteEntryResult> => {
+  return apiFetch<DeleteEntryResult>(getGhgDeleteEntryUrl(params), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(deleteEntryIn),
+  })
+}
+
+export const getGhgDeleteEntryMutationKey = () => ['ghgDeleteEntry'] as const
+
+export const getGhgDeleteEntryMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ghgDeleteEntry>>,
+    TError,
+    GhgDeleteEntryMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ghgDeleteEntry>>,
+  TError,
+  GhgDeleteEntryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getGhgDeleteEntryMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ghgDeleteEntry>>,
+    GhgDeleteEntryMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return ghgDeleteEntry(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type GhgDeleteEntryMutationResult = NonNullable<Awaited<ReturnType<typeof ghgDeleteEntry>>>
+export type GhgDeleteEntryMutationBody = DeleteEntryIn
+export type GhgDeleteEntryMutationError = ErrorType<Problem>
+export type GhgDeleteEntryMutationVariables = { data: DeleteEntryIn; params?: GhgDeleteEntryParams }
+
+/** @summary ghg.delete_entry */
+export const useGhgDeleteEntry = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof ghgDeleteEntry>>,
+      TError,
+      GhgDeleteEntryMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof ghgDeleteEntry>>,
+  TError,
+  GhgDeleteEntryMutationVariables,
+  TContext
+> => {
+  return useMutation(getGhgDeleteEntryMutationOptions(options), queryClient)
+}
+export const getGhgEntriesUrl = (params: GhgEntriesParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/entries?${stringifiedParams}`
+    : `/api/v1/ghg/entries`
+}
+
+/**
+ * The site's live entries of one question and month, newest first, skips left out.
+ * @summary Entries
+ */
+export const ghgEntries = async (
+  params: GhgEntriesParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<EntryList> => {
+  return apiFetch<EntryList>(getGhgEntriesUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getGhgEntriesQueryKey = (params?: GhgEntriesParams) => {
+  const queryKey = [`/api/v1/ghg/entries`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ghgEntries>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getGhgEntriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof ghgEntries>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgEntriesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntries>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGhgEntriesQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ghgEntries>>> = ({ signal }) =>
+    ghgEntries(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ghgEntries>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError> }
+}
+
+export type GhgEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof ghgEntries>>>
+export type GhgEntriesQueryError = ErrorType<Problem>
+
+/**
+ * The site's live entries of one question and month, newest first, skips left out.
+ * @summary Entries
+ */
+export function useGhgEntries<
+  TData = Awaited<ReturnType<typeof ghgEntries>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgEntriesParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntries>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgEntries>>,
+          TError,
+          Awaited<ReturnType<typeof ghgEntries>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
+}
+/**
+ * The site's live entries of one question and month, newest first, skips left out.
+ * @summary Entries
+ */
+export function useGhgEntries<
+  TData = Awaited<ReturnType<typeof ghgEntries>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgEntriesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntries>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgEntries>>,
+          TError,
+          Awaited<ReturnType<typeof ghgEntries>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
+}
+/**
+ * The site's live entries of one question and month, newest first, skips left out.
+ * @summary Entries
+ */
+export function useGhgEntries<
+  TData = Awaited<ReturnType<typeof ghgEntries>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgEntriesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntries>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
+}
+/**
+ * The site's live entries of one question and month, newest first, skips left out.
+ * @summary Entries
+ */
+export function useGhgEntries<
+  TData = Awaited<ReturnType<typeof ghgEntries>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgEntriesParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntries>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
+} {
+  const queryOptions = getGhgEntriesQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getGhgEntryRevisionsUrl = (entryId: string, params?: GhgEntryRevisionsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/entries/${entryId}/revisions?${stringifiedParams}`
+    : `/api/v1/ghg/entries/${entryId}/revisions`
+}
+
+/**
+ * @summary Entry Revisions
+ */
+export const ghgEntryRevisions = async (
+  entryId: string,
+  params?: GhgEntryRevisionsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<EntryRevisionsOut> => {
+  return apiFetch<EntryRevisionsOut>(getGhgEntryRevisionsUrl(entryId, params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getGhgEntryRevisionsQueryKey = (entryId: string, params?: GhgEntryRevisionsParams) => {
+  const queryKey = [
+    `/api/v1/ghg/entries/${entryId}/revisions`,
+    ...(params ? [params] : []),
+  ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ghgEntryRevisions>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getGhgEntryRevisionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof ghgEntryRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  entryId: string,
+  params?: GhgEntryRevisionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryRevisions>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGhgEntryRevisionsQueryKey(entryId, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ghgEntryRevisions>>> = ({ signal }) =>
+    ghgEntryRevisions(entryId, params, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: entryId !== null && entryId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof ghgEntryRevisions>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryRevisions>>, TError>
+  }
+}
+
+export type GhgEntryRevisionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ghgEntryRevisions>>
+>
+export type GhgEntryRevisionsQueryError = ErrorType<Problem>
+
+/** @summary Entry Revisions */
+export function useGhgEntryRevisions<
+  TData = Awaited<ReturnType<typeof ghgEntryRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  entryId: string,
+  params: undefined | GhgEntryRevisionsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryRevisions>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgEntryRevisions>>,
+          TError,
+          Awaited<ReturnType<typeof ghgEntryRevisions>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryRevisions>>, TError>
+}
+/** @summary Entry Revisions */
+export function useGhgEntryRevisions<
+  TData = Awaited<ReturnType<typeof ghgEntryRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  entryId: string,
+  params?: GhgEntryRevisionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryRevisions>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgEntryRevisions>>,
+          TError,
+          Awaited<ReturnType<typeof ghgEntryRevisions>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryRevisions>>, TError>
+}
+/** @summary Entry Revisions */
+export function useGhgEntryRevisions<
+  TData = Awaited<ReturnType<typeof ghgEntryRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  entryId: string,
+  params?: GhgEntryRevisionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryRevisions>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryRevisions>>, TError>
+}
+/** @summary Entry Revisions */
+export function useGhgEntryRevisions<
+  TData = Awaited<ReturnType<typeof ghgEntryRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  entryId: string,
+  params?: GhgEntryRevisionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryRevisions>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryRevisions>>, TError>
+} {
+  const queryOptions = getGhgEntryRevisionsQueryOptions(entryId, params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryRevisions>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
 export const getGhgFormConfigUrl = (method: string, code: string, params: GhgFormConfigParams) => {
@@ -348,4 +1083,500 @@ export const useGhgFormValidate = <TError = ErrorType<Problem>, TContext = unkno
   TContext
 > => {
   return useMutation(getGhgFormValidateMutationOptions(options), queryClient)
+}
+export const getGhgScopeQuestionsUrl = (params?: GhgScopeQuestionsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/questions?${stringifiedParams}`
+    : `/api/v1/ghg/questions`
+}
+
+/**
+ * @summary Scope Questions
+ */
+export const ghgScopeQuestions = async (
+  params?: GhgScopeQuestionsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ScopeQuestionsOut> => {
+  return apiFetch<ScopeQuestionsOut>(getGhgScopeQuestionsUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getGhgScopeQuestionsQueryKey = (params?: GhgScopeQuestionsParams) => {
+  const queryKey = [`/api/v1/ghg/questions`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ghgScopeQuestions>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getGhgScopeQuestionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof ghgScopeQuestions>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgScopeQuestionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgScopeQuestions>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGhgScopeQuestionsQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ghgScopeQuestions>>> = ({ signal }) =>
+    ghgScopeQuestions(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ghgScopeQuestions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgScopeQuestions>>, TError> }
+}
+
+export type GhgScopeQuestionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ghgScopeQuestions>>
+>
+export type GhgScopeQuestionsQueryError = ErrorType<Problem>
+
+/** @summary Scope Questions */
+export function useGhgScopeQuestions<
+  TData = Awaited<ReturnType<typeof ghgScopeQuestions>>,
+  TError = ErrorType<Problem>,
+>(
+  params: undefined | GhgScopeQuestionsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgScopeQuestions>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgScopeQuestions>>,
+          TError,
+          Awaited<ReturnType<typeof ghgScopeQuestions>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgScopeQuestions>>, TError>
+}
+/** @summary Scope Questions */
+export function useGhgScopeQuestions<
+  TData = Awaited<ReturnType<typeof ghgScopeQuestions>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgScopeQuestionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgScopeQuestions>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgScopeQuestions>>,
+          TError,
+          Awaited<ReturnType<typeof ghgScopeQuestions>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgScopeQuestions>>, TError>
+}
+/** @summary Scope Questions */
+export function useGhgScopeQuestions<
+  TData = Awaited<ReturnType<typeof ghgScopeQuestions>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgScopeQuestionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgScopeQuestions>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgScopeQuestions>>, TError>
+}
+/** @summary Scope Questions */
+export function useGhgScopeQuestions<
+  TData = Awaited<ReturnType<typeof ghgScopeQuestions>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgScopeQuestionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgScopeQuestions>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgScopeQuestions>>, TError>
+} {
+  const queryOptions = getGhgScopeQuestionsQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgScopeQuestions>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getGhgQuestionRevisionsUrl = (params?: GhgQuestionRevisionsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/revisions?${stringifiedParams}`
+    : `/api/v1/ghg/revisions`
+}
+
+/**
+ * @summary Question Revisions
+ */
+export const ghgQuestionRevisions = async (
+  params?: GhgQuestionRevisionsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<QuestionRevisionsOut> => {
+  return apiFetch<QuestionRevisionsOut>(getGhgQuestionRevisionsUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getGhgQuestionRevisionsQueryKey = (params?: GhgQuestionRevisionsParams) => {
+  const queryKey = [`/api/v1/ghg/revisions`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getGhgQuestionRevisionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgQuestionRevisionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGhgQuestionRevisionsQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ghgQuestionRevisions>>> = ({ signal }) =>
+    ghgQuestionRevisions(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError> }
+}
+
+export type GhgQuestionRevisionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof ghgQuestionRevisions>>
+>
+export type GhgQuestionRevisionsQueryError = ErrorType<Problem>
+
+/** @summary Question Revisions */
+export function useGhgQuestionRevisions<
+  TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  params: undefined | GhgQuestionRevisionsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+          TError,
+          Awaited<ReturnType<typeof ghgQuestionRevisions>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError>
+}
+/** @summary Question Revisions */
+export function useGhgQuestionRevisions<
+  TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgQuestionRevisionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+          TError,
+          Awaited<ReturnType<typeof ghgQuestionRevisions>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError>
+}
+/** @summary Question Revisions */
+export function useGhgQuestionRevisions<
+  TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgQuestionRevisionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError>
+}
+/** @summary Question Revisions */
+export function useGhgQuestionRevisions<
+  TData = Awaited<ReturnType<typeof ghgQuestionRevisions>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: GhgQuestionRevisionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError>
+} {
+  const queryOptions = getGhgQuestionRevisionsQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgQuestionRevisions>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getGhgSkipEntryUrl = (params?: GhgSkipEntryParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/skip_entry?${stringifiedParams}`
+    : `/api/v1/ghg/skip_entry`
+}
+
+/**
+ * @summary ghg.skip_entry
+ */
+export const ghgSkipEntry = async (
+  skipEntryIn: SkipEntryIn,
+  params?: GhgSkipEntryParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SkipEntryResult> => {
+  return apiFetch<SkipEntryResult>(getGhgSkipEntryUrl(params), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(skipEntryIn),
+  })
+}
+
+export const getGhgSkipEntryMutationKey = () => ['ghgSkipEntry'] as const
+
+export const getGhgSkipEntryMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ghgSkipEntry>>,
+    TError,
+    GhgSkipEntryMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ghgSkipEntry>>,
+  TError,
+  GhgSkipEntryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getGhgSkipEntryMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ghgSkipEntry>>,
+    GhgSkipEntryMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return ghgSkipEntry(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type GhgSkipEntryMutationResult = NonNullable<Awaited<ReturnType<typeof ghgSkipEntry>>>
+export type GhgSkipEntryMutationBody = SkipEntryIn
+export type GhgSkipEntryMutationError = ErrorType<Problem>
+export type GhgSkipEntryMutationVariables = { data: SkipEntryIn; params?: GhgSkipEntryParams }
+
+/** @summary ghg.skip_entry */
+export const useGhgSkipEntry = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof ghgSkipEntry>>,
+      TError,
+      GhgSkipEntryMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof ghgSkipEntry>>,
+  TError,
+  GhgSkipEntryMutationVariables,
+  TContext
+> => {
+  return useMutation(getGhgSkipEntryMutationOptions(options), queryClient)
+}
+export const getGhgUpdateEntryUrl = (params?: GhgUpdateEntryParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/update_entry?${stringifiedParams}`
+    : `/api/v1/ghg/update_entry`
+}
+
+/**
+ * @summary ghg.update_entry
+ */
+export const ghgUpdateEntry = async (
+  updateEntryIn: UpdateEntryIn,
+  params?: GhgUpdateEntryParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<UpdateEntryResult> => {
+  return apiFetch<UpdateEntryResult>(getGhgUpdateEntryUrl(params), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateEntryIn),
+  })
+}
+
+export const getGhgUpdateEntryMutationKey = () => ['ghgUpdateEntry'] as const
+
+export const getGhgUpdateEntryMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ghgUpdateEntry>>,
+    TError,
+    GhgUpdateEntryMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ghgUpdateEntry>>,
+  TError,
+  GhgUpdateEntryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getGhgUpdateEntryMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ghgUpdateEntry>>,
+    GhgUpdateEntryMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return ghgUpdateEntry(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type GhgUpdateEntryMutationResult = NonNullable<Awaited<ReturnType<typeof ghgUpdateEntry>>>
+export type GhgUpdateEntryMutationBody = UpdateEntryIn
+export type GhgUpdateEntryMutationError = ErrorType<Problem>
+export type GhgUpdateEntryMutationVariables = { data: UpdateEntryIn; params?: GhgUpdateEntryParams }
+
+/** @summary ghg.update_entry */
+export const useGhgUpdateEntry = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof ghgUpdateEntry>>,
+      TError,
+      GhgUpdateEntryMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof ghgUpdateEntry>>,
+  TError,
+  GhgUpdateEntryMutationVariables,
+  TContext
+> => {
+  return useMutation(getGhgUpdateEntryMutationOptions(options), queryClient)
 }

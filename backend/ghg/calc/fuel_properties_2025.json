@@ -1,0 +1,456 @@
+{
+  "gaseous_fuels_butane": {
+    "netCV": {
+      "gj_per_tonne": 45.3,
+      "kwh_per_kg": 12.583,
+      "kwh_per_litre": 7.24
+    },
+    "grossCV": {
+      "gj_per_tonne": 49.1,
+      "kwh_per_kg": 13.639,
+      "kwh_per_litre": 7.847
+    }
+  },
+  "gaseous_fuels_cng": {
+    "netCV": {
+      "gj_per_tonne": 45.745,
+      "kwh_per_kg": 12.707,
+      "kwh_per_litre": 2.224
+    },
+    "grossCV": {
+      "gj_per_tonne": 50.678,
+      "kwh_per_kg": 14.077,
+      "kwh_per_litre": 2.464
+    }
+  },
+  "gaseous_fuels_lng": {
+    "netCV": {
+      "gj_per_tonne": 45.745,
+      "kwh_per_kg": 12.707,
+      "kwh_per_litre": 5.75
+    },
+    "grossCV": {
+      "gj_per_tonne": 50.678,
+      "kwh_per_kg": 14.077,
+      "kwh_per_litre": 6.37
+    }
+  },
+  "gaseous_fuels_lpg": {
+    "netCV": {
+      "gj_per_tonne": 45.944,
+      "kwh_per_kg": 12.762,
+      "kwh_per_litre": 6.761
+    },
+    "grossCV": {
+      "gj_per_tonne": 49.333,
+      "kwh_per_kg": 13.704,
+      "kwh_per_litre": 7.259
+    }
+  },
+  "gaseous_fuels_natural_gas": {
+    "netCV": {
+      "gj_per_tonne": 45.745,
+      "gj_per_m3": 0.036682,
+      "kwh_per_kg": 12.707,
+      "kwh_per_litre": 0.01
+    },
+    "grossCV": {
+      "gj_per_tonne": 50.678,
+      "gj_per_m3": 0.040644,
+      "kwh_per_kg": 14.077,
+      "kwh_per_litre": 0.011
+    }
+  },
+  "gaseous_fuels_natural_gas_100percent_mineral_blend": {
+    "netCV": {
+      "gj_per_tonne": 45.745,
+      "gj_per_m3": 0.036682,
+      "kwh_per_kg": 12.707,
+      "kwh_per_litre": 0.01
+    },
+    "grossCV": {
+      "gj_per_tonne": 50.678,
+      "gj_per_m3": 0.040644,
+      "kwh_per_kg": 14.077,
+      "kwh_per_litre": 0.011
+    }
+  },
+  "gaseous_fuels_other_petroleum_gas": {
+    "netCV": {
+      "gj_per_tonne": 46.602,
+      "kwh_per_kg": 12.945,
+      "kwh_per_litre": 4.742
+    },
+    "grossCV": {
+      "gj_per_tonne": 50.654,
+      "kwh_per_kg": 14.071,
+      "kwh_per_litre": 5.154
+    }
+  },
+  "gaseous_fuels_propane": {
+    "netCV": {
+      "gj_per_tonne": 46.4,
+      "kwh_per_kg": 12.889,
+      "kwh_per_litre": 6.637
+    },
+    "grossCV": {
+      "gj_per_tonne": 50.4,
+      "kwh_per_kg": 14,
+      "kwh_per_litre": 7.209
+    }
+  },
+  "liquid_fuels_aviation_spirit": {
+    "netCV": {
+      "gj_per_tonne": 44.797,
+      "kwh_per_kg": 12.444,
+      "kwh_per_litre": 9.083
+    },
+    "grossCV": {
+      "gj_per_tonne": 47.155,
+      "kwh_per_kg": 13.099,
+      "kwh_per_litre": 9.561
+    }
+  },
+  "liquid_fuels_aviation_turbine_fuel": {
+    "netCV": {
+      "gj_per_tonne": 43.905,
+      "kwh_per_kg": 12.196,
+      "kwh_per_litre": 9.757
+    },
+    "grossCV": {
+      "gj_per_tonne": 46.215,
+      "kwh_per_kg": 12.838,
+      "kwh_per_litre": 10.27
+    }
+  },
+  "liquid_fuels_burning_oil": {
+    "netCV": {
+      "gj_per_tonne": 43.865,
+      "kwh_per_kg": 12.185,
+      "kwh_per_litre": 9.779
+    },
+    "grossCV": {
+      "gj_per_tonne": 46.174,
+      "kwh_per_kg": 12.826,
+      "kwh_per_litre": 10.294
+    }
+  },
+  "liquid_fuels_diesel_average_biofuel_blend": {
+    "netCV": {
+      "gj_per_tonne": 42.839,
+      "kwh_per_kg": 11.9,
+      "kwh_per_litre": 9.905
+    },
+    "grossCV": {
+      "gj_per_tonne": 45.545,
+      "kwh_per_kg": 12.651,
+      "kwh_per_litre": 10.531
+    }
+  },
+  "liquid_fuels_diesel_100percent_mineral_diesel": {
+    "netCV": {
+      "gj_per_tonne": 43.027,
+      "kwh_per_kg": 11.952,
+      "kwh_per_litre": 9.927
+    },
+    "grossCV": {
+      "gj_per_tonne": 45.774,
+      "kwh_per_kg": 12.715,
+      "kwh_per_litre": 10.561
+    }
+  },
+  "liquid_fuels_fuel_oil": {
+    "netCV": {
+      "gj_per_tonne": 40.752,
+      "kwh_per_kg": 11.32,
+      "kwh_per_litre": 11.131
+    },
+    "grossCV": {
+      "gj_per_tonne": 43.353,
+      "kwh_per_kg": 12.042,
+      "kwh_per_litre": 11.841
+    }
+  },
+  "liquid_fuels_gas_oil": {
+    "netCV": {
+      "gj_per_tonne": 42.569,
+      "kwh_per_kg": 11.825,
+      "kwh_per_litre": 10.088
+    },
+    "grossCV": {
+      "gj_per_tonne": 45.286,
+      "kwh_per_kg": 12.575,
+      "kwh_per_litre": 10.742
+    }
+  },
+  "liquid_fuels_lubricants": {
+    "netCV": {
+      "gj_per_tonne": 40.752,
+      "kwh_per_kg": 11.32,
+      "kwh_per_litre": 9.784
+    },
+    "grossCV": {
+      "gj_per_tonne": 43.353,
+      "kwh_per_kg": 12.042,
+      "kwh_per_litre": 10.408
+    }
+  },
+  "liquid_fuels_naphtha": {
+    "netCV": {
+      "gj_per_tonne": 45.447,
+      "kwh_per_kg": 12.624,
+      "kwh_per_litre": 8.513
+    },
+    "grossCV": {
+      "gj_per_tonne": 47.839,
+      "kwh_per_kg": 13.289,
+      "kwh_per_litre": 8.961
+    }
+  },
+  "liquid_fuels_petrol_average_biofuel_blend": {
+    "netCV": {
+      "gj_per_tonne": 43.061,
+      "kwh_per_kg": 11.961,
+      "kwh_per_litre": 8.926
+    },
+    "grossCV": {
+      "gj_per_tonne": 45.46,
+      "kwh_per_kg": 12.628,
+      "kwh_per_litre": 9.423
+    }
+  },
+  "liquid_fuels_petrol_100percent_mineral_petrol": {
+    "netCV": {
+      "gj_per_tonne": 44.65,
+      "kwh_per_kg": 12.403,
+      "kwh_per_litre": 9.201
+    },
+    "grossCV": {
+      "gj_per_tonne": 47,
+      "kwh_per_kg": 13.056,
+      "kwh_per_litre": 9.685
+    }
+  },
+  "liquid_fuels_waste_oils": {
+    "netCV": {
+      "gj_per_tonne": 42.208,
+      "kwh_per_kg": 11.724,
+      "kwh_per_litre": 10.012
+    },
+    "grossCV": {
+      "gj_per_tonne": 45.2,
+      "kwh_per_kg": 12.556,
+      "kwh_per_litre": 10.722
+    }
+  },
+  "liquid_fuels_refinery_miscellaneous": {
+    "netCV": {
+      "gj_per_tonne": 42.569,
+      "kwh_per_kg": 11.825,
+      "kwh_per_litre": 10.088
+    },
+    "grossCV": {
+      "gj_per_tonne": 45.286,
+      "kwh_per_kg": 12.575,
+      "kwh_per_litre": 10.742
+    }
+  },
+  "liquid_fuels_processed_fuel_oils_residual_oil": {
+    "netCV": {
+      "gj_per_tonne": 40.752,
+      "kwh_per_kg": 11.32,
+      "kwh_per_litre": 11.131
+    },
+    "grossCV": {
+      "gj_per_tonne": 43.353,
+      "kwh_per_kg": 12.042,
+      "kwh_per_litre": 11.841
+    }
+  },
+  "liquid_fuels_processed_fuel_oils_distillate_oil": {
+    "netCV": {
+      "gj_per_tonne": 42.569,
+      "kwh_per_kg": 11.825,
+      "kwh_per_litre": 10.088
+    },
+    "grossCV": {
+      "gj_per_tonne": 45.286,
+      "kwh_per_kg": 12.575,
+      "kwh_per_litre": 10.742
+    }
+  },
+  "solid_fuels_coal_industrial": {
+    "netCV": {
+      "gj_per_tonne": 25.405,
+      "kwh_per_kg": 7.057
+    },
+    "grossCV": {
+      "gj_per_tonne": 26.742,
+      "kwh_per_kg": 7.428
+    }
+  },
+  "solid_fuels_coal_electricity_generation": {
+    "netCV": {
+      "gj_per_tonne": 23.826,
+      "kwh_per_kg": 6.618
+    },
+    "grossCV": {
+      "gj_per_tonne": 25.081,
+      "kwh_per_kg": 6.967
+    }
+  },
+  "solid_fuels_coal_domestic": {
+    "netCV": {
+      "gj_per_tonne": 28.613,
+      "kwh_per_kg": 7.948,
+      "kwh_per_litre": 6.756
+    },
+    "grossCV": {
+      "gj_per_tonne": 30.119,
+      "kwh_per_kg": 8.366,
+      "kwh_per_litre": 7.111
+    }
+  },
+  "solid_fuels_petroleum_coke": {
+    "netCV": {
+      "gj_per_tonne": 33.972,
+      "kwh_per_kg": 9.437
+    },
+    "grossCV": {
+      "gj_per_tonne": 35.76,
+      "kwh_per_kg": 9.933
+    }
+  },
+  "solid_fuels_coal_electricity_generation_home_produced_coal_only": {
+    "netCV": {
+      "gj_per_tonne": 23.789,
+      "kwh_per_kg": 6.608
+    },
+    "grossCV": {
+      "gj_per_tonne": 25.041,
+      "kwh_per_kg": 6.956
+    }
+  },
+  "biofuel_bioethanol": {
+    "netCV": {
+      "gj_per_tonne": 26.8,
+      "kwh_per_kg": 7.444,
+      "kwh_per_litre": 5.911
+    },
+    "grossCV": {
+      "gj_per_tonne": 29.7,
+      "kwh_per_kg": 8.25,
+      "kwh_per_litre": 6.551
+    }
+  },
+  "biofuel_biodiesel_me": {
+    "netCV": {
+      "gj_per_tonne": 37.2,
+      "kwh_per_kg": 10.333,
+      "kwh_per_litre": 9.197
+    },
+    "grossCV": {
+      "gj_per_tonne": 38.7,
+      "kwh_per_kg": 10.75,
+      "kwh_per_litre": 9.568
+    }
+  },
+  "biofuel_biomethane_compressed": {
+    "netCV": {
+      "gj_per_tonne": 49,
+      "kwh_per_kg": 13.611
+    },
+    "grossCV": {
+      "gj_per_tonne": 54.298,
+      "kwh_per_kg": 15.0837
+    }
+  },
+  "biofuel_biodiesel_hvo": {
+    "netCV": {
+      "gj_per_tonne": 44,
+      "kwh_per_kg": 12.222,
+      "kwh_per_litre": 9.533
+    },
+    "grossCV": {
+      "gj_per_tonne": 45.833,
+      "kwh_per_kg": 12.731,
+      "kwh_per_litre": 9.931
+    }
+  },
+  "biomass_wood_logs": {
+    "netCV": {
+      "gj_per_tonne": 14.71,
+      "kwh_per_kg": 4.086
+    },
+    "grossCV": {
+      "gj_per_tonne": 16.256,
+      "kwh_per_kg": 4.516
+    }
+  },
+  "biomass_wood_chips": {
+    "netCV": {
+      "gj_per_tonne": 13.6,
+      "kwh_per_kg": 3.778
+    },
+    "grossCV": {
+      "gj_per_tonne": 14.713,
+      "kwh_per_kg": 4.087
+    }
+  },
+  "biomass_wood_pellets": {
+    "netCV": {
+      "gj_per_tonne": 17.28,
+      "kwh_per_kg": 4.8
+    },
+    "grossCV": {
+      "gj_per_tonne": 18.694,
+      "kwh_per_kg": 5.193
+    }
+  },
+  "biomass_grass_straw": {
+    "netCV": {
+      "gj_per_tonne": 13.468,
+      "kwh_per_kg": 3.741
+    },
+    "grossCV": {
+      "gj_per_tonne": 15.845,
+      "kwh_per_kg": 4.403
+    }
+  },
+  "biogas_biogas": {
+    "netCV": {
+      "gj_per_tonne": 20,
+      "kwh_per_kg": 5.556,
+      "kwh_per_litre": 0.006
+    },
+    "grossCV": {
+      "gj_per_tonne": 21.978,
+      "kwh_per_kg": 6.105,
+      "kwh_per_litre": 0.007
+    }
+  },
+  "biogas_landfill_gas": {
+    "netCV": {
+      "gj_per_tonne": 12.3,
+      "kwh_per_kg": 3.417,
+      "kwh_per_litre": 0.004
+    },
+    "grossCV": {
+      "gj_per_tonne": 13.516,
+      "kwh_per_kg": 3.755,
+      "kwh_per_litre": 0.005
+    }
+  },
+  "methane_ch4": {
+    "netCV": {
+      "gj_per_tonne": 50,
+      "kwh_per_kg": 13.889,
+      "kwh_per_litre": 0.01
+    },
+    "grossCV": {
+      "gj_per_tonne": 55.406,
+      "kwh_per_kg": 15.391,
+      "kwh_per_litre": 0.011
+    }
+  }
+}

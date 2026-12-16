@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, ClassVar, Literal
+from typing import TYPE_CHECKING, Any, ClassVar, Literal
 from uuid import UUID
 
 from django.core.exceptions import PermissionDenied
@@ -48,11 +48,20 @@ class Context:
 class OperationError(Exception):
     """A business rule refused the operation; becomes problem+json with this status."""
 
-    def __init__(self, status: int, type_: str, detail: str) -> None:
+    def __init__(
+        self,
+        status: int,
+        type_: str,
+        detail: str,
+        *,
+        errors: list[dict[str, Any]] | None = None,
+    ) -> None:
         super().__init__(detail)
         self.status = status
         self.type_ = type_
         self.detail = detail
+        # Field errors ({field, message}) for the problem's `errors` member.
+        self.errors = errors
 
 
 READ_ONLY = OperationError(

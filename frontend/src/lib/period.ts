@@ -85,3 +85,29 @@ export function parsePeriodSearch(search: Record<string, unknown>): PeriodSearch
     typeof value === 'string' || typeof value === 'number' ? String(value) : undefined
   return { month: text(search.month), year: text(search.year) }
 }
+
+/** The entry page's calendar month (entries.md E1): a missing, malformed or future month
+ * redirects to the current one in Asia/Kolkata. */
+export function entryPeriod(
+  search: PeriodSearch,
+  now: Date = new Date(),
+): { month: number; year: number; redirect: boolean } {
+  const current = calendarNow(now)
+  const month = given(search.month) ? parse(search.month) : NaN
+  const year = given(search.year) ? parse(search.year) : NaN
+  const future = year > current.year || (year === current.year && month > current.month)
+  if (Number.isNaN(year) || badMonth(month) || future) {
+    return { month: current.month, year: current.year, redirect: true }
+  }
+  const canonical = String(month) === search.month && String(year) === search.year
+  return { month, year, redirect: !canonical }
+}
+
+/** The month after, and whether it is still open for entries. */
+export function nextMonth(month: number, year: number, now: Date = new Date()) {
+  const next = month === 12 ? { month: 1, year: year + 1 } : { month: month + 1, year }
+  const current = calendarNow(now)
+  const future =
+    next.year > current.year || (next.year === current.year && next.month > current.month)
+  return { ...next, future }
+}
