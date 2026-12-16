@@ -385,6 +385,8 @@ def test_the_pdf_deck_is_one_html_per_sixty_slides(
     monkeypatch.setattr(gotenberg, "html_to_pdf", html_to_pdf)
     monkeypatch.setattr(gotenberg, "merge", merge)
     monkeypatch.setattr(deck_pdf, "CHUNK", 10)
+    # The backend CI job has no frontend node_modules; the chunking needs no real ECharts.
+    monkeypatch.setattr(deck_pdf, "_echarts", lambda: b"/* echarts */")
 
     assert deck_pdf.render(seeded) == b"%PDF-1.7 whole"
 

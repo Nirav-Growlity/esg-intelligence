@@ -114,7 +114,8 @@ describe('ReportActions', () => {
     URL.createObjectURL = vi.fn(() => 'blob:workbook')
     URL.revokeObjectURL = vi.fn()
     fetchMock.mockResolvedValueOnce(
-      new Response(new Blob(['xlsx']), {
+      // A string body: jsdom's Blob has no stream(), which Node's Response needs on some versions.
+      new Response('xlsx', {
         status: 200,
         headers: {
           'Content-Disposition':
