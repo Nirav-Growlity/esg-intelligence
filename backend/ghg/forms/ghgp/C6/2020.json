@@ -1,0 +1,1402 @@
+{
+  "scope": 3,
+  "category": "C6",
+  "title": "Bussiness travel (Air, Land, Sea & Hotel Stay)",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "distance_based_method",
+      "_renderKey": "distance_based_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "travel_category",
+      "type": "select",
+      "label": "Travel Category",
+      "placeholder": "Select Travel Category",
+      "options": {
+        "static": {
+          "choiceList": "field:travel_category"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "resetOnChange": [
+        "type",
+        "class",
+        "air_type",
+        "unit",
+        "no_of_passenger",
+        "origin_airport",
+        "destination_airport",
+        "travel",
+        "remark",
+        "airport_selector",
+        "sea_type",
+        "sea_unit",
+        "sea_passengers",
+        "sea_travel",
+        "land_type",
+        "land_unit",
+        "land_consumption",
+        "land_passengers",
+        "land_travel",
+        "hotel_country",
+        "hotel_unit",
+        "hotel_rooms",
+        "hotel_nights"
+      ],
+      "_renderKey": "distance_based_method__travel_category",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Mode of Travel",
+      "placeholder": "Select Mode of Travel",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "air"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Please select a flight type"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "resetOnChange": [
+        "class",
+        "air_type",
+        "unit",
+        "no_of_passenger"
+      ],
+      "_renderKey": "distance_based_method__type"
+    },
+    {
+      "id": "class",
+      "type": "select",
+      "label": "Class",
+      "placeholder": "Select Class",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "air"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Please select a flight class"
+      },
+      "options": {
+        "dependsOn": [
+          "type"
+        ],
+        "resolver": "getFlightClasses"
+      },
+      "resetOnChange": [
+        "air_type",
+        "unit",
+        "no_of_passenger"
+      ],
+      "_renderKey": "distance_based_method__class"
+    },
+    {
+      "id": "air_type",
+      "type": "select",
+      "label": "Type",
+      "placeholder": "Select Type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "air"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Please select a type"
+      },
+      "options": {
+        "dependsOn": [
+          "type",
+          "class"
+        ],
+        "resolver": "getRadiativeForcingOptions"
+      },
+      "resetOnChange": [
+        "unit",
+        "no_of_passenger"
+      ],
+      "_renderKey": "distance_based_method__air_type"
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "placeholder": "Select Unit of Measurement",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "air"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Please select a unit of measurement"
+      },
+      "options": {
+        "dependsOn": [
+          "type",
+          "class",
+          "air_type"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "resetOnChange": [
+        "no_of_passenger"
+      ],
+      "_renderKey": "distance_based_method__unit"
+    },
+    {
+      "id": "no_of_passenger",
+      "type": "number",
+      "label": "Number of Passenger",
+      "placeholder": "Enter number of passengers",
+      "defaultValue": 1,
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "air"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Number of passengers is required",
+        "min": 1
+      },
+      "_renderKey": "distance_based_method__no_of_passenger"
+    },
+    {
+      "id": "origin_airport",
+      "type": "airport_autocomplete",
+      "label": "Origin Airport",
+      "placeholder": "Search and select origin",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ],
+        "resolver": "showAirportFields",
+        "showInEntryTable": true
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "air"
+              }
+            ],
+            "resolver": "isNewEntry"
+          }
+        },
+        "requiredMessage": "Please select origin airport"
+      },
+      "hideInExcel": true,
+      "_renderKey": "distance_based_method__origin_airport"
+    },
+    {
+      "id": "destination_airport",
+      "type": "airport_autocomplete",
+      "label": "Destination Airport",
+      "placeholder": "Search and select destination",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ],
+        "resolver": "showAirportFields",
+        "showInEntryTable": true
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "air"
+              }
+            ],
+            "resolver": "isNewEntry"
+          }
+        },
+        "requiredMessage": "Please select destination airport"
+      },
+      "hideInExcel": true,
+      "_renderKey": "distance_based_method__destination_airport"
+    },
+    {
+      "id": "return_flight",
+      "type": "select",
+      "label": "Return Flight",
+      "helpText": "Check to also create a return flight entry with airports reversed",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ],
+        "showInEntryTable": false
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:return_flight"
+        }
+      },
+      "hideInExcel": true,
+      "_renderKey": "distance_based_method__return_flight"
+    },
+    {
+      "id": "travel",
+      "type": "number",
+      "label": "Kilometers Travelled",
+      "helpText": "Enter distance traveled in kilometers",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ],
+        "resolver": "isEditingHistoricalEntry",
+        "showInEntryTable": true
+      },
+      "_renderKey": "distance_based_method__travel"
+    },
+    {
+      "id": "airport_selector",
+      "type": "widget",
+      "label": "Flight Route Calculator",
+      "widget": {
+        "type": "airport_selector"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "air"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ],
+        "resolver": "hasAirportCodes"
+      },
+      "_renderKey": "distance_based_method__airport_selector"
+    },
+    {
+      "id": "sea_type",
+      "type": "select",
+      "label": "Ferry Type",
+      "placeholder": "Select Ferry Type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "sea"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:sea_type"
+        }
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "sea"
+              }
+            ]
+          }
+        }
+      },
+      "_renderKey": "distance_based_method__sea_type"
+    },
+    {
+      "id": "sea_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "sea"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "options": {
+        "dependsOn": [
+          "sea_type"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "sea"
+              }
+            ]
+          }
+        }
+      },
+      "_renderKey": "distance_based_method__sea_unit"
+    },
+    {
+      "id": "sea_passengers",
+      "type": "number",
+      "label": "Number of Passengers",
+      "placeholder": "Enter Number of Passengers",
+      "defaultValue": 1,
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "sea"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "min": 1
+      },
+      "_renderKey": "distance_based_method__sea_passengers"
+    },
+    {
+      "id": "sea_travel",
+      "type": "number",
+      "label": "Distance (km)",
+      "placeholder": "Enter Distance in Kilometers",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "sea"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "min": 0
+      },
+      "_renderKey": "distance_based_method__sea_travel"
+    },
+    {
+      "id": "land_type",
+      "type": "select",
+      "label": "Vehicle Type",
+      "placeholder": "Select Vehicle Type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "land"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:land_type"
+        }
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "land"
+              }
+            ]
+          }
+        }
+      },
+      "_renderKey": "distance_based_method__land_type"
+    },
+    {
+      "id": "land_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "land"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "options": {
+        "dependsOn": [
+          "land_type"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "land"
+              }
+            ]
+          }
+        }
+      },
+      "_renderKey": "distance_based_method__land_unit"
+    },
+    {
+      "id": "land_consumption",
+      "type": "number",
+      "label": "Consumption / Distance",
+      "placeholder": "Enter Consumption or Distance Value",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "land"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "land"
+              }
+            ]
+          }
+        },
+        "min": 0
+      },
+      "_renderKey": "distance_based_method__land_consumption"
+    },
+    {
+      "id": "hotel_country",
+      "type": "select",
+      "label": "Country",
+      "placeholder": "Select Country for Hotel Stay",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "hotel"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:hotel_country"
+        }
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "hotel"
+              }
+            ]
+          }
+        }
+      },
+      "_renderKey": "distance_based_method__hotel_country"
+    },
+    {
+      "id": "hotel_unit",
+      "type": "select",
+      "label": "Unit",
+      "defaultValue": "hotel_stay",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "hotel"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "options": {
+        "dependsOn": [
+          "hotel_country"
+        ],
+        "static": {
+          "choiceList": "field:hotel_unit"
+        }
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "hotel"
+              }
+            ]
+          }
+        }
+      },
+      "_renderKey": "distance_based_method__hotel_unit"
+    },
+    {
+      "id": "hotel_rooms",
+      "type": "number",
+      "label": "Number of Rooms",
+      "placeholder": "Enter Number of Rooms",
+      "defaultValue": 1,
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "hotel"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "hotel"
+              }
+            ]
+          }
+        },
+        "min": 1
+      },
+      "_renderKey": "distance_based_method__hotel_rooms"
+    },
+    {
+      "id": "hotel_nights",
+      "type": "number",
+      "label": "Number of Nights",
+      "placeholder": "Enter Number of Nights",
+      "defaultValue": 1,
+      "visibility": {
+        "conditions": [
+          {
+            "field": "travel_category",
+            "operator": "===",
+            "value": "hotel"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "travel_category",
+                "operator": "===",
+                "value": "hotel"
+              }
+            ]
+          }
+        },
+        "min": 1
+      },
+      "_renderKey": "distance_based_method__hotel_nights"
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "distance_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "distance_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remark",
+      "type": "textarea",
+      "label": "Remarks",
+      "placeholder": "Enter additional notes or comments",
+      "_renderKey": "distance_based_method__remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "fuel_based_method",
+      "_renderKey": "fuel_based_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_transport_provider",
+      "type": "text",
+      "label": "Transport Provider",
+      "placeholder": "Enter Transport Provider",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "fuel_based_method__fb_transport_provider",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_travel_mode",
+      "type": "text",
+      "label": "Travel Mode",
+      "placeholder": "e.g. Taxi, Domestic Flight, Bus, Rail",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "fuel_based_method__fb_travel_mode",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_trip_description",
+      "type": "text",
+      "label": "Trip Description",
+      "placeholder": "Enter Description",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "fuel_based_method__fb_trip_description",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_fuel_type",
+      "type": "text",
+      "label": "Fuel Type",
+      "placeholder": "e.g. Gasoline, Jet Fuel, Diesel",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "fuel_based_method__fb_fuel_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_fuel_consumed",
+      "type": "number",
+      "label": "Fuel Consumed",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "fuel_based_method__fb_fuel_consumed",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:fb_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "fuel_based_method__fb_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_emission_factor",
+      "type": "number",
+      "label": "Emission Factor",
+      "placeholder": "0.00",
+      "helpText": "Enter EF (kg CO2e per unit of fuel)",
+      "_renderKey": "fuel_based_method__fb_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_emission_factor_source",
+      "type": "text",
+      "label": "Emission Factor source",
+      "placeholder": "e.g. DEFRA",
+      "_renderKey": "fuel_based_method__fb_emission_factor_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "fuel_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "fuel_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter any additional notes",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "fuel_based_method__fb_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "country",
+      "type": "select",
+      "label": "Country",
+      "placeholder": "Select Country",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Country is required"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:country"
+        }
+      },
+      "resetOnChange": [
+        "product_name",
+        "unit",
+        "source"
+      ],
+      "_renderKey": "spend_based_method__country",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "product_name",
+      "type": "select",
+      "label": "Activity Name",
+      "placeholder": "Select Activity Name",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Activity Name is required"
+      },
+      "options": {
+        "dependsOn": [
+          "country"
+        ],
+        "resolver": "getProductNames"
+      },
+      "resetOnChange": [
+        "unit",
+        "source"
+      ],
+      "_renderKey": "spend_based_method__product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Unit is required"
+      },
+      "options": {
+        "dependsOn": [
+          "country",
+          "product_name"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "_renderKey": "spend_based_method__unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "source",
+      "type": "select",
+      "label": "Source",
+      "placeholder": "Select Source",
+      "options": {
+        "dependsOn": [
+          "country",
+          "product_name",
+          "unit"
+        ],
+        "resolver": "getAvailableSources"
+      },
+      "validation": {
+        "required": true
+      },
+      "visibility": {
+        "showInEntryTable": false,
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      },
+      "_renderKey": "spend_based_method__source"
+    },
+    {
+      "id": "travel_provider",
+      "type": "text",
+      "label": "Travel Provider",
+      "helpText": "Enter Travel Provider",
+      "placeholder": "Enter Travel Provider",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "spend_based_method__travel_provider",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "travel_mode",
+      "type": "text",
+      "label": "Travel Mode",
+      "placeholder": "Enter Travel Mode",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "spend_based_method__travel_mode",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trip_description",
+      "type": "text",
+      "label": "Trip Description",
+      "helpText": "Enter Trip Description",
+      "placeholder": "Enter Trip Description",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "spend_based_method__trip_description",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "purchase_value",
+      "type": "number",
+      "label": "Amount Spent",
+      "helpText": "Enter Amount Spent",
+      "placeholder": "Enter Amount Spent",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Amount spent is required",
+        "min": 0,
+        "minMessage": "Amount spent must be greater than 0"
+      },
+      "_renderKey": "spend_based_method__purchase_value",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "spend_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "spend_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "placeholder": "Enter Remarks",
+      "_renderKey": "spend_based_method__remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    }
+  ],
+  "resolver": {
+    "getFlightClasses": {
+      "choiceList": "resolver:getFlightClasses"
+    },
+    "getRadiativeForcingOptions": {
+      "choiceList": "resolver:getRadiativeForcingOptions"
+    },
+    "getAvailableUnits": {
+      "choiceList": "resolver:getAvailableUnits"
+    },
+    "getProductNames": {
+      "choiceList": "resolver:getProductNames"
+    },
+    "getAvailableSources": {
+      "choiceList": "resolver:getAvailableSources"
+    }
+  }
+}

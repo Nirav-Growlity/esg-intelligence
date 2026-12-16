@@ -1,0 +1,72 @@
+{
+  "nav": "Dashboard",
+  "title": "GHG Dashboard",
+  "filters": {
+    "reportingYear": "Reporting Year",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Timeframe",
+    "year": "Year",
+    "from": "From",
+    "to": "To",
+    "month": "Month",
+    "locations": "Locations",
+    "allSite": "All Site",
+    "baseline": "Baseline",
+    "noComparison": "No Comparison"
+  },
+  "periods": {
+    "current": "Current Period",
+    "baseline": "Baseline ({year})"
+  },
+  "kpis": {
+    "total": "Total GHG Emissions",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Share of Total",
+    "method": "Scope 3 method",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Chart view",
+    "year": "Chart year",
+    "total": "Total",
+    "breakdown": "Breakdown (All)",
+    "Q1": "Stationary Combustion",
+    "Q2": "Mobile Combustion",
+    "Q3": "Fugitive Emissions",
+    "Q4": "Imported Electricity",
+    "Q5": "Imported Energy",
+    "Q19": "Renewable Electricity Generation",
+    "totalScope1": "Total Scope 1",
+    "totalScope2": "Total Scope 2",
+    "monthly": "{title}, monthly emissions in TCO2Eq",
+    "share": "{title}, emissions by category",
+    "other": "Other",
+    "noData": "No Data",
+    "category": "Category",
+    "emissions": "TCO2Eq",
+    "percent": "Share"
+  },
+  "empty": {
+    "title": "Welcome to Your ESG Dashboard",
+    "body": "Create a site to start tracking emissions.",
+    "action": "Create Your First Site"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Forbidden Access",
+    "body": "You do not have permission to view dashboard data for this site."
+  },
+  "error": {
+    "title": "The dashboard could not be loaded",
+    "retry": "Try again"
+  }
+}

@@ -78,7 +78,15 @@ gen-client:
     {{python}} backend/manage.py export_openapi_schema --api config.api.api --sorted --indent 2 --output frontend/openapi.json
     bun run --cwd frontend gen:client
 
-# Browser test of the sample operation (needs `just up` or `just dev` running)
+# Regenerate backend/geo/data.json from countrystatecity-countries (ADR 0012)
+geo-export:
+    {{python}} scripts/export_geo.py
+
+# Regenerate versioned GHG forms and their JSON Schema from the B1 export
+forms-build:
+    {{python}} backend/manage.py build_form_files
+
+# Browser tests (needs `just up` or `just dev` running)
 [working-directory: 'frontend']
 e2e:
     bun run e2e
@@ -92,6 +100,10 @@ prod-up:
     docker compose -f compose.prod.yml up --build
 
 # --- Migrations (ADR 0008) ---
+
+# Apply migrations as the owner role: just migrate, or just migrate accounts 0002
+migrate *target:
+    {{python}} scripts/migrations.py migrate {{target}}
 
 # New migration with a required name: just mig-new sites add_lock_reason
 mig-new app name:

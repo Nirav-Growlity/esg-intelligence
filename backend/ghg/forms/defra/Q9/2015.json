@@ -1,0 +1,91 @@
+{
+  "icon": "?️",
+  "scope": 3,
+  "title": "Waste Disposal",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Type of Goods",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a type of goods"
+      }
+    },
+    {
+      "id": "loop",
+      "type": "select",
+      "label": "Loop",
+      "options": {
+        "resolver": "getLoopOptions",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a loop"
+      }
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type",
+          "loop"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit of measurement"
+      }
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Generation",
+      "helpText": "Enter Generation",
+      "validation": {
+        "min": 0,
+        "required": true,
+        "minMessage": "Generation must be greater than 0"
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Category 6",
+  "resolver": {
+    "getLoopOptions": {
+      "choiceList": "resolver:getLoopOptions"
+    }
+  },
+  "description": "Emissions from waste disposal including construction waste, general waste, electrical items, and various materials"
+}

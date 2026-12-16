@@ -7,6 +7,8 @@ WORKDIR /app/frontend
 COPY frontend/package.json frontend/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY frontend/ ./
+# The SPA bundles the shared message files from ../messages.
+COPY messages/ /app/messages/
 RUN bun run build
 
 FROM python:3.15-slim-trixie AS backend-base
@@ -25,14 +27,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends git \
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-project
 # Source arrives through the bind mount in docker-compose.yml.
-CMD ["sh", "-c", "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"]
+# Migrations run as the owner role; the server then connects as the app role.
+CMD ["sh", "-c", "DATABASE_URL=\"$MIGRATE_DATABASE_URL\" python manage.py migrate && python manage.py runserver 0.0.0.0:8000"]
 
 FROM backend-base AS prod
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-dev --no-install-project
 COPY backend/ ./
+COPY messages/ /app/messages/
 COPY --from=frontend-build /app/frontend/dist /app/frontend-dist
-ENV FRONTEND_DIST=/app/frontend-dist
+ENV FRONTEND_DIST=/app/frontend-dist \
+    MESSAGES_DIR=/app/messages
 RUN DJANGO_SECRET_KEY=build-only DATABASE_URL=postgresql://build@localhost/build \
     python manage.py collectstatic --noinput
 RUN useradd --system --uid 10001 app

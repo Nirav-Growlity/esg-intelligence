@@ -45,7 +45,7 @@ The checkbox applies to both ways of signing in.
 - Setting or resetting a password signs out every other session of that user.
 - Deactivated or deleted users cannot sign in by either method (today they get a session, `accounts.md` sign-in rule 2).
 - Sign-in, code and reset requests are rate-limited per email and per IP.
-- Links and codes are stored hashed, and the audit log records none of them.
+- Links are stored hashed; codes stay on the server for their 10 minutes (see the amendment). The audit log records neither.
 
 ### Mails
 
@@ -62,3 +62,7 @@ The "Login Credentials" mail is replaced by "Set your password". A new "Your sig
 ## Why
 
 No password travels by mail. Users who tick the box stay signed in while they use the product, and an idle week signs them out. The email code gives a way in without a password, and keeping it to active accounts means every account goes through the invitation step. django-allauth headless (ADR 0005 D2) already provides password sign-in, login by code, password reset, "remember me" and rate limits. M1 configures it to these numbers and its adapter (6-digit codes, the 1-day cap when the box is not ticked). The invitation is the only part added on top, built on the same single-use link mechanism.
+
+## Amendment, M1 (2026-12-14, owner)
+
+Invite and reset links are stored as SHA-256 hashes, so a copy of the database can't be used to set someone's password. Email codes are kept the way django-allauth keeps them: in the server-side session record, for their 10 minutes and their 5 tries, never sent to the browser or written to the audit log. Hashing them too would mean replacing allauth's login-by-code flow for little gain, given the short lifetime and the attempt limit.

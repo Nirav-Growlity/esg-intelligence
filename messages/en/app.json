@@ -1,0 +1,209 @@
+{
+  "nav": {
+    "label": "Main",
+    "openMenu": "Open menu",
+    "skipToContent": "Skip to content",
+    "settings": "Settings",
+    "auditLogs": "Audit Logs",
+    "organizations": "Organizations",
+    "users": "Users",
+    "roleManagement": "Role Management",
+    "emissionFactors": "Emission Factors",
+    "growlityAuditLogs": "Audit Logs",
+    "adminLogs": "Admin Logs",
+    "more": "More",
+    "accountSettings": "Account Settings"
+  },
+  "userMenu": {
+    "open": "Account menu",
+    "profile": "Manage Profile",
+    "signOut": "Sign out",
+    "stopImpersonating": "Stop Impersonating",
+    "loggedOut": "Logged out successfully",
+    "returned": "Returned to admin account",
+    "impersonateFailed": "Failed to impersonate user"
+  },
+  "theme": {
+    "system": "System theme",
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "impersonation": {
+    "viewing": "Viewing: {name}",
+    "exit": "Exit to Admin",
+    "collapse": "Hide",
+    "expand": "Show login as details"
+  },
+  "featureUnavailable": {
+    "label": "Workspace access",
+    "title": "This feature is unavailable",
+    "body": "Contact your administrator or account manager if you need access.",
+    "home": "Return to home"
+  },
+  "accessDenied": {
+    "title": "Access denied",
+    "body": "Your platform role does not grant access to this admin area."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "home": "Go To Home"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "retry": "Try again"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "edit": "Edit",
+    "close": "Close",
+    "search": "Search",
+    "all": "All",
+    "actions": "Actions",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "pagination": "Pagination",
+    "noRecord": "No Record Found",
+    "loadFailed": "Could not load this data.",
+    "somethingWrong": "Something went wrong",
+    "unlimited": "∞",
+    "active": "Active",
+    "inactive": "Inactive",
+    "invited": "Invited",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "roles": {
+    "org_admin": "Org Admin",
+    "owner": "Owner",
+    "manager": "Manager",
+    "user": "User",
+    "super_admin": "Super Admin",
+    "admin": "Admin",
+    "admin_user": "Admin User"
+  },
+  "profile": {
+    "title": "Setting",
+    "nameCard": "Name",
+    "nameLabel": "Name",
+    "nameUpdated": "User Name Updated successfully",
+    "passwordCard": "Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password",
+    "passwordUpdated": "User Password Updated successfully",
+    "validation": {
+      "nameRequired": "Name is required",
+      "nameShort": "Name is too short!",
+      "nameLong": "Name is too long!",
+      "currentRequired": "Current password is required.",
+      "currentMax": "Password cannot exceed the maximum allowed length.",
+      "mismatch": "Passwords must match"
+    }
+  },
+  "orgSettings": {
+    "title": "Settings",
+    "tabs": {
+      "organization": "Organization Settings",
+      "measurement-details": "Measurement Details",
+      "sites-users": "Sites & Users",
+      "activity-logs": "Activity Logs"
+    },
+    "fieldsRequired": "Please fill all required fields",
+    "updated": "Organization updated successfully",
+    "measurementYear": "Measurement Year",
+    "calendarYear": "Calendar Year",
+    "financialYear": "Financial Year",
+    "measurementUpdated": "Measurement year updated",
+    "measurementUnchanged": "Measurement year is unchanged",
+    "listOfSites": "List of Sites"
+  },
+  "orgFields": {
+    "orgCode": "Organization Code",
+    "companyName": "Company Name",
+    "address": "Address",
+    "country": "Country",
+    "state": "State",
+    "city": "City",
+    "zipCode": "Zip Code",
+    "website": "Website",
+    "sector": "Sector",
+    "subSector": "Sub Sector",
+    "industry": "Industry",
+    "employee": "Employees",
+    "about": "About",
+    "expiryDate": "Expiry Date",
+    "subscription": "Plan",
+    "siteLimit": "Site limit",
+    "userLimit": "User limit",
+    "measurementYear": "Measurement Year",
+    "scope3Selection": "Scope 3 method",
+    "makerChecker": "Maker-Checker",
+    "adminName": "Admin name",
+    "adminEmail": "Admin email",
+    "adminMobile": "Admin mobile",
+    "adminDesignation": "Admin designation"
+  },
+  "plans": {
+    "basic": "Basic",
+    "pro": "Pro",
+    "premium": "Premium",
+    "enterprise": "Enterprise",
+    "custom": "Custom",
+    "none": "Not Set"
+  },
+  "scope3": {
+    "both": "DEFRA and GHG Protocol",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHG Protocol"
+  },
+  "users": {
+    "title": "Users",
+    "create": "Create New User",
+    "created": "User created. An invitation to set a password was sent.",
+    "updated": "User updated successfully",
+    "deleted": "User deleted successfully",
+    "inviteSent": "Invitation sent",
+    "resendInvite": "Resend invite",
+    "editTitle": "Edit user",
+    "createTitle": "Create New User",
+    "deleteTitle": "Delete user?",
+    "deleteBody": "{name} will lose access to {org}.",
+    "upgrade": "Please upgrade to add more.",
+    "count": "{total} / {limit} Users Created",
+    "empty": "No users found",
+    "searchLabel": "Search users",
+    "viewOnly": "View",
+    "columns": {
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "status": "Status",
+      "organization": "Organization",
+      "mobile": "Mobile",
+      "designation": "Designation",
+      "assignedSites": "Assigned Sites"
+    },
+    "fields": {
+      "organization": "Organization",
+      "name": "Name",
+      "email": "Email",
+      "mobile": "Mobile",
+      "designation": "Designation",
+      "role": "Role",
+      "active": "Active",
+      "sites": "Assign Site"
+    },
+    "validation": {
+      "organization": "Select an organization"
+    },
+    "selectSites": "Select Sites",
+    "allSites": "All Sites",
+    "noSitesAssigned": "No sites assigned",
+    "noMatches": "No matches"
+  }
+}

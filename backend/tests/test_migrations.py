@@ -27,7 +27,8 @@ def latest_release_tag() -> str | None:
     return result.stdout.strip() or None
 
 
-@pytest.mark.django_db(transaction=True)
+# Not a django_db test: its teardown would TRUNCATE every table, which the audit trigger refuses.
+@pytest.mark.usefixtures("as_owner")
 def test_every_migration_reverses_and_reapplies() -> None:
     for label in reversed(apps_with_migrations()):
         call_command("migrate", label, "zero", verbosity=0)

@@ -11,3 +11,5 @@ from config.settings import *  # noqa: F403
 
 # Tests never run collectstatic, so there is no manifest to look names up in.
 STORAGES = {"staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}
+# Hashing cost is not under test; this keeps sign-in tests fast.
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]

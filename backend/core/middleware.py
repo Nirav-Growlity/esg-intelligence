@@ -18,6 +18,8 @@ class ApiProblemMiddleware:
         response = self.get_response(request)
         if (
             request.path.startswith("/api/")
+            # allauth answers its own errors in its own JSON shape, which its client expects.
+            and not request.path.startswith("/api/auth/")
             and response.status_code in (404, 405)
             and response.get("Content-Type") != PROBLEM_CONTENT_TYPE
         ):

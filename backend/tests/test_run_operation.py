@@ -1,173 +1,203 @@
+"""The operation runner against real Postgres, as the app role."""
+
 import pytest
 from django.core.exceptions import PermissionDenied
-from django.db import connection, transaction
-from pytest_django import Settings
+from django.db import connection
+from pytest_django import DjangoCaptureOnCommitCallbacks
 
-from core.schema import Schema
-from operations.core import (
-    ANONYMOUS,
-    Actor,
-    Context,
-    Operation,
-    OperationError,
-    run_operation,
+from accounts.principal import Principal
+from audit.models import AuditLog
+from operations.core import Actor, Context, Held, OperationError, run_operation
+from orgs.models import FeatureAccess
+from tenancy.scope import scoped
+from tests.factories import make_org, make_user, org_scope
+from tests.ops import (
+    AFTER_COMMIT,
+    FeatureIn,
+    NoRule,
+    SetFeature,
+    StopSomething,
+    SwitchesSession,
+    Unaudited,
 )
-from sandbox.models import Note
-from sandbox.operations import CreateNote, CreateNoteInput
 
-SAVE = Context(actor=ANONYMOUS, dry_run=False)
-PREVIEW = Context(actor=ANONYMOUS, dry_run=True)
-AGENT = Actor(kind="agent")
+pytestmark = pytest.mark.django_db
 
 
-class Empty(Schema):
-    pass
+@pytest.fixture
+def member() -> Principal:
+    user = make_user(make_org(), role="org_admin")
+    return Principal(user=user, staff=None)
 
 
-class NoRuleDeclared(Operation[Empty, Empty]):
-    name = "tests.no_rule"
-    input = Empty
-    output = Empty
-
-    def execute(self, ctx: Context, data: Empty) -> Empty:
-        Note.objects.create(text="should never be kept")
-        return Empty()
+def ctx_for(principal: Principal, *, dry_run: bool = False, kind: str = "user") -> Context:
+    return Context(
+        actor=Actor(kind=kind, user_id=principal.user.pk),  # type: ignore[arg-type]
+        dry_run=dry_run,
+        principal=principal,
+    )
 
 
-class WritesThenRefuses(Operation[Empty, Empty]):
-    """Models an M1 rule that can only be checked after rows are loaded (a locked site)."""
-
-    name = "tests.writes_then_refuses"
-    input = Empty
-    output = Empty
-    error: Exception = PermissionDenied("Site is locked.")
-
-    def authorize(self, ctx: Context, data: Empty) -> None:
-        pass
-
-    def execute(self, ctx: Context, data: Empty) -> Empty:
-        Note.objects.create(text="should be rolled back")
-        raise self.error
+def run(op: object, principal: Principal, key: str = "ghg", **ctx: object) -> object:
+    assert principal.user.org is not None
+    with scoped(org_scope(principal.user.org, principal.user)):
+        return run_operation(op, ctx_for(principal, **ctx), FeatureIn(feature_key=key))  # type: ignore[arg-type]
 
 
-class SendsAfterCommit(Operation[Empty, Empty]):
-    name = "tests.sends_after_commit"
-    input = Empty
-    output = Empty
-
-    def __init__(self) -> None:
-        self.sent: list[str] = []
-
-    def authorize(self, ctx: Context, data: Empty) -> None:
-        pass
-
-    def execute(self, ctx: Context, data: Empty) -> Empty:
-        transaction.on_commit(lambda: self.sent.append("email"))
-        return Empty()
+def saved(key: str) -> bool:
+    return FeatureAccess._base_manager.filter(feature_key=key).exists()
 
 
-@pytest.mark.django_db(transaction=True)
-def test_save_persists_and_returns_the_saved_note() -> None:
-    result = run_operation(CreateNote(), SAVE, CreateNoteInput(text="Boiler serviced"))
+def test_save_persists_and_audits(member: Principal) -> None:
+    run(SetFeature(), member)
 
-    note = Note.objects.get()
-    assert result.id == note.id
-    assert result.text == "Boiler serviced"
-    assert result.note_count == 1
-
-
-@pytest.mark.django_db(transaction=True)
-def test_preview_returns_the_would_be_result_and_persists_nothing() -> None:
-    Note.objects.create(text="existing")
-
-    result = run_operation(CreateNote(), PREVIEW, CreateNoteInput(text="Boiler serviced"))
-
-    assert result.id is None
-    assert result.text == "Boiler serviced"
-    assert result.note_count == 2
-    assert list(Note.objects.values_list("text", flat=True)) == ["existing"]
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert saved("ghg")
+        entry = AuditLog.objects.get(module="tests")
+    assert entry.actor_id == member.user.pk
+    assert entry.org_id == member.user.org_id
 
 
-@pytest.mark.django_db(transaction=True)
-def test_an_operation_without_a_permission_rule_is_refused() -> None:
+def test_preview_returns_the_result_and_persists_nothing(member: Principal) -> None:
+    result = run(SetFeature(), member, dry_run=True)
+
+    assert result.feature_key == "ghg"  # type: ignore[attr-defined]
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved("ghg")
+        assert not AuditLog.objects.exists()
+
+
+def test_preview_holds_locks_briefly(member: Principal) -> None:
+    class ReadsTimeout(SetFeature):
+        seen: str | None = None
+
+        def execute(self, ctx: Context, data: FeatureIn) -> object:  # type: ignore[override]
+            with connection.cursor() as cursor:
+                cursor.execute("SHOW lock_timeout")
+                ReadsTimeout.seen = cursor.fetchone()[0]
+            return super().execute(ctx, data)
+
+    run(ReadsTimeout(), member, dry_run=True)
+
+    assert ReadsTimeout.seen == "2s"
+
+
+def test_operation_without_a_permission_rule_is_refused(member: Principal) -> None:
     with pytest.raises(PermissionDenied):
-        run_operation(NoRuleDeclared(), SAVE, Empty())
-
-    assert Note.objects.count() == 0
+        run(NoRule(), member)
 
 
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize(
-    "error",
-    [PermissionDenied("Site is locked."), OperationError(409, "site-locked", "Site is locked.")],
-)
-def test_a_refusal_during_execute_rolls_back_its_writes(error: Exception) -> None:
-    op = WritesThenRefuses()
-    op.error = error
+def test_refusal_after_a_write_rolls_the_write_back(member: Principal) -> None:
+    with pytest.raises(OperationError):
+        run(SetFeature(), member, key="refuse_after_write")
 
-    with pytest.raises(type(error)):
-        run_operation(op, SAVE, Empty())
-
-    assert Note.objects.count() == 0
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved("refuse_after_write")
 
 
-@pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize(("ctx", "expected"), [(SAVE, ["email"]), (PREVIEW, [])])
-def test_after_commit_side_effects_only_run_on_save(ctx: Context, expected: list[str]) -> None:
-    op = SendsAfterCommit()
+@pytest.mark.parametrize(("key", "stop"), [("keep_after_write", OperationError), ("held", Held)])
+def test_a_refusal_that_keeps_writes_commits_them(
+    member: Principal, key: str, stop: type[Exception]
+) -> None:
+    with pytest.raises(stop):
+        run(SetFeature(), member, key=key)
 
-    run_operation(op, ctx, Empty())
-
-    assert op.sent == expected
-
-
-@pytest.mark.django_db(transaction=True)
-def test_an_agent_cannot_save() -> None:
-    with pytest.raises(PermissionDenied):
-        run_operation(CreateNote(), Context(actor=AGENT, dry_run=False), CreateNoteInput(text="x"))
-
-    assert Note.objects.count() == 0
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert saved(key)
 
 
-@pytest.mark.django_db(transaction=True)
-def test_an_agent_can_preview() -> None:
-    ctx = Context(actor=AGENT, dry_run=True)
+@pytest.mark.parametrize(("key", "stop"), [("keep_after_write", OperationError), ("held", Held)])
+def test_a_preview_keeps_nothing_even_from_a_refusal_that_keeps_writes(
+    member: Principal, key: str, stop: type[Exception]
+) -> None:
+    with pytest.raises(stop):
+        run(SetFeature(), member, key=key, dry_run=True)
 
-    result = run_operation(CreateNote(), ctx, CreateNoteInput(text="x"))
-
-    assert result.id is None
-
-
-class ReadsLockTimeout(Operation[Empty, Empty]):
-    name = "tests.reads_lock_timeout"
-    input = Empty
-    output = Empty
-
-    def __init__(self) -> None:
-        self.seen = ""
-
-    def authorize(self, ctx: Context, data: Empty) -> None:
-        pass
-
-    def execute(self, ctx: Context, data: Empty) -> Empty:
-        with connection.cursor() as cursor:
-            cursor.execute("SHOW lock_timeout")
-            self.seen = cursor.fetchone()[0]
-        return Empty()
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved(key)
 
 
-@pytest.mark.django_db(transaction=True)
-def test_a_preview_waits_at_most_two_seconds_for_locks() -> None:
-    op = ReadsLockTimeout()
+def test_an_agent_save_is_refused_before_it_could_be_held(member: Principal) -> None:
+    with pytest.raises(PermissionDenied, match="Agents can only preview"):
+        run(SetFeature(), member, key="held", kind="agent")
 
-    run_operation(op, PREVIEW, Empty())
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved("held")
 
-    assert op.seen == "2s"
+
+def test_a_save_that_writes_no_audit_record_is_refused(member: Principal) -> None:
+    with pytest.raises(RuntimeError, match="without an audit record"):
+        run(Unaudited(), member)
+
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved("ghg")
 
 
-@pytest.mark.django_db(transaction=True)
-def test_the_sandbox_operation_is_refused_outside_development(settings: Settings) -> None:
-    settings.DEV_ENDPOINTS = False
+def test_a_session_changing_save_outside_http_is_refused_before_it_writes(
+    member: Principal,
+) -> None:
+    with pytest.raises(PermissionDenied, match="browser session"):
+        run(SwitchesSession(), member)
 
-    with pytest.raises(PermissionDenied):
-        run_operation(CreateNote(), SAVE, CreateNoteInput(text="x"))
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved("ghg")
+        assert not AuditLog.objects.exists()
+
+
+def test_a_session_changing_operation_can_still_be_previewed_outside_http(
+    member: Principal,
+) -> None:
+    assert run(SwitchesSession(), member, dry_run=True).feature_key == "ghg"  # type: ignore[attr-defined]
+
+
+def test_after_commit_effects_run_only_for_a_save(
+    member: Principal, django_capture_on_commit_callbacks: DjangoCaptureOnCommitCallbacks
+) -> None:
+    AFTER_COMMIT.clear()
+    with django_capture_on_commit_callbacks(execute=True):
+        run(SetFeature(), member, key="previewed", dry_run=True)
+        run(SetFeature(), member, key="saved")
+
+    assert AFTER_COMMIT == ["saved"]
+
+
+def test_agent_cannot_save(member: Principal) -> None:
+    with pytest.raises(PermissionDenied, match="Agents can only preview"):
+        run(SetFeature(), member, kind="agent")
+
+
+def test_agent_can_preview(member: Principal) -> None:
+    result = run(SetFeature(), member, kind="agent", dry_run=True)
+
+    assert result.feature_key == "ghg"  # type: ignore[attr-defined]
+
+
+def test_login_as_is_read_only(member: Principal) -> None:
+    staff = make_user(None, role="", platform_role="admin")
+    impersonated = Principal(user=member.user, staff=None, impersonator_id=staff.pk)
+
+    with pytest.raises(OperationError) as refused:
+        run(SetFeature(), impersonated)
+
+    assert refused.value.type_ == "impersonation_read_only"
+    assert refused.value.detail == "Read-only mode. Request edit access to make changes."
+
+
+def test_login_as_can_still_preview_and_run_exempt_operations(member: Principal) -> None:
+    staff = make_user(None, role="", platform_role="admin")
+    impersonated = Principal(user=member.user, staff=None, impersonator_id=staff.pk)
+
+    run(SetFeature(), impersonated, dry_run=True)
+    run(StopSomething(), impersonated, key="exempt")
+
+
+def test_super_admin_may_edit_while_logged_in_as_a_client(member: Principal) -> None:
+    staff = make_user(None, role="", platform_role="super_admin")
+    impersonated = Principal(
+        user=member.user, staff=None, impersonator_id=staff.pk, impersonator_is_super_admin=True
+    )
+
+    run(SetFeature(), impersonated)
+
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert saved("ghg")

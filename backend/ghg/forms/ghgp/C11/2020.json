@@ -1,0 +1,700 @@
+{
+  "scope": 3,
+  "category": "C11",
+  "title": "Use of sold product",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_product_name",
+      "type": "text",
+      "label": "Product Name",
+      "placeholder": "Enter Product Name",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_units_sold",
+      "type": "number",
+      "label": "Units Sold",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_units_sold",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_avg_annual_energy_use",
+      "type": "number",
+      "label": "Avg. Annual Energy Use",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Enter annual energy use per unit",
+      "_renderKey": "average_data_method__ad_avg_annual_energy_use",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_energy_unit",
+      "type": "select",
+      "label": "Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:ad_energy_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_energy_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_avg_lifetime",
+      "type": "number",
+      "label": "Avg. Lifetime (Years)",
+      "placeholder": "1",
+      "validation": {
+        "required": true,
+        "min": 1
+      },
+      "_renderKey": "average_data_method__ad_avg_lifetime",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_emission_factor",
+      "type": "number",
+      "label": "Emission Factor (kg CO2e/kWh or per L)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_reporting_year",
+      "type": "select",
+      "label": "Reporting Year",
+      "placeholder": "Select Year",
+      "options": {
+        "static": {
+          "choiceList": "field:ad_reporting_year"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remark",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter any additional notes",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "direct_use_phase_emissions",
+      "_renderKey": "direct_use_phase_emissions__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "product_name",
+      "type": "text",
+      "label": "Product Name",
+      "validation": {
+        "required": true
+      },
+      "helpText": "Enter Product Name",
+      "_renderKey": "direct_use_phase_emissions__product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "units_sold",
+      "type": "number",
+      "label": "Units Sold",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Enter Units Sold",
+      "_renderKey": "direct_use_phase_emissions__units_sold",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "direct_use_phase_emissions__unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "energy_type",
+      "type": "select",
+      "label": "Energy Type (Electricity/Fuel)",
+      "options": {
+        "static": {
+          "choiceList": "field:energy_type"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "direct_use_phase_emissions__energy_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "annual_energy_use",
+      "type": "number",
+      "label": "Annual Energy Use per Unit (kWh or L)",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Enter Annual Energy Use per Unit (kWh or L)",
+      "_renderKey": "direct_use_phase_emissions__annual_energy_use",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "avg_lifetime",
+      "type": "number",
+      "label": "Avg. Lifetime (Years)",
+      "validation": {
+        "required": false,
+        "min": 0
+      },
+      "helpText": "Enter Avg. Lifetime (Years)",
+      "_renderKey": "direct_use_phase_emissions__avg_lifetime",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "emission_factor",
+      "type": "number",
+      "label": "Emission Factor (kg CO2e/kWh or per L)",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Enter Emission Factor (kg CO2e/kWh or per L)",
+      "_renderKey": "direct_use_phase_emissions__emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "reporting_year",
+      "type": "select",
+      "label": "Reporting Year",
+      "placeholder": "Select Year",
+      "options": {
+        "static": {
+          "choiceList": "field:reporting_year"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "direct_use_phase_emissions__reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "direct_use_phase_emissions__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "direct_use_phase_emissions__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter any additional notes",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "direct_use_phase_emissions__remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "direct_use_phase_emissions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "indirect_use_phase_method",
+      "_renderKey": "indirect_use_phase_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iu_product_name",
+      "type": "text",
+      "label": "Product Name",
+      "placeholder": "Enter Product Name",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "indirect_use_phase_method__iu_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iu_units_sold",
+      "type": "number",
+      "label": "Units Sold",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "indirect_use_phase_method__iu_units_sold",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iu_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:iu_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "indirect_use_phase_method__iu_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iu_activity_during_use",
+      "type": "text",
+      "label": "Activity During Use",
+      "placeholder": "e.g. Field application, Patient consumption",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "indirect_use_phase_method__iu_activity_during_use",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iu_activity_factor",
+      "type": "number",
+      "label": "Activity Factor (kg / cycle / dose)",
+      "placeholder": "1.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Average activity per unit sold",
+      "_renderKey": "indirect_use_phase_method__iu_activity_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iu_emission_factor",
+      "type": "number",
+      "label": "Emission Factor (kg CO2e per unit activity)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "indirect_use_phase_method__iu_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iu_reporting_year",
+      "type": "select",
+      "label": "Reporting Year",
+      "placeholder": "Select Year",
+      "options": {
+        "static": {
+          "choiceList": "field:iu_reporting_year"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "indirect_use_phase_method__iu_reporting_year",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "indirect_use_phase_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "indirect_use_phase_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "iu_remark",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter any additional notes",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "indirect_use_phase_method__iu_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "indirect_use_phase_method"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "icon": "?",
+  "scope": 3,
+  "title": "Freighting Goods",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Type of Vehicle",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a vehicle type"
+      },
+      "resetOnChange": [
+        "fuel_type",
+        "class",
+        "unit",
+        "source",
+        "no_of_tonne",
+        "travel"
+      ]
+    },
+    {
+      "id": "fuel_type",
+      "type": "select",
+      "label": "Type of Fuel",
+      "options": {
+        "resolver": "getFuelTypes",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "type",
+                "value": [
+                  "vans"
+                ],
+                "operator": "in"
+              }
+            ]
+          }
+        }
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "type",
+            "value": [
+              "hgv_all_diesel",
+              "hgv_refrigerated_all_diesel",
+              "freight_flights",
+              "rail",
+              "sea_tanker",
+              "cargo_ship"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      },
+      "resetOnChange": [
+        "class",
+        "unit",
+        "source",
+        "no_of_tonne",
+        "travel"
+      ]
+    },
+    {
+      "id": "class",
+      "type": "select",
+      "label": "Class",
+      "options": {
+        "resolver": "getVehicleClasses",
+        "dependsOn": {
+          "conditional": {
+            "cases": {
+              "vans": [
+                "type",
+                "fuel_type"
+              ],
+              "default": [
+                "type"
+              ]
+            },
+            "field": "type"
+          }
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a class"
+      },
+      "resetOnChange": [
+        "unit",
+        "source",
+        "no_of_tonne",
+        "travel"
+      ]
+    },
+    {
+      "id": "air_type",
+      "type": "select",
+      "label": "Type",
+      "options": {
+        "resolver": "getType",
+        "dependsOn": [
+          "type",
+          "class"
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "type",
+                "value": "freight_flights",
+                "operator": "equals"
+              }
+            ]
+          },
+          "requiredMessage": "Please select a type"
+        }
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "type",
+            "value": [
+              "vans",
+              "hgv_all_diesel",
+              "hgv_refrigerated_all_diesel",
+              "rail",
+              "sea_tanker",
+              "cargo_ship"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      },
+      "resetOnChange": [
+        "unit",
+        "source"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": {
+          "conditional": {
+            "cases": {
+              "vans": [
+                "type",
+                "fuel_type",
+                "class"
+              ],
+              "default": [
+                "type",
+                "class"
+              ],
+              "freight_flights": [
+                "type",
+                "class",
+                "air_type"
+              ]
+            },
+            "field": "type"
+          }
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "resetOnChange": [
+        "source",
+        "no_of_tonne",
+        "travel"
+      ]
+    },
+    {
+      "id": "no_of_tonne",
+      "type": "number",
+      "label": "Tonnes",
+      "helpText": "Weight of goods transported",
+      "validation": {
+        "min": 0,
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "unit",
+                "value": "tonne.km",
+                "operator": "equals"
+              }
+            ]
+          }
+        },
+        "maxMessage": "Tonnes cannot exceed 1000",
+        "minMessage": "Tonnes must be greater than 0"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "unit",
+            "value": [
+              "km"
+            ],
+            "operator": "notIn"
+          }
+        ]
+      }
+    },
+    {
+      "id": "travel",
+      "type": "number",
+      "label": "Distance Travelled",
+      "helpText": "Distance travelled in kilometres",
+      "validation": {
+        "min": 0,
+        "required": true,
+        "minMessage": "Distance must be greater than 0",
+        "requiredMessage": "Distance is required"
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_document",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "hideInExcel": false
+    }
+  ],
+  "category": "Category 8",
+  "resolver": {
+    "getType": {
+      "choiceList": "resolver:getType"
+    },
+    "getFuelTypes": {
+      "choiceList": "resolver:getFuelTypes"
+    },
+    "getVehicleClasses": {
+      "choiceList": "resolver:getVehicleClasses"
+    }
+  },
+  "description": "Emissions from transportation of goods by various vehicles"
+}

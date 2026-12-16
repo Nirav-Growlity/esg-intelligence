@@ -1,0 +1,131 @@
+{
+  "title": "Sites",
+  "measure": "Measure",
+  "period": {
+    "month": "Month",
+    "year": "Year"
+  },
+  "search": "Search sites by name or code...",
+  "searchLabel": "Search sites",
+  "columns": {
+    "site": "Site Name",
+    "expiryDate": "Expiry Date",
+    "actions": "Actions",
+    "completion": "Completion",
+    "total": "Total GHG Emissions (tCO₂e)"
+  },
+  "empty": "No sites found for the selected period.",
+  "emptySettings": "No sites found",
+  "locked": "Locked",
+  "count": "{live} / {limit} sites created",
+  "countUnlimited": "{live} sites created · Unlimited",
+  "create": "Create New Site",
+  "upgrade": "Please upgrade to add more.",
+  "contactToUnlock": "Contact Growlity to unlock",
+  "created": "Site created successfully",
+  "updated": "Site updated successfully",
+  "deleted": "Site deleted successfully",
+  "form": {
+    "createTitle": "Create A Site",
+    "editTitle": "Edit Site",
+    "create": "Create A Site",
+    "creating": "Creating…",
+    "save": "Save Changes",
+    "siteCode": "Site Code",
+    "siteName": "Site Name",
+    "address": "Address",
+    "landmark": "Landmark",
+    "country": "Country",
+    "state": "State",
+    "city": "City",
+    "zipCode": "Zip Code",
+    "type": "Facility Type",
+    "about": "Brief Description",
+    "selectCountry": "Select a Country",
+    "selectState": "Select a State",
+    "selectType": "Select a Type",
+    "noMatches": "No matches"
+  },
+  "types": {
+    "headQuarter": "Head Quarter",
+    "factory": "Factory",
+    "warehouse": "Warehouse",
+    "corporateOffice": "Corporate Office",
+    "salesOffice": "Sales Office",
+    "rdLab": "R&D / Analytical Lab",
+    "branchOffice": "Branch Office"
+  },
+  "delete": {
+    "title": "Delete Site",
+    "toBeDeleted": "To be deleted",
+    "warning": "Permanent Data Loss Warning: If you delete this site, you will lose all associated data permanently.",
+    "question": "Are you sure you want to delete this site?",
+    "confirmTitle": "Confirm Permanent Deletion",
+    "final": "This action is final. You are about to permanently delete {name}.",
+    "phraseLabel": "To confirm, please type DELETE below:",
+    "phrasePlaceholder": "Type DELETE",
+    "confirm": "Confirm"
+  },
+  "lock": {
+    "lockTitle": "Lock Site",
+    "unlockTitle": "Unlock Site",
+    "lockBody": "The site and all its data will be hidden from the organization, and users assigned only to this site lose access. Nothing is deleted, and you can unlock it later.",
+    "unlockBody": "The site and all its data will be visible again to the organization and its assigned users. The organization must be under its site limit.",
+    "lock": "Lock",
+    "unlock": "Unlock",
+    "locked": "{count, plural, one {Site locked} other {Sites locked}}",
+    "unlocked": "Site unlocked"
+  },
+  "lockSites": {
+    "title": "Select sites to lock",
+    "body": "{company} has {live} active sites, but your plan allows {limit}. Lock {count, plural, one {# site} other {# sites}} to continue. A locked site and all its data will be hidden. Only Growlity can unlock it.",
+    "selected": "{selected} of {count} selected",
+    "submit": "{count, plural, one {Lock site} other {Lock # sites}}",
+    "confirmTitle": "Lock these sites?",
+    "confirmBody": "Locked sites and their data will be hidden, and users assigned only to them lose access. Only Growlity can unlock them.",
+    "confirm": "Lock",
+    "locking": "Locking…",
+    "failed": "Could not lock the sites. Please try again."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portal Locked",
+    "lockedTitle": "Site Locked",
+    "pendingBody": "Your organization has more sites than its plan allows. The portal stays locked until your Organization Admin picks the sites to lock.",
+    "lockedBody": "Your assigned site is locked, so you can't access it right now. Please contact your Organization Admin for help.",
+    "pendingSubject": "Site lock pending - Growlity ESG",
+    "lockedSubject": "Site locked - Growlity ESG",
+    "checkAgain": "Check Again"
+  },
+  "noAssign": {
+    "title": "No Sites Assigned",
+    "body": "You do not have access to any site in this organization. Kindly contact your organization admin.",
+    "linkedTo": "Your account is linked to {company} ({code})",
+    "support": "Growlity Support Team",
+    "subject": "Site access request - Growlity ESG",
+    "copied": "{who, select, admin {Admin} other {Support}} email copied to clipboard!",
+    "copy": "Copy email",
+    "refresh": "Check Access / Refresh",
+    "checking": "Checking updated site permissions..."
+  },
+  "gate": {
+    "signedInAs": "Signed in as {name}",
+    "signedInAt": "Signed in as {name} at {company}",
+    "orgAdmin": "Organization Admin",
+    "emailAdmin": "Email Admin",
+    "signOut": "Sign Out",
+    "signingOut": "Signing out…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Calculate"
+  },
+  "pendingReview": "Pending Review ({count})",
+  "verify": "Verify"
+}

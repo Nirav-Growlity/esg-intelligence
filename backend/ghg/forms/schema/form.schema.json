@@ -1,0 +1,529 @@
+{
+  "$defs": {
+    "Calculation": {
+      "additionalProperties": false,
+      "properties": {
+        "operator": {
+          "title": "Operator",
+          "type": "string"
+        },
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formula"
+        }
+      },
+      "required": [
+        "operator",
+        "fields"
+      ],
+      "title": "Calculation",
+      "type": "object"
+    },
+    "ChoiceListRef": {
+      "additionalProperties": false,
+      "properties": {
+        "choiceList": {
+          "title": "Choicelist",
+          "type": "string"
+        }
+      },
+      "required": [
+        "choiceList"
+      ],
+      "title": "ChoiceListRef",
+      "type": "object"
+    },
+    "Condition": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "cases": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Cases",
+          "type": "object"
+        }
+      },
+      "required": [
+        "field",
+        "cases"
+      ],
+      "title": "Condition",
+      "type": "object"
+    },
+    "ConditionalDependencies": {
+      "additionalProperties": false,
+      "properties": {
+        "conditional": {
+          "$ref": "#/$defs/Condition"
+        }
+      },
+      "required": [
+        "conditional"
+      ],
+      "title": "ConditionalDependencies",
+      "type": "object"
+    },
+    "DynamicOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "resolver": {
+          "title": "Resolver",
+          "type": "string"
+        },
+        "dependsOn": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ConditionalDependencies"
+            }
+          ],
+          "title": "Dependson"
+        }
+      },
+      "required": [
+        "resolver",
+        "dependsOn"
+      ],
+      "title": "DynamicOptions",
+      "type": "object"
+    },
+    "FileOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "accept": {
+          "title": "Accept",
+          "type": "string"
+        },
+        "maxSize": {
+          "title": "Maxsize",
+          "type": "integer"
+        },
+        "maxSizeMessage": {
+          "title": "Maxsizemessage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "accept",
+        "maxSize",
+        "maxSizeMessage"
+      ],
+      "title": "FileOptions",
+      "type": "object"
+    },
+    "FormField": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "airport_autocomplete",
+            "file",
+            "hidden",
+            "number",
+            "select",
+            "text",
+            "textarea",
+            "url",
+            "widget"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StaticOptions"
+            },
+            {
+              "$ref": "#/$defs/DynamicOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Options"
+        },
+        "validation": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Validation"
+        },
+        "resetOnChange": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resetonchange"
+        },
+        "helpText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Helptext"
+        },
+        "visibility": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visibility"
+        },
+        "file": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FileOptions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "hideInExcel": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hideinexcel"
+        },
+        "widget": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Widget"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "placeholder": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Placeholder"
+        },
+        "_renderKey": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Renderkey"
+        },
+        "className": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Classname"
+        },
+        "defaultValue": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Defaultvalue"
+        },
+        "disabled": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disabled"
+        },
+        "calculate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Calculation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "FormField",
+      "type": "object"
+    },
+    "ResolverDataRef": {
+      "additionalProperties": false,
+      "properties": {
+        "resolverData": {
+          "title": "Resolverdata",
+          "type": "string"
+        }
+      },
+      "required": [
+        "resolverData"
+      ],
+      "title": "ResolverDataRef",
+      "type": "object"
+    },
+    "StaticOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "static": {
+          "$ref": "#/$defs/ChoiceListRef"
+        },
+        "dependsOn": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/ConditionalDependencies"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dependson"
+        }
+      },
+      "required": [
+        "static"
+      ],
+      "title": "StaticOptions",
+      "type": "object"
+    },
+    "Widget": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Widget",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "fields": {
+      "items": {
+        "$ref": "#/$defs/FormField"
+      },
+      "title": "Fields",
+      "type": "array"
+    },
+    "icon": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Icon"
+    },
+    "scope": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Scope"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Title"
+    },
+    "category": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Category"
+    },
+    "resolver": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ChoiceListRef"
+              },
+              {
+                "$ref": "#/$defs/ResolverDataRef"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Resolver"
+    },
+    "description": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Description"
+    },
+    "emissionFactorSource": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Emissionfactorsource"
+    }
+  },
+  "required": [
+    "fields"
+  ],
+  "title": "Form",
+  "type": "object"
+}

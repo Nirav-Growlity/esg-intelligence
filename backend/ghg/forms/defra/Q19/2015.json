@@ -1,0 +1,112 @@
+{
+  "icon": "?",
+  "scope": 2,
+  "title": "Renewable Electricity Generation – Avoided Emission",
+  "fields": [
+    {
+      "id": "type",
+      "type": "select",
+      "label": "Name of Country",
+      "options": {
+        "static": {
+          "choiceList": "field:type"
+        }
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a Name of Country"
+      },
+      "resetOnChange": [
+        "unit",
+        "source",
+        "consumption"
+      ]
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "options": {
+        "resolver": "getAvailableUnits",
+        "dependsOn": [
+          "type"
+        ]
+      },
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "resetOnChange": [
+        "source",
+        "consumption"
+      ]
+    },
+    {
+      "id": "source",
+      "type": "select",
+      "label": "Emission Factor Source",
+      "options": {
+        "resolver": "getAvailableSources",
+        "dependsOn": [
+          "type",
+          "unit"
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "resolver": "hasMultipleSources"
+          }
+        }
+      },
+      "visibility": {
+        "resolver": "hasMultipleSources",
+        "conditions": [
+          {
+            "field": "unit",
+            "operator": "isNotEmpty"
+          }
+        ],
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "consumption",
+      "type": "number",
+      "label": "Generation",
+      "helpText": "Renewable electricity generated",
+      "validation": {
+        "min": 0,
+        "required": true,
+        "minMessage": "Generation cannot be negative",
+        "requiredMessage": "Generation is required"
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    },
+    {
+      "id": "supporting_doc",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "visibility": {
+        "showInEntryTable": false
+      }
+    }
+  ],
+  "category": "Scope 2",
+  "resolver": {},
+  "description": "Calculate avoided emissions from renewable electricity generation by country."
+}

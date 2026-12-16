@@ -1,0 +1,330 @@
+"""Test data. Each helper writes under the scope the row needs, as the app role would."""
+
+import uuid
+from collections.abc import Callable, Mapping
+from datetime import timedelta
+from decimal import Decimal
+from typing import Any
+
+from allauth.account.models import EmailAddress
+from django.db import models
+from django.utils import timezone
+
+from accounts.links import issue
+from accounts.models import AccountStatus, OneTimeLink, OneTimeLinkPurpose, User
+from audit.models import LoginLog
+from audit.writer import record
+from factors.models import (
+    DatasetStatus,
+    DatedFactor,
+    Factor,
+    FactorDataset,
+    FactorUnit,
+    FactorYearSet,
+    Method,
+    Publisher,
+    ValidityKind,
+    YearSetStatus,
+)
+from ghg.models import Entry
+from intensity.models import OrgIntensityMetric, SiteOperationalMetric
+from orgs.models import FeatureAccess, Organization
+from sites.models import Site, SiteAssignment, SiteFuelCvOverride
+from tenancy.scope import Scope, scoped
+
+PASSWORD = "Sup3r-secret!"
+
+
+def org_scope(org: Organization, user: User | None = None) -> Scope:
+    return Scope(
+        kind="org",
+        org_id=org.id,
+        user_id=user.id if user else None,
+        actor_kind="user" if user else "system",
+    )
+
+
+def make_org(**fields: Any) -> Organization:
+    org_id = uuid.uuid7()
+    values: dict[str, Any] = {
+        "id": org_id,
+        "org_code": f"ORG{org_id.hex[-6:]}",
+        "company_name": "Acme Industries",
+        "address": "1 Industrial Estate, Pune",
+        "country": "IN",
+        "city": "Pune",
+        "zip_code": "411001",
+        "website": "https://acme.example",
+        "sector": "C",
+        "sub_sector": "10",
+        "employee": "51-200",
+        "subscription": "enterprise",
+        "expiry_date": timezone.now() + timedelta(days=365),
+        "measurement_year": "Financial Year",
+        "scope_3_selection": "both",
+        **fields,
+    }
+    with scoped(Scope(kind="org", org_id=org_id)):
+        return Organization.objects.create(**values)
+
+
+def make_user(
+    org: Organization | None,
+    *,
+    role: str = "manager",
+    platform_role: str = "",
+    password: str | None = PASSWORD,
+    status: str = AccountStatus.ACTIVE,
+    **fields: Any,
+) -> User:
+    email = fields.pop("email", f"user-{uuid.uuid4().hex[:10]}@example.com")
+    scope = org_scope(org) if org else Scope(kind="platform")
+    with scoped(scope):
+        user = User(
+            email=email,
+            org=org,
+            role=role if org else "",
+            platform_role=platform_role,
+            status=status,
+            name=fields.pop("name", "Test User"),
+            **fields,
+        )
+        if password:
+            user.set_password(password)
+        else:
+            user.set_unusable_password()
+        user.save()
+    return user
+
+
+def make_site(org: Organization, **fields: Any) -> Site:
+    values: dict[str, Any] = {
+        "site_code": f"S{uuid.uuid4().hex[:8].upper()}",
+        "name": "Pune Plant",
+        "address": "Plot 4, MIDC Chakan, Pune",
+        "landmark": "Near the toll plaza",
+        "country": "IN",
+        "state": "IN-MH",
+        "city": "Pune",
+        "zip_code": "410501",
+        "type": "Factory",
+        **fields,
+    }
+    with scoped(org_scope(org)):
+        return Site.objects.create(org=org, **values)
+
+
+def assign_sites(user: User, *sites: Site) -> None:
+    assert user.org is not None
+    with scoped(org_scope(user.org)):
+        for site in sites:
+            SiteAssignment.objects.create(org=user.org, user=user, site=site)
+
+
+def _feature(org: Organization) -> models.Model:
+    return FeatureAccess.objects.create(org=org, feature_key="ghg", state="enabled")
+
+
+def _user(org: Organization) -> models.Model:
+    return make_user(org)
+
+
+def _link(org: Organization) -> models.Model:
+    user = make_user(org)
+    issue(user, OneTimeLinkPurpose.INVITE)
+    return OneTimeLink.objects.get(user=user)
+
+
+def _email(org: Organization) -> models.Model:
+    user = make_user(org)
+    address: models.Model = EmailAddress.objects.create(
+        user=user, email=user.email, verified=True, primary=True
+    )
+    return address
+
+
+def _audit(org: Organization) -> models.Model:
+    row = record(
+        action="update",
+        module="organization",
+        object_type="organizations",
+        object_id=org.id,
+        summary="test",
+        before={"a": 1},
+        after={"a": 2},
+    )
+    assert row is not None
+    return row
+
+
+def _login_log(org: Organization) -> models.Model:
+    return LoginLog.objects.create(user=make_user(org), browser="Chrome")
+
+
+def _site(org: Organization) -> models.Model:
+    return make_site(org)
+
+
+def _assignment(org: Organization) -> models.Model:
+    user, site = make_user(org), make_site(org)
+    return SiteAssignment.objects.create(org=org, user=user, site=site)
+
+
+def make_entry(org: Organization, site: Site | None = None, **fields: Any) -> Entry:
+    """A saved Q2 entry (petrol, 40 litres at 2.1: calculation.md Q2 E1)."""
+    site = site or make_site(org)
+    values: dict[str, Any] = {
+        "question_code": "Q2",
+        "scope": "1",
+        "month": 1,
+        "year": 2025,
+        "info": {
+            "type": "petrol",
+            "unit": "litres",
+            "consumption": "40",
+            "emissionFactor": Decimal("2.1"),
+            "emissionSource": "defra_v_1_0",
+            "emissionSourceLabel": "Defra v 1.0",
+            "emissions": Decimal("0.084"),
+            "unitLabel": "litres",
+        },
+        "emission": Decimal("0.084"),
+        "approval_status": "approved",
+        **fields,
+    }
+    with scoped(org_scope(org)):
+        return Entry.objects.create(org=org, site=site, **values)
+
+
+def _entry(org: Organization) -> models.Model:
+    return make_entry(org)
+
+
+def make_org_metric(org: Organization, **fields: Any) -> OrgIntensityMetric:
+    values: dict[str, Any] = {"reporting_year": 2025, "reporting_month": 4, **fields}
+    with scoped(org_scope(org)):
+        return OrgIntensityMetric.objects.create(org=org, **values)
+
+
+def make_site_metric(site: Site, **fields: Any) -> SiteOperationalMetric:
+    values: dict[str, Any] = {"reporting_year": 2025, "reporting_month": 4, **fields}
+    with scoped(Scope(kind="org", org_id=site.org_id)):
+        return SiteOperationalMetric.objects.create(org_id=site.org_id, site=site, **values)
+
+
+def make_cv_override(site: Site, **fields: Any) -> SiteFuelCvOverride:
+    values: dict[str, Any] = {
+        "fuel_type_key": "gaseous_fuels_natural_gas",
+        "unit": "cubic_metres",
+        "net_cv_value": Decimal("0.038"),
+        **fields,
+    }
+    with scoped(Scope(kind="org", org_id=site.org_id)):
+        return SiteFuelCvOverride.objects.create(org_id=site.org_id, site=site, **values)
+
+
+def _org_metric(org: Organization) -> models.Model:
+    return make_org_metric(org)
+
+
+def _site_metric(org: Organization) -> models.Model:
+    return make_site_metric(make_site(org))
+
+
+def _cv_override(org: Organization) -> models.Model:
+    return make_cv_override(make_site(org))
+
+
+# One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
+# any isolated model missing here, so a new table can't skip the check.
+ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
+    "orgs.featureaccess": _feature,
+    "accounts.user": _user,
+    "accounts.onetimelink": _link,
+    "account.emailaddress": _email,
+    "audit.auditlog": _audit,
+    "audit.loginlog": _login_log,
+    "sites.site": _site,
+    "sites.siteassignment": _assignment,
+    "ghg.entry": _entry,
+    "intensity.orgintensitymetric": _org_metric,
+    "intensity.siteoperationalmetric": _site_metric,
+    "sites.sitefuelcvoverride": _cv_override,
+}
+
+
+# Factor year sets and CEA rows: platform-wide tables, so no scope is needed.
+def _dataset() -> FactorDataset:
+    return FactorDataset.objects.create(
+        publisher=Publisher.LEGACY,
+        edition="test",
+        validity_kind=ValidityKind.OPEN,
+        status=DatasetStatus.PUBLISHED,
+    )
+
+
+def make_set(
+    question: str,
+    year: int,
+    factors: Mapping[str, Mapping[str, tuple[str, Mapping[str, tuple[str, str | None]]]]],
+    *,
+    method: str = Method.DEFRA,
+    status: str = YearSetStatus.PUBLISHED,
+    revision: int = 1,
+) -> FactorYearSet:
+    year_set = FactorYearSet.objects.create(
+        method=method, question_code=question, year=year, revision=revision, status=status
+    )
+    dataset = _dataset()
+    for c, (ctx, units) in enumerate(factors.items()):
+        for u, (unit_key, (label, sources)) in enumerate(units.items()):
+            unit = FactorUnit.objects.create(
+                year_set=year_set,
+                context_key=ctx,
+                unit_key=unit_key,
+                label=label,
+                context_position=c,
+                unit_position=u,
+            )
+            for p, (key, (name, value)) in enumerate(sources.items()):
+                Factor.objects.create(
+                    unit=unit,
+                    source_key=key,
+                    name=name,
+                    position=p,
+                    factor=None if value is None else Decimal(value),
+                    dataset=dataset,
+                )
+    return year_set
+
+
+def cea(
+    period: str,
+    value: str,
+    start: tuple[int, int],
+    end: tuple[int | None, int | None],
+    *,
+    question: str = "Q4",
+    active: bool = True,
+) -> DatedFactor:
+    return DatedFactor.objects.create(
+        dataset=_dataset(),
+        question_code=question,
+        context_key="country_india",
+        unit_key="kwh",
+        period_key=period,
+        factor=Decimal(value),
+        source_name="CEA - Central Electricity Authority",
+        source_code="cea",
+        from_year=start[0],
+        from_month=start[1],
+        to_year=end[0],
+        to_month=end[1],
+        active=active,
+    )
+
+
+def fy(start_year: int, value: str, **kwargs: Any) -> DatedFactor:
+    """A financial year, April to March, as the seed rows are."""
+    period = f"FY{start_year}-{str(start_year + 1)[2:]}"
+    return cea(period, value, (start_year, 4), (start_year + 1, 3), **kwargs)

@@ -1,0 +1,913 @@
+{
+  "scope": 3,
+  "category": "C7",
+  "title": "Employee commuting",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_total_employees",
+      "type": "number",
+      "label": "Total Employees",
+      "placeholder": "Enter Total Employees",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_total_employees",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_type",
+      "type": "select",
+      "label": "Commute Type",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a commute type"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:ad_type"
+        }
+      },
+      "resetOnChange": [
+        "ad_class",
+        "ad_air_type",
+        "ad_unit"
+      ],
+      "placeholder": "Select Commute Type",
+      "_renderKey": "average_data_method__ad_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_class",
+      "type": "select",
+      "label": "Fuel Type",
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "ad_type",
+                "operator": "equals",
+                "value": "cars_by_size"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Please select a fuel type"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "ad_type",
+            "operator": "notIn",
+            "value": [
+              "motorbike",
+              "taxis",
+              "bus",
+              "rail"
+            ]
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      },
+      "options": {
+        "dependsOn": [
+          "ad_type"
+        ],
+        "resolver": "getFuelTypes"
+      },
+      "resetOnChange": [
+        "ad_air_type",
+        "ad_unit"
+      ],
+      "placeholder": "Select Fuel Type",
+      "_renderKey": "average_data_method__ad_class"
+    },
+    {
+      "id": "ad_air_type",
+      "type": "select",
+      "label": "Vehicle Type",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a vehicle type"
+      },
+      "options": {
+        "dependsOn": {
+          "conditional": {
+            "field": "ad_type",
+            "cases": {
+              "cars_by_size": [
+                "ad_type",
+                "ad_class"
+              ],
+              "default": [
+                "ad_type"
+              ]
+            }
+          }
+        },
+        "resolver": "getVehicleType"
+      },
+      "resetOnChange": [
+        "ad_unit"
+      ],
+      "placeholder": "Select Vehicle Type",
+      "_renderKey": "average_data_method__ad_air_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "options": {
+        "dependsOn": [
+          "ad_type",
+          "ad_class",
+          "ad_air_type"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "resetOnChange": [],
+      "placeholder": "Select Unit of Measurement",
+      "_renderKey": "average_data_method__ad_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_percentage_using_mode",
+      "type": "number",
+      "label": "% Employees Using Mode",
+      "placeholder": "e.g. 40",
+      "validation": {
+        "required": true,
+        "min": 0,
+        "max": 100
+      },
+      "_renderKey": "average_data_method__ad_percentage_using_mode",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_no_of_employees",
+      "type": "number",
+      "label": "Number of Employees Using Mode",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ad_total_employees",
+          "ad_percentage_using_mode"
+        ],
+        "formula": "(ad_total_employees * ad_percentage_using_mode) / 100"
+      },
+      "validation": {
+        "required": false
+      },
+      "placeholder": "Calculated",
+      "_renderKey": "average_data_method__ad_no_of_employees",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_one_way_distance",
+      "type": "number",
+      "label": "Average One-Way Distance (km)",
+      "placeholder": "e.g. 18",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_one_way_distance",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_round_trip_distance",
+      "type": "number",
+      "label": "Round Trip Distance (km/day)",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ad_one_way_distance"
+        ],
+        "formula": "ad_one_way_distance * 2"
+      },
+      "validation": {
+        "required": false
+      },
+      "placeholder": "Calculated",
+      "_renderKey": "average_data_method__ad_round_trip_distance",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_working_days",
+      "type": "number",
+      "label": "Working Days per month",
+      "placeholder": "e.g. 25",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_working_days",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_monthly_passenger_distance",
+      "type": "number",
+      "label": "Monthly Passenger Distance (pass-km/month)",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ad_no_of_employees",
+          "ad_round_trip_distance",
+          "ad_working_days"
+        ],
+        "formula": "ad_no_of_employees * ad_round_trip_distance * ad_working_days"
+      },
+      "validation": {
+        "required": false
+      },
+      "placeholder": "Calculated",
+      "_renderKey": "average_data_method__ad_monthly_passenger_distance",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "distance_based_method",
+      "_renderKey": "distance_based_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_type",
+      "type": "select",
+      "label": "Commute Type",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a commute type"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:db_type"
+        }
+      },
+      "resetOnChange": [
+        "db_class",
+        "db_air_type",
+        "db_unit",
+        "db_consumption",
+        "db_no_of_passenger"
+      ],
+      "_renderKey": "distance_based_method__db_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_class",
+      "type": "select",
+      "label": "Fuel Type",
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "db_type",
+                "operator": "equals",
+                "value": "cars_by_size"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Please select a fuel type"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "db_type",
+            "operator": "notIn",
+            "value": [
+              "motorbike",
+              "taxis",
+              "bus",
+              "rail"
+            ]
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "options": {
+        "dependsOn": [
+          "db_type"
+        ],
+        "resolver": "getFuelTypes"
+      },
+      "resetOnChange": [
+        "db_air_type",
+        "db_unit",
+        "db_consumption",
+        "db_no_of_passenger"
+      ],
+      "_renderKey": "distance_based_method__db_class"
+    },
+    {
+      "id": "db_air_type",
+      "type": "select",
+      "label": "Vehicle Type",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a vehicle type"
+      },
+      "options": {
+        "dependsOn": {
+          "conditional": {
+            "field": "db_type",
+            "cases": {
+              "cars_by_size": [
+                "db_type",
+                "db_class"
+              ],
+              "default": [
+                "db_type"
+              ]
+            }
+          }
+        },
+        "resolver": "getVehicleType"
+      },
+      "resetOnChange": [
+        "db_unit",
+        "db_consumption",
+        "db_no_of_passenger"
+      ],
+      "_renderKey": "distance_based_method__db_air_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "options": {
+        "dependsOn": [
+          "db_type",
+          "db_class",
+          "db_air_type"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "resetOnChange": [
+        "source",
+        "db_consumption",
+        "db_no_of_passenger"
+      ],
+      "_renderKey": "distance_based_method__db_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_consumption",
+      "type": "number",
+      "label": "Distance Travelled",
+      "helpText": "Enter Distance Travelled",
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "db_unit",
+                "operator": "isNotEmpty"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Distance Travelled is required",
+        "min": 0,
+        "minMessage": "Distance Travelled must be greater than 0"
+      },
+      "visibility": {
+        "conditions": [
+          {
+            "field": "db_unit",
+            "operator": "isNotEmpty"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ],
+        "table": {
+          "columnHeaderLabel": "Consumption"
+        }
+      },
+      "_renderKey": "distance_based_method__db_consumption"
+    },
+    {
+      "id": "db_no_of_passenger",
+      "type": "number",
+      "label": "Number of Passengers",
+      "helpText": "Enter Number of passengers",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "db_type",
+            "operator": "notIn",
+            "value": [
+              "cars_by_size",
+              "motorbike"
+            ]
+          },
+          {
+            "field": "db_unit",
+            "operator": "equals",
+            "value": "passenger_km"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "db_unit",
+                "operator": "equals",
+                "value": "passenger_km"
+              }
+            ]
+          }
+        },
+        "requiredMessage": "Number of passengers is required",
+        "min": 1,
+        "minMessage": "Number of passengers must be at least 1"
+      },
+      "_renderKey": "distance_based_method__db_no_of_passenger"
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "distance_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "distance_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Additional notes or comments",
+      "_renderKey": "distance_based_method__db_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "fuel_based_method",
+      "_renderKey": "fuel_based_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_employee_id",
+      "type": "text",
+      "label": "Employee ID",
+      "placeholder": "Enter Employee ID",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "fuel_based_method__fb_employee_id",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_commute_mode",
+      "type": "select",
+      "label": "Commute Mode",
+      "placeholder": "e.g. Car (Personal), Motorbike, Carpool",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:fb_commute_mode"
+        }
+      },
+      "_renderKey": "fuel_based_method__fb_commute_mode",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_fuel_type",
+      "type": "select",
+      "label": "Fuel Type",
+      "placeholder": "e.g. Gasoline, Jet Fuel, Diesel",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:fb_fuel_type"
+        }
+      },
+      "resetOnChange": [
+        "fb_unit",
+        "fb_fuel_consumed"
+      ],
+      "_renderKey": "fuel_based_method__fb_fuel_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "dependsOn": [
+          "fb_fuel_type"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "validation": {
+        "required": true
+      },
+      "resetOnChange": [
+        "fb_fuel_consumed"
+      ],
+      "_renderKey": "fuel_based_method__fb_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_fuel_consumed",
+      "type": "number",
+      "label": "Fuel Consumed",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "fuel_based_method__fb_fuel_consumed",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "fuel_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "fuel_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter any additional notes",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "fuel_based_method__fb_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    }
+  ],
+  "resolver": {
+    "getFuelTypes": {
+      "choiceList": "resolver:getFuelTypes"
+    },
+    "getVehicleType": {
+      "choiceList": "resolver:getVehicleType"
+    }
+  }
+}

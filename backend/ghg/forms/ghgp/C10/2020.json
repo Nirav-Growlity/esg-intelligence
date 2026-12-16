@@ -1,0 +1,551 @@
+{
+  "scope": 3,
+  "category": "C10",
+  "title": "Processing of sold product",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_product_name",
+      "type": "text",
+      "label": "Product Name",
+      "placeholder": "Enter Product Name",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_processing_type",
+      "type": "text",
+      "label": "Processing Type",
+      "placeholder": "e.g. Distillation, Crystallization",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_processing_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_country",
+      "type": "select",
+      "label": "Country",
+      "placeholder": "Select Country",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:ad_country"
+        }
+      },
+      "_renderKey": "average_data_method__ad_country",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_quantity_processed",
+      "type": "number",
+      "label": "Quantity Processed (tonnes)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_quantity_processed",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_emission_factor",
+      "type": "number",
+      "label": "Avg Emission Factor (kg CO2e/tonne)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "helpText": "Enter EF per tonne of processing. Formula: (Quantity Processed * Avg Emission Factor) / 1000",
+      "_renderKey": "average_data_method__ad_emission_factor",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_data_source",
+      "type": "text",
+      "label": "Data Source",
+      "placeholder": "e.g. Industry average (CII 2023)",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_data_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remark",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "site_specific_method",
+      "_renderKey": "site_specific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_product_name",
+      "type": "text",
+      "label": "Product Name",
+      "placeholder": "Enter Product Name",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "site_specific_method__ss_product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "processor_name",
+      "type": "text",
+      "label": "Third-Party Processor Name",
+      "placeholder": "Enter Processor Name",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "site_specific_method__processor_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "country",
+      "type": "select",
+      "label": "Country",
+      "placeholder": "Select Country",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:country"
+        }
+      },
+      "_renderKey": "site_specific_method__country",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_quantity_processed",
+      "type": "number",
+      "label": "Quantity Processed",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "site_specific_method__ss_quantity_processed",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "options": {
+        "static": {
+          "choiceList": "field:ss_unit"
+        }
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "site_specific_method__ss_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "electricity_quantity",
+      "type": "number",
+      "label": "Energy Used – Electricity (kWh)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "site_specific_method__electricity_quantity",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuel_quantity",
+      "type": "number",
+      "label": "Energy Used – Fuel",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "site_specific_method__fuel_quantity",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuel_type",
+      "type": "text",
+      "label": "Fuel Type",
+      "placeholder": "e.g. Diesel, Fuel Oil, LPG",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "site_specific_method__fuel_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "waste_quantity",
+      "type": "number",
+      "label": "Waste Generated During Processing (kg)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "site_specific_method__waste_quantity",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ef_electricity",
+      "type": "number",
+      "label": "Emission Factor – Electricity (kg CO2e/kWh)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "site_specific_method__ef_electricity",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ef_fuel",
+      "type": "number",
+      "label": "Emission Factor – Fuel (kg CO2e/L)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "site_specific_method__ef_fuel",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ef_waste",
+      "type": "number",
+      "label": "Emission Factor – Waste (kg CO2e/kg)",
+      "placeholder": "0.00",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "site_specific_method__ef_waste",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "data_source",
+      "type": "text",
+      "label": "Data Source",
+      "placeholder": "Enter Data Source",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "site_specific_method__data_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "site_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "site_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "site_specific_method__remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    }
+  ]
+}

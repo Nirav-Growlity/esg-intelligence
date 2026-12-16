@@ -1,0 +1,1471 @@
+{
+  "scope": 3,
+  "category": "C4",
+  "title": "Upstream Transportation and Distribution",
+  "fields": [
+    {
+      "id": "methodology",
+      "type": "select",
+      "label": "Select Methodology",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a methodology"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:methodology"
+        }
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "average_data_method",
+      "_renderKey": "average_data_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_warehouse_name",
+      "type": "text",
+      "label": "Warehouse / Storage Facility Name",
+      "placeholder": "Enter Warehouse / Storage Facility Name",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_warehouse_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_facility_type",
+      "type": "text",
+      "label": "Facility Type",
+      "placeholder": "Enter Facility Type",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_facility_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_product_category",
+      "type": "text",
+      "label": "Product Category",
+      "placeholder": "Enter Product Category",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_product_category",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_volume_unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "placeholder": "Select Unit",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:ad_volume_unit"
+        }
+      },
+      "_renderKey": "average_data_method__ad_volume_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_volume_stored",
+      "type": "number",
+      "label": "Volume Stored",
+      "placeholder": "Enter Volume Stored",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_volume_stored",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_storage_duration",
+      "type": "number",
+      "label": "Storage Duration (Days)",
+      "placeholder": "Enter Storage Duration",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_storage_duration",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_storage_ef",
+      "type": "number",
+      "label": "Storage EF (kg CO2e/unit/day)",
+      "placeholder": "Enter Storage EF",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "average_data_method__ad_storage_ef",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_data_source",
+      "type": "text",
+      "label": "Data Source",
+      "placeholder": "Enter Data Source",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "average_data_method__ad_data_source",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_verification_status",
+      "type": "select",
+      "label": "Verification Status",
+      "placeholder": "Select Verification Status",
+      "options": {
+        "static": {
+          "choiceList": "field:ad_verification_status"
+        }
+      },
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_verification_status",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "average_data_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "average_data_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ad_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "average_data_method__ad_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "average_data_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "distance_based_method",
+      "_renderKey": "distance_based_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_type",
+      "type": "select",
+      "label": "Type of Vehicle",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a vehicle type"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:db_type"
+        }
+      },
+      "resetOnChange": [
+        "db_fuel_type",
+        "db_class",
+        "db_unit",
+        "db_no_of_tonne",
+        "db_travel"
+      ],
+      "_renderKey": "distance_based_method__db_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_fuel_type",
+      "type": "select",
+      "label": "Type of Fuel",
+      "className": "col-span-1",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "db_type",
+            "operator": "notIn",
+            "value": [
+              "hgv_all_diesel",
+              "hgv_refrigerated_all_diesel",
+              "freight_flights",
+              "rail",
+              "sea_tanker",
+              "cargo_ship"
+            ]
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "db_type",
+                "operator": "in",
+                "value": [
+                  "vans"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "dependsOn": [
+          "db_type"
+        ],
+        "resolver": "getFuelTypes"
+      },
+      "resetOnChange": [
+        "db_class",
+        "db_unit",
+        "db_no_of_tonne",
+        "db_travel"
+      ],
+      "_renderKey": "distance_based_method__db_fuel_type"
+    },
+    {
+      "id": "db_class",
+      "type": "select",
+      "label": "Class",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a class"
+      },
+      "options": {
+        "dependsOn": {
+          "conditional": {
+            "field": "db_type",
+            "cases": {
+              "vans": [
+                "db_type",
+                "db_fuel_type"
+              ],
+              "default": [
+                "db_type"
+              ]
+            }
+          }
+        },
+        "resolver": "getVehicleClasses"
+      },
+      "resetOnChange": [
+        "db_unit",
+        "db_no_of_tonne",
+        "db_travel"
+      ],
+      "_renderKey": "distance_based_method__db_class",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_air_type",
+      "type": "select",
+      "label": "Type",
+      "className": "col-span-1",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "db_type",
+            "operator": "notIn",
+            "value": [
+              "vans",
+              "hgv_all_diesel",
+              "hgv_refrigerated_all_diesel",
+              "rail",
+              "sea_tanker",
+              "cargo_ship"
+            ]
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "db_type",
+                "operator": "equals",
+                "value": "freight_flights"
+              }
+            ]
+          },
+          "requiredMessage": "Please select a type"
+        }
+      },
+      "options": {
+        "dependsOn": [
+          "db_type",
+          "db_class"
+        ],
+        "resolver": "getType"
+      },
+      "resetOnChange": [
+        "db_unit"
+      ],
+      "_renderKey": "distance_based_method__db_air_type"
+    },
+    {
+      "id": "db_unit",
+      "type": "select",
+      "label": "Unit of Measurement",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "dependsOn": {
+          "conditional": {
+            "field": "db_type",
+            "cases": {
+              "vans": [
+                "db_type",
+                "db_fuel_type",
+                "db_class"
+              ],
+              "freight_flights": [
+                "db_type",
+                "db_class",
+                "db_air_type"
+              ],
+              "default": [
+                "db_type",
+                "db_class"
+              ]
+            }
+          }
+        },
+        "resolver": "getAvailableUnits"
+      },
+      "resetOnChange": [
+        "db_no_of_tonne",
+        "db_travel"
+      ],
+      "_renderKey": "distance_based_method__db_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_no_of_tonne",
+      "type": "number",
+      "label": "Tonnes",
+      "className": "col-span-1",
+      "helpText": "Weight of goods transported",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "db_unit",
+            "operator": "equals",
+            "value": "tonne.km"
+          },
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      },
+      "validation": {
+        "required": {
+          "when": {
+            "conditions": [
+              {
+                "field": "db_unit",
+                "operator": "equals",
+                "value": "tonne.km"
+              }
+            ]
+          }
+        },
+        "min": 0,
+        "minMessage": "Tonnes must be greater than 0",
+        "maxMessage": "Tonnes cannot exceed 1000"
+      },
+      "_renderKey": "distance_based_method__db_no_of_tonne"
+    },
+    {
+      "id": "db_travel",
+      "type": "number",
+      "label": "Distance Travelled",
+      "className": "col-span-1",
+      "helpText": "Distance travelled in kilometres",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Distance is required",
+        "min": 0,
+        "minMessage": "Distance must be greater than 0"
+      },
+      "_renderKey": "distance_based_method__db_travel",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "distance_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "distance_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "db_remark",
+      "type": "text",
+      "label": "Remarks",
+      "className": "col-span-1",
+      "helpText": "Enter Remarks",
+      "_renderKey": "distance_based_method__db_remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "distance_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_transport_provider",
+      "type": "text",
+      "label": "Transport Provider",
+      "placeholder": "Enter Transport Provider",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "fuel_based_method__fb_transport_provider",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_mode_of_transport",
+      "type": "select",
+      "label": "Mode of Transport",
+      "placeholder": "Select Mode of Transport",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:fb_mode_of_transport"
+        }
+      },
+      "_renderKey": "fuel_based_method__fb_mode_of_transport",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_description_of_shipment",
+      "type": "text",
+      "label": "Description of Shipment",
+      "placeholder": "Enter Description",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "fuel_based_method__fb_description_of_shipment",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_fuel_type",
+      "type": "select",
+      "label": "Fuel Type",
+      "placeholder": "Select Fuel Type",
+      "className": "col-span-1",
+      "validation": {
+        "required": true
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:fb_fuel_type"
+        }
+      },
+      "resetOnChange": [
+        "fb_unit",
+        "fb_fuel_consumed"
+      ],
+      "_renderKey": "fuel_based_method__fb_fuel_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "className": "col-span-1",
+      "options": {
+        "dependsOn": [
+          "fb_fuel_type"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "fuel_based_method__fb_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_fuel_consumed",
+      "type": "number",
+      "label": "Fuel Consumed",
+      "placeholder": "0.00",
+      "className": "col-span-1",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "_renderKey": "fuel_based_method__fb_fuel_consumed",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "fuel_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "fuel_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fb_remarks",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "className": "col-span-1",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "fuel_based_method__fb_remarks",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "fuel_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "methodology",
+      "type": "hidden",
+      "defaultValue": "site_specific_method",
+      "_renderKey": "site_specific_method__methodology",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_warehouse_name",
+      "type": "text",
+      "label": "Warehouse / Distribution Center Name",
+      "placeholder": "Enter Warehouse / Distribution Center Name",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "site_specific_method__ss_warehouse_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_facility_type",
+      "type": "text",
+      "label": "Facility Type",
+      "placeholder": "Enter Facility Type",
+      "validation": {
+        "required": true
+      },
+      "_renderKey": "site_specific_method__ss_facility_type",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_total_scope_1",
+      "type": "number",
+      "label": "Total Facility Scope 1 Emissions (kg CO2e)",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "placeholder": "Enter Total Facility Scope 1 Emissions",
+      "_renderKey": "site_specific_method__ss_total_scope_1",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_total_scope_2",
+      "type": "number",
+      "label": "Total Facility Scope 2 Emissions (kg CO2e)",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "placeholder": "Enter Total Facility Scope 2 Emissions",
+      "_renderKey": "site_specific_method__ss_total_scope_2",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_company_volume_unit",
+      "type": "select",
+      "label": "Company Volume Unit",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:ss_company_volume_unit"
+        }
+      },
+      "_renderKey": "site_specific_method__ss_company_volume_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_company_volume",
+      "type": "number",
+      "label": "Company Volume Stored",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "placeholder": "Enter Company Volume Stored",
+      "_renderKey": "site_specific_method__ss_company_volume",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_total_volume_unit",
+      "type": "select",
+      "label": "Total Goods Volume Unit",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Please select a unit"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:ss_total_volume_unit"
+        }
+      },
+      "_renderKey": "site_specific_method__ss_total_volume_unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_total_volume",
+      "type": "number",
+      "label": "Total Goods Volume in Facility",
+      "validation": {
+        "required": true,
+        "min": 0
+      },
+      "placeholder": "Enter Total Goods Volume in Facility",
+      "_renderKey": "site_specific_method__ss_total_volume",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_total_facility_emissions",
+      "type": "number",
+      "label": "Total Facility Emissions (kg CO2e)",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ss_total_scope_1",
+          "ss_total_scope_2"
+        ],
+        "formula": "ss_total_scope_1 + ss_total_scope_2"
+      },
+      "placeholder": "0.00",
+      "className": "bg-gray-100",
+      "_renderKey": "site_specific_method__ss_total_facility_emissions",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_company_share",
+      "type": "number",
+      "label": "Company Share (%)",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ss_company_volume",
+          "ss_total_volume"
+        ],
+        "formula": "(ss_company_volume / ss_total_volume) * 100"
+      },
+      "placeholder": "0.00",
+      "className": "bg-gray-100",
+      "_renderKey": "site_specific_method__ss_company_share",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_allocated_scope_1",
+      "type": "number",
+      "label": "Allocated Scope 1 Emissions (kg CO2e)",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ss_total_scope_1",
+          "ss_company_volume",
+          "ss_total_volume"
+        ],
+        "formula": "ss_total_scope_1 * (ss_company_volume / ss_total_volume)"
+      },
+      "placeholder": "0.00",
+      "className": "bg-gray-100",
+      "_renderKey": "site_specific_method__ss_allocated_scope_1",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ss_allocated_scope_2",
+      "type": "number",
+      "label": "Allocated Scope 2 Emissions (kg CO2e)",
+      "disabled": true,
+      "calculate": {
+        "operator": "formula",
+        "fields": [
+          "ss_total_scope_2",
+          "ss_company_volume",
+          "ss_total_volume"
+        ],
+        "formula": "ss_total_scope_2 * (ss_company_volume / ss_total_volume)"
+      },
+      "placeholder": "0.00",
+      "className": "bg-gray-100",
+      "_renderKey": "site_specific_method__ss_allocated_scope_2",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "verification_status",
+      "type": "select",
+      "label": "Verification Status",
+      "placeholder": "Select Status",
+      "options": {
+        "static": {
+          "choiceList": "field:verification_status"
+        }
+      },
+      "_renderKey": "site_specific_method__verification_status",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "site_specific_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "site_specific_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "type": "text",
+      "label": "Remarks",
+      "placeholder": "Enter Remarks",
+      "_renderKey": "site_specific_method__notes",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "site_specific_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "country",
+      "type": "select",
+      "label": "Country",
+      "placeholder": "Select Country",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Country is required"
+      },
+      "options": {
+        "static": {
+          "choiceList": "field:country"
+        }
+      },
+      "resetOnChange": [
+        "product_name",
+        "unit",
+        "source"
+      ],
+      "_renderKey": "spend_based_method__country",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "product_name",
+      "type": "select",
+      "label": "Mode of Transport",
+      "placeholder": "Select Mode of Transport",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Mode of Transport is required"
+      },
+      "options": {
+        "dependsOn": [
+          "country"
+        ],
+        "resolver": "getProductNames"
+      },
+      "resetOnChange": [
+        "unit",
+        "source"
+      ],
+      "_renderKey": "spend_based_method__product_name",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "transport_provider",
+      "type": "text",
+      "label": "Transport Provider",
+      "helpText": "Enter Transport Provider",
+      "placeholder": "Enter Transport Provider",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "spend_based_method__transport_provider",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shipment_description",
+      "type": "text",
+      "label": "Shipment Description",
+      "helpText": "Enter Shipment Description",
+      "placeholder": "Enter Shipment Description",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "spend_based_method__shipment_description",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unit",
+      "type": "select",
+      "label": "Unit",
+      "placeholder": "Select Unit",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Unit is required"
+      },
+      "options": {
+        "dependsOn": [
+          "country",
+          "product_name"
+        ],
+        "resolver": "getAvailableUnits"
+      },
+      "_renderKey": "spend_based_method__unit",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "source",
+      "type": "select",
+      "label": "Source",
+      "placeholder": "Select Source",
+      "options": {
+        "dependsOn": [
+          "country",
+          "product_name",
+          "unit"
+        ],
+        "resolver": "getAvailableSources"
+      },
+      "validation": {
+        "required": true
+      },
+      "visibility": {
+        "showInEntryTable": false,
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      },
+      "_renderKey": "spend_based_method__source"
+    },
+    {
+      "id": "purchase_value",
+      "type": "number",
+      "label": "Amount Spent",
+      "helpText": "Enter Amount Spent",
+      "placeholder": "Enter Amount Spent",
+      "validation": {
+        "required": true,
+        "requiredMessage": "Amount spent is required",
+        "min": 0,
+        "minMessage": "Amount spent must be greater than 0"
+      },
+      "_renderKey": "spend_based_method__purchase_value",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "type": "text",
+      "label": "Notes",
+      "helpText": "Enter Notes",
+      "placeholder": "Enter Notes",
+      "validation": {
+        "required": false
+      },
+      "_renderKey": "spend_based_method__notes",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document_url",
+      "type": "url",
+      "label": "Supporting Document URL",
+      "helpText": "Enter a link to a supporting document",
+      "_renderKey": "spend_based_method__supporting_document_url",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "supporting_document",
+      "type": "file",
+      "label": "Supporting Document",
+      "helpText": "Upload supporting documentation (PDF, Excel, Word, Image - max 5MB)",
+      "file": {
+        "accept": ".pdf,.xlsx,.xls,.doc,.docx,.png,.jpg,.jpeg",
+        "maxSize": 5242880,
+        "maxSizeMessage": "File size must not exceed 5MB"
+      },
+      "hideInExcel": true,
+      "_renderKey": "spend_based_method__supporting_document",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    },
+    {
+      "id": "remark",
+      "type": "text",
+      "label": "Remarks",
+      "helpText": "Enter Remarks",
+      "placeholder": "Enter Remarks",
+      "_renderKey": "spend_based_method__remark",
+      "visibility": {
+        "conditions": [
+          {
+            "field": "methodology",
+            "operator": "equals",
+            "value": "spend_based_method"
+          }
+        ]
+      }
+    }
+  ],
+  "resolver": {
+    "getFuelTypes": {
+      "choiceList": "resolver:getFuelTypes"
+    },
+    "getVehicleClasses": {
+      "choiceList": "resolver:getVehicleClasses"
+    },
+    "getType": {
+      "choiceList": "resolver:getType"
+    },
+    "getProductNames": {
+      "choiceList": "resolver:getProductNames"
+    },
+    "getAvailableUnits": {
+      "choiceList": "resolver:getAvailableUnits"
+    },
+    "getAvailableSources": {
+      "choiceList": "resolver:getAvailableSources"
+    }
+  }
+}

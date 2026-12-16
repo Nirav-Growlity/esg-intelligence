@@ -13,8 +13,14 @@ services:
       POSTGRES_DB: esg
       POSTGRES_USER: esg
       POSTGRES_PASSWORD: esg
+      DB_OWNER_USER: esg_owner
+      DB_OWNER_PASSWORD: esg_owner
+      DB_APP_USER: esg_app
+      DB_APP_PASSWORD: esg_app
     ports: ["127.0.0.1:5432:5432"]
-    volumes: [postgres-data:/var/lib/postgresql]
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./scripts/db/init-roles.sh:/docker-entrypoint-initdb.d/init-roles.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U esg -d esg"]
       interval: 2s
@@ -42,9 +48,14 @@ services:
     <<: *dev-env
     build: { context: ., target: dev }
     environment:
-      DATABASE_URL: postgresql://esg:esg@postgres:5432/esg
+      DATABASE_URL: postgresql://esg_app:esg_app@postgres:5432/esg
+      MIGRATE_DATABASE_URL: postgresql://esg_owner:esg_owner@postgres:5432/esg
+      EMAIL_HOST: mailpit
+      MESSAGES_DIR: /app/messages
     ports: ["127.0.0.1:8000:8000"]
-    volumes: [./backend:/app/backend]
+    volumes:
+      - ./backend:/app/backend
+      - ./messages:/app/messages
     depends_on:
       postgres: { condition: service_healthy }
 
@@ -58,6 +69,7 @@ services:
     ports: ["127.0.0.1:5173:5173"]
     volumes:
       - ./frontend:/app/frontend
+      - ./messages:/app/messages
       # Keeps Linux node_modules separate from the host's.
       - web-node-modules:/app/frontend/node_modules
     depends_on: [api]
