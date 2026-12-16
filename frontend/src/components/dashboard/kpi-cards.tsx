@@ -65,12 +65,25 @@ export function KpiCards({
         <Card key={scope.title} size="sm" className="gap-2 px-4">
           <h3 className="text-sm font-medium text-muted-foreground">{scope.title}</h3>
           <Figure value={format.kpi(scope.value)} unit={t('unit')} />
-          <p className="mt-auto flex items-baseline justify-between gap-2 text-xs">
-            <span className="text-muted-foreground">{t('shareOfTotal')}</span>
-            <span className="font-medium tabular-nums">{format.share(scope.value, total)}</span>
-          </p>
+          <div className="mt-auto grid gap-1.5">
+            <p className="flex items-baseline justify-between gap-2 text-xs">
+              <span className="text-muted-foreground">{t('shareOfTotal')}</span>
+              <span className="font-medium tabular-nums">{format.share(scope.value, total)}</span>
+            </p>
+            <ShareBar ratio={total > 0 ? scope.value / total : 0} />
+          </div>
         </Card>
       ))}
+    </div>
+  )
+}
+
+/** The percentage beside it carries the value; the bar only lets the eye compare tiles. */
+function ShareBar({ ratio }: { ratio: number }) {
+  const width = Math.min(Math.max(ratio, 0), 1) * 100
+  return (
+    <div aria-hidden className="h-1 overflow-hidden rounded-full bg-muted">
+      <div className="h-full rounded-full bg-primary" style={{ width: `${width}%` }} />
     </div>
   )
 }
