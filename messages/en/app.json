@@ -1,7 +1,6 @@
 {
   "nav": {
     "label": "Main",
-    "openMenu": "Open menu",
     "skipToContent": "Skip to content",
     "settings": "Settings",
     "auditLogs": "Audit Logs",
@@ -12,7 +11,14 @@
     "growlityAuditLogs": "Audit Logs",
     "adminLogs": "Admin Logs",
     "more": "More",
-    "accountSettings": "Account Settings"
+    "accountSettings": "Account Settings",
+    "toggleSidebar": "Toggle sidebar",
+    "search": "Search",
+    "searchShortcut": "{mac, select, true {⌘K} other {Ctrl K}}",
+    "escape": "Esc",
+    "noResults": "No results",
+    "goTo": "Go to",
+    "account": "Account"
   },
   "userMenu": {
     "open": "Account menu",
