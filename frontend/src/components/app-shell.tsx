@@ -32,6 +32,8 @@ import { cn } from '@/lib/utils'
 export interface NavItem {
   to: string
   label: string
+  /** A count beside the label (the Super Admin's waiting approvals). */
+  badge?: ReactNode
   items?: { to: string; label: string }[]
 }
 
@@ -175,6 +177,7 @@ function TopNav({ items, profileHref }: { items: NavItem[]; profileHref: string 
                 className={cn(TOP_LINK, isActive(item.to) && TOP_ACTIVE)}
               >
                 {item.label}
+                {item.badge}
               </NavigationMenuLink>
             </NavigationMenuItem>
           ),
@@ -186,10 +189,12 @@ function TopNav({ items, profileHref }: { items: NavItem[]; profileHref: string 
 
 function MobileNav({ items, onNavigate }: { items: NavItem[]; onNavigate: () => void }) {
   const t = useTranslations('app.nav')
-  const links = items.flatMap((item) => item.items ?? [item])
+  const links: { to: string; label: string; badge?: ReactNode }[] = items.flatMap(
+    (item) => item.items ?? [item],
+  )
   return (
     <nav aria-label={t('label')} className="grid gap-0.5 px-3 py-2">
-      {links.map(({ to, label }) => (
+      {links.map(({ to, label, badge }) => (
         <Link
           key={to}
           to={to}
@@ -197,6 +202,7 @@ function MobileNav({ items, onNavigate }: { items: NavItem[]; onNavigate: () => 
           className="flex h-10 items-center rounded-[10px] px-3 text-sm text-foreground/80 transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[status=active]:bg-accent data-[status=active]:font-medium data-[status=active]:text-accent-foreground"
         >
           {label}
+          {badge && <span className="ml-auto">{badge}</span>}
         </Link>
       ))}
     </nav>

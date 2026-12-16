@@ -7,7 +7,7 @@ from pytest_django import DjangoCaptureOnCommitCallbacks
 
 from accounts.principal import Principal
 from audit.models import AuditLog
-from operations.core import Actor, Context, OperationError, run_operation
+from operations.core import Actor, Context, Held, OperationError, run_operation
 from orgs.models import FeatureAccess
 from tenancy.scope import scoped
 from tests.factories import make_org, make_user, org_scope
@@ -93,6 +93,36 @@ def test_refusal_after_a_write_rolls_the_write_back(member: Principal) -> None:
 
     with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
         assert not saved("refuse_after_write")
+
+
+@pytest.mark.parametrize(("key", "stop"), [("keep_after_write", OperationError), ("held", Held)])
+def test_a_refusal_that_keeps_writes_commits_them(
+    member: Principal, key: str, stop: type[Exception]
+) -> None:
+    with pytest.raises(stop):
+        run(SetFeature(), member, key=key)
+
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert saved(key)
+
+
+@pytest.mark.parametrize(("key", "stop"), [("keep_after_write", OperationError), ("held", Held)])
+def test_a_preview_keeps_nothing_even_from_a_refusal_that_keeps_writes(
+    member: Principal, key: str, stop: type[Exception]
+) -> None:
+    with pytest.raises(stop):
+        run(SetFeature(), member, key=key, dry_run=True)
+
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved(key)
+
+
+def test_an_agent_save_is_refused_before_it_could_be_held(member: Principal) -> None:
+    with pytest.raises(PermissionDenied, match="Agents can only preview"):
+        run(SetFeature(), member, key="held", kind="agent")
+
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved("held")
 
 
 def test_a_save_that_writes_no_audit_record_is_refused(member: Principal) -> None:

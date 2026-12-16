@@ -5,21 +5,23 @@ gone (auth-and-permissions.md, "Check continuing access"). Here every API reques
 same checks, so a stale session can't act between polls.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 from uuid import UUID
 
 import structlog
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
+from django.db.models.functions import Now
 from django.http import HttpRequest
 from django.utils import timezone
 
 from accounts.adapter import client_ip
 from accounts.models import AccountStatus, PlatformRole, User
 from accounts.staff import grants_of, holds_staff_context
+from approvals.models import AccessRequest, AccessStatus
 from orgs.models import Organization
-from tenancy.scope import Scope, activate
+from tenancy.scope import Scope, activate, current, scoped
 
 # Session keys set by login as (accounts.operations).
 IMPERSONATOR_ID = "impersonator_id"
@@ -56,10 +58,17 @@ class Principal:
     staff: StaffContext | None
     impersonator_id: UUID | None = None
     impersonator_is_super_admin: bool = False
+    # An approved edit-access request for this org that had not expired when the request came
+    # in (approvals.md, "Admin access requests").
+    impersonator_has_grant: bool = False
 
     @property
     def is_impersonating(self) -> bool:
         return self.impersonator_id is not None
+
+    @property
+    def impersonator_may_write(self) -> bool:
+        return self.impersonator_is_super_admin or self.impersonator_has_grant
 
     def require_staff(self, grant: str) -> StaffContext:
         if self.staff is None or grant not in self.staff.grants:
@@ -130,7 +139,24 @@ def resolve(request: HttpRequest) -> Principal:
         staff=None,
         impersonator_id=impersonator_id,
         impersonator_is_super_admin=staff.is_super_admin,
+        impersonator_has_grant=not staff.is_super_admin
+        and _has_edit_grant(impersonator_id, user.org_id),
     )
+
+
+def _has_edit_grant(staff_id: UUID, org_id: UUID | None) -> bool:
+    """Checked on every request against the database clock, so a revoked or expired grant
+    makes the session read-only on its next write without ending it (OrgAccessRequests.ts:42)."""
+    if org_id is None:
+        return False
+    # The auth scope reads only the staff member's own requests (approvals RLS).
+    with scoped(replace(current(), user_id=staff_id)):
+        return AccessRequest.objects.filter(
+            requester_id=staff_id,
+            org_id=org_id,
+            status=AccessStatus.APPROVED,
+            expires_at__gt=Now(),
+        ).exists()
 
 
 def scope_for(principal: Principal, request: HttpRequest) -> Scope:

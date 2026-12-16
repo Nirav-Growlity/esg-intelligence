@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { useNavigate } from '@tanstack/react-router'
 import { RotateCcw } from 'lucide-react'
 import { useEffect, useMemo } from 'react'
 import { type Control, useForm, useWatch } from 'react-hook-form'
@@ -12,6 +11,7 @@ import { ApiError } from '@/api/fetcher'
 import { ghgCreateEntry, ghgUpdateEntry } from '@/api/generated/ghg/ghg'
 import type { EntryRow } from '@/api/generated/model'
 import { AirportCombobox } from '@/components/ghg/airport-combobox'
+import { useGoToEntry } from '@/lib/ghg/use-go-to-entry'
 import { FlightRoute } from '@/components/ghg/flight-route'
 import { NumberInput } from '@/components/ghg/number-input'
 import { SearchSelect } from '@/components/search-select'
@@ -38,7 +38,8 @@ import {
   validate,
   type Values,
 } from '@/lib/ghg/form-engine'
-import { entryParams } from '@/lib/ghg/questions'
+import { valuesAfterSave } from '@/lib/ghg/protocol'
+import type { Step } from '@/lib/ghg/questions'
 import { isIata, useAirportTravel } from '@/lib/ghg/use-airport-travel'
 import { nextMonth } from '@/lib/period'
 import { useDebounced } from '@/lib/use-debounced'
@@ -51,10 +52,11 @@ const isRouteWidget = (field: FormField) =>
 const SEARCH_FROM = 8
 
 /** Today's form engine on react-hook-form: the question's fields in order, shown, filled and
- * cleared by the form's own rules; the server checks everything again. */
+ * cleared by the form's own rules; the server checks everything again. A category's form opens
+ * with its methodology chosen and its methodology field hidden (formClient.tsx:252-272). */
 export function EntryForm({
   config,
-  code,
+  step,
   siteId,
   month,
   year,
@@ -62,7 +64,7 @@ export function EntryForm({
   onDone,
 }: {
   config: FormConfig
-  code: string
+  step: Step
   siteId: string
   month: number
   year: number
@@ -71,11 +73,13 @@ export function EntryForm({
 }) {
   const t = useTranslations('ghg.form')
   const tc = useTranslations('app.common')
-  const navigate = useNavigate()
+  const goTo = useGoToEntry()
   const refresh = useRefreshEntries()
+  const { code, methodology } = step
+  const fresh: Values = useMemo(() => (methodology ? { methodology } : {}), [methodology])
   const context: EngineContext = useMemo(
-    () => ({ defaultValues: editing ? editing.info : {} }),
-    [editing],
+    () => ({ defaultValues: editing ? editing.info : fresh }),
+    [editing, fresh],
   )
   const schema = useMemo(
     () =>
@@ -142,7 +146,7 @@ export function EntryForm({
         )
       }
       toast.success(t('saved'))
-      form.reset({})
+      form.reset(valuesAfterSave(code, fresh, payload))
       onDone()
       await refresh()
       return true
@@ -165,11 +169,7 @@ export function EntryForm({
       toast.error(t('future'))
       return
     }
-    void navigate({
-      to: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
-      params: entryParams(siteId, code),
-      search: { month: String(next.month), year: String(next.year) },
-    })
+    void goTo(siteId, step, { month: String(next.month), year: String(next.year) })
   }
 
   const saveAndContinue = async () => {
@@ -195,6 +195,7 @@ export function EntryForm({
     (f) =>
       (DRAWN.has(f.type) || isRouteWidget(f)) &&
       !(routeWidget && f.type === 'airport_autocomplete') &&
+      !(methodology && f.id === 'methodology') &&
       isVisible(config, f, values, year, context),
   )
 
@@ -231,7 +232,7 @@ export function EntryForm({
           variant="ghost"
           className="mr-auto"
           onClick={() => {
-            form.reset({})
+            form.reset(fresh)
             onDone()
           }}
         >

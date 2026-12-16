@@ -125,5 +125,7 @@
     "totalDefra": "Scope 1+2+3 (DEFRA)",
     "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
     "calculate": "Calculate"
-  }
+  },
+  "pendingReview": "Pending Review ({count})",
+  "verify": "Verify"
 }

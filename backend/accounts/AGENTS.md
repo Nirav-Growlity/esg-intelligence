@@ -17,7 +17,7 @@ People who sign in, how they sign in, and what they may do (accounts.md, permiss
 - No password is ever mailed. New accounts are invited; a link is single use (setting a password deletes all the user's links), and only its SHA-256 is stored.
 - Setting or resetting a password ends the user's other sessions (Django's session auth hash); `change_password` keeps the current one through `after_save`.
 - Super Admin's grants are computed, never stored. A platform role switched off in `PlatformRoleSetting` gives its holders no staff context.
-- Login as is read-only except for Super Admin. Staff other than Super Admin get 403 on user changes until change requests arrive (M6).
+- Login as is read-only except for Super Admin. Staff other than Super Admin have user changes held for Super Admin approval (202, `approvals.holds`); resending an invite applies directly for `users.update` holders (ADR 0019).
 - An org admin manages only Owners and Managers of their own org, each with at least one live or locked site of that org; another org admin is never edited or removed there. The user limit is checked with the org row locked `FOR UPDATE`.
 - Sign-in events are audited with `audit.writer.record_auth_event`, which never blocks signing in or out.
 

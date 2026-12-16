@@ -1,4 +1,4 @@
-import { Lock, LockOpen, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { Clock, Lock, LockOpen, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -40,9 +40,11 @@ export function SiteSearch({ value, onChange }: { value: string; onChange: (v: s
   )
 }
 
-/** Code, name, type, the Locked chip and the address line: the first cell of every list. */
-function SiteCell({ site }: { site: SiteRow }) {
+/** Code, name, type, the Locked and "Waiting for approval" chips and the address line: the
+ * first cell of every list. */
+function SiteCell({ site, waiting }: { site: SiteRow; waiting?: boolean }) {
   const t = useTranslations('sites')
+  const ta = useTranslations('approvals')
   const typeLabel = useSiteTypeLabel()
   const countryName = useCountryName()
   const place = [site.address, site.city, site.country && countryName(site.country)]
@@ -64,6 +66,12 @@ function SiteCell({ site }: { site: SiteRow }) {
             {t('locked')}
           </Badge>
         )}
+        {waiting && (
+          <Badge variant="outline" className="gap-1 border-warning/40 font-normal text-warning">
+            <Clock aria-hidden />
+            {ta('waitingForApproval')}
+          </Badge>
+        )}
       </span>
       <span className="max-w-md truncate text-xs text-muted-foreground">{place}</span>
     </div>
@@ -77,6 +85,7 @@ export function SiteTable<T extends SiteRow>({
   emptyText,
   extraColumns = [],
   actions,
+  waiting,
 }: {
   rows: T[] | undefined
   loading: boolean
@@ -84,6 +93,8 @@ export function SiteTable<T extends SiteRow>({
   emptyText: string
   extraColumns?: { header: string; cell: (site: T) => ReactNode }[]
   actions?: (site: T) => ReactNode
+  /** Sites with a change waiting for Super Admin approval. */
+  waiting?: ReadonlySet<string>
 }) {
   const t = useTranslations('sites.columns')
   const tc = useTranslations('app.common')
@@ -111,7 +122,7 @@ export function SiteTable<T extends SiteRow>({
             rows.map((site) => (
               <TableRow key={site.id} className={cn(site.status === 'locked' && 'bg-muted/30')}>
                 <TableCell>
-                  <SiteCell site={site} />
+                  <SiteCell site={site} waiting={waiting?.has(site.id)} />
                 </TableCell>
                 {extraColumns.map((column) => (
                   <TableCell key={column.header}>{column.cell(site)}</TableCell>
@@ -131,11 +142,13 @@ function IconAction({
   onClick,
   children,
   destructive,
+  disabled,
 }: {
   label: string
   onClick: () => void
   children: ReactNode
   destructive?: boolean
+  disabled?: boolean
 }) {
   return (
     <Tooltip>
@@ -146,6 +159,7 @@ function IconAction({
             size="icon-sm"
             aria-label={label}
             onClick={onClick}
+            disabled={disabled}
             className={destructive ? 'text-destructive hover:text-destructive' : undefined}
           />
         }
@@ -176,6 +190,7 @@ export function SitesPanel({
   error,
   org,
   can,
+  waiting,
 }: {
   rows: SiteRow[] | undefined
   liveCount: number
@@ -184,6 +199,8 @@ export function SitesPanel({
   error: boolean
   org: { id: string; code: string }
   can: SiteRights
+  /** Sites with a change waiting for approval: delete, lock and unlock wait too (sites.md). */
+  waiting?: ReadonlySet<string>
 }) {
   const t = useTranslations('sites')
   const tc = useTranslations('app.common')
@@ -209,12 +226,18 @@ export function SitesPanel({
           <IconAction
             label={site.status === 'locked' ? t('lock.unlock') : t('lock.lock')}
             onClick={() => setLocking(site)}
+            disabled={waiting?.has(site.id)}
           >
             {site.status === 'locked' ? <LockOpen /> : <Lock />}
           </IconAction>
         )}
         {can.delete && (
-          <IconAction label={tc('delete')} onClick={() => setDeleting(site)} destructive>
+          <IconAction
+            label={tc('delete')}
+            onClick={() => setDeleting(site)}
+            destructive
+            disabled={waiting?.has(site.id)}
+          >
             <Trash2 />
           </IconAction>
         )}
@@ -250,6 +273,7 @@ export function SitesPanel({
         error={error}
         emptyText={t('emptySettings')}
         actions={anyAction ? actions : undefined}
+        waiting={waiting}
       />
       {can.create && <SiteDialog open={creating} onOpenChange={setCreating} orgId={org.id} />}
       {can.edit && (

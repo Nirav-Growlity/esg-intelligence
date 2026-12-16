@@ -14,6 +14,8 @@ import {
   validate,
   type Values,
 } from './form-engine'
+import { forMethodology } from './protocol'
+import { isProtocol } from './questions'
 
 const SHORT_MONTHS = [
   'Jan',
@@ -73,10 +75,20 @@ export function periodFields(
   ]
 }
 
-/** The grid's form: period fields first, then the import fields. */
-export function gridConfig(config: FormConfig, period: FormField[]): FormConfig {
-  return { ...config, fields: [...period, ...importFields(config)] }
+/** The grid's form: period fields first, then the import fields; a methodology keeps only its
+ * own fields (BulkImportGrid.tsx:1856-1869). */
+export function gridConfig(
+  config: FormConfig,
+  period: FormField[],
+  methodology?: string,
+): FormConfig {
+  const fields = importFields(config).filter((f) => !methodology || forMethodology(f, methodology))
+  return { ...config, fields: [...period, ...fields] }
 }
+
+/** A category's rows carry no Year and Month columns; they take the page's period
+ * (BulkImportGrid.tsx:809-860). */
+export const hasPeriodColumns = (code: string) => !isProtocol(code)
 
 /** A cell's options: the month list waits for a year and the first list for a month. */
 export function cellOptions(
@@ -334,8 +346,92 @@ const FILE_NAMES: Record<string, string> = {
   Q19: 'Renewable Electricity Avoided Emission',
 }
 
-export const templateFileName = (code: string, year: number) =>
-  `${code} - ${FILE_NAMES[code] ?? code} (${year}).xlsx`
+// A category's template is named by methodology; an unknown one takes the category's first
+// (BulkImportGrid.tsx:1216-1357). C5's waste-specific method shares the waste-type template.
+const PROTOCOL_TEMPLATES: Record<string, readonly string[]> = {
+  C1: ['average_data_method', 'spend_based_method', 'supplier_specific_method', 'hybrid_method'],
+  C2: [
+    'average_product_based_method',
+    'average_spend_based_method',
+    'supplier_specific_method',
+    'hybrid_method',
+  ],
+  C3: ['average_data_method', 'supplier_specific_method'],
+  C4: [
+    'distance_based_method',
+    'spend_based_method',
+    'fuel_based_method',
+    'site_specific_method',
+    'average_data_method',
+  ],
+  C5: ['waste_type_specific_method', 'average_data_method', 'supplier_specific_method'],
+  C6: ['distance_based_method', 'spend_based_method', 'fuel_based_method'],
+  C7: ['distance_based_method', 'spend_based_method', 'fuel_based_method', 'average_data_method'],
+  C8: ['asset_specific_method', 'average_data_method', 'lesor_specific_method'],
+  C9: [
+    'distance_based_method',
+    'spend_based_method',
+    'fuel_based_method',
+    'site_specific_method',
+    'average_data_method',
+  ],
+  C10: ['average_data_method', 'site_specific_method'],
+  C11: ['direct_use_phase_emissions', 'indirect_use_phase_method', 'average_data_method'],
+  C12: ['waste_specific_method', 'average_data_method', 'material_composition_method'],
+  C13: ['asset_specific_method', 'average_data_method', 'lesor_specific_method'],
+  C14: ['average_data_method', 'frenchises_specific_method'],
+  C15: ['average_data_method', 'investmentspecific_method'],
+}
+
+const templateWord = (methodology: string) =>
+  methodology
+    .split('_')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join('_')
+
+/** C6 distance templates per travel category (BulkImportGrid.tsx:1414-1438). */
+export const TRAVEL_CATEGORIES = ['air', 'land', 'sea', 'hotel'] as const
+export type TravelCategory = (typeof TRAVEL_CATEGORIES)[number]
+
+export const isC6Distance = (code: string, methodology?: string) =>
+  code === 'C6' && methodology === 'distance_based_method'
+
+/** The template's file name: "Q1 - Stationary Combustion (2026).xlsx", "C1_Spend_Based_Method.xlsx",
+ * "C6_Distance_Based_Method_Air.xlsx". */
+export function templateFileName(
+  code: string,
+  year: number,
+  methodology?: string,
+  travelCategory?: TravelCategory | null,
+): string {
+  if (!isProtocol(code)) return `${code} - ${FILE_NAMES[code] ?? code} (${year}).xlsx`
+  if (isC6Distance(code, methodology) && travelCategory) {
+    return `${code}_Distance_Based_Method_${templateWord(travelCategory)}.xlsx`
+  }
+  const known = PROTOCOL_TEMPLATES[code] ?? []
+  const m = methodology ?? ''
+  const name =
+    code === 'C5' && m === 'waste_specific_method'
+      ? 'waste_type_specific_method'
+      : known.includes(m)
+        ? m
+        : (known[0] ?? m)
+  return `${code}_${templateWord(name)}.xlsx`
+}
+
+/** The template's columns: a C6 distance template for one travel category leaves out the
+ * other categories' fields. */
+export function templateFields(
+  fields: readonly FormField[],
+  travelCategory?: TravelCategory | null,
+): FormField[] {
+  if (!travelCategory) return [...fields]
+  return fields.filter((f) =>
+    (f.visibility?.conditions ?? []).every(
+      (c) => c.field !== 'travel_category' || c.value === travelCategory,
+    ),
+  )
+}
 
 /** The option lists the template carries on its hidden `_lists` sheet: the period lists,
  * every static select, and the units of each factor context. */

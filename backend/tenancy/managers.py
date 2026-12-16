@@ -40,6 +40,17 @@ class TenantManager[M: models.Model](models.Manager[M]):
         return queryset.none()
 
 
+class PlatformManager[M: models.Model](models.Manager[M]):
+    """For `platform` models: staff rows, read in platform scope after a permission check. The
+    auth scope reads a staff member's own rows (RLS narrows it); every other scope sees none."""
+
+    def get_queryset(self) -> models.QuerySet[M]:
+        queryset = super().get_queryset()
+        if current().kind in ("platform", "auth"):
+            return queryset
+        return queryset.none()
+
+
 def identity_filter(scope_user_field: str = "id") -> Q | None:
     """Users visible in the active scope: yourself and your org; everyone in platform and auth."""
     scope = current()

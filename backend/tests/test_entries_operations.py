@@ -266,11 +266,11 @@ def test_an_unassigned_site_is_refused(
     )
 
 
-def test_a_ghg_protocol_code_has_no_question_yet(
+def test_a_ghg_protocol_code_without_its_factors_has_no_config(
     client: Client, site: Site, sets: dict[str, FactorYearSet]
 ) -> None:
     body = create_body(site, q2(), questionCode="C1")
-    problem(op(client, "create_entry", body), 404, "Question not found")
+    problem(op(client, "create_entry", body), 404, "Form config not found")
 
 
 def test_a_question_without_factors_has_no_config(client: Client, site: Site) -> None:
@@ -791,7 +791,7 @@ def test_bulk_q4_rows_get_their_q17(
         ({"entries": []}, 400, "Missing required fields or invalid entries array"),
         ({"year": 2014}, 400, "Invalid month or year provided"),
         ({"rowIndices": [1, 2]}, 400, "Invalid rowIndices array"),
-        ({"questionCode": "C1"}, 404, "Question not found"),
+        ({"questionCode": "C1"}, 404, "Form config not found"),
     ],
 )
 def test_bulk_refusals(

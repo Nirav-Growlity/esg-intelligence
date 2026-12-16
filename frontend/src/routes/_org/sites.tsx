@@ -1,17 +1,19 @@
 import { createFileRoute, Link, Navigate, redirect, useNavigate } from '@tanstack/react-router'
-import { Calculator } from 'lucide-react'
+import { Calculator, CircleCheck, ClipboardCheck } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
+import { useApprovalsGhgPendingReview } from '@/api/generated/approvals/approvals'
 import type { SiteListRow } from '@/api/generated/model'
 import { useSitesList } from '@/api/generated/sites/sites'
 import { PageHeader } from '@/components/page-header'
 import { PeriodPicker } from '@/components/period-picker'
 import { SiteSearch, SiteTable } from '@/components/sites/site-table'
 import { buttonVariants } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { Progress } from '@/components/ui/progress'
 import { useFormatDate } from '@/lib/format'
 import { useAmount } from '@/lib/ghg/api'
-import { siteEntry } from '@/lib/ghg/questions'
+import { entryTarget, METHODOLOGY_ROUTE, QUESTION_ROUTE, siteEntry } from '@/lib/ghg/questions'
 import { calendarNow, parsePeriodSearch, sitesPeriod } from '@/lib/period'
 import { useFeatures, useSession } from '@/lib/session'
 import { useSiteSearch } from '@/lib/sites'
@@ -56,16 +58,22 @@ function SitesPage() {
   const search = useSiteSearch(list.data?.items)
   const entryMonth = calendar ? period.month : String(calendarNow().month)
   const entryYear = calendar ? period.year : String(calendarNow().year)
+  // The org admin checks entries while maker-checker is on (sites.md, `/sites`).
+  const checker = session.user.role === 'org_admin' && (session.org?.makerCheckerEnabled ?? false)
+  const pending = useApprovalsGhgPendingReview({ query: { enabled: checker } }).data
 
   const only = list.data?.entryPage
   if (only) {
-    const target = only.questionCode?.startsWith('Q')
-      ? siteEntry(features, only.siteId, entryMonth, entryYear)
-      : null
-    return target ? (
-      <Navigate to="/ghg-emission/$siteId/$scopeSlug/$categorySlug" {...target} replace />
+    if (!only.questionCode) return <Navigate to="/feature-unavailable" replace />
+    const target = entryTarget(only.siteId, {
+      code: only.questionCode,
+      methodology: only.methodology ?? undefined,
+    })
+    const search = { month: entryMonth, year: entryYear }
+    return target.to === METHODOLOGY_ROUTE ? (
+      <Navigate to={METHODOLOGY_ROUTE} params={target.params} search={search} replace />
     ) : (
-      <Navigate to="/feature-unavailable" replace />
+      <Navigate to={QUESTION_ROUTE} params={target.params} search={search} replace />
     )
   }
 
@@ -75,6 +83,20 @@ function SitesPage() {
         title={t('title')}
         actions={
           <>
+            {checker && pending?.enabled && (
+              <Link
+                to="/approval/pending-review"
+                search={{ tab: 'ghg' }}
+                className={buttonVariants({
+                  variant: 'outline',
+                  className:
+                    'border-warning/40 bg-warning/10 text-warning hover:bg-warning/15 hover:text-warning',
+                })}
+              >
+                <ClipboardCheck data-icon="inline-start" />
+                {t('pendingReview', { count: pending.total })}
+              </Link>
+            )}
             {search.searchable && <SiteSearch value={search.query} onChange={search.setQuery} />}
             <PeriodPicker
               month={period.month}
@@ -112,7 +134,25 @@ function SitesPage() {
         ]}
         actions={(site) => {
           const target = siteEntry(features, site.id, entryMonth, entryYear)
-          return target ? (
+          const verify = checker && (
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Link
+                    to="/approval/ghg-emission/$siteId"
+                    params={{ siteId: site.id }}
+                    search={{ year: Number(entryYear), month: Number(entryMonth) }}
+                    aria-label={`${t('verify')} ${site.name}`}
+                    className={buttonVariants({ variant: 'ghost', size: 'icon-sm' })}
+                  />
+                }
+              >
+                <CircleCheck />
+              </TooltipTrigger>
+              <TooltipContent>{t('verify')}</TooltipContent>
+            </Tooltip>
+          )
+          const calculate = target ? (
             <Link
               to="/ghg-emission/$siteId/$scopeSlug/$categorySlug"
               {...target}
@@ -129,6 +169,12 @@ function SitesPage() {
               <Calculator data-icon="inline-start" />
               {t('scopeColumns.calculate')}
             </Link>
+          )
+          return (
+            <div className="flex items-center justify-end gap-1">
+              {calculate}
+              {verify}
+            </div>
           )
         }}
       />

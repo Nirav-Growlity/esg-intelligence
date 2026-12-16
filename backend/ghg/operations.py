@@ -30,18 +30,22 @@ from audit.writer import record
 from core.messages import message
 from core.schema import Schema
 from factors.lookup import CEA_CONTEXT, CEA_QUESTIONS, CEA_ROWS_QUESTION, CEA_UNIT, Resolved
-from factors.models import DatedFactor, Factor
+from factors.models import DatedFactor, Factor, Method
+from ghg import calc as calculator
 from ghg import entry_rules as rules
 from ghg.calc import Calculation, CalculationError, calculate, jsnum
 from ghg.calc.jsnum import UNDEFINED, or_, truthy
+from ghg.calc.protocol import ProtocolCalculation
 from ghg.config import ConfigNotFound, entry_config
 from ghg.legacy_config import MissingFormData
 from ghg.models import ApprovalStatus, Entry
-from ghg.questions import Question, feature_for_code, lookup
+from ghg.questions import Category, Question, feature_for_code, is_protocol_code, lookup
+from ghg.totals.rows import DEFRA_CODES, PROTOCOL_CODES
 from ghg.validation import MONTH_MAP_TO_NUM, validate
 from operations.core import Context, Operation, OperationError
 from operations.registry import register
 from orgs.models import Organization
+from sites.cv_overrides import CvOverride, cv_override_for
 from sites.models import Site
 from tenancy.scope import current, scoped
 
@@ -49,6 +53,8 @@ log = structlog.get_logger(__name__)
 
 MODULE: Final = "ghg"
 OBJECT_TYPE: Final = "entries"
+# C rows share `ghg_entry` but keep today's audit object type (ADR 0019).
+PROTOCOL_OBJECT_TYPE: Final = "ghg_protocol_entries"
 Q17_REMARK: Final = "Auto-generated from Q4 Purchased Electricity"
 Q17_TITLE: Final = "Transmission & Distribution Loss"
 # Today's JSON form files carry "version": "1.0.0", except Q6, Q7 and Q8, which carry none.
@@ -218,16 +224,24 @@ def _site_for(caller: Caller, site_id: Any) -> Site:
     return site
 
 
-def _question_for(code: str) -> Question:
+def _question_for(code: str) -> Question | Category:
     question = lookup(code)
     if question is None:
         raise QUESTION_NOT_FOUND
     return question
 
 
+def _method(code: str) -> str:
+    return Method.GHGP if is_protocol_code(code) else Method.DEFRA
+
+
+def _object_type(code: str) -> str:
+    return PROTOCOL_OBJECT_TYPE if is_protocol_code(code) else OBJECT_TYPE
+
+
 def _config(code: str, year: int, month: int | None, bulk: bool) -> tuple[dict[str, Any], Resolved]:
     try:
-        return entry_config(code, year, month, bulk)
+        return entry_config(code, year, month, bulk, method=_method(code))
     except (ConfigNotFound, MissingFormData) as err:
         raise CONFIG_NOT_FOUND from err
 
@@ -238,7 +252,7 @@ def _config_or_none(
     if year is None:
         return None
     try:
-        return entry_config(code, year, month, bulk)
+        return entry_config(code, year, month, bulk, method=_method(code))
     except ConfigNotFound, MissingFormData:
         return None
 
@@ -366,6 +380,32 @@ def _immutable(
     return {k: stored[k] for k in keys if k in stored}
 
 
+# GHG Protocol rows (calculate-ghg-emission.ts; ADR 0019)
+
+
+def _protocol_named(
+    info: dict[str, Any], result: Mapping[str, Any], payload: Mapping[str, Any], emissions: Any
+) -> None:
+    """The named keys after the spread (insert/route.ts:191-197). A branch with no factor
+    returns no `emissionFactor`, so the key is dropped, a client-sent one too."""
+    info["emissionFactor"] = rules.get(result, "emissionFactor")
+    info["emissionSource"] = or_(rules.get(result, "source"), rules.get(payload, "emissionSource"))
+    info["emissionSourceLabel"] = rules.get(result, "sourceLabel")
+    info["emissions"] = emissions
+    info["unitLabel"] = or_(rules.get(result, "unitLabel"), rules.get(payload, "unitLabel"), None)
+
+
+def _protocol_info(
+    payload: Mapping[str, Any], calc: ProtocolCalculation, *, insert: bool
+) -> dict[str, Any]:
+    """Insert spreads the whole result (`emissions_<methodology>`, C6's `consumption`, C7's
+    `ad_emission_factor`, the C14/C15 allocation keys); update and bulk store the named keys
+    only."""
+    info = {**payload, **calc.result} if insert else dict(payload)
+    _protocol_named(info, calc.result, payload, calc.emission_js)
+    return info
+
+
 # The factor reference (proposal 5.5)
 
 
@@ -383,28 +423,49 @@ def _reference(
 ) -> Reference:
     if calc.reused_stored_factor or calc.context_key is None:
         return Reference()
-    ref = Reference(
-        year_set_id=resolved.year_set_id,
-        context_key=calc.context_key,
-        unit_key=calc.unit_key,
+    return _set_reference(
+        code, resolved, config, year, calc.context_key, calc.unit_key, calc.source_key
     )
-    if calc.source_key is None or calc.unit_key is None:
+
+
+def _protocol_reference(
+    code: str, calc: ProtocolCalculation, resolved: Resolved, config: Mapping[str, Any], year: int
+) -> Reference:
+    """Only a factor taken from the tables has a reference; a typed one has none."""
+    if not calc.picked or calc.context_key is None:
+        return Reference()
+    return _set_reference(
+        code, resolved, config, year, calc.context_key, calc.unit_key, calc.source_key
+    )
+
+
+def _set_reference(
+    code: str,
+    resolved: Resolved,
+    config: Mapping[str, Any],
+    year: int,
+    context_key: str,
+    unit_key: str | None,
+    source_key: str | None,
+) -> Reference:
+    ref = Reference(year_set_id=resolved.year_set_id, context_key=context_key, unit_key=unit_key)
+    if source_key is None or unit_key is None:
         return ref
     dataset_id = (
         Factor.objects.filter(
             unit__year_set_id=resolved.year_set_id,
-            unit__context_key=calc.context_key,
-            unit__unit_key=calc.unit_key,
-            source_key=calc.source_key,
+            unit__context_key=context_key,
+            unit__unit_key=unit_key,
+            source_key=source_key,
         )
         .values_list("dataset_id", flat=True)
         .first()
     )
     if dataset_id is not None:
         return replace(ref, dataset_id=dataset_id)
-    if code in CEA_QUESTIONS and (calc.context_key, calc.unit_key) == (CEA_CONTEXT, CEA_UNIT):
-        units = config["emissionFactors"].get(calc.context_key, {}).get(str(year), {})
-        source = units.get(calc.unit_key, {}).get("source", {}).get(calc.source_key, {})
+    if code in CEA_QUESTIONS and (context_key, unit_key) == (CEA_CONTEXT, CEA_UNIT):
+        units = config["emissionFactors"].get(context_key, {}).get(str(year), {})
+        source = units.get(unit_key, {}).get("source", {}).get(source_key, {})
         name = source.get("name") if isinstance(source, Mapping) else None
         if isinstance(name, str) and name.startswith("CEA "):
             dated = (
@@ -435,6 +496,86 @@ def _snapshot(calc: Calculation, ref: Reference) -> dict[str, Any]:
         "factor_dataset_id": ref.dataset_id,
         "factor_dated_id": ref.dated_id,
     }
+
+
+def _protocol_snapshot(calc: ProtocolCalculation, ref: Reference) -> dict[str, Any]:
+    """The `emission` column is `info.emissions` rounded half up to 10 places, as today's
+    `ghg_protocol_entries.emission` column holds it."""
+    return {
+        "emission": calc.column,
+        "factor_value": calc.factor,
+        "factor_unit": ref.unit_key,
+        "factor_source_key": calc.source_key,
+        "factor_source_name": calc.source_label,
+        "factor_context_key": ref.context_key,
+        "factor_year_set_id": ref.year_set_id,
+        "factor_dataset_id": ref.dataset_id,
+        "factor_dated_id": ref.dated_id,
+    }
+
+
+@dataclass(frozen=True)
+class _Priced:
+    """A calculation as a write stores it: the payload, the snapshot columns, and the two values
+    today's unchanged check compares (`info.emissions`, the result's `emissionFactor`)."""
+
+    info: dict[str, Any]
+    snapshot: dict[str, Any]
+    emissions: Any
+    factor: Any
+    # A reused stored factor keeps the row's existing reference (DEFRA Q1 to Q11 and Q19).
+    keep_reference: bool = False
+
+
+def _price(
+    code: str,
+    year: int,
+    payload: Mapping[str, Any],
+    config: dict[str, Any],
+    resolved: Resolved,
+    *,
+    insert: bool,
+    stored_payload: Mapping[str, Any] | None = None,
+    cv_override: CvOverride | None = None,
+) -> _Priced:
+    """Calculates `payload` (raising CalculationError with today's message) and builds what is
+    stored from `stored_payload`, the submitted answers, which update prices differently."""
+    to_store = payload if stored_payload is None else stored_payload
+    if is_protocol_code(code):
+        pc = calculator.calculate_protocol(code, year, payload, config)
+        return _Priced(
+            info=_protocol_info(to_store, pc, insert=insert),
+            snapshot=_protocol_snapshot(pc, _protocol_reference(code, pc, resolved, config, year)),
+            emissions=pc.emission_js,
+            factor=rules.get(pc.result, "emissionFactor"),
+        )
+    calc = calculate(code, year, payload, config, cv_override=cv_override)
+    return _Priced(
+        info=_insert_info(to_store, calc) if insert else _row_info(to_store, calc),
+        snapshot=_snapshot(calc, _reference(code, calc, resolved, config, year)),
+        emissions=calc.emission,
+        factor=calc.factor,
+        keep_reference=calc.reused_stored_factor,
+    )
+
+
+def _site_cv(code: str, site_id: UUID, payload: Mapping[str, Any]) -> CvOverride | None:
+    """The site's own calorific value, which today only Q1 looks up, by the fuel and unit being
+    priced (calculate-emission.ts:79). It changes energy only, never the emission."""
+    if code != "Q1":
+        return None
+    return cv_override_for(site_id, payload.get("type"), payload.get("unit"))
+
+
+def _price_or_none(
+    code: str, year: int, payload: Mapping[str, Any], config: dict[str, Any], resolved: Resolved
+) -> _Priced | None:
+    """For the return leg, which today builds in a try block that only logs."""
+    try:
+        return _price(code, year, payload, config, resolved, insert=True)
+    except (CalculationError, LookupError, TypeError, ValueError, ArithmeticError) as err:
+        log.info("ghg_linked_row_skipped", code=code, reason=str(err))
+        return None
 
 
 # Audit
@@ -471,7 +612,7 @@ def _audit(
     record(
         action=action,
         module=MODULE,
-        object_type=OBJECT_TYPE,
+        object_type=_object_type(entry.question_code),
         object_id=entry.pk,
         summary=" · ".join(p for p in parts if p),
         before=_audited(before),
@@ -499,10 +640,10 @@ def _meta(entry: Entry, site: Site, title: Any, **extra: Any) -> dict[str, Any]:
     }
 
 
-def _nothing_written() -> None:
+def _nothing_written(code: str) -> None:
     """A save that today's rules leave as it was still counts as audited: an unchanged update
     writes no row (audit.md O1 rule 2)."""
-    record(action="update", module=MODULE, object_type=OBJECT_TYPE, before={}, after={})
+    record(action="update", module=MODULE, object_type=_object_type(code), before={}, after={})
 
 
 def _out(entry: Entry, dry_run: bool) -> SavedEntry:
@@ -553,10 +694,9 @@ class _At:
 def _new_entry(
     at: _At,
     *,
-    question: Question,
+    question: Question | Category,
     info: dict[str, Any],
-    calc: Calculation,
-    ref: Reference,
+    snapshot: dict[str, Any],
     remark: Any = None,
 ) -> Entry:
     return Entry(
@@ -572,7 +712,7 @@ def _new_entry(
         import_id=at.import_id,
         created_by=at.user.pk,
         updated_by=at.user.pk,
-        **_snapshot(calc, ref),
+        **snapshot,
     )
 
 
@@ -624,7 +764,8 @@ def _insert(rows: list[_Row], site: Site) -> None:
 
 @register
 class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
-    """E2 insert: one entry, its Q17 for a Q4, its return leg for a return flight."""
+    """E2 insert: one entry, its Q17 for a Q4, its return leg for a return flight (Q10, and C6
+    air travel). A C row has no Q17 and no parent."""
 
     name = "ghg.create_entry"
     input = CreateEntryIn
@@ -653,7 +794,15 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
         if errors:
             raise _validation_failed(errors)
         try:
-            calc = calculate(code, year, payload, config)
+            priced = _price(
+                code,
+                year,
+                payload,
+                config,
+                resolved,
+                insert=True,
+                cv_override=_site_cv(code, site.pk, payload),
+            )
         except CalculationError as err:
             raise _calculation_failed(err) from err
 
@@ -661,14 +810,7 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
         title = config.get("title")
         at = _At(org, site, month, year, status, caller.user)
         main = _Row(
-            _new_entry(
-                at,
-                question=question,
-                info=_insert_info(payload, calc),
-                calc=calc,
-                ref=_reference(code, calc, resolved, config, year),
-            ),
-            title,
+            _new_entry(at, question=question, info=priced.info, snapshot=priced.snapshot), title
         )
         rows = [main]
 
@@ -683,8 +825,7 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
                             at,
                             question=q17,
                             info=info,
-                            calc=q17_calc,
-                            ref=ref,
+                            snapshot=_snapshot(q17_calc, ref),
                             remark=q17_payload["remark"],
                         ),
                         Q17_TITLE,
@@ -708,16 +849,15 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
                 if truthy(remark)
                 else "Return Flight",
             }
-            back_calc = _try_calculate(code, year, back, config)
-            if back_calc is not None:
+            back_priced = _price_or_none(code, year, back, config, resolved)
+            if back_priced is not None:
                 rows.append(
                     _Row(
                         _new_entry(
                             at,
                             question=question,
-                            info=_insert_info(back, back_calc),
-                            calc=back_calc,
-                            ref=_reference(code, back_calc, resolved, config, year),
+                            info=back_priced.info,
+                            snapshot=back_priced.snapshot,
                             remark=back["remark"],
                         ),
                         title,
@@ -864,25 +1004,26 @@ def _paired_sync(caller: Caller, entry: Entry, payload: Mapping[str, Any]) -> _P
 
 
 def _write_snapshot(entry: Entry, calc: Calculation, ref: Reference) -> list[str]:
+    return _apply_snapshot(entry, _snapshot(calc, ref), keep_reference=calc.reused_stored_factor)
+
+
+_VALUE_COLUMNS: Final = ("emission", "factor_value", "factor_source_key", "factor_source_name")
+_REFERENCE_COLUMNS: Final = (
+    "factor_unit",
+    "factor_context_key",
+    "factor_year_set",
+    "factor_dataset",
+    "factor_dated",
+)
+_FOREIGN_KEYS: Final = frozenset({"factor_year_set", "factor_dataset", "factor_dated"})
+
+
+def _apply_snapshot(entry: Entry, snapshot: dict[str, Any], *, keep_reference: bool) -> list[str]:
     """The calculation's snapshot; a reused stored factor keeps the row's reference."""
-    entry.emission = calc.emission
-    entry.factor_value = calc.factor
-    entry.factor_source_key = calc.source_key
-    entry.factor_source_name = calc.source_label
-    columns = ["emission", "factor_value", "factor_source_key", "factor_source_name"]
-    if not calc.reused_stored_factor:
-        entry.factor_unit = ref.unit_key
-        entry.factor_context_key = ref.context_key
-        entry.factor_year_set_id = ref.year_set_id
-        entry.factor_dataset_id = ref.dataset_id
-        entry.factor_dated_id = ref.dated_id
-        columns += [
-            "factor_unit",
-            "factor_context_key",
-            "factor_year_set",
-            "factor_dataset",
-            "factor_dated",
-        ]
+    columns = list(_VALUE_COLUMNS) + ([] if keep_reference else list(_REFERENCE_COLUMNS))
+    for column in columns:
+        attribute = f"{column}_id" if column in _FOREIGN_KEYS else column
+        setattr(entry, attribute, snapshot[attribute])
     return columns
 
 
@@ -899,7 +1040,8 @@ def _resubmit(entry: Entry, status: str, user: User) -> list[str]:
 class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
     """E3. Kept as today: no period checks, the config year from the body and the month from the
     entry, the stored select, unit and factor values priced while the submitted ones are saved
-    (only Q1 to Q11 and Q19 reuse the stored factor itself; Q12 to Q18 re-resolve)."""
+    (only Q1 to Q11 and Q19 reuse the stored factor itself; Q12 to Q18 and C1 to C15 look it up
+    again). A C row compares `info.emissions`, the JavaScript text, in the unchanged check."""
 
     name = "ghg.update_entry"
     input = UpdateEntryIn
@@ -924,7 +1066,7 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
             raise ENTRY_NOT_FOUND
         if not rules.reaches(caller.user, entry.site_id):
             raise NO_SITE_ACCESS
-        if lock := rules.review_lock(org, [entry.pk]):
+        if lock := rules.review_lock(org, [entry.pk], linked=not is_protocol_code(code)):
             raise OperationError(409, "review_lock", lock)
         year = rules.year_number(year_raw)
         loaded = _config_or_none(entry.question_code, year, entry.month, False)
@@ -937,12 +1079,22 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
         if errors:
             raise _validation_failed(errors)
         old: dict[str, Any] = dict(entry.info) if isinstance(entry.info, dict) else {}
+        priced_payload = {**payload, **_immutable(config, old, payload)}
         try:
-            calc = calculate(code, year, {**payload, **_immutable(config, old, payload)}, config)
+            priced = _price(
+                code,
+                year,
+                priced_payload,
+                config,
+                resolved,
+                insert=False,
+                stored_payload=payload,
+                cv_override=_site_cv(code, entry.site_id, priced_payload),
+            )
         except CalculationError as err:
             raise _calculation_failed(err) from err
 
-        info = _row_info(payload, calc)
+        info = dict(priced.info)
         removed = _file_removed(config, old, payload, entry)
         if removed:
             _drop_files(info, config)
@@ -962,11 +1114,11 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
                 for k in answer_keys
                 if isinstance(k, str) and k not in file_ids
             )
-            or not rules.same_value(calc.emission, rules.get(old, "emissions"))
-            or not rules.same_value(calc.factor, rules.get(old, "emissionFactor"))
+            or not rules.same_value(priced.emissions, rules.get(old, "emissions"))
+            or not rules.same_value(priced.factor, rules.get(old, "emissionFactor"))
         )
         if not changed and entry.approval_status == ApprovalStatus.APPROVED:
-            _nothing_written()
+            _nothing_written(entry.question_code)
             return EntryUpdate(changed=False, entries=[_out(entry, False)])
 
         status = rules.approval_status(caller.user, org)
@@ -975,7 +1127,7 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
 
         entry.info = rules.stored(info)
         columns = ["info", "updated_at"]
-        columns += _write_snapshot(entry, calc, _reference(code, calc, resolved, config, year))
+        columns += _apply_snapshot(entry, priced.snapshot, keep_reference=priced.keep_reference)
         columns += _resubmit(entry, status, caller.user)
         if removed:
             entry.file_key = None
@@ -1160,10 +1312,21 @@ def _protocol_table(code: Any) -> bool:
     return isinstance(code, str) and code.upper().startswith("C") and len(code) <= 3
 
 
+def _table_rows(question_code: Any, *, fallback: bool) -> Q:
+    """The rows today's table choice reaches now that both families share `ghg_entry`
+    (ADR 0019): a C code the GHG Protocol rows, any other code the DEFRA rows, and no code both
+    when the route falls back to the other table (single delete) or the DEFRA rows when it
+    doesn't (bulk delete)."""
+    if truthy(question_code):
+        return PROTOCOL_CODES if _protocol_table(question_code) else DEFRA_CODES
+    return Q() if fallback else DEFRA_CODES
+
+
 @register
 class DeleteEntry(Operation[DeleteEntryIn, DeletedEntries]):
     """E4: soft delete; a Q4 takes its Q17s with it and a Q17 its Q4. The feature is checked
-    after the review lock, on the entry's own code only (bulk delete differs, kept)."""
+    after the review lock, on the entry's own code only (bulk delete differs, kept). A C code
+    reaches only C rows, another code only Q rows, and no code either."""
 
     name = "ghg.delete_entry"
     input = DeleteEntryIn
@@ -1180,11 +1343,11 @@ class DeleteEntry(Operation[DeleteEntryIn, DeletedEntries]):
         org = caller.org
         pk = rules.as_uuid(body["entry_id"])
         entry = None
-        # GHG Protocol entries arrive with M5; until then a C code finds nothing.
-        if org is not None and pk is not None and not _protocol_table(body["question_code"]):
+        if org is not None and pk is not None:
             entry = (
                 Entry.objects.live()
                 .select_for_update(of=("self",))
+                .filter(_table_rows(body["question_code"], fallback=True))
                 .filter(org_id=org.pk, pk=pk)
                 .first()
             )
@@ -1192,7 +1355,8 @@ class DeleteEntry(Operation[DeleteEntryIn, DeletedEntries]):
             raise ENTRY_NOT_FOUND
         if not rules.reaches(caller.user, entry.site_id):
             raise NO_SITE_ACCESS
-        if lock := rules.review_lock(org, [entry.pk]):
+        linked = not is_protocol_code(entry.question_code)
+        if lock := rules.review_lock(org, [entry.pk], linked=linked):
             raise OperationError(409, "review_lock", lock)
         _require_feature(caller, entry.question_code)
         return DeletedEntries(deleted=_delete_with_links(org, [entry], caller.user))
@@ -1221,10 +1385,12 @@ class BulkDeleteEntries(Operation[BulkDeleteIn, DeletedEntries]):
         caller = _caller(ctx)
         org = caller.org
         entries: list[Entry] = []
-        if org is not None and not _protocol_table(body["question_code"]):
+        protocol = _protocol_table(body["question_code"])
+        if org is not None:
             entries = list(
                 Entry.objects.live()
                 .select_for_update(of=("self",))
+                .filter(_table_rows(body["question_code"], fallback=False))
                 .filter(org_id=org.pk, pk__in=requested)
                 .order_by("created_at", "pk")
             )
@@ -1234,7 +1400,7 @@ class BulkDeleteEntries(Operation[BulkDeleteIn, DeletedEntries]):
             raise _refusal(404, "not_found", "Some selected entries could not be deleted")
         if any(not rules.reaches(caller.user, e.site_id) for e in entries):
             raise NO_SITE_ACCESS
-        if lock := rules.review_lock(org, [e.pk for e in entries]):
+        if lock := rules.review_lock(org, [e.pk for e in entries], linked=not protocol):
             raise OperationError(409, "review_lock", lock)
         features: dict[str | None, None] = {}
         for e in entries:
@@ -1256,9 +1422,9 @@ class BulkDeleteEntries(Operation[BulkDeleteIn, DeletedEntries]):
 
 @register
 class SkipEntry(Operation[SkipEntryIn, EntryChange]):
-    """E7. No period check; a no-op when any live row exists for the site, question and month.
-    Today writes no audit row; here the skip row is audited under its own action, which the
-    revision history does not list."""
+    """E7. No period check; a no-op when any live row exists for the site, question and month
+    (for a C code, of any methodology). Today writes no audit row; here the skip row is audited
+    under its own action, which the revision history does not list."""
 
     name = "ghg.skip_entry"
     input = SkipEntryIn
@@ -1294,7 +1460,7 @@ class SkipEntry(Operation[SkipEntryIn, EntryChange]):
             .exists()
         )
         if exists:
-            _nothing_written()
+            _nothing_written(question.code)
             return EntryChange(changed=False)
         version = None
         if question.code not in UNVERSIONED and _config_or_none(question.code, year, None, False):
@@ -1466,20 +1632,22 @@ class BulkCreateEntries(Operation[BulkCreateIn, BulkSaved]):
         built: list[tuple[int | None, _Row, _Row | None]] = []
         for i, row, row_month, row_year, (config, resolved) in ready:
             try:
-                calc = calculate(code, row_year, row, config)
+                priced = _price(
+                    code,
+                    row_year,
+                    row,
+                    config,
+                    resolved,
+                    insert=False,
+                    cv_override=_site_cv(code, site.pk, row),
+                )
             except CalculationError as err:
                 raise _bulk_failed(
                     "Emission calculation failed", [(index_of(i), str(err))]
                 ) from err
             at = _At(org, site, row_month, row_year, status, caller.user, import_id)
             main = _Row(
-                _new_entry(
-                    at,
-                    question=question,
-                    info=_row_info(row, calc),
-                    calc=calc,
-                    ref=_reference(code, calc, resolved, config, row_year),
-                ),
+                _new_entry(at, question=question, info=priced.info, snapshot=priced.snapshot),
                 config.get("title"),
                 source="bulk_import",
             )
@@ -1493,8 +1661,7 @@ class BulkCreateEntries(Operation[BulkCreateIn, BulkSaved]):
                             at,
                             question=q17,
                             info=info,
-                            calc=q17_calc,
-                            ref=ref,
+                            snapshot=_snapshot(q17_calc, ref),
                             remark=q17_payload["remark"],
                         ),
                         Q17_TITLE,

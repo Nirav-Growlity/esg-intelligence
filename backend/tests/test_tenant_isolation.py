@@ -16,12 +16,14 @@ from django.db import DatabaseError, IntegrityError, connection, models, transac
 from orgs.models import Organization
 from tenancy.kinds import all_models, kind_of
 from tenancy.scope import Scope, scoped
+from tests.approvals_requests_factories import ROW_ON_PLATFORM
 from tests.factories import ROW_IN_ORG, make_org, org_scope
 
 pytestmark = pytest.mark.django_db
 
 ISOLATED_KINDS = {"org", "identity"}
-ORG_KINDS = {"org", "identity", "tenant"}
+# Platform rows may name an org (a change request, an access grant), but no org reads them.
+ORG_KINDS = {"org", "identity", "tenant", "platform"}
 
 
 def _row_visible(model: type[models.Model], pk: object) -> bool:
@@ -204,3 +206,59 @@ def test_no_scope_cannot_insert_into_an_org() -> None:
 
     with scoped(Scope()), pytest.raises(DatabaseError), transaction.atomic():
         ROW_IN_ORG["orgs.featureaccess"](org)
+
+
+# Platform rows: staff-only. Not even the org a row names may read or change it, and only the
+# auth scope's own rows are readable there (the edit-access grant check, accounts.principal).
+
+
+def test_every_platform_model_has_a_row_maker() -> None:
+    platform = {m._meta.label_lower for m in all_models() if kind_of(m) == "platform"}
+
+    assert platform == set(ROW_ON_PLATFORM)
+
+
+def _platform_row(label: str) -> tuple[type[models.Model], Organization, models.Model]:
+    org = make_org()
+    return apps.get_model(label), org, ROW_ON_PLATFORM[label](org)
+
+
+@pytest.mark.parametrize("label", sorted(ROW_ON_PLATFORM))
+def test_platform_rows_are_hidden_from_every_org_and_from_no_scope(label: str) -> None:
+    model, org, row = _platform_row(label)
+
+    with scoped(Scope(kind="platform")):
+        assert _row_visible(model, row.pk)
+    for scope in (org_scope(org), org_scope(make_org()), Scope()):
+        with scoped(scope):
+            assert not _row_visible(model, row.pk)
+            assert not model._default_manager.filter(pk=row.pk).exists()
+
+
+@pytest.mark.parametrize("label", sorted(ROW_ON_PLATFORM))
+def test_no_org_scope_can_change_delete_or_insert_a_platform_row(label: str) -> None:
+    model, org, row = _platform_row(label)
+    with scoped(Scope(kind="platform")):
+        copy = json.loads(_as_json(model, row.pk))
+    copy[model._meta.pk.column if model._meta.pk else "id"] = str(uuid4())
+
+    for scope in (org_scope(org), Scope(), Scope(kind="auth")):
+        with scoped(scope):
+            assert _touch(model, row.pk) == 0
+            assert _delete(model, row.pk) == 0
+            with pytest.raises(DatabaseError, match="row-level security"):
+                _reinsert(model, json.dumps(copy))
+    with scoped(Scope(kind="platform")):
+        assert _row_visible(model, row.pk)
+
+
+@pytest.mark.parametrize("label", sorted(ROW_ON_PLATFORM))
+def test_the_auth_scope_reads_only_its_own_access_requests(label: str) -> None:
+    model, _, row = _platform_row(label)
+    requester = getattr(row, "requester_id", None)
+
+    with scoped(Scope(kind="auth", user_id=uuid4())):
+        assert not _row_visible(model, row.pk)
+    with scoped(Scope(kind="auth", user_id=requester)):
+        # Only the grant check needs its own rows; change requests stay platform-only.
+        assert _row_visible(model, row.pk) == (label == "approvals.accessrequest")

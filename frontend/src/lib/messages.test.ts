@@ -24,10 +24,13 @@ describe('messagesFor', () => {
     expect(Object.keys(messagesFor('en')).sort()).toEqual([
       'admin',
       'app',
+      'approvals',
       'audit',
       'auth',
+      'dashboard',
       'factors',
       'ghg',
+      'intensity',
       'sites',
     ])
   })

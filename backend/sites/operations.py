@@ -5,7 +5,7 @@ Org side: today the routes refuse only four staff role names, so any org member 
 Here the org admin creates, edits and deletes, or an owner or manager while the org has no
 org admin, the same rule as editing the org profile.
 Staff need their organizations.* grant and act in the named org; changes by staff other than
-Super Admin are held for approval today and refused until M6.
+Super Admin wait for approval (approvals.holds), each held where today's route holds it.
 """
 
 from dataclasses import dataclass
@@ -18,6 +18,7 @@ from pydantic import AfterValidator, ConfigDict
 
 from accounts.fields import invalid
 from accounts.models import ClientRole
+from approvals.holds import hold
 from audit.writer import record
 from core.schema import Schema
 from geo.fields import CountryCode, StateCode
@@ -25,7 +26,7 @@ from ghg.operations import catch_up_unlocked_site, delete_site_entries
 from operations.core import Context, Operation, OperationError
 from operations.registry import register
 from orgs.models import Organization
-from orgs.operations import HELD_FOR_APPROVAL, may_edit_own_org
+from orgs.operations import may_edit_own_org
 from sites.access import reachable_sites
 from sites.fields import (
     Address,
@@ -65,25 +66,20 @@ EDITED = (
 @dataclass(frozen=True)
 class Caller:
     org_id: UUID
-    # Staff act in an org they don't belong to; only Super Admin applies changes before M6.
+    # Staff act in an org they don't belong to.
     staff: bool
-    super_admin: bool = False
 
     def scope(self) -> Any:
         return scoped(current().acting_in(self.org_id) if self.staff else current())
-
-    def hold(self) -> None:
-        if self.staff and not self.super_admin:
-            raise HELD_FOR_APPROVAL
 
 
 def site_caller(ctx: Context, grant: str, org_id: UUID | None) -> Caller:
     principal = ctx.signed_in()
     if principal.staff is not None:
-        staff = principal.require_staff(grant)
+        principal.require_staff(grant)
         if org_id is None:
             raise OperationError(400, "invalid_organization", "Invalid organization or site ID")
-        return Caller(org_id=org_id, staff=True, super_admin=staff.is_super_admin)
+        return Caller(org_id=org_id, staff=True)
     user = principal.user
     if user.org_id is None or not may_edit_own_org(user):
         raise PermissionDenied(UNAUTHORIZED)
@@ -184,6 +180,7 @@ class CreateSite(Operation[SiteCreateIn, NewSite]):
     name = "sites.create"
     input = SiteCreateIn
     output = NewSite
+    may_hold = True
 
     def authorize(self, ctx: Context, data: SiteCreateIn) -> None:
         self.caller = site_caller(ctx, "organizations.create", data.org_id)
@@ -196,7 +193,7 @@ class CreateSite(Operation[SiteCreateIn, NewSite]):
             # Checked before the approval hold, so a held request is refused at the limit too.
             if limit is not None and live_count(org.pk) >= limit:
                 raise AT_LIMIT
-            caller.hold()
+            hold(ctx, "site.insert", data, org_id=org.pk)
             site = Site.objects.create(
                 org=org, site_code=data.site_code or "", **data.site_fields()
             )
@@ -217,11 +214,12 @@ class UpdateSite(Operation[SiteUpdateIn, Done]):
     name = "sites.update"
     input = SiteUpdateIn
     output = Done
+    may_hold = True
 
     def authorize(self, ctx: Context, data: SiteUpdateIn) -> None:
         principal = ctx.signed_in()
         if principal.staff is not None:
-            self.staff = principal.require_staff("organizations.update")
+            principal.require_staff("organizations.update")
         else:
             self.caller = site_caller(ctx, "organizations.update", None)
 
@@ -232,9 +230,7 @@ class UpdateSite(Operation[SiteUpdateIn, Done]):
                 found = Site.objects.filter(pk=data.id, status=SiteStatus.LIVE).first()
             if found is None:
                 raise SITE_NOT_FOUND
-            self.caller = Caller(
-                org_id=found.org_id, staff=True, super_admin=self.staff.is_super_admin
-            )
+            self.caller = Caller(org_id=found.org_id, staff=True)
         caller = self.caller
         with caller.scope():
             site = (
@@ -244,7 +240,7 @@ class UpdateSite(Operation[SiteUpdateIn, Done]):
             )
             if site is None:
                 raise SITE_NOT_FOUND
-            caller.hold()
+            hold(ctx, "site.update", data, target_id=site.pk)
             before = values(site)
             for field, value in data.site_fields().items():
                 setattr(site, field, value)
@@ -267,11 +263,15 @@ class DeleteSite(Operation[SiteDeleteIn, Done]):
     name = "sites.delete"
     input = SiteDeleteIn
     output = Done
+    may_hold = True
 
     def authorize(self, ctx: Context, data: SiteDeleteIn) -> None:
         self.caller = site_caller(ctx, "organizations.delete", data.org_id)
 
     def execute(self, ctx: Context, data: SiteDeleteIn) -> Done:
+        # Before the site lookup, as today (site/delete/route.tsx:43): the hold finds a live or
+        # locked site by id, else "Record not found".
+        hold(ctx, "site.delete", data, target_id=data.site_id)
         caller = self.caller
         now = timezone.now()
         with caller.scope():
@@ -286,7 +286,6 @@ class DeleteSite(Operation[SiteDeleteIn, Done]):
             site = sites.first()
             if site is None:
                 raise SITE_NOT_FOUND
-            caller.hold()
             site.status = SiteStatus.DELETED
             site.deleted_at = now
             site.deleted_by = ctx.signed_in().user.pk
@@ -340,6 +339,7 @@ class LockSites(Operation[LockIn, LockOut]):
     name = "sites.lock"
     input = LockIn
     output = LockOut
+    may_hold = True
 
     def authorize(self, ctx: Context, data: LockIn) -> None:
         principal = ctx.signed_in()
@@ -357,6 +357,11 @@ class LockSites(Operation[LockIn, LockOut]):
             raise OperationError(400, "invalid_organization", "Invalid organization")
         if staff is not None and len(data.site_ids) != 1:
             raise OperationError(400, "one_site", "Lock one site at a time")
+        # Only the staff path holds; an org admin who also has a staff role locks their own
+        # org's sites without approval (site/lock/route.tsx:32). Before the site lookup, so a
+        # held lock of an already locked site is queued, as today.
+        if staff is not None:
+            hold(ctx, "site.lock", data, target_id=data.site_ids[0])
         scope = current().acting_in(org_id) if staff is not None else current()
         with scoped(scope):
             org = live_org(org_id, missing=ORG_GONE)
@@ -370,10 +375,7 @@ class LockSites(Operation[LockIn, LockOut]):
             chosen = [site for site in live if site.pk in data.site_ids]
             if len(chosen) != len(data.site_ids):
                 raise OperationError(400, "not_found", "Site not found")
-            if staff is not None:
-                if not staff.is_super_admin:
-                    raise HELD_FOR_APPROVAL
-            else:
+            if staff is None:
                 limit = site_limit(org)
                 if limit is None or len(live) - len(chosen) != limit:
                     needed = 0 if limit is None else len(live) - limit
@@ -404,14 +406,17 @@ class UnlockSite(Operation[UnlockIn, Done]):
     name = "sites.unlock"
     input = UnlockIn
     output = Done
+    may_hold = True
 
     def authorize(self, ctx: Context, data: UnlockIn) -> None:
         principal = ctx.signed_in()
         if principal.staff is None:
             raise PermissionDenied(UNAUTHORIZED)
-        self.staff = principal.require_staff("organizations.update")
+        principal.require_staff("organizations.update")
 
     def execute(self, ctx: Context, data: UnlockIn) -> Done:
+        # Before the org and site lookups, as today (site/unlock/route.tsx:41).
+        hold(ctx, "site.unlock", data, target_id=data.site_id)
         with scoped(current().acting_in(data.org_id)):
             org = live_org(data.org_id, missing=ORG_GONE)
             site = (
@@ -421,8 +426,6 @@ class UnlockSite(Operation[UnlockIn, Done]):
             )
             if site is None:
                 raise OperationError(400, "not_found", "Locked site not found")
-            if not self.staff.is_super_admin:
-                raise HELD_FOR_APPROVAL
             limit = site_limit(org)
             if limit is not None and live_count(org.pk) >= limit:
                 raise OperationError(

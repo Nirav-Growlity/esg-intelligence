@@ -7,7 +7,7 @@ from django.db import transaction
 
 from audit.writer import record
 from core.schema import Schema
-from operations.core import Context, Operation, OperationError
+from operations.core import Context, Held, Operation, OperationError
 from orgs.models import FeatureAccess
 from tenancy.scope import current, scoped
 
@@ -53,6 +53,10 @@ class SetFeature(Operation[FeatureIn, FeatureOut]):
         transaction.on_commit(lambda: AFTER_COMMIT.append(data.feature_key))
         if data.feature_key == "refuse_after_write":
             raise OperationError(409, "refused", "Refused after writing.")
+        if data.feature_key == "keep_after_write":
+            raise OperationError(409, "kept", "Refused, keeping the write.", keep_writes=True)
+        if data.feature_key == "held":
+            raise Held(None)
         return FeatureOut(feature_key=row.feature_key, state=row.state)
 
 

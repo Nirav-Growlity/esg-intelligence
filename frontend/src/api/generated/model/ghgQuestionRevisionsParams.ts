@@ -10,5 +10,6 @@ export type GhgQuestionRevisionsParams = {
   month?: string | null
   year?: string | null
   siteId?: string | null
+  methodology?: string | null
   page?: number
 }

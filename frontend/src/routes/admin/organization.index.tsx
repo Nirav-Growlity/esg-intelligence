@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import { LogIn, MapPin, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { KeyRound, LogIn, MapPin, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -30,7 +30,9 @@ import {
 } from '@/components/ui/table'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { useRefreshUsers } from '@/lib/users'
+import { SUPER_ADMIN } from '@/lib/access'
 import { useStartLoginAs } from '@/lib/account-actions'
+import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
 import { useCountryName, useCountryOptions } from '@/lib/geo'
@@ -227,16 +229,21 @@ function OrgTableRow({ org, grants }: { org: OrgRow; grants: string[] }) {
 function OrgActions({ org, grants, label }: { org: OrgRow; grants: string[]; label: string }) {
   const t = useTranslations('admin.organizations')
   const tc = useTranslations('app.common')
+  const ta = useTranslations('approvals')
   const startLoginAs = useStartLoginAs()
   const remove = useOrgsDelete()
   const refresh = useRefreshUsers()
+  const refreshApprovals = useRefreshApprovals()
+  // Admin and Admin User log in read-only; they ask a Super Admin for edit access.
+  const readOnlyLogin = useSession().staff?.role !== SUPER_ADMIN
   const [deleting, setDeleting] = useState(false)
   const can = (grant: string) => grants.includes(grant)
   const confirmDelete = async () => {
     try {
-      await remove.mutateAsync({ data: { id: org.id, orgCode: org.orgCode } })
-      toast.success(t('deleted'))
-      await refresh()
+      // An Admin's or Admin User's delete waits for a Super Admin (202).
+      const saved = await remove.mutateAsync({ data: { id: org.id, orgCode: org.orgCode } })
+      toast.success(savedText(saved, t('deleted')))
+      await Promise.all([refresh(), refreshApprovals()])
       return true
     } catch (error) {
       toast.error(errorMessage(error, tc('somethingWrong')))
@@ -258,6 +265,14 @@ function OrgActions({ org, grants, label }: { org: OrgRow; grants: string[]; lab
             <DropdownMenuItem onClick={() => void startLoginAs(org.id)}>
               <LogIn />
               {t('manageData')}
+            </DropdownMenuItem>
+          )}
+          {can('organizations.context_switch') && readOnlyLogin && (
+            <DropdownMenuItem
+              render={<Link to="/admin/access-requests" search={{ orgId: org.id }} />}
+            >
+              <KeyRound />
+              {ta('requestEditAccess')}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem

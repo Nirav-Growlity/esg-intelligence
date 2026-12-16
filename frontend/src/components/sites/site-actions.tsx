@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { isHeld, savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { errorMessage } from '@/lib/errors'
 import { useRefreshSites } from '@/lib/sites'
 
@@ -39,6 +40,7 @@ export function DeleteSiteDialog({
   const tc = useTranslations('app.common')
   const remove = useSitesDelete()
   const refresh = useRefreshSites()
+  const refreshApprovals = useRefreshApprovals()
   const [step, setStep] = useState<1 | 2>(1)
   const [phrase, setPhrase] = useState('')
   const busy = remove.isPending
@@ -54,11 +56,11 @@ export function DeleteSiteDialog({
   const confirm = async () => {
     if (!site) return
     try {
-      await remove.mutateAsync({
+      const saved = await remove.mutateAsync({
         data: { siteId: site.id, siteCode: site.siteCode, orgId, orgCode },
       })
-      toast.success(t('deleted'))
-      await refresh(orgId)
+      toast.success(savedText(saved, t('deleted')))
+      await Promise.all([refresh(orgId), refreshApprovals()])
       close()
     } catch (error) {
       toast.error(errorMessage(error, tc('somethingWrong')))
@@ -152,20 +154,22 @@ export function LockSiteDialog({
   const lock = useSitesLock()
   const unlock = useSitesUnlock()
   const refresh = useRefreshSites()
+  const refreshApprovals = useRefreshApprovals()
   const locking = site?.status !== 'locked'
   const busy = lock.isPending || unlock.isPending
 
   const confirm = async () => {
     if (!site) return
     try {
+      // Admin and Admin User changes wait for a Super Admin (202).
       if (locking) {
-        const { result } = await lock.mutateAsync({ data: { siteIds: [site.id], orgId } })
-        toast.success(t('locked', { count: result.locked }))
+        const saved = await lock.mutateAsync({ data: { siteIds: [site.id], orgId } })
+        toast.success(isHeld(saved) ? saved.detail : t('locked', { count: saved.result.locked }))
       } else {
-        await unlock.mutateAsync({ data: { siteId: site.id, orgId } })
-        toast.success(t('unlocked'))
+        const saved = await unlock.mutateAsync({ data: { siteId: site.id, orgId } })
+        toast.success(savedText(saved, t('unlocked')))
       }
-      await refresh(orgId)
+      await Promise.all([refresh(orgId), refreshApprovals()])
       onClose()
     } catch (error) {
       toast.error(errorMessage(error, tc('somethingWrong')))

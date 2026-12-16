@@ -81,3 +81,40 @@ class SiteAssignment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.user_id} -> {self.site_id}"
+
+
+class SiteFuelCvOverride(models.Model):
+    """A site's own calorific value for one fuel and unit (today's `site_fuel_cv_overrides`).
+
+    Q1's energy and energy intensity read it (`sites.cv_overrides`). The database refuses a row
+    whose site belongs to another org (sites/migrations/0004).
+    """
+
+    tenancy: ClassVar[Kind] = "org"
+
+    id = uuidv7_pk()
+    org = models.ForeignKey("orgs.Organization", on_delete=models.PROTECT, related_name="+")
+    site = models.ForeignKey(Site, on_delete=models.CASCADE, related_name="+")
+    # A key of the fuel table (`ghg/calc/fuel_properties_2025.json`) and a form unit, not checked
+    # against either, as today.
+    fuel_type_key = models.CharField(max_length=100)
+    unit = models.CharField(max_length=50)
+    net_cv_value = models.DecimalField(max_digits=12, decimal_places=6)
+    gross_cv_value = models.DecimalField(max_digits=12, decimal_places=6, null=True, blank=True)
+    created_by = models.UUIDField(null=True, blank=True)
+    updated_by = models.UUIDField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    objects: ClassVar[OrgScopedManager[SiteFuelCvOverride]] = OrgScopedManager()  # type: ignore[assignment]
+
+    class Meta:
+        db_table = "sites_fuel_cv_override"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["site", "fuel_type_key", "unit"], name="fuel_cv_override_unique"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.site_id} {self.fuel_type_key}:{self.unit}"

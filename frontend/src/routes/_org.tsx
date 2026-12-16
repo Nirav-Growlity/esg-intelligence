@@ -4,7 +4,7 @@ import { useTranslations } from 'use-intl'
 
 import { AppShell } from '@/components/app-shell'
 import { buttonVariants } from '@/components/ui/button'
-import { effectiveState, ORG_HOME, orgGate } from '@/lib/access'
+import { effectiveState, orgGate, orgHome, showsGhgDashboard } from '@/lib/access'
 import { featuresQuery, goTo, loadSession, useFeatures, useSession } from '@/lib/session'
 
 /** The org panel: every page of a client organization. */
@@ -24,12 +24,22 @@ function OrgLayout() {
   const session = useSession()
   const features = useFeatures()
   const t = useTranslations('sites')
-  // Measure opens the site list; the Dashboard link joins the bar with the GHG dashboard (M7).
+  const td = useTranslations('dashboard')
+  const ti = useTranslations('intensity')
+  // Dashboard opens the GHG dashboard when the org has it; Measure opens the site list;
+  // org admins also get Intensity Metrics, as today's top bar (UserLayout.tsx:470).
+  const nav = [
+    ...(showsGhgDashboard(features) ? [{ to: '/ghg-emission/dashboard', label: td('nav') }] : []),
+    { to: '/sites', label: t('measure') },
+    ...(session.user.role === 'org_admin'
+      ? [{ to: '/intensity-metrics', label: ti('title') }]
+      : []),
+  ]
   return (
     <AppShell
       session={session}
-      nav={[{ to: '/sites', label: t('measure') }]}
-      homeHref={ORG_HOME}
+      nav={nav}
+      homeHref={orgHome(features)}
       profileHref="/user/setting"
       showThemeToggle={effectiveState(features, 'theme_switch') === 'enabled'}
       actions={<SettingsLink />}

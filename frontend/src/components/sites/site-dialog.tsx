@@ -17,6 +17,7 @@ import {
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
+import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 import { useRefreshSites, useSiteTypeOptions } from '@/lib/sites'
 
@@ -66,6 +67,7 @@ export function SiteDialog({
   const create = useSitesCreate()
   const update = useSitesUpdate()
   const refresh = useRefreshSites()
+  const refreshApprovals = useRefreshApprovals()
   const typeOptions = useSiteTypeOptions()
   const form = useForm<Values>({ values: site ? fromSite(site) : EMPTY })
   const { errors, isSubmitting } = form.formState
@@ -81,13 +83,14 @@ export function SiteDialog({
     try {
       if (site) {
         // Today's dialog never sends the facility area, so an edit stores none (sites.md quirk).
-        await update.mutateAsync({ data: { ...values, id: site.id } })
-        toast.success(t('updated'))
+        const saved = await update.mutateAsync({ data: { ...values, id: site.id } })
+        toast.success(savedText(saved, t('updated')))
       } else {
-        await create.mutateAsync({ data: { ...values, orgId } })
-        toast.success(t('created'))
+        const saved = await create.mutateAsync({ data: { ...values, orgId } })
+        toast.success(savedText(saved, t('created')))
       }
-      await refresh(orgId)
+      // Admin and Admin User changes wait for a Super Admin (202).
+      await Promise.all([refresh(orgId), refreshApprovals()])
       close(false)
     } catch (error) {
       if (!showFieldErrors(error, form.setError, FIELDS)) {

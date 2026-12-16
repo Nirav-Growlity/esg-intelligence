@@ -2,7 +2,8 @@
 
 Mounted under the ghg router (`/api/v1/ghg`). Each read checks the feature, the site in the
 caller's org and, unlike today, the caller's site assignment (S30). A locked site's entries are
-invisible, as today's site-lock plugin makes them.
+invisible, as today's site-lock plugin makes them. DEFRA and GHG Protocol rows share `ghg_entry`
+(ADR 0019); every read keeps to one family by code, never by scope.
 """
 
 from datetime import datetime
@@ -10,7 +11,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Final
 from uuid import UUID
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.http import HttpRequest
 from ninja import Query, Router
 from ninja.errors import HttpError
@@ -24,7 +25,15 @@ from core.schema import Schema
 from ghg import entry_rules as rules
 from ghg.calc.jsnum import truthy
 from ghg.models import Entry
-from ghg.questions import QUESTIONS, by_scope, feature_for_code
+from ghg.questions import (
+    CATEGORIES,
+    PROTOCOL_SCOPE,
+    QUESTIONS,
+    by_scope,
+    feature_for_code,
+    is_protocol_code,
+)
+from ghg.totals.rows import DEFRA_CODES, PROTOCOL_CODES
 from orgs.models import Organization
 from sites.models import Site
 
@@ -41,6 +50,8 @@ REVISION_ACTIONS: Final = (
     "ghg_approval_self_override",
 )
 PAGE_SIZE: Final = 20
+# C rows share `ghg_entry` but keep today's audit object type (ADR 0019).
+OBJECT_TYPES: Final = {False: "entries", True: "ghg_protocol_entries"}
 SCOPE_FEATURES: Final = {
     "1": "ghg.scope1",
     "2": "ghg.scope2",
@@ -70,6 +81,15 @@ def _site(user: User, org: Organization, site_id: UUID) -> Site:
     if not rules.reaches(user, site.pk):
         raise HttpError(403, "You do not have access to this site.")
     return site
+
+
+def _protocol_table(code: str) -> bool:
+    """Today's table choice: C-prefixed, and at most three characters before any `-`."""
+    return code.upper().startswith("C") and len(code.split("-")[0]) <= 3
+
+
+def _family(protocol: bool) -> Q:
+    return PROTOCOL_CODES if protocol else DEFRA_CODES
 
 
 def _period(month: str, year: str) -> tuple[int, int]:
@@ -110,19 +130,25 @@ def entries(
     question_code: Annotated[str, Query(alias="questionCode")],
     month: str,
     year: str,
+    methodology: str | None = None,
 ) -> EntryList:
-    """The site's live entries of one question and month, newest first, skips left out."""
+    """The site's live entries of one question and month, newest first, skips left out. For a
+    C code, `methodology` keeps the rows of that methodology, as today's grid shows them."""
     user, org = _caller(request)
     _feature(org, feature_for_code(question_code))
     site = _site(user, org, site_id)
     m, y = _period(month, year)
+    protocol = is_protocol_code(question_code)
     rows = (
         Entry.objects.live()
+        .filter(_family(protocol))
         .filter(
             org_id=org.pk, site_id=site.pk, question_code=question_code.upper(), month=m, year=y
         )
         .order_by("-created_at", "-pk")
     )
+    if protocol and methodology:
+        rows = rows.filter(info__methodology=methodology)
     status_on = org.maker_checker_enabled
     return EntryList(
         items=[
@@ -185,20 +211,29 @@ def scope_questions(
         raise HttpError(404, "Site not found")
     site = _site(user, org, site_pk)
     m, y = _period(str(month), str(year))
-    # GHG Protocol categories arrive with M5.
-    questions = by_scope(scope) if scope in ("1", "2", "3") else []
-    live = Entry.objects.live().filter(org_id=org.pk, site_id=site.pk, month=m, year=y)
+    protocol = scope == PROTOCOL_SCOPE
+    menu: list[tuple[str, str]] = (
+        [(c.code, c.slug) for c in sorted(CATEGORIES.values(), key=lambda c: c.number)]
+        if protocol
+        else [(q.code, q.slug) for q in by_scope(scope)]
+    )
+    live = (
+        Entry.objects.live()
+        .filter(_family(protocol))
+        .filter(org_id=org.pk, site_id=site.pk, month=m, year=y)
+    )
+    # A C category is filled by a row of any methodology.
+    codes = [code for code, _ in menu]
     filled = set(
         live.filter(emission__isnull=False)
-        .filter(question_code__in=[q.code for q in questions])
+        .filter(question_code__in=codes)
         .values_list("question_code", flat=True)
     )
-    answered = live.filter(scope=scope).values("question_code").distinct().count()
+    # By code, never by the stored scope (ADR 0019); every stored scope is its question's.
+    answered = live.filter(question_code__in=codes).values("question_code").distinct().count()
     return ScopeQuestionsOut(
-        questions=[
-            QuestionRow(code=q.code, slug=q.slug, filled=q.code in filled) for q in questions
-        ],
-        progress=Progress(answered=answered, total=len(questions)),
+        questions=[QuestionRow(code=code, slug=slug, filled=code in filled) for code, slug in menu],
+        progress=Progress(answered=answered, total=len(menu)),
     )
 
 
@@ -229,10 +264,10 @@ class QuestionRevisionsOut(EntryRevisionsOut):
     limit: int
 
 
-def _history(entry_ids: list[UUID]) -> QuerySet[AuditLog]:
+def _history(entry_ids: list[UUID], *, protocol: bool) -> QuerySet[AuditLog]:
     # Changes staff made while signed in as someone are never shown to the org.
     return AuditLog.objects.filter(
-        object_type="entries",
+        object_type=OBJECT_TYPES[protocol],
         object_id__in=entry_ids,
         impersonated_by__isnull=True,
         action__in=REVISION_ACTIONS,
@@ -276,20 +311,17 @@ def entry_revisions(
     pk = rules.as_uuid(entry_id)
     if pk is None:
         raise HttpError(400, "Invalid entry ID")
-    protocol = bool(
-        question_code
-        and question_code.upper().startswith("C")
-        and len(question_code.split("-")[0]) <= 3
-    )
-    # GHG Protocol entries arrive with M5. Today's lookup skips deleted entries too, so their
-    # history is reachable from neither endpoint.
-    entry = None if protocol else Entry.objects.live().filter(org_id=org.pk, pk=pk).first()
+    protocol = bool(question_code and _protocol_table(question_code))
+    # The code only picks the family: a C row is found with a C code, a Q row without one.
+    # Today's lookup skips deleted entries too, so their history is reachable from neither
+    # endpoint.
+    entry = Entry.objects.live().filter(_family(protocol)).filter(org_id=org.pk, pk=pk).first()
     if entry is None:
         raise HttpError(404, "Entry not found")
     _feature(org, feature_for_code(entry.question_code))
     if not rules.reaches(user, entry.site_id):
         raise HttpError(403, "You do not have access to this site.")
-    rows = list(_history([entry.pk]))
+    rows = list(_history([entry.pk], protocol=protocol))
     return EntryRevisionsOut(revisions=_revisions(rows), total=len(rows))
 
 
@@ -304,8 +336,10 @@ def question_revisions(
     month: str | None = None,
     year: str | None = None,
     site_id: Annotated[str | None, Query(alias="siteId")] = None,
+    methodology: str | None = None,
     page: int = 1,
 ) -> QuestionRevisionsOut:
+    """`methodology` narrows a C code's rows to `info.methodology`; a Q code ignores it."""
     user, org = _caller(request)
     if not (question_code and month and year and site_id):
         raise HttpError(400, "Missing required parameters")
@@ -315,19 +349,23 @@ def question_revisions(
     if site is not None and not rules.reaches(user, site.pk):
         raise HttpError(403, "You do not have access to this site.")
     m, y = rules.month_number(month), rules.year_number(year)
+    protocol = _protocol_table(question_code)
+    code = question_code.upper()
     ids: list[UUID] = []
-    if site is not None and m is not None and y is not None and question_code.upper() in QUESTIONS:
+    known = code in QUESTIONS or code in CATEGORIES
+    if site is not None and m is not None and y is not None and known:
         # Only live entries: a deleted entry's history drops out here (kept, quirk 15).
-        ids = list(
+        found = (
             Entry.objects.live()
-            .filter(
-                org_id=org.pk, site_id=site.pk, question_code=question_code.upper(), month=m, year=y
-            )
-            .values_list("pk", flat=True)
+            .filter(_family(protocol))
+            .filter(org_id=org.pk, site_id=site.pk, question_code=code, month=m, year=y)
         )
+        if protocol and methodology:
+            found = found.filter(info__methodology=methodology)
+        ids = list(found.values_list("pk", flat=True))
     if not ids:
         return QuestionRevisionsOut(revisions=[], total=0, page=page, limit=PAGE_SIZE)
-    history = _history(ids)
+    history = _history(ids, protocol=protocol)
     offset = (page - 1) * PAGE_SIZE
     rows = list(history[offset : offset + PAGE_SIZE]) if offset >= 0 else []
     return QuestionRevisionsOut(

@@ -15,6 +15,7 @@ import type {
 import type {
   CreateUserResult,
   DeleteUserResult,
+  HeldResult,
   Problem,
   UpdateUserResult,
   UserCreateIn,
@@ -88,8 +89,8 @@ export const usersCreate = async (
   userCreateIn: UserCreateIn,
   params?: UsersCreateParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<CreateUserResult> => {
-  return apiFetch<CreateUserResult>(getUsersCreateUrl(params), {
+): Promise<CreateUserResult | HeldResult> => {
+  return apiFetch<CreateUserResult | HeldResult>(getUsersCreateUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -183,8 +184,8 @@ export const usersDelete = async (
   userRef: UserRef,
   params?: UsersDeleteParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<DeleteUserResult> => {
-  return apiFetch<DeleteUserResult>(getUsersDeleteUrl(params), {
+): Promise<DeleteUserResult | HeldResult> => {
+  return apiFetch<DeleteUserResult | HeldResult>(getUsersDeleteUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
@@ -278,8 +279,8 @@ export const usersUpdate = async (
   userUpdateIn: UserUpdateIn,
   params?: UsersUpdateParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<UpdateUserResult> => {
-  return apiFetch<UpdateUserResult>(getUsersUpdateUrl(params), {
+): Promise<UpdateUserResult | HeldResult> => {
+  return apiFetch<UpdateUserResult | HeldResult>(getUsersUpdateUrl(params), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),

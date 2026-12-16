@@ -578,8 +578,11 @@ def test_validate_ghg_protocol_checks_fields_for_the_exact_year_only(signed_in: 
     found = post_json(client, validate_url("ghgp", "C1"), {"year": 2026, "values": values})
     other_year = post_json(client, validate_url("ghgp", "C1"), {"year": 2027, "values": values})
 
-    # The factor pick for C1 to C15 arrives with M5.
-    assert found.json() == {"errors": {}, "factor": None, "factorError": None}
+    assert found.json() == {
+        "errors": {},
+        "factor": {"factor": "0.5", "sourceKey": "epa", "sourceLabel": "EPA", "unitLabel": "kg"},
+        "factorError": None,
+    }
     assert other_year.status_code == 404
 
 

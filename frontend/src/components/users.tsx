@@ -38,6 +38,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
+import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 import { useRefreshUsers } from '@/lib/users'
 
@@ -127,6 +128,7 @@ export function UserActions({ row, canManage }: { row: UserRow; canManage: boole
   const resend = useAccountsResendInvite()
   const remove = useUsersDelete()
   const refresh = useRefreshUsers()
+  const refreshApprovals = useRefreshApprovals()
   if (!canManage) return null
 
   const resendInvite = async () => {
@@ -140,9 +142,9 @@ export function UserActions({ row, canManage }: { row: UserRow; canManage: boole
 
   const confirmDelete = async () => {
     try {
-      await remove.mutateAsync({ data: { id: row.id } })
-      toast.success(t('users.deleted'))
-      await refresh()
+      const saved = await remove.mutateAsync({ data: { id: row.id } })
+      toast.success(savedText(saved, t('users.deleted')))
+      await Promise.all([refresh(), refreshApprovals()])
       return true
     } catch (error) {
       toast.error(errorMessage(error, t('common.somethingWrong')))
@@ -198,6 +200,7 @@ function EditUserDialog({ user, onClose }: { user: UserRow | null; onClose: () =
   const t = useTranslations('app')
   const update = useUsersUpdate()
   const refresh = useRefreshUsers()
+  const refreshApprovals = useRefreshApprovals()
   const roleOptions = useRoleOptions()
   const form = useForm<{ role: string; isActive: boolean }>({
     values: { role: user?.role ?? 'user', isActive: user?.isActive ?? true },
@@ -207,9 +210,9 @@ function EditUserDialog({ user, onClose }: { user: UserRow | null; onClose: () =
   const submit = form.handleSubmit(async (values) => {
     if (!user) return
     try {
-      await update.mutateAsync({ data: { id: user.id, ...values } })
-      toast.success(t('users.updated'))
-      await refresh()
+      const saved = await update.mutateAsync({ data: { id: user.id, ...values } })
+      toast.success(savedText(saved, t('users.updated')))
+      await Promise.all([refresh(), refreshApprovals()])
       onClose()
     } catch (error) {
       if (!showFieldErrors(error, form.setError, ['role', 'isActive'])) {
@@ -288,6 +291,7 @@ export function CreateUserDialog({
   const t = useTranslations('app')
   const create = useUsersCreate()
   const refresh = useRefreshUsers()
+  const refreshApprovals = useRefreshApprovals()
   const roleOptions = useRoleOptions()
   const schema = z.object({
     orgId: z.string().min(1, t('users.validation.organization')),
@@ -317,9 +321,10 @@ export function CreateUserDialog({
 
   const submit = form.handleSubmit(async (values) => {
     try {
-      await create.mutateAsync({ data: values })
-      toast.success(t('users.created'))
-      await refresh()
+      // Admin and Admin User changes wait for a Super Admin (202).
+      const saved = await create.mutateAsync({ data: values })
+      toast.success(savedText(saved, t('users.created')))
+      await Promise.all([refresh(), refreshApprovals()])
       close(false)
     } catch (error) {
       if (!showFieldErrors(error, form.setError, FIELDS)) {

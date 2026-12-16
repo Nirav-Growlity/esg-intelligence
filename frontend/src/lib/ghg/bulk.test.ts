@@ -7,6 +7,7 @@ import {
   applyTravelRule,
   cellValue,
   gridConfig,
+  hasPeriodColumns,
   importFields,
   matchOption,
   parseNumber,
@@ -15,6 +16,7 @@ import {
   rowErrors,
   rowsFromSheet,
   setCell,
+  templateFields,
   templateFileName,
 } from './bulk'
 import type { FormConfig, FormField } from './form-engine'
@@ -262,4 +264,74 @@ describe('row checks', () => {
 
 it('names the template after the question', () => {
   expect(templateFileName('Q1', 2025)).toBe('Q1 - Stationary Combustion (2025).xlsx')
+})
+
+describe('GHG Protocol templates', () => {
+  const methodField = (id: string, methodology: string, extra: object = {}): FormField => ({
+    id,
+    type: 'number',
+    label: id,
+    visibility: {
+      conditions: [{ field: 'methodology', operator: 'equals', value: methodology }],
+      ...extra,
+    },
+  })
+  const protocol: FormConfig = {
+    fields: [
+      { id: 'methodology', type: 'select', label: 'Select Methodology' },
+      methodField('consumption', 'average_data_method'),
+      methodField('sb_purchase_value', 'spend_based_method'),
+      { id: 'remark', type: 'text', label: 'Remark' },
+    ],
+    emissionFactors: {},
+  }
+
+  it('has no Year and Month columns and only the methodology fields', () => {
+    expect(hasPeriodColumns('C1')).toBe(false)
+    expect(hasPeriodColumns('Q6')).toBe(true)
+    expect(gridConfig(protocol, [], 'spend_based_method').fields.map((f) => f.id)).toEqual([
+      'sb_purchase_value',
+      'remark',
+    ])
+  })
+
+  it('names the template after the category and methodology', () => {
+    expect(templateFileName('C1', 2025, 'spend_based_method')).toBe('C1_Spend_Based_Method.xlsx')
+    expect(templateFileName('C15', 2025, 'investmentspecific_method')).toBe(
+      'C15_Investmentspecific_Method.xlsx',
+    )
+    expect(templateFileName('C5', 2025, 'waste_specific_method')).toBe(
+      'C5_Waste_Type_Specific_Method.xlsx',
+    )
+    expect(templateFileName('C14', 2025, 'franchise_specific_method')).toBe(
+      'C14_Average_Data_Method.xlsx',
+    )
+    expect(templateFileName('C11', 2025)).toBe('C11_Direct_Use_Phase_Emissions.xlsx')
+  })
+
+  it('names and narrows the C6 distance template by travel category', () => {
+    expect(templateFileName('C6', 2025, 'distance_based_method', 'hotel')).toBe(
+      'C6_Distance_Based_Method_Hotel.xlsx',
+    )
+    expect(templateFileName('C6', 2025, 'spend_based_method', 'hotel')).toBe(
+      'C6_Spend_Based_Method.xlsx',
+    )
+    const travel = (id: string, category: string): FormField => ({
+      id,
+      type: 'number',
+      visibility: {
+        conditions: [
+          { field: 'travel_category', operator: '===', value: category },
+          { field: 'methodology', operator: 'equals', value: 'distance_based_method' },
+        ],
+      },
+    })
+    const fields = [
+      travel('travel', 'air'),
+      travel('hotel_nights', 'hotel'),
+      { id: 'remark', type: 'text' },
+    ]
+    expect(templateFields(fields, 'hotel').map((f) => f.id)).toEqual(['hotel_nights', 'remark'])
+    expect(templateFields(fields, null)).toHaveLength(3)
+  })
 })

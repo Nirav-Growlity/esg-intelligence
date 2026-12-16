@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
+import { OperationalDataTab } from '@/components/intensity/operational-data'
 import { CreateOrgUserDialog, OrgUsersTable } from '@/components/org-users'
 import type { Option } from '@/components/simple-select'
 import { SitesPanel } from '@/components/sites/site-table'
@@ -39,7 +40,13 @@ import { useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
 
 // The old app's tab paths, so its links keep working.
-const TABS = ['organization', 'measurement-details', 'sites-users', 'activity-logs'] as const
+const TABS = [
+  'organization',
+  'measurement-details',
+  'operational-data',
+  'sites-users',
+  'activity-logs',
+] as const
 type Tab = (typeof TABS)[number]
 
 // The users list is limited to these roles on the server (permissions.md, org users table).
@@ -74,7 +81,13 @@ function SettingsPage() {
   // The activity log is for org admins and owners (audit D1). Everyone sees the sites; the
   // users list is for org admins and owners (permissions.md), so others see "List of Sites".
   const managesUsers = USER_LIST_ROLES.has(session.user.role)
-  const tabs = TABS.filter((name) => name !== 'activity-logs' || managesUsers)
+  const tIntensity = useTranslations('intensity.operationalData')
+  // Operational data is the org admin's (UpdateOrganization.tsx:76).
+  const isOrgAdmin = session.user.role === 'org_admin'
+  const tabs = TABS.filter(
+    (name) =>
+      (name !== 'activity-logs' || managesUsers) && (name !== 'operational-data' || isOrgAdmin),
+  )
   return (
     <>
       <PageHeader title={t('title')} />
@@ -89,7 +102,11 @@ function SettingsPage() {
               render={<Link to="/setting/$tab" params={{ tab: name }} />}
               className="px-3"
             >
-              {name === 'sites-users' && !managesUsers ? t('listOfSites') : t(`tabs.${name}`)}
+              {name === 'operational-data'
+                ? tIntensity('tab')
+                : name === 'sites-users' && !managesUsers
+                  ? t('listOfSites')
+                  : t(`tabs.${name}`)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -97,6 +114,7 @@ function SettingsPage() {
       {tab === 'organization' && <OrganizationTab />}
       {tab === 'measurement-details' && <MeasurementTab />}
       {tab === 'sites-users' && <SitesUsersTab />}
+      {tab === 'operational-data' && isOrgAdmin && <OperationalDataTab />}
       {tab === 'activity-logs' && <ActivityLogsTab />}
     </>
   )

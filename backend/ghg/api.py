@@ -3,8 +3,9 @@ getFormConfig and getGhgFormConfig result, and the validation and factor pick an
 through. Reads only: nothing is saved and no audit row is written, so these are not operations.
 Any signed-in user, client roles and staff alike."""
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Final
 
+import structlog
 from django.http import HttpRequest
 from ninja import Query, Router
 from ninja.errors import HttpError
@@ -19,6 +20,7 @@ from ghg import calc
 from ghg.entries_api import router as entries_router
 from ghg.forms import load_form
 from ghg.legacy_config import MissingFormData, join
+from ghg.questions import CATEGORIES
 from ghg.validation import (
     MONTH_MAP_TO_NUM,
     FactorLookupError,
@@ -26,6 +28,8 @@ from ghg.validation import (
     pick_factor,
     validate,
 )
+
+log = structlog.get_logger(__name__)
 
 # POST is a read here, but SessionAuth still checks CSRF on it like any unsafe method.
 router = Router(tags=["ghg"], by_alias=True, auth=SessionAuth())
@@ -180,13 +184,20 @@ def form_validate(
     form, resolved = _load(method, code, payload.year, month, payload.bulk)
     config = _config(form, resolved.factors, payload.year)
     errors = validate(config, payload.values, year=payload.year, bulk=payload.bulk)
-    # GHG Protocol picks its unit field per methodology and travel category
-    # (calculate-ghg-emission.ts); until that arrives with C1 to C15 (M5), it returns no factor
-    # rather than a wrong "no unit" message.
-    if errors or method != Method.DEFRA:
+    if errors:
         return FormValidateOut(errors=errors, factor=None, factor_error=None)
     try:
-        if code in OWN_HANDLER:
+        if method == Method.GHGP:
+            # The calculation's own pick: the unit field and dependencies per methodology and
+            # travel category (calculate-ghg-emission.ts). A branch that uses typed values
+            # has no factor to show.
+            protocol = calc.pick_protocol(code, payload.year, payload.values, config)
+            if protocol is None:
+                return FormValidateOut(errors={}, factor=None, factor_error=None)
+            picked = PickedFactor(
+                protocol.factor, protocol.source_key, protocol.source_label, protocol.unit_label
+            )
+        elif code in OWN_HANDLER:
             own = calc.pick(code, payload.year, payload.values, config)
             picked = PickedFactor(own.factor, own.source_key, own.source_label, own.unit_label)
         else:
@@ -214,3 +225,73 @@ def _picked(picked: PickedFactor) -> PickedFactorOut:
         source_label=picked.source_label,
         unit_label=picked.unit_label,
     )
+
+
+# GHG Protocol categories (E12, api/ghg-protocol/metadata)
+
+# Today's route answers 2026 when no year is asked for.
+DEFAULT_PROTOCOL_YEAR: Final = "2026"
+NO_CATEGORIES: Final = "No categories found for this year"
+
+
+class ProtocolCategory(Schema):
+    id: str
+    title: Any
+    # The options of the form's `methodology` field for the year, as the menu lists them.
+    methodologies: list[Any]
+
+
+class ProtocolMetadataOut(Schema):
+    # By category number.
+    categories: list[ProtocolCategory]
+    # Set only when the year has no categories.
+    message: str | None
+
+
+@router.get(
+    "/protocol/metadata",
+    response={200: ProtocolMetadataOut, 401: Problem},
+    operation_id="ghg_protocol_metadata",
+)
+def protocol_metadata(
+    request: HttpRequest, year: str = DEFAULT_PROTOCOL_YEAR
+) -> ProtocolMetadataOut:
+    """The categories with a form and a published set for the year. Today reads the year's
+    folder of form files; options now come with the published set, which is exact-year for the
+    GHG Protocol, so a year without sets has no categories, as a year without a folder had."""
+    number = int(year) if year.isdigit() else None
+    categories = []
+    for category in sorted(CATEGORIES.values(), key=lambda c: c.number):
+        form = _protocol_form(category.code, number) if number is not None else None
+        if form is None:
+            continue
+        field = next(
+            (
+                f
+                for f in form.get("fields") or []
+                if isinstance(f, dict) and f.get("id") == "methodology"
+            ),
+            None,
+        )
+        options = (field or {}).get("options")
+        static = options.get("static") if isinstance(options, dict) else None
+        categories.append(
+            ProtocolCategory(
+                id=category.code,
+                title=form.get("title"),
+                methodologies=static if isinstance(static, list) else [],
+            )
+        )
+    return ProtocolMetadataOut(categories=categories, message=None if categories else NO_CATEGORIES)
+
+
+def _protocol_form(code: str, year: int) -> dict[str, Any] | None:
+    structure = load_form(Method.GHGP, code, year)
+    resolved = resolve(Method.GHGP, code, year) if structure is not None else None
+    if structure is None or resolved is None:
+        return None
+    try:
+        return join(structure, resolved.choice_lists, resolved.resolver_data)
+    except MissingFormData as err:
+        log.warning("ghg_protocol_form_incomplete", code=code, year=year, reference=err.reference)
+        return None

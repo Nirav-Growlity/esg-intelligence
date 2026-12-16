@@ -9,15 +9,16 @@ from django.test import Client
 
 from accounts.models import PlatformRole, User
 from accounts.staff import DEFAULT_GRANTS
+from ghg.models import Entry
 from orgs.models import Organization
 from tenancy.scope import Scope, scoped
+from tests.approvals_requests_factories import client_for, decide_change, staff
 from tests.conftest import post_json
-from tests.factories import make_org, make_user
+from tests.factories import make_entry, make_org, make_user, org_scope
 
 pytestmark = pytest.mark.django_db
 
 SignIn = Callable[..., Client]
-M6 = pytest.mark.xfail(reason="M6: held for Super Admin approval", strict=True)
 
 
 def _staff(role: str) -> Callable[[Organization], tuple[User, User | None]]:
@@ -140,7 +141,8 @@ HELD = [("admin", "update"), ("admin_user", "update")]
 
 def _org() -> Organization:
     org = make_org(industry="1010", measurement_year="Financial Year")
-    make_user(org, role="org_admin")
+    # Complete admin details: a staff save sends them back, and an approve replays it.
+    make_user(org, role="org_admin", mobile="9876543210", designation="Chief")
     return org
 
 
@@ -158,10 +160,80 @@ def test_write_matrix(signed_in: SignIn, actor: str, action: str, status: int) -
     assert _call(signed_in, actor, action) == status
 
 
-@M6
 @pytest.mark.parametrize(("actor", "action"), HELD)
-def test_staff_changes_apply_after_approval(signed_in: SignIn, actor: str, action: str) -> None:
-    assert _call(signed_in, actor, action) == 200
+def test_staff_changes_wait_then_apply_after_approval(actor: str, action: str) -> None:
+    org = _org()
+    path, body = WRITES[action](org)
+
+    held = post_json(client_for(_staff(actor)(org)[0]), path, body)
+    decided = decide_change(client_for(staff("super_admin")), held.json()["changeRequestId"])
+
+    assert held.status_code == 202, held.content
+    assert decided.status_code == 200, decided.content
+    with scoped(org_scope(org)):
+        assert Organization.objects.get(pk=org.pk).company_name == "Renamed Org"
+
+
+def test_a_held_delete_applies_after_approval() -> None:
+    org = _org()
+    path, body = WRITES["delete"](org)
+
+    held = post_json(client_for(staff("admin", "organizations.delete")), path, body)
+    decided = decide_change(client_for(staff("super_admin")), held.json()["changeRequestId"])
+
+    assert held.status_code == 202, held.content
+    assert decided.status_code == 200, decided.content
+    with scoped(Scope(kind="platform")):
+        assert Organization.objects.get(pk=org.pk).is_deleted
+
+
+# The maker-checker switch saves its data effects with the org (approvals.maker_checker).
+
+
+def _switch(org: Organization, enabled: bool) -> Any:
+    path, body = WRITES["update"](org)
+    body = {**body, "companyName": org.company_name, "makerCheckerEnabled": enabled}
+    return post_json(client_for(staff("super_admin")), path, body)
+
+
+def test_turning_approvals_on_approves_what_waits() -> None:
+    org = _org()
+    entry = make_entry(org, approval_status="review")
+
+    response = _switch(org, True)
+
+    assert response.status_code == 200, response.content
+    with scoped(org_scope(org)):
+        assert Entry.objects.get(pk=entry.pk).approval_status == "approved"
+        assert Organization.objects.get(pk=org.pk).maker_checker_enabled
+
+
+def test_approvals_cannot_be_turned_off_while_entries_wait() -> None:
+    org = make_org(industry="1010", maker_checker_enabled=True)
+    make_user(org, role="org_admin", mobile="9876543210", designation="Chief")
+    make_entry(org, approval_status="review")
+
+    response = _switch(org, False)
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        "Maker-Checker cannot be turned off while 1 entries are waiting for review"
+        " (GHG: 1, ESG: 0). Approve or reject them first."
+    )
+    with scoped(org_scope(org)):
+        assert Organization.objects.get(pk=org.pk).maker_checker_enabled
+
+
+def test_turning_approvals_off_removes_rejected_entries() -> None:
+    org = make_org(industry="1010", maker_checker_enabled=True)
+    make_user(org, role="org_admin", mobile="9876543210", designation="Chief")
+    entry = make_entry(org, approval_status="rejected")
+
+    response = _switch(org, False)
+
+    assert response.status_code == 200, response.content
+    with scoped(org_scope(org)):
+        assert Entry.objects.get(pk=entry.pk).deleted_at is not None
 
 
 @pytest.mark.parametrize(

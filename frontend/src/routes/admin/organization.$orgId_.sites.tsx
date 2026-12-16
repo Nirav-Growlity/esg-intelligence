@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslations } from 'use-intl'
 
+import { useApprovalsWaitingChanges } from '@/api/generated/approvals/approvals'
 import { useSitesOfOrg } from '@/api/generated/sites/sites'
 import { PageHeader } from '@/components/page-header'
 import { SitesPanel } from '@/components/sites/site-table'
@@ -18,6 +19,8 @@ function OrgSitesPage() {
   const { orgId } = Route.useParams()
   const grants = useSession().staff?.grants ?? []
   const sites = useSitesOfOrg(orgId)
+  const waiting = useApprovalsWaitingChanges({ targetType: 'sites' })
+  const waitingIds = new Set(waiting.data?.targetIds ?? [])
   const has = (grant: string) => grants.includes(grant)
   return (
     <>
@@ -37,6 +40,7 @@ function OrgSitesPage() {
           delete: has('organizations.delete'),
           lock: has('organizations.update'),
         }}
+        waiting={waitingIds}
       />
     </>
   )

@@ -55,6 +55,7 @@ class OperationError(Exception):
         detail: str,
         *,
         errors: list[dict[str, Any]] | None = None,
+        keep_writes: bool = False,
     ) -> None:
         super().__init__(detail)
         self.status = status
@@ -62,6 +63,23 @@ class OperationError(Exception):
         self.detail = detail
         # Field errors ({field, message}) for the problem's `errors` member.
         self.errors = errors
+        # The refusal itself is recorded (a failed approve puts its request back with the
+        # reason): what execute wrote before raising is saved, then the caller gets the error.
+        self.keep_writes = keep_writes
+
+
+class Held(Exception):
+    """The change was stored for Super Admin approval instead of applied (approvals.holds).
+
+    Raised from execute; the request and its audit row are saved and the caller answers 202.
+    `change_request_id` is None for a dry run, whose request was rolled back.
+    """
+
+    detail = "Sent to Super Admin for approval"
+
+    def __init__(self, change_request_id: UUID | None) -> None:
+        super().__init__(self.detail)
+        self.change_request_id = change_request_id
 
 
 READ_ONLY = OperationError(
@@ -84,6 +102,10 @@ class Operation[In: Schema, Out: Schema]:
     auth: ClassVar[Literal["session", "public"]] = "session"
     # Login as is read-only; the few writes it allows (stop login as) say so.
     allowed_while_impersonating: ClassVar[bool] = False
+    # Staff other than Super Admin may get 202 instead: the change waits for approval.
+    may_hold: ClassVar[bool] = False
+    # 201 for an operation whose save creates the thing the caller asked for (access request).
+    success_status: ClassVar[int] = 200
 
     def authorize(self, ctx: Context, data: In) -> None:
         raise PermissionDenied("This operation declares no permission rule.")
@@ -110,10 +132,15 @@ def _refuse_read_only(op: Operation[Schema, Schema], ctx: Context) -> None:
     principal = ctx.principal
     if ctx.dry_run or principal is None or not principal.is_impersonating:
         return
-    # Super Admin may edit while logged in as a client; other staff need a grant (M6).
-    if op.allowed_while_impersonating or principal.impersonator_is_super_admin:
+    # Super Admin may edit while logged in as a client; other staff need an active grant,
+    # judged when the request came in (accounts.principal.resolve).
+    if op.allowed_while_impersonating or principal.impersonator_may_write:
         return
     raise READ_ONLY
+
+
+def _keeps_writes(stop: Exception) -> bool:
+    return isinstance(stop, Held) or (isinstance(stop, OperationError) and stop.keep_writes)
 
 
 def run_operation[In: Schema, Out: Schema](op: Operation[In, Out], ctx: Context, data: In) -> Out:
@@ -124,6 +151,7 @@ def run_operation[In: Schema, Out: Schema](op: Operation[In, Out], ctx: Context,
     # Checked before anything is written: after_save would refuse too, but only after commit.
     if op.changes_session() and ctx.request is None and not ctx.dry_run:
         raise PermissionDenied("This operation needs a browser session.")
+    stop: Exception | None = None
     with transaction.atomic(), tally() as audited:
         if ctx.dry_run:
             with connection.cursor() as cursor:
@@ -131,11 +159,18 @@ def run_operation[In: Schema, Out: Schema](op: Operation[In, Out], ctx: Context,
                     "SELECT set_config('lock_timeout', %s, true)", [DRY_RUN_LOCK_TIMEOUT]
                 )
         op.authorize(ctx, data)
-        result = op.execute(ctx, data)
+        try:
+            result = op.execute(ctx, data)
+        except (Held, OperationError) as raised:
+            if not _keeps_writes(raised):
+                raise
+            stop = raised
         if ctx.dry_run:
             transaction.set_rollback(True)
         elif audited.calls == 0:
             raise RuntimeError(f"{op.name} saved without an audit record.")
+    if stop is not None:
+        raise stop
     if not ctx.dry_run:
         op.after_save(ctx, data, result)
     return result

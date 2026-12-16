@@ -34,7 +34,9 @@ class EntryManager(OrgScopedManager["Entry"]):
 
 
 class Entry(models.Model):
-    """One monthly GHG entry for a DEFRA question Q1 to Q19 (today's `entries` row).
+    """One monthly GHG entry: a DEFRA question Q1 to Q19 (today's `entries` row) or a GHG
+    Protocol category C1 to C15 (today's `ghg_protocol_entries` row, scope "3-ghg", ADR 0019).
+    The two families are told apart by `question_code`, never by `scope`.
 
     `info` is today's payload: the submitted answers plus `emissionFactor`, `emissionSource`,
     `emissionSourceLabel`, `emissions`, `unitLabel` and `energy` (json-shapes.md). The `factor_*`
