@@ -62,3 +62,15 @@ Changed:
 Removed: none. Added: open question 11 (whether KPI actual saves write their own audit row).
 
 Gaps: the label catalog (`labels.ts`) and the KPI value-save path are not fully traced; open questions 2, 7 and 8 remain.
+
+## M9 export notes
+
+- **Built inside the request.** Today streams the file. The rebuild builds it in memory before answering, because the RLS scope lives in the request's transaction. Up to 100,000 rows, the same cap.
+- **Rate limit** in the shared database cache, so every server process counts together (edge case 7, FIX). Same rule: 5 per person per minute from the first export, separate counts for the org and Growlity routes, a refused try not counted.
+- **Order.** Today parses the filters after the rate limit; Ninja parses them first, so a malformed filter answers 422 (as the list does) without using up an export.
+- **Labels** are today's export maps (`labels.ts`), not the screen's message files, so the file reads as today's. A row with no actor gives an empty Actor cell where today prints `User #null`; record ids are UUIDs.
+- **Picked org.** A Growlity export with an org picked writes its audit row on that org, as today; with Platform picked, on none.
+- **POST, not GET.** Today exports on a GET. The rebuild takes a POST so the session's CSRF check applies: the export writes an audit row and uses up the rate limit, which a cross-site GET could trigger.
+- **The audit row is written by the route, not an operation.** An export changes no data; its only write is its own audit row, which the shared `record()` call makes inside the request's transaction. The routes take session sign-in only, so agent tokens can't reach them.
+- **Stored filters.** The export's audit row stores `after.filters` under the rebuild's query names with defaults left out (`module`, `q`, `from`), where today stores its parsed object (`modules`, `search`, `actorIds`, …) and `objectId: 0`; the rebuild's row has no record id.
+- **Archived rows** join the export with M11.

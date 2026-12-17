@@ -2,8 +2,8 @@
 
 /org: the viewer's own org, for its org_admin and owner. /growlity: Growlity Audit Logs, for
 staff with `audit_logs.view`. /admin: Admin Logs, for staff with `admin_logs.view`. Staff
-screens read in platform scope, entered only after the permission check. Exports, snapshot
-downloads and archives come with M9.
+screens read in platform scope, entered only after the permission check. Audit Logs and
+Growlity Audit Logs export CSV and Excel files (`export.py`); archives come with M11.
 """
 
 from collections.abc import Callable, Iterator
@@ -12,13 +12,14 @@ from typing import Any
 from uuid import UUID
 
 from django.core.exceptions import PermissionDenied
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from ninja import Query, Router
 from ninja.errors import HttpError
 
 from accounts.http_auth import SessionAuth
 from accounts.models import ClientRole
 from accounts.principal import Principal
+from audit import export
 from audit.filters import (
     LogFilters,
     OptionFilters,
@@ -50,6 +51,18 @@ NO_ACCESS = "You don't have access to audit logs"
 ORG_VIEWERS = {ClientRole.ORG_ADMIN, ClientRole.OWNER}
 GRANT: dict[ScreenKind, str] = {"growlity": "audit_logs.view", "admin": "admin_logs.view"}
 ERRORS: dict[int, Any] = {401: Problem, 403: Problem, 404: Problem, 422: Problem}
+EXPORT_ERRORS: dict[int, Any] = {**ERRORS, 400: Problem, 429: Problem}
+EXPORT_FILE: dict[str, Any] = {
+    "responses": {
+        200: {
+            "description": "The audit log as CSV or Excel",
+            "content": {
+                media: {"schema": {"type": "string", "format": "binary"}}
+                for media in (export.CSV_TYPE, export.XLSX_TYPE)
+            },
+        }
+    }
+}
 
 
 class LogPage(Schema):
@@ -80,7 +93,7 @@ def _actor(raw: str, screen: Screen) -> UUID:
         raise HttpError(422, "Invalid user") from None
 
 
-def _mount(kind: ScreenKind, *, with_summary: bool) -> None:
+def _mount(kind: ScreenKind, *, with_summary: bool, with_export: bool) -> None:
     def logs(request: HttpRequest, filters: Query[LogFilters]) -> LogPage:
         with _screen(request, kind) as screen:
             rows = apply(visible(screen), screen, filters).order_by("-action_at", "-id")
@@ -121,6 +134,10 @@ def _mount(kind: ScreenKind, *, with_summary: bool) -> None:
                 raise HttpError(404, "No activity for this person")
             return found
 
+    def download(request: HttpRequest, filters: Query[export.ExportFilters]) -> HttpResponse:
+        with _screen(request, kind) as screen:
+            return export.respond(screen, filters)
+
     views: list[tuple[str, Callable[..., Any], Any]] = [
         ("/logs", logs, LogPage),
         ("/logs/{log_id}", log, LogDetail),
@@ -128,6 +145,15 @@ def _mount(kind: ScreenKind, *, with_summary: bool) -> None:
     ]
     if with_summary:
         views.append(("/actors/{actor}/summary", summary, ActorSummary))
+    if with_export:
+        # A POST: an export writes its own audit row and uses up a rate-limit slot, so a link
+        # on another site must not set one off (GET skips the CSRF check).
+        router.post(
+            f"/{kind}/export",
+            response=EXPORT_ERRORS,
+            operation_id=f"audit_{kind}_export",
+            openapi_extra=EXPORT_FILE,
+        )(download)
     for path, view, schema in views:
         router.get(
             f"/{kind}{path}",
@@ -136,7 +162,7 @@ def _mount(kind: ScreenKind, *, with_summary: bool) -> None:
         )(view)
 
 
-_mount("org", with_summary=True)
-_mount("growlity", with_summary=True)
-# Admin Logs has no person panel (audit.md O7).
-_mount("admin", with_summary=False)
+_mount("org", with_summary=True, with_export=True)
+_mount("growlity", with_summary=True, with_export=True)
+# Admin Logs has no person panel and no export (audit.md O7, O8).
+_mount("admin", with_summary=False, with_export=False)

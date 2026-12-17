@@ -86,6 +86,10 @@ class World:
 
 @pytest.fixture
 def world() -> World:
+    return make_world()
+
+
+def make_world() -> World:
     """One row of each D2 kind, plus a second org's member row."""
     org, other_org = make_org(company_name="Acme"), make_org(company_name="Globex")
     org_admin = make_user(org, role="org_admin", name="Olga Admin")
