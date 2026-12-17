@@ -40,6 +40,7 @@ import { useRefreshApprovals } from '@/lib/approvals/held'
 import { useStaffRole } from '@/lib/approvals/labels'
 import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
+import { mailFailed } from '@/lib/mail'
 
 import { StatusBadge, type Tone } from './status'
 
@@ -157,6 +158,7 @@ export function ChangeRequests({
 function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }) {
   const t = useTranslations('approvals.changes')
   const tc = useTranslations('app.common')
+  const tu = useTranslations('app.users')
   const formatDate = useFormatDate()
   const role = useStaffRole()
   const queryClient = useQueryClient()
@@ -176,10 +178,12 @@ function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }
   const submit = async (decision: 'approve' | 'reject') => {
     if (!id) return
     try {
-      await decide.mutateAsync({
+      const saved = await decide.mutateAsync({
         data: { id, decision, note: decision === 'reject' || note.trim() ? note : undefined },
       })
-      toast.success(decision === 'approve' ? t('approved') : t('rejected'))
+      // Of the held changes, only "Add user" sends a mail (its invitation).
+      if (mailFailed(saved)) toast.warning(tu('createdMailFailed'))
+      else toast.success(decision === 'approve' ? t('approved') : t('rejected'))
       setNote('')
       onClose()
     } catch (error) {

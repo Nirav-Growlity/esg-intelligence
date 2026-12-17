@@ -93,6 +93,9 @@ class DecideChangeIn(Schema):
 class ChangeDecision(Schema):
     id: UUID
     status: str
+    # False when the applied change saved but its mail could not be sent; today's approval
+    # answers with the replayed route's own "…but failed to send…" message.
+    mail_sent: bool | None = None
 
 
 def _operation(name: str) -> OperationClass:
@@ -145,7 +148,7 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
                     after={"note": self.note},
                 )
                 return ChangeDecision(id=request.pk, status=request.status)
-        self._apply(ctx, request)
+        applied = self._apply(ctx, request)
         with scoped(current().platform()):
             self._decide(ctx, request, ChangeStatus.APPROVED)
             discard_held_file(request)
@@ -157,7 +160,9 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
                 summary=f"Approved: {request.summary}",
                 after={"note": self.note} if self.note else None,
             )
-        return ChangeDecision(id=request.pk, status=request.status)
+        return ChangeDecision(
+            id=request.pk, status=request.status, mail_sent=getattr(applied, "mail_sent", None)
+        )
 
     def _decide(self, ctx: Context, request: ChangeRequest, status: ChangeStatus) -> None:
         request.status = status
@@ -170,7 +175,7 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
             fields.append("last_error")
         request.save(update_fields=fields)
 
-    def _apply(self, ctx: Context, request: ChangeRequest) -> None:
+    def _apply(self, ctx: Context, request: ChangeRequest) -> Schema:
         kind = CHANGE_TYPES.get(request.change_type)
         if kind is None:
             self._back_to_pending(request, APPLY_FAILED)
@@ -195,7 +200,10 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
         op_class = _operation(kind.operation)
         try:
             with logo_files.put_failure_handler(_back_to_pending_after_commit(request)):
-                run_operation(op_class(), ctx, op_class.input.model_validate(payload))
+                applied: Schema = run_operation(
+                    op_class(), ctx, op_class.input.model_validate(payload)
+                )
+                return applied
         # Every failure puts the request back, whatever it was.
         except Exception as error:
             self._back_to_pending(request, _failure(error))

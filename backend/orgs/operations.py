@@ -16,6 +16,7 @@ from uuid import UUID
 
 from django.core.exceptions import PermissionDenied
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.mail import EmailMultiAlternatives
 from django.core.validators import URLValidator
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
@@ -24,6 +25,7 @@ from pydantic import AfterValidator, BeforeValidator, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError
 
+from accounts import mail
 from accounts.fields import EMAIL, invalid, length
 from accounts.invitations import invite
 from accounts.models import AccountStatus, ClientRole, User
@@ -315,6 +317,9 @@ class OrgUpdateIn(ProfileIn):
 class CreatedOut(Schema):
     # None for a dry run: the id would name a row that was rolled back.
     id: UUID | None
+    # False when the admin's invitation could not be sent (the organization stays created);
+    # None for a dry run.
+    mail_sent: bool | None
 
 
 class Done(Schema):
@@ -419,7 +424,7 @@ def _email_taken(email: str, *, except_id: UUID | None = None) -> bool:
 
 def _invite_org_admin(
     org: Organization, name: str, email: str, mobile: str, designation: str
-) -> User:
+) -> EmailMultiAlternatives:
     """The org's admin sets their own password from the invite (ADR 0010)."""
     user = User(
         org=org,
@@ -432,8 +437,7 @@ def _invite_org_admin(
     )
     user.set_unusable_password()
     user.save()
-    invite(user)
-    return user
+    return invite(user)
 
 
 def may_edit_own_org(user: User) -> bool:
@@ -530,12 +534,14 @@ class CreateOrganization(Operation[OrgCreateIn, CreatedOut]):
             audit_org("insert", org, None, snapshot(org))
             if must_hold(ctx):
                 producers.organization_created(ctx, org.pk, org.company_name, list(snapshot(org)))
-            _invite_org_admin(
+            invitation = _invite_org_admin(
                 org, data.admin_name, data.admin_email, data.admin_mobile, data.admin_designation
             )
         if checked is not None:
             logo.save_after_commit(checked.stored, key, previous=None, org=org, robust=True)
-        return CreatedOut(id=None if ctx.dry_run else org.id)
+        return CreatedOut(
+            id=None if ctx.dry_run else org.id, mail_sent=mail.send_now(ctx, invitation)
+        )
 
 
 def _platform_only_fields(data: OrgUpdateIn) -> bool:
@@ -725,14 +731,16 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
             values["company_image"] = key
         org = self._save(org, values, logo_was=previous if changes_logo else _UNCHANGED)
         features.save(org, states, principal.user.pk)
-        if with_admin:
-            self._set_admin(org, data)
+        invitation = self._set_admin(org, data) if with_admin else None
         audit_org("update", org, before, snapshot(org))
         _audit_features(org, states_before, features.org_states(org))
         if changes_logo:
             logo.save_after_commit(
                 checked.stored if checked else None, key, previous=previous, org=org
             )
+        if invitation is not None:
+            # Today a failed send here is only logged; the reply stays "updated" (:470-480).
+            mail.send_now(ctx, invitation)
         return Done()
 
     def _save(
@@ -749,18 +757,19 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
             )
         return Organization.objects.get(pk=org.pk)
 
-    def _set_admin(self, org: Organization, data: OrgUpdateIn) -> None:
+    def _set_admin(self, org: Organization, data: OrgUpdateIn) -> EmailMultiAlternatives | None:
+        """The new admin's invitation, for the caller to send last; None when one existed."""
         name, email = data.admin_name or "", _admin_email(data.admin_email or "")
         mobile, designation = data.admin_mobile or "", data.admin_designation or ""
         existing = _org_admin(org.id)
         if _email_taken(email, except_id=existing.pk if existing else None):
             raise EMAIL_TAKEN
         if existing is None:
-            _invite_org_admin(org, name, email, mobile, designation)
-            return
+            return _invite_org_admin(org, name, email, mobile, designation)
         existing.name, existing.email = name, email
         existing.mobile, existing.designation = mobile, designation
         existing.save(update_fields=["name", "email", "mobile", "designation", "updated_at"])
+        return None
 
 
 class ReplaceLogoIn(Schema):

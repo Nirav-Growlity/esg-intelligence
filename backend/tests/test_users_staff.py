@@ -71,7 +71,7 @@ def test_create_invites_the_user_and_audits(
 
     assert response.status_code == 200
     [user] = platform(email="nina@acme.example")
-    assert response.json()["result"] == {"id": str(user.id)}
+    assert response.json()["result"] == {"id": str(user.id), "mailSent": True}
     assert user.org_id == org.id
     assert user.role == "manager"
     assert user.status == AccountStatus.INVITED

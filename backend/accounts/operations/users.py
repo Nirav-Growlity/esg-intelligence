@@ -16,6 +16,7 @@ from uuid import UUID
 from django.utils import timezone
 from pydantic import AfterValidator
 
+from accounts import mail
 from accounts.fields import Designation, Email, Mobile, UserName, invalid
 from accounts.invitations import invite
 from accounts.models import AccountStatus, ClientRole, User
@@ -86,6 +87,8 @@ class UserRef(Schema):
 class NewUser(Schema):
     # None for a dry run: the row it would create was rolled back.
     id: UUID | None
+    # False when the invitation could not be sent, None for a dry run; the user stays created.
+    mail_sent: bool | None
 
 
 class Done(Schema):
@@ -165,8 +168,10 @@ class CreateUser(Operation[UserCreateIn, NewUser]):
                     "is_active": True,
                 },
             )
-            invite(user)
-        return NewUser(id=None if ctx.dry_run else user.pk)
+            invitation = invite(user)
+        return NewUser(
+            id=None if ctx.dry_run else user.pk, mail_sent=mail.send_now(ctx, invitation)
+        )
 
 
 class UserUpdateIn(Schema):
@@ -310,7 +315,7 @@ class ResendInvite(Operation[UserRef, Done]):
         # A staff-only account has no org; its entry goes to the admin log.
         scope = current().acting_in(user.org_id) if user.org_id else current().platform()
         with scoped(scope):
-            invite(user)
+            invitation = invite(user)
             record(
                 action="invite_resent",
                 module="org_users" if user.org_id else "platform_users",
@@ -318,4 +323,7 @@ class ResendInvite(Operation[UserRef, Done]):
                 object_id=user.pk,
                 summary=f"Resent the invitation to {user.name}",
             )
+        # Sending is all a resend does, so a failure undoes it and the earlier link still works.
+        if mail.send_now(ctx, invitation) is False:
+            raise OperationError(502, "mail_failed", "Failed to send the invitation email.")
         return Done()

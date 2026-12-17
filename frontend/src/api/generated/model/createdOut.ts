@@ -7,4 +7,5 @@
 
 export interface CreatedOut {
   id: string | null
+  mailSent: boolean | null
 }

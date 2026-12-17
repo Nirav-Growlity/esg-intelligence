@@ -171,6 +171,7 @@
     "title": "Users",
     "create": "Create New User",
     "created": "User created. An invitation to set a password was sent.",
+    "createdMailFailed": "User created successfully, but failed to send the invitation email.",
     "updated": "User updated successfully",
     "deleted": "User deleted successfully",
     "inviteSent": "Invitation sent",

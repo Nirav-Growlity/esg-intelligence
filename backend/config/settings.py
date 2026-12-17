@@ -192,6 +192,9 @@ MAILERS = {
             "username": env.email_host_user,
             "password": env.email_host_password,
             "use_tls": env.email_use_tls,
+            # Operations send inside their transaction (accounts.mail.send_now); a stalled
+            # server must not hold its row locks for long.
+            "timeout": 10,
         },
     }
 }

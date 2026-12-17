@@ -55,6 +55,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { StatusBadge } from '@/components/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { mailFailed } from '@/lib/mail'
 import { requireGrant, useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
 
@@ -392,16 +393,19 @@ function AddUserDialog({
   }
 
   const access = withAccess ? { permissions } : {}
-  const done = async () => {
-    toast.success(t('added'))
+  const done = async (saved: unknown, failed: string) => {
+    if (mailFailed(saved)) toast.warning(failed)
+    else toast.success(t('added'))
     await refresh()
     change(false)
   }
 
   const submitNew = form.handleSubmit(async (values) => {
     try {
-      await createUser.mutateAsync({ data: { ...values, roleKey: 'admin_user', ...access } })
-      await done()
+      const saved = await createUser.mutateAsync({
+        data: { ...values, roleKey: 'admin_user', ...access },
+      })
+      await done(saved, t('addedMailFailed'))
     } catch (error) {
       if (!showFieldErrors(error, form.setError, ['name', 'email'])) {
         toast.error(errorMessage(error, tc('somethingWrong')))
@@ -413,8 +417,10 @@ function AddUserDialog({
     if (!picked) return
     setSaving(true)
     try {
-      await addStaff.mutateAsync({ data: { userId: picked.id, roleKey: 'admin_user', ...access } })
-      await done()
+      const saved = await addStaff.mutateAsync({
+        data: { userId: picked.id, roleKey: 'admin_user', ...access },
+      })
+      await done(saved, t('accessMailFailed'))
     } catch (error) {
       toast.error(errorMessage(error, tc('somethingWrong')))
     } finally {

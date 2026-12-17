@@ -40,6 +40,7 @@ import {
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { mailFailed } from '@/lib/mail'
 import { useRefreshUsers } from '@/lib/users'
 
 const CLIENT_ROLES = ['org_admin', 'owner', 'manager', 'user'] as const
@@ -323,7 +324,8 @@ export function CreateUserDialog({
     try {
       // Admin and Admin User changes wait for a Super Admin (202).
       const saved = await create.mutateAsync({ data: values })
-      toast.success(savedText(saved, t('users.created')))
+      if (mailFailed(saved)) toast.warning(t('users.createdMailFailed'))
+      else toast.success(savedText(saved, t('users.created')))
       await Promise.all([refresh(), refreshApprovals()])
       close(false)
     } catch (error) {

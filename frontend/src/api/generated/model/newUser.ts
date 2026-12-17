@@ -7,4 +7,5 @@
 
 export interface NewUser {
   id: string | null
+  mailSent: boolean | null
 }
