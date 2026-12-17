@@ -71,6 +71,8 @@ class LoginLog(models.Model):
 
     class Meta:
         db_table = "audit_login_log"
+        # The staff landing pages and counts the history by date (navigation.md).
+        indexes = (models.Index(fields=["-created_at", "-id"], name="login_log_newest"),)
 
     def __str__(self) -> str:
         return f"login {self.created_at}"
