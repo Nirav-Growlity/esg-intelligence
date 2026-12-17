@@ -30,6 +30,10 @@ log = structlog.get_logger(__name__)
 PROCESSING: Final = "processing"
 COMPLETED: Final = "completed"
 ERROR: Final = "error"
+FAILED_MESSAGE: Final = "Unable to generate the report."
+# Longer than any build may take: the Word job stops at 295 s, Gotenberg at 200 s; the rest is
+# the upload. A build still "processing" after this had its worker die.
+BUILD_LIMIT_SECONDS: Final = 360
 
 
 class JobFailure(Exception):
@@ -118,6 +122,7 @@ def run(job_id: str) -> None:
     status = storage.get_json(_key(job_id))
     if status is None or status.get("status") != PROCESSING:
         return
+    _update(job_id, startedAt=_now())
     ctx = JobContext(
         job_id=job_id,
         org_id=uuid.UUID(status["orgId"]),
@@ -133,7 +138,7 @@ def run(job_id: str) -> None:
         return
     except Exception:
         log.exception("report_job_failed", job_id=job_id, kind=status.get("kind"))
-        _update(job_id, status=ERROR, message="Unable to generate the report.")
+        _update(job_id, status=ERROR, message=FAILED_MESSAGE)
         return
     _update(job_id, status=COMPLETED, progress=100, fileKey=key, fileName=built.file_name)
 
@@ -152,6 +157,14 @@ def read(who: Caller, job_id: str) -> dict[str, Any]:
         or not all(rules.feature_on(who.org, key) for key in status.get("features", []))
     ):
         raise HttpError(404, "Job not found")
+    if _died(status):
+        # Answered, not saved: `run` skips a job that is not processing, so a retry still builds.
+        return {
+            "status": ERROR,
+            "stage": status.get("stage"),
+            "progress": status.get("progress", 0),
+            "message": FAILED_MESSAGE,
+        }
     out: dict[str, Any] = {
         "status": status["status"],
         "stage": status.get("stage"),
@@ -163,3 +176,13 @@ def read(who: Caller, job_id: str) -> dict[str, Any]:
     if status["status"] == ERROR:
         out["message"] = status.get("message") or "Unknown error"
     return out
+
+
+def _died(status: Mapping[str, Any]) -> bool:
+    """A build that started and outlived every limit; a job still queued is never failed by age."""
+    started = status.get("startedAt")
+    if status.get("status") != PROCESSING or not started:
+        return False
+    return (
+        datetime.now(UTC) - datetime.fromisoformat(started)
+    ).total_seconds() > BUILD_LIMIT_SECONDS
