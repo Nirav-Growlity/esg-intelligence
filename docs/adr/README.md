@@ -61,6 +61,5 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - The M5 to M7 screens have had no phone-width check.
 - The dashboard chunk is about 600 kB; split it when the dashboard next changes.
 - Reports: the synchronous GHG PDF and client-ready deck renders call Gotenberg inside the request transaction (`ATOMIC_REQUESTS` plus the tenancy scope), holding a database connection for the render. Build the data in the transaction and render after it when load calls for it.
-- Reports: a job whose worker dies mid-build stays "processing" until the daily cleanup; the screens stop waiting at their own limits. Mark a "processing" status older than the build limit as failed in `reports/jobs.py` `read`.
 - Reports: after the Word job's deadline, AI calls already started run to completion in their threads and are billed. Pass the remaining deadline as each SDK call's timeout if the cost matters.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.

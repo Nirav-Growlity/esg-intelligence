@@ -454,3 +454,68 @@ def test_a_real_render_gives_a_pdf(
     pdf = bucket[f"reports/jobs/{job_id}/dashboard-report.pdf"]
     assert pdf.startswith(b"%PDF")
     assert len(pdf) > 10_000
+
+
+# A worker that dies mid-build
+
+
+def _building_since(bucket: dict[str, bytes], job_id: str, seconds_ago: float) -> None:
+    saved = json.loads(bucket[f"reports/jobs/{job_id}.json"])
+    saved["startedAt"] = (datetime.now(UTC) - timedelta(seconds=seconds_ago)).isoformat()
+    bucket[f"reports/jobs/{job_id}.json"] = json.dumps(saved).encode()
+
+
+def test_a_build_past_its_limit_reads_as_failed(
+    signed_in: SignIn, org: Organization, deferred: list[str], bucket: dict[str, bytes]
+) -> None:
+    client = signed_in(admin(org))
+    job_id = start(client).json()["jobId"]
+    _building_since(bucket, job_id, jobs.BUILD_LIMIT_SECONDS + 1)
+
+    body = status(client, job_id).json()
+
+    assert (body["status"], body["message"]) == ("error", "Unable to generate the report.")
+    assert json.loads(bucket[f"reports/jobs/{job_id}.json"])["status"] == "processing"
+
+
+def test_a_build_within_its_limit_is_still_processing(
+    signed_in: SignIn, org: Organization, deferred: list[str], bucket: dict[str, bytes]
+) -> None:
+    client = signed_in(admin(org))
+    job_id = start(client).json()["jobId"]
+    _building_since(bucket, job_id, jobs.BUILD_LIMIT_SECONDS - 30)
+
+    assert status(client, job_id).json()["status"] == "processing"
+
+
+def test_a_job_still_queued_is_never_failed_by_age(
+    signed_in: SignIn, org: Organization, deferred: list[str], bucket: dict[str, bytes]
+) -> None:
+    client = signed_in(admin(org))
+    job_id = start(client).json()["jobId"]
+    saved = json.loads(bucket[f"reports/jobs/{job_id}.json"])
+    saved["createdAt"] = (datetime.now(UTC) - timedelta(hours=2)).isoformat()
+    bucket[f"reports/jobs/{job_id}.json"] = json.dumps(saved).encode()
+
+    assert status(client, job_id).json()["status"] == "processing"
+
+
+def test_the_worker_records_when_the_build_started(
+    signed_in: SignIn,
+    org: Organization,
+    deferred: list[str],
+    bucket: dict[str, bytes],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    job_id = start(signed_in(admin(org))).json()["jobId"]
+    seen: dict[str, Any] = {}
+
+    def build(ctx: jobs.JobContext) -> jobs.Built:
+        seen.update(json.loads(bucket[f"reports/jobs/{job_id}.json"]))
+        return jobs.Built(b"%PDF", "dashboard-report.pdf", "application/pdf")
+
+    monkeypatch.setitem(jobs.BUILDERS, "dashboard_pdf", build)
+
+    jobs.run(job_id)
+
+    assert "startedAt" in seen

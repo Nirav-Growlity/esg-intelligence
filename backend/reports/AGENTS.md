@@ -24,7 +24,7 @@ The GHG reports (M8, `docs/spec/reports.md`, `docs/spec/dashboard.md#reports-and
 - Report figures come from `ghg.totals` (`summary.build`, `summary.question_total`, `engine.by_financial_year`). The only exceptions are the sums today's renderers make from entries themselves, kept on purpose (ADR 0022) and listed in `sums.py`; each has its own test.
 - What counts is `counted_entries`: live sites, undeleted, approved only under maker-checker, with a stored emission. Today's report query applies the same through its default connection (`database.tsx:42`).
 - Every Gotenberg render carries all it needs in the request. The service runs without network access; chart data goes in as JSON (`json_script`) and client text is escaped.
-- A job's status is read only by the user who started it, only while its feature keys stay enabled. Failures show a fixed message, never the raw error.
+- A job's status is read only by the user who started it, only while its feature keys stay enabled. Failures show a fixed message, never the raw error. The worker stamps `startedAt` when it picks a job up; a build still `processing` past `BUILD_LIMIT_SECONDS` reads as failed (its worker died), without the status file being changed. A job still queued is never failed by age.
 - Errors are problem+json; no stack trace leaves the server (today's GHG PDF route returned it: FIX).
 
 ## Tests
