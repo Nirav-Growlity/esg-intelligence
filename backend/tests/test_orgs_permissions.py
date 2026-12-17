@@ -13,7 +13,7 @@ from ghg.models import Entry
 from orgs.models import Organization
 from tenancy.scope import Scope, scoped
 from tests.approvals_requests_factories import client_for, decide_change, staff
-from tests.conftest import post_json
+from tests.conftest import post_op
 from tests.factories import make_entry, make_org, make_user, org_scope
 
 pytestmark = pytest.mark.django_db
@@ -152,7 +152,7 @@ def _call(signed_in: SignIn, actor: str, action: str) -> int:
         user, impersonator = ACTORS[actor](org)
     client = signed_in(user, as_staff=impersonator)
     path, body = WRITES[action](org)
-    return int(post_json(client, path, body).status_code)
+    return int(post_op(client, path, body).status_code)
 
 
 @pytest.mark.parametrize(("actor", "action", "status"), MATRIX)
@@ -165,7 +165,7 @@ def test_staff_changes_wait_then_apply_after_approval(actor: str, action: str) -
     org = _org()
     path, body = WRITES[action](org)
 
-    held = post_json(client_for(_staff(actor)(org)[0]), path, body)
+    held = post_op(client_for(_staff(actor)(org)[0]), path, body)
     decided = decide_change(client_for(staff("super_admin")), held.json()["changeRequestId"])
 
     assert held.status_code == 202, held.content
@@ -178,7 +178,7 @@ def test_a_held_delete_applies_after_approval() -> None:
     org = _org()
     path, body = WRITES["delete"](org)
 
-    held = post_json(client_for(staff("admin", "organizations.delete")), path, body)
+    held = post_op(client_for(staff("admin", "organizations.delete")), path, body)
     decided = decide_change(client_for(staff("super_admin")), held.json()["changeRequestId"])
 
     assert held.status_code == 202, held.content
@@ -193,7 +193,7 @@ def test_a_held_delete_applies_after_approval() -> None:
 def _switch(org: Organization, enabled: bool) -> Any:
     path, body = WRITES["update"](org)
     body = {**body, "companyName": org.company_name, "makerCheckerEnabled": enabled}
-    return post_json(client_for(staff("super_admin")), path, body)
+    return post_op(client_for(staff("super_admin")), path, body)
 
 
 def test_turning_approvals_on_approves_what_waits() -> None:

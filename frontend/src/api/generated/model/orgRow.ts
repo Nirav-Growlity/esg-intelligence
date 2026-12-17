@@ -16,6 +16,7 @@ export interface OrgRow {
   country: string
   expiryDate: string
   id: string
+  logoUrl: string | null
   measurementYear: string
   orgCode: string
   siteLimit: number | null

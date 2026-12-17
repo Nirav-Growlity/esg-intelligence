@@ -23,7 +23,7 @@ from tests.approvals_requests_factories import (
     make_change_request,
     staff,
 )
-from tests.conftest import post_json
+from tests.conftest import post_op
 from tests.factories import make_org, make_site, make_user, org_scope
 from tests.test_orgs_permissions import WRITES as ORG_WRITES
 
@@ -69,7 +69,7 @@ def test_an_org_update_is_held_with_only_the_changed_fields() -> None:
     admin = staff("admin")
     path, body = ORG_WRITES["update"](org)
 
-    response = post_json(client_for(admin), path, body)
+    response = post_op(client_for(admin), path, body)
 
     assert response.status_code == 202, response.content
     held = response.json()
@@ -97,7 +97,7 @@ def test_an_org_update_is_held_with_only_the_changed_fields() -> None:
 def test_approving_applies_the_change_as_the_super_admin() -> None:
     org = _org()
     path, body = ORG_WRITES["update"](org)
-    held = post_json(client_for(staff("admin")), path, body).json()
+    held = post_op(client_for(staff("admin")), path, body).json()
     super_admin = staff("super_admin")
 
     response = decide_change(client_for(super_admin), held["changeRequestId"], note="Checked")
@@ -120,9 +120,7 @@ def test_an_unchanged_form_is_refused() -> None:
     org = _org()
     path, body = ORG_WRITES["update"](org)
 
-    response = post_json(
-        client_for(staff("admin")), path, {**body, "companyName": "Acme Industries"}
-    )
+    response = post_op(client_for(staff("admin")), path, {**body, "companyName": "Acme Industries"})
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Nothing was changed."
@@ -133,9 +131,9 @@ def test_a_second_change_to_the_same_record_is_refused() -> None:
     org = _org()
     site = make_site(org)
     client = client_for(staff("admin"))
-    first = post_json(client, "/api/v1/sites/update", _site_update(site, siteName="Renamed"))
+    first = post_op(client, "/api/v1/sites/update", _site_update(site, siteName="Renamed"))
 
-    second = post_json(client, "/api/v1/sites/update", _site_update(site, siteName="Again"))
+    second = post_op(client, "/api/v1/sites/update", _site_update(site, siteName="Again"))
 
     assert first.status_code == 202
     assert second.status_code == 409
@@ -150,9 +148,9 @@ def test_a_held_delete_looks_the_site_up_itself() -> None:
     client = client_for(staff("admin", *DELETES))
     body = {"orgId": str(org.id)}
 
-    missing = post_json(client, "/api/v1/sites/delete", {**body, "siteId": str(org.id)})
+    missing = post_op(client, "/api/v1/sites/delete", {**body, "siteId": str(org.id)})
     # Today's hold finds live and locked sites, so a locked site's delete is queued.
-    queued = post_json(client, "/api/v1/sites/delete", {**body, "siteId": str(locked.id)})
+    queued = post_op(client, "/api/v1/sites/delete", {**body, "siteId": str(locked.id)})
 
     assert missing.status_code == 404
     assert missing.json()["detail"] == "Record not found"
@@ -163,7 +161,7 @@ def test_a_held_lock_of_a_locked_site_fails_on_approve_and_waits_again() -> None
     org = _org()
     locked = make_site(org, status=SiteStatus.LOCKED)
     body = {"siteIds": [str(locked.id)], "orgId": str(org.id)}
-    held = post_json(client_for(staff("admin")), "/api/v1/sites/lock", body).json()
+    held = post_op(client_for(staff("admin")), "/api/v1/sites/lock", body).json()
 
     response = decide_change(client_for(staff("super_admin")), held["changeRequestId"])
 
@@ -178,12 +176,12 @@ def test_a_held_lock_of_a_locked_site_fails_on_approve_and_waits_again() -> None
 def test_approving_after_the_record_changed_puts_the_request_back() -> None:
     org = _org()
     site = make_site(org)
-    held = post_json(
+    held = post_op(
         client_for(staff("admin")), "/api/v1/sites/update", _site_update(site, siteName="Mine")
     ).json()
     super_admin = client_for(staff("super_admin"))
     # Only the fields the request changes are compared (ChangeRequests.ts changedSince).
-    edited = post_json(super_admin, "/api/v1/sites/update", _site_update(site, siteName="Theirs"))
+    edited = post_op(super_admin, "/api/v1/sites/update", _site_update(site, siteName="Theirs"))
 
     response = decide_change(super_admin, held["changeRequestId"])
 
@@ -198,7 +196,7 @@ def test_approving_after_the_record_changed_puts_the_request_back() -> None:
 def test_an_approve_that_still_matches_overlays_the_change_on_the_record() -> None:
     org = _org()
     site = make_site(org, facility_area_sqm="250.0000")
-    held = post_json(
+    held = post_op(
         client_for(staff("admin")), "/api/v1/sites/update", _site_update(site, siteName="Mine")
     ).json()
 
@@ -213,7 +211,7 @@ def test_an_approve_that_still_matches_overlays_the_change_on_the_record() -> No
 def test_reject_needs_a_reason_and_changes_nothing() -> None:
     org = _org()
     site = make_site(org)
-    held = post_json(
+    held = post_op(
         client_for(staff("admin")), "/api/v1/sites/update", _site_update(site, siteName="Mine")
     ).json()
     client = client_for(staff("super_admin"))
@@ -247,7 +245,7 @@ def test_a_dry_run_hold_saves_nothing() -> None:
     org = _org()
     path, body = ORG_WRITES["update"](org)
 
-    response = post_json(client_for(staff("admin")), f"{path}?dryRun=true", body)
+    response = post_op(client_for(staff("admin")), f"{path}?dryRun=true", body)
 
     assert response.status_code == 202
     assert response.json()["changeRequestId"] is None
@@ -263,8 +261,8 @@ def test_the_checks_before_the_hold_still_refuse() -> None:
         only_admin = User.objects.get(org=org, role="org_admin")
     client = client_for(staff("admin"))
 
-    at_limit = post_json(client, "/api/v1/sites/create", {**_new_site(org)})
-    demoted = post_json(
+    at_limit = post_op(client, "/api/v1/sites/create", {**_new_site(org)})
+    demoted = post_op(
         client,
         "/api/v1/users/update",
         {"id": str(only_admin.id), "isActive": True, "role": "owner"},
@@ -294,7 +292,7 @@ def test_lists_detail_and_pending_counts() -> None:
     org = _org()
     site = make_site(org)
     admin = staff("admin", *DELETES)
-    held = post_json(
+    held = post_op(
         client_for(admin), "/api/v1/sites/delete", {"siteId": str(site.id), "orgId": str(org.id)}
     ).json()
     decided = make_change_request(org, status=ChangeStatus.REJECTED)
@@ -328,7 +326,7 @@ def test_staff_lists_see_which_records_wait() -> None:
     org = _org()
     site, other = make_site(org), make_site(org)
     admin = staff("admin")
-    post_json(client_for(admin), "/api/v1/sites/update", _site_update(site, siteName="Mine"))
+    post_op(client_for(admin), "/api/v1/sites/update", _site_update(site, siteName="Mine"))
 
     response = client_for(admin).get("/api/v1/approvals/changes/waiting", {"targetType": "sites"})
 

@@ -48,6 +48,9 @@ class ChangeRequest(models.Model):
     summary = models.CharField(max_length=500)
     payload = models.JSONField()
     before = models.JSONField(null=True, blank=True)
+    # A held logo as uploaded: {"key", "name", "type"} under the org's pending folder
+    # (today's file_json). Deleted once the request is decided.
+    file = models.JSONField(null=True, blank=True)
     status = models.CharField(
         max_length=10, choices=ChangeStatus.choices, default=ChangeStatus.PENDING
     )

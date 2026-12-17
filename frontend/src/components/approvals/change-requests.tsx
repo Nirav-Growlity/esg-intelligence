@@ -229,6 +229,19 @@ function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }
                 </Alert>
               )}
               <ChangeDiff detail={data} />
+              {data.logoUrl && (
+                <div className="grid gap-2">
+                  <span className="text-sm font-medium">{t('newLogo')}</span>
+                  <img
+                    src={data.logoUrl}
+                    alt={t('newLogoAlt')}
+                    className="max-h-24 w-fit max-w-full rounded-lg border object-contain p-1"
+                  />
+                </div>
+              )}
+              {data.removesLogo && (
+                <p className="text-sm text-muted-foreground">{t('removesLogo')}</p>
+              )}
               {data.decidedAt && (
                 <p className="text-sm text-muted-foreground">
                   <DecidedLine detail={data} />

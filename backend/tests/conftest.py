@@ -1,3 +1,4 @@
+import json
 import os
 from collections.abc import Callable, Iterator
 from typing import Any
@@ -5,6 +6,7 @@ from typing import Any
 import psycopg
 import pytest
 from django.conf import settings
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connections
 from django.test import Client
 from testcontainers.community.postgres import PostgresContainer
@@ -110,3 +112,30 @@ def post_json(client: Client, path: str, body: dict[str, Any], **headers: Any) -
     return client.post(
         path, body, content_type="application/json", HTTP_X_CSRFTOKEN=token, **headers
     )
+
+
+def post_form(
+    client: Client,
+    path: str,
+    body: dict[str, Any],
+    file: tuple[str, bytes, str] | None = None,
+    **headers: Any,
+) -> Any:
+    """POST to an operation with an optional file (`Operation.form_file`): the fields as JSON
+    text in `payload`, the file as (name, bytes, type) in `file`."""
+    token = client.cookies["csrftoken"].value if "csrftoken" in client.cookies else ""
+    data: dict[str, Any] = {"payload": json.dumps(body)}
+    if file is not None:
+        data["file"] = SimpleUploadedFile(file[0], file[1], content_type=file[2])
+    return client.post(path, data, HTTP_X_CSRFTOKEN=token, **headers)
+
+
+# Operations mounted as multipart (`Operation.form_file`).
+FORM_ROUTES = ("/api/v1/orgs/create", "/api/v1/orgs/update")
+
+
+def post_op(client: Client, path: str, body: dict[str, Any], **headers: Any) -> Any:
+    """POST to any operation the way the SPA does: multipart for form routes, else JSON."""
+    if path.split("?")[0] in FORM_ROUTES:
+        return post_form(client, path, body, **headers)
+    return post_json(client, path, body, **headers)

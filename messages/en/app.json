@@ -211,5 +211,29 @@
     "allSites": "All Sites",
     "noSitesAssigned": "No sites assigned",
     "noMatches": "No matches"
+  },
+  "logo": {
+    "label": "Company Logo",
+    "optionalLabel": "Company Logo (optional)",
+    "choose": "Choose file",
+    "replace": "Replace",
+    "removeSelected": "Remove selected file",
+    "remove": "Remove image",
+    "keep": "Keep current logo",
+    "checking": "Checking logo...",
+    "saved": "Logo updated",
+    "issues": {
+      "empty": "This image is empty. Export the logo again and retry.",
+      "unsupported_format": "Upload a static PNG, JPG/JPEG, WebP or plain SVG logo whose file extension matches its format. SVGs with scripts or links to other files are not accepted.",
+      "too_large": "This file exceeds 10 MB. Upload a smaller logo file.",
+      "too_many_pixels": "This image is too large to process safely. Export a smaller logo, preferably 800-1600 px on its longest side.",
+      "animated": "Animated images are not supported. Upload a static logo.",
+      "corrupt": "We could not read this image. Export the logo again and retry.",
+      "invisible": "This image is fully transparent or has no visible logo. Upload a logo with a visible company mark.",
+      "blank": "This image appears blank or contains only a background. Upload a logo with a visible company mark.",
+      "too_small": "The visible logo is too small. Its longest side must be at least {minLong} px and its shortest side at least {minShort} px.",
+      "multiple": "Upload exactly one logo file.",
+      "checkFailed": "We could not check this logo. Please retry."
+    }
   }
 }

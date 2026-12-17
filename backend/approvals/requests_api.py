@@ -9,7 +9,7 @@ from uuid import UUID
 from django.core.exceptions import PermissionDenied
 from django.db.models import Case, CharField, F, Q, QuerySet, Value, When
 from django.db.models.functions import Now
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from ninja import Query, Router
 from ninja.errors import HttpError
 
@@ -21,6 +21,7 @@ from approvals.operations.access import CONTEXT_SWITCH, FORBIDDEN, active
 from approvals.operations.changes import STALE_APPLY, stale
 from core.problems import Problem
 from core.schema import Schema
+from orgs import logo
 from tenancy.scope import current, scoped
 
 router = Router(tags=["approvals"], by_alias=True, auth=SessionAuth())
@@ -68,6 +69,9 @@ class ChangesOut(Schema):
 class ChangeDetail(ChangeRow):
     before: dict[str, Any] | None
     after: dict[str, Any] | None
+    # A held logo and a held removal (ChangeRequests.ts getChangeRequestDetail).
+    logo_url: str | None
+    removes_logo: bool
 
 
 def _changes() -> QuerySet[Any, Any]:
@@ -96,6 +100,7 @@ def _changes() -> QuerySet[Any, Any]:
         "requester_id",
         "payload",
         "before",
+        "file",
         "shown_status",
         "shown_error",
         org_name=F("org__company_name"),
@@ -126,7 +131,14 @@ def _detail(values: dict[str, Any]) -> dict[str, Any]:
         after = _pick(payload, CREATE_FIELDS.get(change_type, ()))
     if is_delete and before is not None:
         before = _pick(before, FIELDS.get(values["target_type"], ()))
-    return {**_row(values), "before": before, "after": after}
+    file = values["file"]
+    return {
+        **_row(values),
+        "before": before,
+        "after": after,
+        "logo_url": f"/api/v1/approvals/changes/{values['id']}/logo" if file else None,
+        "removes_logo": payload.get("remove_company_image") in (True, "true"),
+    }
 
 
 @router.get("/changes", response={200: ChangesOut, **PROBLEMS}, operation_id="approvals_changes")
@@ -179,6 +191,23 @@ def change(request: HttpRequest, change_id: UUID) -> Any:
     if values is None:
         raise HttpError(404, "Change request not found")
     return ChangeDetail(**_detail(values))
+
+
+@router.get(
+    "/changes/{change_id}/logo",
+    response={302: None, **PROBLEMS},
+    operation_id="approvals_change_logo",
+)
+def change_logo(request: HttpRequest, change_id: UUID) -> HttpResponse:
+    """The held logo, signed for an hour, for the Super Admin deciding the request."""
+    _super_admin(request)
+    with scoped(current().platform()):
+        found = ChangeRequest.objects.filter(pk=change_id).values_list("file", flat=True).first()
+    key = found.get("key") if isinstance(found, dict) else None
+    url = logo.link(str(key), inline=False) if key else None
+    if url is None:
+        raise HttpError(404, "Logo not found.")
+    return HttpResponseRedirect(url)
 
 
 # Edit-access requests.

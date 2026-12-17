@@ -13,6 +13,7 @@ dependencies = [
     "httpx>=0.28",
     "icu-messageformat==0.2.*",
     "openai>=3.70.0",
+    "pillow>=13.0.0",
     "procrastinate[django]>=3",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
