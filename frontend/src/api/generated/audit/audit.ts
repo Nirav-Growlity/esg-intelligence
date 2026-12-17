@@ -4,15 +4,18 @@
  * Growlity ESG Intelligence API
  * OpenAPI spec version: 1
  */
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from '@tanstack/react-query'
@@ -21,9 +24,11 @@ import type {
   ActorSummary,
   AuditAdminLogsParams,
   AuditAdminOptionsParams,
+  AuditGrowlityExportParams,
   AuditGrowlityLogsParams,
   AuditGrowlityOptionsParams,
   AuditGrowlitySummaryParams,
+  AuditOrgExportParams,
   AuditOrgLogsParams,
   AuditOrgOptionsParams,
   AuditOrgSummaryParams,
@@ -684,6 +689,109 @@ export function useAuditGrowlitySummary<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getAuditGrowlityExportUrl = (params?: AuditGrowlityExportParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ['module', 'action', 'source', 'quesCode', 'siteId', 'actorId']
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v))
+      })
+      return
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/audit/growlity/export?${stringifiedParams}`
+    : `/api/v1/audit/growlity/export`
+}
+
+/**
+ * @summary Download
+ */
+export const auditGrowlityExport = async (
+  params?: AuditGrowlityExportParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getAuditGrowlityExportUrl(params), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getAuditGrowlityExportMutationKey = () => ['auditGrowlityExport'] as const
+
+export const getAuditGrowlityExportMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof auditGrowlityExport>>,
+    TError,
+    AuditGrowlityExportMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof auditGrowlityExport>>,
+  TError,
+  AuditGrowlityExportMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAuditGrowlityExportMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof auditGrowlityExport>>,
+    AuditGrowlityExportMutationVariables
+  > = (props) => {
+    const { params } = props ?? {}
+
+    return auditGrowlityExport(params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AuditGrowlityExportMutationResult = NonNullable<
+  Awaited<ReturnType<typeof auditGrowlityExport>>
+>
+
+export type AuditGrowlityExportMutationError = ErrorType<Problem>
+export type AuditGrowlityExportMutationVariables = { params?: AuditGrowlityExportParams }
+
+/** @summary Download */
+export const useAuditGrowlityExport = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof auditGrowlityExport>>,
+      TError,
+      AuditGrowlityExportMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof auditGrowlityExport>>,
+  TError,
+  AuditGrowlityExportMutationVariables,
+  TContext
+> => {
+  return useMutation(getAuditGrowlityExportMutationOptions(options), queryClient)
+}
 export const getAuditGrowlityOptionsUrl = (params?: AuditGrowlityOptionsParams) => {
   const normalizedParams = new URLSearchParams()
 
@@ -1312,6 +1420,107 @@ export function useAuditOrgSummary<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getAuditOrgExportUrl = (params?: AuditOrgExportParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ['module', 'action', 'source', 'quesCode', 'siteId', 'actorId']
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v))
+      })
+      return
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/audit/org/export?${stringifiedParams}`
+    : `/api/v1/audit/org/export`
+}
+
+/**
+ * @summary Download
+ */
+export const auditOrgExport = async (
+  params?: AuditOrgExportParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getAuditOrgExportUrl(params), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getAuditOrgExportMutationKey = () => ['auditOrgExport'] as const
+
+export const getAuditOrgExportMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof auditOrgExport>>,
+    TError,
+    AuditOrgExportMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof auditOrgExport>>,
+  TError,
+  AuditOrgExportMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAuditOrgExportMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof auditOrgExport>>,
+    AuditOrgExportMutationVariables
+  > = (props) => {
+    const { params } = props ?? {}
+
+    return auditOrgExport(params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AuditOrgExportMutationResult = NonNullable<Awaited<ReturnType<typeof auditOrgExport>>>
+
+export type AuditOrgExportMutationError = ErrorType<Problem>
+export type AuditOrgExportMutationVariables = { params?: AuditOrgExportParams }
+
+/** @summary Download */
+export const useAuditOrgExport = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof auditOrgExport>>,
+      TError,
+      AuditOrgExportMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof auditOrgExport>>,
+  TError,
+  AuditOrgExportMutationVariables,
+  TContext
+> => {
+  return useMutation(getAuditOrgExportMutationOptions(options), queryClient)
+}
 export const getAuditOrgOptionsUrl = (params?: AuditOrgOptionsParams) => {
   const normalizedParams = new URLSearchParams()
 

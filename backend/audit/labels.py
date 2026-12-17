@@ -1,7 +1,6 @@
-"""Words for rows written without a summary (audit.md O3 step 7).
-
-Only the server needs these: it builds the fallback summary. Every other label is the
-frontend's, from the shared message files.
+"""Words for rows written without a summary (audit.md O3 step 7), and the words of the
+export file (audit.md "Reports and exports"): today's label maps (src/utils/audit/labels.ts).
+The screens label rows themselves, from the shared message files.
 """
 
 import re
@@ -115,12 +114,75 @@ OBJECT_TYPES = {
     "audit_log_archives": "Archived audit log",
 }
 
+MODULES = {
+    "ghg": "GHG",
+    "esg_dm": "ESG Data Management",
+    "esg_score": "ESG Score",
+    "approvals": "Approvals",
+    "materiality": "Materiality",
+    "emission_factors": "Emission factors",
+    "organization": "Organization",
+    "platform_users": "Platform users",
+    "admin": "Admin",
+    "operational_metrics": "Operational metrics",
+    "org_users": "Users",
+    "roles": "Roles",
+    "ai_knowledge": "AI knowledge",
+    "auth": "Security",
+    "supplier_assessment": "Supplier assessment",
+    "kpi_monitoring": "KPI Monitoring",
+}
+
+ROLES = {
+    "org_admin": "Org Admin",
+    "owner": "Owner",
+    "manager": "Manager",
+    "user": "User",
+    "admin": "Growlity Admin",
+    "super_admin": "Growlity Super Admin",
+    "admin_user": "Growlity Admin User",
+    "stakeholder": "Survey respondent",
+    "supplier": "Supplier",
+}
+
+FIELDS = {
+    "ques_code": "Question",
+    "entry_month": "Month",
+    "entry_year": "Year",
+    "site_id": "Site",
+    "emission": "Emission (tCO₂e)",
+    "consumption": "Consumption",
+    "unit": "Unit",
+    "info": "Details",
+    "status": "Status",
+    "approval_status": "Approval status",
+    "company_name": "Company name",
+    "values_json": "Values",
+    "emissions": "Emissions (tCO₂e)",
+    "is_allocated_emissions": "Allocated emissions (tCO₂e)",
+    "fsm_allocated_emissions": "Allocated emissions (tCO₂e)",
+    "ad_allocated_emissions": "Allocated emissions (tCO₂e)",
+    "ad_estimated_total_emissions": "Estimated total emissions (tCO₂e)",
+    "emissionFactor": "Emission factor",
+    "energy_gj": "Energy (GJ)",
+    "gj": "GJ",
+    "cv_type": "CV type",
+    "cv_factor": "CV factor",
+    "cv_factor_used": "CV factor used",
+    "energy_net_cv": "Net CV",
+    "energy_gross_cv": "Gross CV",
+}
+
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
 def humanize(key: str) -> str:
     words = re.sub(r"[_-]+", " ", re.sub(r"([a-z])([A-Z])", r"\1 \2", key)).strip().lower()
     return words[:1].upper() + words[1:]
+
+
+def label(words: dict[str, str], key: str) -> str:
+    return words.get(key) or humanize(key)
 
 
 def fallback_summary(

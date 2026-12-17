@@ -43,8 +43,7 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 
 - Playwright runs locally (`just e2e`), not in CI. Add a CI job against compose when the e2e suite grows.
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
-- M9: audit log export (CSV, XLSX with XlsxWriter, ADR 0024).
-- M11: audit archives (ADR 0024); the trigger keeps refusing DELETE until then.
+- M11: audit archives (ADR 0024); the trigger keeps refusing DELETE until then. The audit export then appends archived rows up to its 100,000-row cap, as today.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
 - Reporting frameworks: with the modules that use them.
 - M11 import: check that imported logo keys use exactly today's `local`, `development`, `staging` and `production` prefixes (`orgs.logo._ENVIRONMENTS`).
@@ -63,3 +62,4 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - Reports: the synchronous GHG PDF and client-ready deck renders call Gotenberg inside the request transaction (`ATOMIC_REQUESTS` plus the tenancy scope), holding a database connection for the render. Build the data in the transaction and render after it when load calls for it.
 - Reports: after the Word job's deadline, AI calls already started run to completion in their threads and are billed. Pass the remaining deadline as each SDK call's timeout if the cost matters.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
+- The shared `DatabaseCache` (`config/settings.py`) keeps Django's default `MAX_ENTRIES` of 300. Past that, a cull can drop rate-limit counts (sign-in, codes, resets, audit export) early. Raise it once real traffic is known.

@@ -24,6 +24,7 @@ import { useDebounced } from '@/lib/use-debounced'
 
 import type { Variant } from './api'
 import type { Chip } from './chips'
+import { ExportMenu } from './export-menu'
 import { useAuditLabels } from './labels'
 
 const PLATFORM = '__platform'
@@ -202,6 +203,11 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
         />
       )}
       <MoreFilters search={search} options={options} set={set} />
+      {variant !== 'admin' && (
+        <div className="ml-auto">
+          <ExportMenu variant={variant} search={search} />
+        </div>
+      )}
     </div>
   )
 }
