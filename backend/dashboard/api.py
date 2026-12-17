@@ -17,6 +17,7 @@ from accounts.http_auth import SessionAuth
 from accounts.models import User
 from accounts.principal import Principal
 from core.problems import Problem
+from dashboard import staff
 from dashboard.schemas import (
     DashboardDefraCategory,
     DashboardPeriod,
@@ -36,6 +37,7 @@ from sites.access import reachable_sites, reaches_all_sites
 from sites.models import Site, SiteStatus
 
 router = Router(tags=["dashboard"], by_alias=True, auth=SessionAuth())
+router.add_router("/staff", staff.router)
 
 ERRORS: dict[int, Any] = {401: Problem, 403: Problem, 404: Problem, 422: Problem}
 FEATURES: Final = ("ghg", "dashboards.ghg")

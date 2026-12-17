@@ -17,7 +17,16 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query'
 
-import type { DashboardGhgParams, GhgDashboard, Problem } from '../model'
+import type {
+  DashboardGhgParams,
+  DashboardStaffLoginsAllParams,
+  DashboardStaffLoginsParams,
+  GhgDashboard,
+  LoginActivity,
+  LoginPage,
+  Problem,
+  StaffDashboard,
+} from '../model'
 
 import { apiFetch } from '../../fetcher'
 import type { ErrorType } from '../../fetcher'
@@ -203,6 +212,462 @@ export function useDashboardGhg<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardGhg>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getDashboardStaffUrl = () => {
+  return `/api/v1/dashboard/staff`
+}
+
+/**
+ * @summary Landing
+ */
+export const dashboardStaff = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffDashboard> => {
+  return apiFetch<StaffDashboard>(getDashboardStaffUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getDashboardStaffQueryKey = () => {
+  const queryKey = [`/api/v1/dashboard/staff`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof dashboardStaff>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getDashboardStaffQueryOptions = <
+  TData = Awaited<ReturnType<typeof dashboardStaff>>,
+  TError = ErrorType<Problem>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboardStaff>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDashboardStaffQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof dashboardStaff>>> = ({ signal }) =>
+    dashboardStaff({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardStaff>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaff>>, TError> }
+}
+
+export type DashboardStaffQueryResult = NonNullable<Awaited<ReturnType<typeof dashboardStaff>>>
+export type DashboardStaffQueryError = ErrorType<Problem>
+
+/** @summary Landing */
+export function useDashboardStaff<
+  TData = Awaited<ReturnType<typeof dashboardStaff>>,
+  TError = ErrorType<Problem>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboardStaff>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardStaff>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardStaff>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaff>>, TError>
+}
+/** @summary Landing */
+export function useDashboardStaff<
+  TData = Awaited<ReturnType<typeof dashboardStaff>>,
+  TError = ErrorType<Problem>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboardStaff>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardStaff>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardStaff>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaff>>, TError>
+}
+/** @summary Landing */
+export function useDashboardStaff<
+  TData = Awaited<ReturnType<typeof dashboardStaff>>,
+  TError = ErrorType<Problem>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboardStaff>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaff>>, TError>
+}
+/** @summary Landing */
+export function useDashboardStaff<
+  TData = Awaited<ReturnType<typeof dashboardStaff>>,
+  TError = ErrorType<Problem>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof dashboardStaff>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaff>>, TError>
+} {
+  const queryOptions = getDashboardStaffQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaff>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getDashboardStaffLoginsUrl = (params?: DashboardStaffLoginsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/dashboard/staff/logins?${stringifiedParams}`
+    : `/api/v1/dashboard/staff/logins`
+}
+
+/**
+ * @summary Logins
+ */
+export const dashboardStaffLogins = async (
+  params?: DashboardStaffLoginsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LoginPage> => {
+  return apiFetch<LoginPage>(getDashboardStaffLoginsUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getDashboardStaffLoginsQueryKey = (params?: DashboardStaffLoginsParams) => {
+  const queryKey = [`/api/v1/dashboard/staff/logins`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof dashboardStaffLogins>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getDashboardStaffLoginsQueryOptions = <
+  TData = Awaited<ReturnType<typeof dashboardStaffLogins>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: DashboardStaffLoginsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLogins>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDashboardStaffLoginsQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof dashboardStaffLogins>>> = ({ signal }) =>
+    dashboardStaffLogins(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardStaffLogins>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLogins>>, TError> }
+}
+
+export type DashboardStaffLoginsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof dashboardStaffLogins>>
+>
+export type DashboardStaffLoginsQueryError = ErrorType<Problem>
+
+/** @summary Logins */
+export function useDashboardStaffLogins<
+  TData = Awaited<ReturnType<typeof dashboardStaffLogins>>,
+  TError = ErrorType<Problem>,
+>(
+  params: undefined | DashboardStaffLoginsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLogins>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardStaffLogins>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardStaffLogins>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLogins>>, TError>
+}
+/** @summary Logins */
+export function useDashboardStaffLogins<
+  TData = Awaited<ReturnType<typeof dashboardStaffLogins>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: DashboardStaffLoginsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLogins>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardStaffLogins>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardStaffLogins>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLogins>>, TError>
+}
+/** @summary Logins */
+export function useDashboardStaffLogins<
+  TData = Awaited<ReturnType<typeof dashboardStaffLogins>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: DashboardStaffLoginsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLogins>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLogins>>, TError>
+}
+/** @summary Logins */
+export function useDashboardStaffLogins<
+  TData = Awaited<ReturnType<typeof dashboardStaffLogins>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: DashboardStaffLoginsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLogins>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLogins>>, TError>
+} {
+  const queryOptions = getDashboardStaffLoginsQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLogins>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getDashboardStaffLoginsAllUrl = (params?: DashboardStaffLoginsAllParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/dashboard/staff/logins/all?${stringifiedParams}`
+    : `/api/v1/dashboard/staff/logins/all`
+}
+
+/**
+ * Every row in the range, for the Excel export (login-activity/route.ts:43-85).
+ * @summary All Logins
+ */
+export const dashboardStaffLoginsAll = async (
+  params?: DashboardStaffLoginsAllParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LoginActivity> => {
+  return apiFetch<LoginActivity>(getDashboardStaffLoginsAllUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getDashboardStaffLoginsAllQueryKey = (params?: DashboardStaffLoginsAllParams) => {
+  const queryKey = [`/api/v1/dashboard/staff/logins/all`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getDashboardStaffLoginsAllQueryOptions = <
+  TData = Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: DashboardStaffLoginsAllParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDashboardStaffLoginsAllQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof dashboardStaffLoginsAll>>> = ({
+    signal,
+  }) => dashboardStaffLoginsAll(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError> }
+}
+
+export type DashboardStaffLoginsAllQueryResult = NonNullable<
+  Awaited<ReturnType<typeof dashboardStaffLoginsAll>>
+>
+export type DashboardStaffLoginsAllQueryError = ErrorType<Problem>
+
+/**
+ * Every row in the range, for the Excel export (login-activity/route.ts:43-85).
+ * @summary All Logins
+ */
+export function useDashboardStaffLoginsAll<
+  TData = Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+  TError = ErrorType<Problem>,
+>(
+  params: undefined | DashboardStaffLoginsAllParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardStaffLoginsAll>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError>
+}
+/**
+ * Every row in the range, for the Excel export (login-activity/route.ts:43-85).
+ * @summary All Logins
+ */
+export function useDashboardStaffLoginsAll<
+  TData = Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: DashboardStaffLoginsAllParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardStaffLoginsAll>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError>
+}
+/**
+ * Every row in the range, for the Excel export (login-activity/route.ts:43-85).
+ * @summary All Logins
+ */
+export function useDashboardStaffLoginsAll<
+  TData = Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: DashboardStaffLoginsAllParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError>
+}
+/**
+ * Every row in the range, for the Excel export (login-activity/route.ts:43-85).
+ * @summary All Logins
+ */
+export function useDashboardStaffLoginsAll<
+  TData = Awaited<ReturnType<typeof dashboardStaffLoginsAll>>,
+  TError = ErrorType<Problem>,
+>(
+  params?: DashboardStaffLoginsAllParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError>
+} {
+  const queryOptions = getDashboardStaffLoginsAllQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardStaffLoginsAll>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

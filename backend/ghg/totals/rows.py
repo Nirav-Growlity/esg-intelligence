@@ -2,7 +2,8 @@
 grain any total needs.
 
 Approvals, the site list, the dashboard, intensity and reports all read through
-`counted_entries`, so they give the same numbers.
+`counted_entries` (the staff landing through `counted_everywhere`, the same rule over every
+org), so they give the same numbers.
 """
 
 from collections.abc import Iterable
@@ -39,6 +40,13 @@ def counted_entries(org: Organization) -> QuerySet[Entry]:
     return rows
 
 
+def counted_everywhere() -> QuerySet[Entry]:
+    """`counted_entries` over every undeleted org at once (the staff landing's total,
+    GetTotalDetail.tsx:75-124). Needs platform scope."""
+    approved = Q(org__maker_checker_enabled=False) | Q(approval_status=ApprovalStatus.APPROVED)
+    return Entry.objects.live().filter(org__is_deleted=False).filter(approved)
+
+
 @dataclass(frozen=True)
 class DetailRow:
     """Counted rows of one site, question and month (and, for C rows, one method), summed in SQL
@@ -70,11 +78,18 @@ def detail_rows(
 ) -> list[DetailRow]:
     """Every total's input, for the given sites (all of the org's when None) and window (all
     time when None). The caller decides who reaches which site (`sites.access.reachable_sites`)."""
-    rows = counted_entries(org).filter(emission__isnull=False)
+    rows = counted_entries(org)
     if site_ids is not None:
         rows = rows.filter(site_id__in=list(site_ids))
     if window is not None:
         rows = rows.filter(window.q())
+    return detail_rows_of(rows)
+
+
+def detail_rows_of(rows: QuerySet[Entry]) -> list[DetailRow]:
+    """Counted rows summed at the detail grain. Site ids are unique across orgs, so rows of
+    several orgs group apart by site."""
+    rows = rows.filter(emission__isnull=False)
     grain = ("site_id", "scope", "question_code", "year", "month")
     sums = {"n": Count("id"), "total": Sum("emission")}
     out = [

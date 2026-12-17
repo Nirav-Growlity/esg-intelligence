@@ -122,5 +122,53 @@
       "role_management__view": "Role Management: view",
       "role_management__manage": "Role Management: manage"
     }
+  },
+  "dashboard": {
+    "title": "Admin Dashboard",
+    "cards": {
+      "organizations": "Total Organization",
+      "sites": "Total Site",
+      "users": "Total User",
+      "ghg": "Total GHG Emission",
+      "unit": "TCO2Eq",
+      "method": "Method",
+      "defra": "DEFRA",
+      "ghgProtocol": "GHG Protocol"
+    },
+    "sections": {
+      "organizations": "Latest Organizations Additions",
+      "sites": "Latest Sites Additions",
+      "users": "Latest Users Additions",
+      "logins": "Recent Login Activity"
+    },
+    "columns": {
+      "date": "Date",
+      "organization": "Organization",
+      "description": "Description",
+      "measurementYear": "Measurement Year",
+      "expiryDate": "Expiry Date",
+      "site": "Site",
+      "name": "Name",
+      "email": "Email",
+      "active": "Active",
+      "userName": "User Name",
+      "ipAddress": "IP Address",
+      "browser": "Browser"
+    },
+    "activeTrue": "True",
+    "activeFalse": "False",
+    "unknownUser": "Unknown user",
+    "deletedUser": "{name} (Deleted)",
+    "unknownEmail": "Unknown email",
+    "notDetected": "Not detected",
+    "from": "From date",
+    "to": "To date",
+    "apply": "Apply",
+    "reset": "Reset",
+    "reversedRange": "From date must be before or equal to To date.",
+    "pageSize": "Page Size",
+    "totalRecords": "{count, plural, =1 {1 total record} other {# total records}}",
+    "excel": "Excel",
+    "exportFailed": "Unable to export login activity."
   }
 }

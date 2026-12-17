@@ -4,6 +4,7 @@ import {
   Database,
   History,
   Inbox,
+  LayoutDashboard,
   type LucideIcon,
   ScrollText,
   ShieldCheck,
@@ -19,6 +20,7 @@ import { usePendingCounts } from '@/lib/approvals/counts'
 import { goTo, loadSession, useSession } from '@/lib/session'
 
 const LABELS = {
+  '/admin/dashboard': 'dashboard',
   '/admin/organization': 'organizations',
   '/admin/user': 'users',
   '/admin/emission-factors': 'emissionFactors',
@@ -28,6 +30,7 @@ const LABELS = {
 } as const
 
 const ICONS: Record<keyof typeof LABELS, LucideIcon> = {
+  '/admin/dashboard': LayoutDashboard,
   '/admin/organization': Building2,
   '/admin/user': Users,
   '/admin/emission-factors': Database,
@@ -39,7 +42,7 @@ const ICONS: Record<keyof typeof LABELS, LucideIcon> = {
 // Emission Factors and Role Management sit under "More" in the current app's admin header.
 const IN_MORE = new Set<string>(['/admin/emission-factors', '/admin/role-management'])
 // The approvals entry follows Users, as in today's header.
-const BEFORE_APPROVALS = new Set<string>(['/admin/organization', '/admin/user'])
+const BEFORE_APPROVALS = new Set<string>(['/admin/dashboard', '/admin/organization', '/admin/user'])
 
 /** The staff panel. Each section also checks its own grant (`requireGrant`). */
 export const Route = createFileRoute('/admin')({

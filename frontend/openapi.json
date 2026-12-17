@@ -5929,6 +5929,22 @@
         "title": "LogRow",
         "type": "object"
       },
+      "LoginActivity": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LoginRow"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "LoginActivity",
+        "type": "object"
+      },
       "LoginAsTarget": {
         "properties": {
           "email": {
@@ -5970,6 +5986,87 @@
           "target"
         ],
         "title": "LoginAsTargetOut",
+        "type": "object"
+      },
+      "LoginPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LoginRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageSize": {
+            "title": "Pagesize",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "totalPages": {
+            "title": "Totalpages",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "total",
+          "totalPages"
+        ],
+        "title": "LoginPage",
+        "type": "object"
+      },
+      "LoginRow": {
+        "properties": {
+          "browser": {
+            "title": "Browser",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "ipAddress": {
+            "title": "Ipaddress",
+            "type": "string"
+          },
+          "userDeleted": {
+            "title": "Userdeleted",
+            "type": "boolean"
+          },
+          "userName": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "userName",
+          "email",
+          "userDeleted",
+          "ipAddress",
+          "browser"
+        ],
+        "title": "LoginRow",
         "type": "object"
       },
       "LogoCheck": {
@@ -8116,6 +8213,156 @@
         "title": "QueueItem",
         "type": "object"
       },
+      "RecentOrganization": {
+        "properties": {
+          "about": {
+            "title": "About",
+            "type": "string"
+          },
+          "companyName": {
+            "title": "Companyname",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "expiryDate": {
+            "format": "date-time",
+            "title": "Expirydate",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "measurementYear": {
+            "title": "Measurementyear",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "companyName",
+          "about",
+          "measurementYear",
+          "expiryDate"
+        ],
+        "title": "RecentOrganization",
+        "type": "object"
+      },
+      "RecentSite": {
+        "properties": {
+          "companyName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companyname"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "expiryDate": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expirydate"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "measurementYear": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurementyear"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "name",
+          "companyName",
+          "measurementYear",
+          "expiryDate"
+        ],
+        "title": "RecentSite",
+        "type": "object"
+      },
+      "RecentUser": {
+        "properties": {
+          "companyName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companyname"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "isActive": {
+            "title": "Isactive",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "companyName",
+          "name",
+          "email",
+          "isActive"
+        ],
+        "title": "RecentUser",
+        "type": "object"
+      },
       "RemovePlatformUserResult": {
         "properties": {
           "dryRun": {
@@ -10073,6 +10320,63 @@
           "email"
         ],
         "title": "StaffCandidate",
+        "type": "object"
+      },
+      "StaffDashboard": {
+        "properties": {
+          "ghgDefra": {
+            "title": "Ghgdefra",
+            "type": "string"
+          },
+          "ghgProtocol": {
+            "title": "Ghgprotocol",
+            "type": "string"
+          },
+          "organizations": {
+            "title": "Organizations",
+            "type": "integer"
+          },
+          "recentOrganizations": {
+            "items": {
+              "$ref": "#/components/schemas/RecentOrganization"
+            },
+            "title": "Recentorganizations",
+            "type": "array"
+          },
+          "recentSites": {
+            "items": {
+              "$ref": "#/components/schemas/RecentSite"
+            },
+            "title": "Recentsites",
+            "type": "array"
+          },
+          "recentUsers": {
+            "items": {
+              "$ref": "#/components/schemas/RecentUser"
+            },
+            "title": "Recentusers",
+            "type": "array"
+          },
+          "sites": {
+            "title": "Sites",
+            "type": "integer"
+          },
+          "users": {
+            "title": "Users",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "organizations",
+          "sites",
+          "users",
+          "ghgDefra",
+          "ghgProtocol",
+          "recentOrganizations",
+          "recentSites",
+          "recentUsers"
+        ],
+        "title": "StaffDashboard",
         "type": "object"
       },
       "StartDraftIn": {
@@ -16033,6 +16337,302 @@
         ],
         "summary": "Ghg Dashboard",
         "tags": [
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/staff": {
+      "get": {
+        "operationId": "dashboard_staff",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffDashboard"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Landing",
+        "tags": [
+          "dashboard",
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/staff/logins": {
+      "get": {
+        "operationId": "dashboard_staff_logins",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Logins",
+        "tags": [
+          "dashboard",
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/staff/logins/all": {
+      "get": {
+        "description": "Every row in the range, for the Excel export (login-activity/route.ts:43-85).",
+        "operationId": "dashboard_staff_logins_all",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginActivity"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "All Logins",
+        "tags": [
+          "dashboard",
           "dashboard"
         ]
       }

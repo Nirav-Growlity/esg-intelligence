@@ -30,6 +30,7 @@ import { Route as AdminAccessRequestsRouteImport } from './routes/admin/access-r
 import { Route as AdminAdminLogsRouteImport } from './routes/admin/admin-logs'
 import { Route as AdminApprovalsRouteImport } from './routes/admin/approvals'
 import { Route as AdminAuditLogsRouteImport } from './routes/admin/audit-logs'
+import { Route as AdminDashboardRouteImport } from './routes/admin/dashboard'
 import { Route as AdminEmissionFactorsRouteImport } from './routes/admin/emission-factors'
 import { Route as AdminRoleManagementRouteImport } from './routes/admin/role-management'
 import { Route as InvitationTokenRouteImport } from './routes/invitation.$token'
@@ -157,6 +158,11 @@ const AdminApprovalsRoute = AdminApprovalsRouteImport.update({
 const AdminAuditLogsRoute = AdminAuditLogsRouteImport.update({
   id: '/audit-logs',
   path: '/audit-logs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDashboardRoute = AdminDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEmissionFactorsRoute = AdminEmissionFactorsRouteImport.update({
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
   '/invitation/$token': typeof InvitationTokenRoute
@@ -357,6 +364,7 @@ export interface FileRoutesByTo {
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
   '/invitation/$token': typeof InvitationTokenRoute
@@ -405,6 +413,7 @@ export interface FileRoutesById {
   '/admin/admin-logs': typeof AdminAdminLogsRoute
   '/admin/approvals': typeof AdminApprovalsRoute
   '/admin/audit-logs': typeof AdminAuditLogsRoute
+  '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/emission-factors': typeof AdminEmissionFactorsRoute
   '/admin/role-management': typeof AdminRoleManagementRoute
   '/invitation/$token': typeof InvitationTokenRoute
@@ -453,6 +462,7 @@ export interface FileRouteTypes {
     | '/admin/admin-logs'
     | '/admin/approvals'
     | '/admin/audit-logs'
+    | '/admin/dashboard'
     | '/admin/emission-factors'
     | '/admin/role-management'
     | '/invitation/$token'
@@ -498,6 +508,7 @@ export interface FileRouteTypes {
     | '/admin/admin-logs'
     | '/admin/approvals'
     | '/admin/audit-logs'
+    | '/admin/dashboard'
     | '/admin/emission-factors'
     | '/admin/role-management'
     | '/invitation/$token'
@@ -545,6 +556,7 @@ export interface FileRouteTypes {
     | '/admin/admin-logs'
     | '/admin/approvals'
     | '/admin/audit-logs'
+    | '/admin/dashboard'
     | '/admin/emission-factors'
     | '/admin/role-management'
     | '/invitation/$token'
@@ -734,6 +746,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-logs'
       fullPath: '/admin/audit-logs'
       preLoaderRoute: typeof AdminAuditLogsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/dashboard': {
+      id: '/admin/dashboard'
+      path: '/dashboard'
+      fullPath: '/admin/dashboard'
+      preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/emission-factors': {
@@ -963,6 +982,7 @@ interface AdminRouteChildren {
   AdminAdminLogsRoute: typeof AdminAdminLogsRoute
   AdminApprovalsRoute: typeof AdminApprovalsRoute
   AdminAuditLogsRoute: typeof AdminAuditLogsRoute
+  AdminDashboardRoute: typeof AdminDashboardRoute
   AdminEmissionFactorsRoute: typeof AdminEmissionFactorsRoute
   AdminRoleManagementRoute: typeof AdminRoleManagementRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -980,6 +1000,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminLogsRoute: AdminAdminLogsRoute,
   AdminApprovalsRoute: AdminApprovalsRoute,
   AdminAuditLogsRoute: AdminAuditLogsRoute,
+  AdminDashboardRoute: AdminDashboardRoute,
   AdminEmissionFactorsRoute: AdminEmissionFactorsRoute,
   AdminRoleManagementRoute: AdminRoleManagementRoute,
   AdminIndexRoute: AdminIndexRoute,

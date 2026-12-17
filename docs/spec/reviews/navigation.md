@@ -47,3 +47,17 @@ Re-verified against main-dev: the card titles and values (`Dashboard.tsx:295`-`:
 Changed: nothing. Removed: nothing. Added: nothing. No new files in the admin dashboard, pages or admin-models directories beyond the styled components above.
 
 Gaps: unchanged from the first review (per-page permission for `/admin/dashboard` still rests on the layout admission; user-count open question stays open).
+
+## M9 build notes
+
+The staff landing is rebuilt at `/admin/dashboard` (A7). Differences from today:
+
+- **GHG total.** The card counts the A9/A10 row set (`ghg.totals.rows.counted_everywhere`, the per-org `counted_entries` rule over every undeleted org) through the totals engine, so it agrees with every org's dashboard and reports. Today's raw SQL counts rows of locked sites and of deleted orgs; the rebuild leaves both out. A deleted org's sites are already `deleted` after its delete operation, so the org filter only guards imported data. Two smaller differences follow from the engine: a protocol row whose `methodology` is JSON `null` or `""` groups with Default (today `COALESCE(JSON_UNQUOTE(...), 'Default')` keeps them as `"null"` and `""`), and the sums are exact `Decimal` where today adds JS floats.
+- **No ESG card.** The first release is GHG only, so Total ESG Report is not shown.
+- **Landing.** Staff land on `/admin`, which opens the dashboard for anyone with `dashboard.view`. Staff without it open their first allowed section, where today `/admin/dashboard` sends them to access denied.
+- **Formats.** Dates show in the reader's locale and time zone (medium date) on screen and in the four files, where today prints `9 - December - 2026` from the browser's local day. Counts and the GHG figure use the reader's locale (two decimals, sign kept) where today the GHG figure is always `en-IN`, and switches to exponent notation from 1e21, which the rebuild doesn't.
+- **Wording.** The login table's column reads "IP Address", as today's file does (today's screen says "Ip Address"). Each table has an "Excel" button in place of today's one-option "Select Export Type" list. An empty table says "No Record Found" where today shows an empty body.
+- **Login reads.** The page is a new paged route, `GET /api/v1/dashboard/staff/logins`: the screen parses the URL as today (`lib/staff-dashboard.ts`), so the route can be strict (a page size over 100 is 422). The export route keeps today's 400 messages. "Unknown email" cannot happen: every sign-in log row has its user (the user foreign key cascades).
+- **URL.** The filter keys are `page`, `pageSize`, `from` and `to` (today `login_page`, `login_page_size`, `login_from`, `login_to`), so a link saved from today's app opens on the default month.
+- **Excel buttons** on the three recent tables are disabled while the data loads or after it failed to load; a failed file shows "Something went wrong" (today's three have no error handling).
+- **Index.** `audit_login_log` gets a `(-created_at, -id)` index for the date range, the count and the order.

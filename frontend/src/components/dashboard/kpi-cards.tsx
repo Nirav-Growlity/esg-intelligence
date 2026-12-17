@@ -88,7 +88,7 @@ function ShareBar({ ratio }: { ratio: number }) {
   )
 }
 
-function Figure({ value, unit, large }: { value: string; unit: string; large?: boolean }) {
+export function Figure({ value, unit, large }: { value: string; unit: string; large?: boolean }) {
   return (
     <p className="flex flex-wrap items-baseline gap-x-1.5">
       <span
