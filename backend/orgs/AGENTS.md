@@ -21,7 +21,8 @@ The tenant record and its feature matrix (organizations.md, permissions.md "Feat
 - `company_image` holds an object key `organizations/<code>/images/<ms>_<uuid>_<name>` with no environment prefix (each environment has its own bucket). Imported `<env>/organizations/<code>/images/` keys count as the org's own. A key outside the org's folder (an `https://` link, another org) is never fetched, signed or deleted, and staff can't save over it without first removing it (400).
 - A logo is checked inside `execute` (an SVG needs Gotenberg, the one allowed HTTP call there); SVG and WebP are stored as the checked PNG. The new object is put and the replaced one deleted only after commit; a failed put points the row back at the previous key, audited, so it never names a missing file. The row is updated on the condition that `company_image` still holds what was read, so two saves never orphan a file (409).
 - A held logo change stores its file under `organizations/<code>/pending/` and the request's `file`; approve replays it through `orgs.update`, reject and approve delete it.
-- Not yet built: framework rows, Super Admin notifications, ISIC sector list and lock.
+- An org created by Admin or Admin User tells every active Super Admin (`admin.organization.changed`, `notifications.producers`).
+- Not yet built: framework rows, ISIC sector list and lock.
 
 ## Tests
 

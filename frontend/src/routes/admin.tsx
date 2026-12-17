@@ -13,6 +13,7 @@ import { useTranslations } from 'use-intl'
 
 import { AppShell, type NavItem } from '@/components/app-shell'
 import { CountBadge } from '@/components/approvals/count-badge'
+import { AdminNotificationBell } from '@/components/notifications/notification-bell'
 import { ADMIN_SECTIONS, adminGate, approvalsNavPath, firstAdminPath } from '@/lib/access'
 import { usePendingCounts } from '@/lib/approvals/counts'
 import { goTo, loadSession, useSession } from '@/lib/session'
@@ -93,6 +94,7 @@ function AdminLayout() {
       homeHref={firstAdminPath(grants)}
       profileHref="/admin/user/setting"
       showThemeToggle
+      headerActions={approvalsPath === '/admin/approvals' ? <AdminNotificationBell /> : undefined}
     >
       <Outlet />
     </AppShell>

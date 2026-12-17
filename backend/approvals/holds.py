@@ -28,6 +28,7 @@ from audit.writer import record
 from core.schema import Schema
 from files.storage import store
 from ghg.calc import jsnum
+from notifications import producers
 from operations.core import Context, FileIn, Held, OperationError
 from orgs import features
 from orgs.models import Organization
@@ -373,6 +374,7 @@ def hold(
                 "org_id": str(org_id) if org_id else None,
             },
         )
+        producers.change_requested(ctx, request.pk, summary, org_id)
     raise Held(None if ctx.dry_run else request.pk)
 
 

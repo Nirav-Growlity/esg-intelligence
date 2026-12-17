@@ -29,6 +29,7 @@ from factors.models import (
 from files.models import Upload
 from ghg.models import Entry
 from intensity.models import OrgIntensityMetric, SiteOperationalMetric
+from notifications.models import Notification
 from orgs.models import FeatureAccess, Organization
 from sites.models import Site, SiteAssignment, SiteFuelCvOverride
 from tenancy.scope import Scope, scoped
@@ -249,6 +250,13 @@ def _upload(org: Organization) -> models.Model:
         )
 
 
+def _notification(org: Organization) -> models.Model:
+    user = make_user(org)
+    return Notification.objects.create(
+        user=user, org=org, type="report.ready", title="Ready", message="Ready."
+    )
+
+
 # One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
 # any isolated model missing here, so a new table can't skip the check.
 ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
@@ -265,6 +273,7 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "intensity.siteoperationalmetric": _site_metric,
     "sites.sitefuelcvoverride": _cv_override,
     "files.upload": _upload,
+    "notifications.notification": _notification,
 }
 
 

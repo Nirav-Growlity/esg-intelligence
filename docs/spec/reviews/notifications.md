@@ -62,3 +62,12 @@ Changed: `UserLayout.tsx:578, :654, :743` to `:546, :622, :711`; `organization/u
 Removed or added: nothing. No notification trigger was added or removed on main-dev.
 
 Gaps: the unchanged notification files were not re-read.
+
+## M9 rebuild notes
+
+- **Organization changes.** The spec says `admin.organization.changed` fires on create, update or delete by a non-Super Admin (`_platform/notifications.md`). In the code, an Admin's or Admin User's update and delete are always held (`organization/update/route.tsx`, `delete/route.tsx:19`), and approve runs the route inside the Super Admin's request (`ChangeRequests.ts:383`), so `notifySuperAdmins` is false there. Only a create by Admin or Admin User notifies (`organization/insert/route.tsx:310`).
+- **No org.** Today's admin rows store the target organization as text in `org_id`, empty when there is none. The rebuild stores no org on a Super Admin's row (only platform scope reaches it) and the target in `about_org`; the admin list joins its name from there.
+- **Fixes (wrong message or crash):** the admin list answers 400 "Invalid notification cursor" for a bad cursor, as the user list does; the cursor keeps microseconds; admin mark-read returns the row. Admin mark-read still sets the read time again, as today. A cursor whose date has no UTC value (for example `0001-01-01T00:00:00+05:00`) is 400 too, where today the query fails.
+- **Limits.** The two routes read `limit` differently and both are kept: the user list takes JavaScript's `Number`, 20 when not finite, then floors into 1-50 (`notifications/route.ts:11-15`), so `0` is 1 and `Infinity` is 20; the admin list takes `Number(limit || 20) || 20` before the same floor and clamp (`admin/notifications/route.ts:19`, `AdminNotifications.ts:44`), so `0` is 20 and `Infinity` is 50.
+- **Audit.** Marking read and clearing the user inbox write audit rows (ADR 0024 point 4), module `notifications`, hidden from the organization's Audit Logs. Admin mark-read is audited too, module `admin`.
+- **Login as** follows the operation layer's read-only rule (A41): a logged-in-as session reads the client's inbox, and marks read or clears it only when its staff member is Super Admin or holds an active edit-access grant. Today's routes never check.

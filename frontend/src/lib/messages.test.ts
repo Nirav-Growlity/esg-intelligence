@@ -31,6 +31,7 @@ describe('messagesFor', () => {
       'factors',
       'ghg',
       'intensity',
+      'notifications',
       'reports',
       'sites',
     ])

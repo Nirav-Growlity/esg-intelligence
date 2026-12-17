@@ -28,11 +28,12 @@ from accounts.fields import EMAIL, invalid, length
 from accounts.invitations import invite
 from accounts.models import AccountStatus, ClientRole, User
 from accounts.principal import Principal
-from approvals.holds import hold
+from approvals.holds import hold, must_hold
 from approvals.maker_checker import set_maker_checker
 from audit.writer import record
 from core.schema import Schema
 from geo.fields import CountryCode, StateCode
+from notifications import producers
 from operations.core import Context, FileIn, Operation, OperationError
 from operations.registry import register
 from orgs import features, logo
@@ -527,6 +528,8 @@ class CreateOrganization(Operation[OrgCreateIn, CreatedOut]):
             )
             features.save(org, states, editor.pk)
             audit_org("insert", org, None, snapshot(org))
+            if must_hold(ctx):
+                producers.organization_created(ctx, org.pk, org.company_name, list(snapshot(org)))
             _invite_org_admin(
                 org, data.admin_name, data.admin_email, data.admin_mobile, data.admin_designation
             )
