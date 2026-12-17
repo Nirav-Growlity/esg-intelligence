@@ -98,7 +98,7 @@ def test_dry_run_creates_nobody_and_sends_nothing(
     with django_capture_on_commit_callbacks(execute=True):
         response = post_json(client, f"{CREATE}?dryRun=true", body(org))
 
-    assert response.json()["result"] == {"id": None}
+    assert response.json()["result"] == {"id": None, "mailSent": None}
     assert len(mail.outbox) == 0
     with scoped(Scope(kind="platform")):
         assert not User.objects.filter(email="ravi@plant.example").exists()

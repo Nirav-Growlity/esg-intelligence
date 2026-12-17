@@ -41,6 +41,7 @@ import {
 } from '@/components/ui/table'
 import { StatusBadge } from '@/components/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { mailFailed } from '@/lib/mail'
 import { useRefreshUsers } from '@/lib/users'
 
 // An org admin adds Managers and Owners only (permissions.md, "Org users insert").
@@ -329,8 +330,9 @@ export function CreateOrgUserDialog({
 
   const submit = form.handleSubmit(async (values) => {
     try {
-      await create.mutateAsync({ data: values })
-      toast.success(t('users.created'))
+      const saved = await create.mutateAsync({ data: values })
+      if (mailFailed(saved)) toast.warning(t('users.createdMailFailed'))
+      else toast.success(t('users.created'))
       await refresh()
       close(false)
     } catch (error) {

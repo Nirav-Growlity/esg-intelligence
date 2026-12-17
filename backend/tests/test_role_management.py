@@ -134,7 +134,11 @@ def test_super_admin_creates_an_admin_user_with_chosen_access(
 
     assert response.status_code == 200
     [user] = platform(User, email="ada@growlity.example")
-    assert response.json()["result"] == {"userId": str(user.id), "roleKey": "admin_user"}
+    assert response.json()["result"] == {
+        "userId": str(user.id),
+        "roleKey": "admin_user",
+        "mailSent": True,
+    }
     assert user.name == "Ada New"
     assert user.org_id is None
     assert user.platform_role == "admin_user"

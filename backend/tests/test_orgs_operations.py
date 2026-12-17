@@ -316,7 +316,7 @@ def test_create_dry_run_saves_nothing(signed_in: SignIn) -> None:
     response = post_form(client, f"{CREATE}?dryRun=true", create_body())
 
     assert response.status_code == 200
-    assert response.json()["result"] == {"id": None}
+    assert response.json()["result"] == {"id": None, "mailSent": None}
     with platform():
         assert not Organization.objects.exists()
         assert not User.objects.filter(email="asha@green.example").exists()

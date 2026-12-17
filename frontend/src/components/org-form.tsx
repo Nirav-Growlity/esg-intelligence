@@ -21,6 +21,7 @@ import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { useRefreshUsers } from '@/lib/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 import { NO_LOGO_CHANGE } from '@/lib/logo'
+import { mailFailed } from '@/lib/mail'
 
 const PLANS = ['basic', 'pro', 'premium', 'enterprise', 'custom'] as const
 const SCOPE3 = ['both', 'defra', 'ghg_protocol'] as const
@@ -172,8 +173,9 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
         await refreshApprovals()
       } else {
         const payload = { ...common, adminName, adminEmail, adminMobile, adminDesignation }
-        await create.mutateAsync({ data: { payload: JSON.stringify(payload), file } })
-        toast.success(ta('created'))
+        const saved = await create.mutateAsync({ data: { payload: JSON.stringify(payload), file } })
+        if (mailFailed(saved)) toast.warning(ta('createdMailFailed'))
+        else toast.success(ta('created'))
       }
       await refresh()
       await navigate({ to: '/admin/organization' })

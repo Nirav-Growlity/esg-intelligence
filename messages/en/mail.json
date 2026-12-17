@@ -2,19 +2,34 @@
   "mail": {
     "invite": {
       "subject": "Set your password",
-      "body": "Hello {name},\n\nAn account has been created for you on ESGtech.ai. Set your password to sign in:\n\n{url}\n\nThis link works once and expires in 72 hours."
+      "body": "Hello {name},\n\nAn account has been created for you on ESGtech.ai. Set your password to sign in:\n\n{url}\n\nThis link works once and expires in 72 hours.",
+      "heading": "Welcome to Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Your admin account has been successfully created.} other {Your user account has been successfully created.}} Set your password to access your dashboard.",
+      "button": "Set your password",
+      "note": "This link works once and expires in 72 hours."
     },
     "reset": {
       "subject": "Reset Password",
-      "body": "Use this link to reset your password:\n\n{url}\n\nThis link works once and expires in 1 hour. If you did not ask for it, ignore this mail."
+      "body": "Use this link to reset your password:\n\n{url}\n\nThis link works once and expires in 1 hour. If you did not ask for it, ignore this mail.",
+      "heading": "Reset Your Password",
+      "intro": "We received a request to reset the password for your Growlity | ESG Intelligence account. If you didn't make this request, you can safely ignore this email.",
+      "button": "Reset Password",
+      "note": "This link works once and expires in 1 hour."
     },
     "code": {
       "subject": "Your sign-in code",
-      "body": "Your sign-in code is {code}.\n\nIt expires in 10 minutes."
+      "body": "Your sign-in code is {code}.\n\nIt expires in 10 minutes.",
+      "heading": "Your sign-in code",
+      "intro": "Use this code to sign in to Growlity | ESG Intelligence.",
+      "note": "It expires in 10 minutes."
     },
     "admin_access": {
       "subject": "Admin Access Granted",
-      "body": "You now have Growlity admin access\n\nYou can now open the Growlity admin panel. Log in with your existing email and password. Your password has not changed.\n\nLog in: {url}"
-    }
+      "body": "You now have Growlity admin access\n\nYou can now open the Growlity admin panel. Log in with your existing email and password. Your password has not changed.\n\nLog in: {url}",
+      "heading": "You now have Growlity admin access",
+      "intro": "You can now open the Growlity admin panel. Log in with your existing email and password. Your password has not changed.",
+      "button": "Log in"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | All rights reserved"
   }
 }
