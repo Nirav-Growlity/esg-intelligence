@@ -306,7 +306,12 @@ class PendingCounts(Schema):
 def pending_counts(request: HttpRequest) -> Any:
     _super_admin(request)
     with scoped(current().platform()):
-        return PendingCounts(
-            changes=ChangeRequest.objects.filter(status__in=WAITING).count(),
-            access=AccessRequest.objects.filter(status=AccessStatus.PENDING).count(),
-        )
+        return counts()
+
+
+def counts() -> PendingCounts:
+    """Platform scope; also the admin inbox's `pendingApprovals`."""
+    return PendingCounts(
+        changes=ChangeRequest.objects.filter(status__in=WAITING).count(),
+        access=AccessRequest.objects.filter(status=AccessStatus.PENDING).count(),
+    )

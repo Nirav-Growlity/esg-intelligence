@@ -21,6 +21,7 @@ import { Route as SiteLockedRouteImport } from './routes/site-locked'
 import { Route as OrgAuditLogsRouteImport } from './routes/_org/audit-logs'
 import { Route as OrgDashboardRouteImport } from './routes/_org/dashboard'
 import { Route as OrgIntensityMetricsRouteImport } from './routes/_org/intensity-metrics'
+import { Route as OrgNotificationsRouteImport } from './routes/_org/notifications'
 import { Route as OrgReportsRouteImport } from './routes/_org/reports'
 import { Route as OrgSitesRouteImport } from './routes/_org/sites'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -111,6 +112,11 @@ const OrgDashboardRoute = OrgDashboardRouteImport.update({
 const OrgIntensityMetricsRoute = OrgIntensityMetricsRouteImport.update({
   id: '/intensity-metrics',
   path: '/intensity-metrics',
+  getParentRoute: () => OrgRoute,
+} as any)
+const OrgNotificationsRoute = OrgNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => OrgRoute,
 } as any)
 const OrgReportsRoute = OrgReportsRouteImport.update({
@@ -298,6 +304,7 @@ export interface FileRoutesByFullPath {
   '/audit-logs': typeof OrgAuditLogsRoute
   '/dashboard': typeof OrgDashboardRoute
   '/intensity-metrics': typeof OrgIntensityMetricsRoute
+  '/notifications': typeof OrgNotificationsRoute
   '/reports': typeof OrgReportsRoute
   '/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
@@ -342,6 +349,7 @@ export interface FileRoutesByTo {
   '/audit-logs': typeof OrgAuditLogsRoute
   '/dashboard': typeof OrgDashboardRoute
   '/intensity-metrics': typeof OrgIntensityMetricsRoute
+  '/notifications': typeof OrgNotificationsRoute
   '/reports': typeof OrgReportsRoute
   '/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
@@ -389,6 +397,7 @@ export interface FileRoutesById {
   '/_org/audit-logs': typeof OrgAuditLogsRoute
   '/_org/dashboard': typeof OrgDashboardRoute
   '/_org/intensity-metrics': typeof OrgIntensityMetricsRoute
+  '/_org/notifications': typeof OrgNotificationsRoute
   '/_org/reports': typeof OrgReportsRoute
   '/_org/sites': typeof OrgSitesRoute
   '/admin/access-denied': typeof AdminAccessDeniedRoute
@@ -436,6 +445,7 @@ export interface FileRouteTypes {
     | '/audit-logs'
     | '/dashboard'
     | '/intensity-metrics'
+    | '/notifications'
     | '/reports'
     | '/sites'
     | '/admin/access-denied'
@@ -480,6 +490,7 @@ export interface FileRouteTypes {
     | '/audit-logs'
     | '/dashboard'
     | '/intensity-metrics'
+    | '/notifications'
     | '/reports'
     | '/sites'
     | '/admin/access-denied'
@@ -526,6 +537,7 @@ export interface FileRouteTypes {
     | '/_org/audit-logs'
     | '/_org/dashboard'
     | '/_org/intensity-metrics'
+    | '/_org/notifications'
     | '/_org/reports'
     | '/_org/sites'
     | '/admin/access-denied'
@@ -659,6 +671,13 @@ declare module '@tanstack/react-router' {
       path: '/intensity-metrics'
       fullPath: '/intensity-metrics'
       preLoaderRoute: typeof OrgIntensityMetricsRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/notifications': {
+      id: '/_org/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof OrgNotificationsRouteImport
       parentRoute: typeof OrgRoute
     }
     '/_org/reports': {
@@ -892,6 +911,7 @@ interface OrgRouteChildren {
   OrgAuditLogsRoute: typeof OrgAuditLogsRoute
   OrgDashboardRoute: typeof OrgDashboardRoute
   OrgIntensityMetricsRoute: typeof OrgIntensityMetricsRoute
+  OrgNotificationsRoute: typeof OrgNotificationsRoute
   OrgReportsRoute: typeof OrgReportsRoute
   OrgSitesRoute: typeof OrgSitesRoute
   OrgApprovalPendingReviewRoute: typeof OrgApprovalPendingReviewRoute
@@ -913,6 +933,7 @@ const OrgRouteChildren: OrgRouteChildren = {
   OrgAuditLogsRoute: OrgAuditLogsRoute,
   OrgDashboardRoute: OrgDashboardRoute,
   OrgIntensityMetricsRoute: OrgIntensityMetricsRoute,
+  OrgNotificationsRoute: OrgNotificationsRoute,
   OrgReportsRoute: OrgReportsRoute,
   OrgSitesRoute: OrgSitesRoute,
   OrgApprovalPendingReviewRoute: OrgApprovalPendingReviewRoute,

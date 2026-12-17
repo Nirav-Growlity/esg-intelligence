@@ -22,6 +22,7 @@ from approvals.models import ACCESS_HOURS, AccessRequest, AccessStatus
 from approvals.operations.changes import NOTE_LIMIT, NOTE_TOO_LONG, checked_note
 from audit.writer import record
 from core.schema import Schema
+from notifications import producers
 from operations.core import Context, Operation, OperationError
 from operations.registry import register
 from orgs.models import Organization
@@ -131,6 +132,7 @@ class RequestAccess(Operation[RequestAccessIn, RequestedAccess]):
                 summary=f"Asked for {data.hours} h edit access to {org.company_name}",
                 after={"org_id": str(org.pk), "hours": data.hours, "reason": self.reason},
             )
+            producers.access_requested(ctx, request.pk, org.pk, data.hours, self.reason)
         return RequestedAccess(id=None if ctx.dry_run else request.pk)
 
 

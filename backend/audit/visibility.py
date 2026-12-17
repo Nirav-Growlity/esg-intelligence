@@ -18,7 +18,7 @@ from audit.models import AuditLog
 ScreenKind = Literal["org", "growlity", "admin"]
 # Rows today's org log never had: bookkeeping the rebuild audits because every save is audited,
 # as ADR 0024 decides for inbox writes and upload bookkeeping. Growlity's screens show them.
-HIDDEN_FROM_ORG: Final = Q(module="files", object_type="uploads")
+HIDDEN_FROM_ORG: Final = Q(module="files", object_type="uploads") | Q(module="notifications")
 
 
 @dataclass(frozen=True)

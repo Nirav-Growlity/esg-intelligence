@@ -43,7 +43,7 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 
 - Playwright runs locally (`just e2e`), not in CI. Add a CI job against compose when the e2e suite grows.
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
-- M9: audit log export (CSV, XLSX with XlsxWriter, ADR 0024). Super Admin notifications about staff changes also arrive with notifications.
+- M9: audit log export (CSV, XLSX with XlsxWriter, ADR 0024).
 - M11: audit archives (ADR 0024); the trigger keeps refusing DELETE until then.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
 - Reporting frameworks: with the modules that use them.

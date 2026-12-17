@@ -77,6 +77,8 @@ interface ShellProps {
   showThemeToggle: boolean
   /** Links above the user menu (the org's settings). */
   footerNav?: NavItem[]
+  /** Beside the theme switch (the notification bell). */
+  headerActions?: ReactNode
   children: ReactNode
 }
 
@@ -109,6 +111,7 @@ export function AppShell({
   profileHref,
   showThemeToggle,
   footerNav = [],
+  headerActions,
   children,
 }: ShellProps) {
   const t = useTranslations('app.nav')
@@ -231,6 +234,7 @@ export function AppShell({
                 {t('searchShortcut', { mac: String(isMac()) })}
               </Kbd>
             </button>
+            {headerActions}
             {showThemeToggle && <ThemeToggle />}
           </div>
         </header>
