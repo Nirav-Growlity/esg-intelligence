@@ -12,6 +12,8 @@ export interface EntryRow {
   approvedBy: string | null
   createdAt: string
   emission: string | null
+  fileKey: string | null
+  fileName: string | null
   hasFile: boolean
   id: string
   info: EntryRowInfo

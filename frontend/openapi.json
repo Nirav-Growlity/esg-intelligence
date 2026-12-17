@@ -2871,6 +2871,28 @@
             ],
             "title": "Emission"
           },
+          "fileKey": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filekey"
+          },
+          "fileName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filename"
+          },
           "hasFile": {
             "title": "Hasfile",
             "type": "boolean"
@@ -2909,7 +2931,9 @@
           "approvalStatus",
           "approvedBy",
           "approvalComment",
-          "hasFile"
+          "hasFile",
+          "fileKey",
+          "fileName"
         ],
         "title": "EntryRow",
         "type": "object"
@@ -9915,6 +9939,88 @@
         "title": "StartLoginAsResult",
         "type": "object"
       },
+      "StartUploadIn": {
+        "properties": {
+          "fileName": {
+            "title": "Filename"
+          },
+          "month": {
+            "title": "Month"
+          },
+          "questionCode": {
+            "title": "Questioncode"
+          },
+          "siteId": {
+            "title": "Siteid"
+          },
+          "size": {
+            "title": "Size"
+          },
+          "year": {
+            "title": "Year"
+          }
+        },
+        "title": "StartUploadIn",
+        "type": "object"
+      },
+      "StartUploadResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/StartedUpload"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "StartUploadResult",
+        "type": "object"
+      },
+      "StartedUpload": {
+        "properties": {
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "object"
+          },
+          "uploadId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uploadid"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          }
+        },
+        "required": [
+          "uploadId",
+          "url",
+          "headers"
+        ],
+        "title": "StartedUpload",
+        "type": "object"
+      },
       "StatusCounts": {
         "properties": {
           "approved": {
@@ -16881,6 +16987,78 @@
         ]
       }
     },
+    "/api/v1/ghg/entries/{entry_id}/document": {
+      "get": {
+        "description": "The entry's Supporting Document (files.md, \"Download GHG entry document\"): a 300 s link\nnamed as today, without the leading `digits_` groups. Today's route looked the file up by\nkey with no site check and streamed it; here the entry is found by id, with the site checks\nof every other entry read.",
+        "operationId": "ghg_entry_document",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "title": "Entry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Found"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Entry Document",
+        "tags": [
+          "ghg",
+          "ghg"
+        ]
+      }
+    },
     "/api/v1/ghg/entries/{entry_id}/revisions": {
       "get": {
         "operationId": "ghg_entry_revisions",
@@ -17656,6 +17834,114 @@
           }
         ],
         "summary": "ghg.skip_entry",
+        "tags": [
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/start_upload": {
+      "post": {
+        "operationId": "ghg_start_upload",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartUploadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartUploadResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "ghg.start_upload",
         "tags": [
           "ghg"
         ]

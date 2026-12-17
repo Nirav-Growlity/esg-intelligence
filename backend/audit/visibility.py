@@ -7,7 +7,7 @@ uses, after that screen's permission check: the staff list it reads is the scope
 """
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Final, Literal
 from uuid import UUID
 
 from django.db.models import Q, QuerySet
@@ -16,6 +16,9 @@ from accounts.models import PlatformRole, User
 from audit.models import AuditLog
 
 ScreenKind = Literal["org", "growlity", "admin"]
+# Rows today's org log never had: bookkeeping the rebuild audits because every save is audited,
+# as ADR 0024 decides for inbox writes and upload bookkeeping. Growlity's screens show them.
+HIDDEN_FROM_ORG: Final = Q(module="files", object_type="uploads")
 
 
 @dataclass(frozen=True)
@@ -48,6 +51,7 @@ def visible(screen: Screen) -> QuerySet[AuditLog]:
             rows.filter(org_id=screen.org_id, impersonated_by__isnull=True)
             .exclude(actor_role__in=PlatformRole.values)
             .exclude(actor_id__in=_staff())
+            .exclude(HIDDEN_FROM_ORG)
         )
     if screen.kind == "growlity":
         return rows.exclude(actor_id__in=_staff()).exclude(impersonated_by__in=_staff())

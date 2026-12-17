@@ -33,6 +33,7 @@ LOCAL_APPS = [
     "dashboard",
     "intensity",
     "reports",
+    "files",
 ]
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",

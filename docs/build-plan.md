@@ -6,12 +6,13 @@ Each milestone ships backend and frontend together: operations, API, screens and
 
 ## Bridge tasks (need the old app)
 
-Two tasks have to run the old app's code, read-only, against the `main-dev` snapshot at `D:\esgtech-maindev` and the development database. They write their output under `D:\esgtech-rebuild-golden`. Do them from a session working in the old repository, not from this one.
+Three tasks have to run the old app's code, read-only, against the `main-dev` snapshot at `D:\esgtech-maindev` and the development database. They write their output under `D:\esgtech-rebuild-golden`. Do them from a session working in the old repository, not from this one.
 
 | Task | Output | Needed by |
 |---|---|---|
 | **B1 Form and factor export.** Call today's `getFormConfig` and `getGhgFormConfig` for every question, form year and option combination, plus the CEA periods, and save the merged result (proposal section 6.1). | `factor-export/`: one JSON file per method, question and year | M3 |
 | **B2 GHG Protocol replay.** Extend the golden replay to C1–C15 rows using today's protocol calculator, so those 41,477 rows stop being "unverified". | A new run folder with C1–C15 recomputed and matched | M5 |
+| **B3 Translation export.** Export today's `ui_translations`, `ui_translations_v2` and the per-locale question names in `questions`, with no client data (ADR 0024). | `translations/`: one JSON file per table and locale | M9 part C |
 
 Factors and form definitions are not client data. After checking that B1 holds no org-specific rows, it can be committed to this repository as seed data. B2 output stays in the golden folder.
 

@@ -26,6 +26,7 @@ from factors.models import (
     ValidityKind,
     YearSetStatus,
 )
+from files.models import Upload
 from ghg.models import Entry
 from intensity.models import OrgIntensityMetric, SiteOperationalMetric
 from orgs.models import FeatureAccess, Organization
@@ -235,6 +236,19 @@ def _cv_override(org: Organization) -> models.Model:
     return make_cv_override(make_site(org))
 
 
+def _upload(org: Organization) -> models.Model:
+    user = make_user(org)
+    with scoped(org_scope(org)):
+        return Upload.objects.create(
+            org=org,
+            user=user,
+            key=f"attachments/{org.org_code}/S/assessment_2025_1/1_{uuid.uuid4().hex}.pdf",
+            file_name="a.pdf",
+            size=1,
+            content_type="application/pdf",
+        )
+
+
 # One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
 # any isolated model missing here, so a new table can't skip the check.
 ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
@@ -250,6 +264,7 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "intensity.orgintensitymetric": _org_metric,
     "intensity.siteoperationalmetric": _site_metric,
     "sites.sitefuelcvoverride": _cv_override,
+    "files.upload": _upload,
 }
 
 

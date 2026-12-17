@@ -12,7 +12,7 @@ from typing import Annotated, Any, Final
 from uuid import UUID
 
 from django.db.models import Q, QuerySet
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponseRedirect
 from ninja import Query, Router
 from ninja.errors import HttpError
 
@@ -22,6 +22,8 @@ from accounts.principal import Principal
 from audit.models import AuditLog
 from core.problems import Problem
 from core.schema import Schema
+from files.storage import store
+from ghg import attachments
 from ghg import entry_rules as rules
 from ghg.calc.jsnum import truthy
 from ghg.models import Entry
@@ -50,6 +52,8 @@ REVISION_ACTIONS: Final = (
     "ghg_approval_self_override",
 )
 PAGE_SIZE: Final = 20
+# document/download: today's API streamed; its viewer page signed links for 300 s.
+DOCUMENT_LINK_SECONDS: Final = 300
 # C rows share `ghg_entry` but keep today's audit object type (ADR 0019).
 OBJECT_TYPES: Final = {False: "entries", True: "ghg_protocol_entries"}
 SCOPE_FEATURES: Final = {
@@ -117,6 +121,10 @@ class EntryRow(Schema):
     approved_by: UUID | None
     approval_comment: str | None
     has_file: bool
+    # The stored key, which an edit sends back in the file field to keep the file
+    # (`ghg.update_entry`), and the name it downloads as.
+    file_key: str | None
+    file_name: str | None
 
 
 class EntryList(Schema):
@@ -164,6 +172,8 @@ def entries(
                 approved_by=e.approved_by,
                 approval_comment=e.approval_comment,
                 has_file=bool(e.file_key),
+                file_key=e.file_key or None,
+                file_name=attachments.download_name(e.file_key) if e.file_key else None,
             )
             for e in rows
             if isinstance(e.info, dict) and e.info.get("status") != "skipped"
@@ -323,6 +333,30 @@ def entry_revisions(
         raise HttpError(403, "You do not have access to this site.")
     rows = list(_history([entry.pk], protocol=protocol))
     return EntryRevisionsOut(revisions=_revisions(rows), total=len(rows))
+
+
+@router.get(
+    "/entries/{entry_id}/document",
+    response={302: None, **ERRORS},
+    operation_id="ghg_entry_document",
+)
+def entry_document(request: HttpRequest, entry_id: str) -> HttpResponseRedirect:
+    """The entry's Supporting Document (files.md, "Download GHG entry document"): a 300 s link
+    named as today, without the leading `digits_` groups. Today's route looked the file up by
+    key with no site check and streamed it; here the entry is found by id, with the site checks
+    of every other entry read."""
+    user, org = _caller(request)
+    pk = rules.as_uuid(entry_id)
+    entry = Entry.objects.live().filter(org_id=org.pk, pk=pk).first() if pk else None
+    if entry is None:
+        raise HttpError(404, "Entry not found")
+    _feature(org, feature_for_code(entry.question_code))
+    if not rules.reaches(user, entry.site_id):
+        raise HttpError(403, "You do not have access to this site.")
+    if not entry.file_key or store().head(entry.file_key) is None:
+        raise HttpError(404, "File not found")
+    name = attachments.download_name(entry.file_key)
+    return HttpResponseRedirect(store().signed_get(entry.file_key, name, DOCUMENT_LINK_SECONDS))
 
 
 @router.get(

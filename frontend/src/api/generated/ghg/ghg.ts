@@ -45,6 +45,7 @@ import type {
   GhgQuestionRevisionsParams,
   GhgScopeQuestionsParams,
   GhgSkipEntryParams,
+  GhgStartUploadParams,
   GhgUpdateEntryParams,
   Problem,
   ProtocolMetadataOut,
@@ -52,6 +53,8 @@ import type {
   ScopeQuestionsOut,
   SkipEntryIn,
   SkipEntryResult,
+  StartUploadIn,
+  StartUploadResult,
   UpdateEntryIn,
   UpdateEntryResult,
 } from '../model'
@@ -660,6 +663,171 @@ export function useGhgEntries<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getGhgEntryDocumentUrl = (entryId: string) => {
+  return `/api/v1/ghg/entries/${entryId}/document`
+}
+
+/**
+ * The entry's Supporting Document (files.md, "Download GHG entry document"): a 300 s link
+ * named as today, without the leading `digits_` groups. Today's route looked the file up by
+ * key with no site check and streamed it; here the entry is found by id, with the site checks
+ * of every other entry read.
+ * @summary Entry Document
+ */
+export const ghgEntryDocument = async (
+  entryId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<unknown> => {
+  return apiFetch<unknown>(getGhgEntryDocumentUrl(entryId), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getGhgEntryDocumentQueryKey = (entryId: string) => {
+  const queryKey = [`/api/v1/ghg/entries/${entryId}/document`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ghgEntryDocument>>,
+    ErrorType<void | Problem>
+  >
+}
+
+export const getGhgEntryDocumentQueryOptions = <
+  TData = Awaited<ReturnType<typeof ghgEntryDocument>>,
+  TError = ErrorType<void | Problem>,
+>(
+  entryId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryDocument>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGhgEntryDocumentQueryKey(entryId)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ghgEntryDocument>>> = ({ signal }) =>
+    ghgEntryDocument(entryId, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: entryId !== null && entryId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof ghgEntryDocument>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryDocument>>, TError>
+  }
+}
+
+export type GhgEntryDocumentQueryResult = NonNullable<Awaited<ReturnType<typeof ghgEntryDocument>>>
+export type GhgEntryDocumentQueryError = ErrorType<void | Problem>
+
+/**
+ * The entry's Supporting Document (files.md, "Download GHG entry document"): a 300 s link
+ * named as today, without the leading `digits_` groups. Today's route looked the file up by
+ * key with no site check and streamed it; here the entry is found by id, with the site checks
+ * of every other entry read.
+ * @summary Entry Document
+ */
+export function useGhgEntryDocument<
+  TData = Awaited<ReturnType<typeof ghgEntryDocument>>,
+  TError = ErrorType<void | Problem>,
+>(
+  entryId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryDocument>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgEntryDocument>>,
+          TError,
+          Awaited<ReturnType<typeof ghgEntryDocument>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryDocument>>, TError>
+}
+/**
+ * The entry's Supporting Document (files.md, "Download GHG entry document"): a 300 s link
+ * named as today, without the leading `digits_` groups. Today's route looked the file up by
+ * key with no site check and streamed it; here the entry is found by id, with the site checks
+ * of every other entry read.
+ * @summary Entry Document
+ */
+export function useGhgEntryDocument<
+  TData = Awaited<ReturnType<typeof ghgEntryDocument>>,
+  TError = ErrorType<void | Problem>,
+>(
+  entryId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryDocument>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgEntryDocument>>,
+          TError,
+          Awaited<ReturnType<typeof ghgEntryDocument>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryDocument>>, TError>
+}
+/**
+ * The entry's Supporting Document (files.md, "Download GHG entry document"): a 300 s link
+ * named as today, without the leading `digits_` groups. Today's route looked the file up by
+ * key with no site check and streamed it; here the entry is found by id, with the site checks
+ * of every other entry read.
+ * @summary Entry Document
+ */
+export function useGhgEntryDocument<
+  TData = Awaited<ReturnType<typeof ghgEntryDocument>>,
+  TError = ErrorType<void | Problem>,
+>(
+  entryId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryDocument>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryDocument>>, TError>
+}
+/**
+ * The entry's Supporting Document (files.md, "Download GHG entry document"): a 300 s link
+ * named as today, without the leading `digits_` groups. Today's route looked the file up by
+ * key with no site check and streamed it; here the entry is found by id, with the site checks
+ * of every other entry read.
+ * @summary Entry Document
+ */
+export function useGhgEntryDocument<
+  TData = Awaited<ReturnType<typeof ghgEntryDocument>>,
+  TError = ErrorType<void | Problem>,
+>(
+  entryId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgEntryDocument>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryDocument>>, TError>
+} {
+  const queryOptions = getGhgEntryDocumentQueryOptions(entryId, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntryDocument>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1679,6 +1847,101 @@ export const useGhgSkipEntry = <TError = ErrorType<Problem>, TContext = unknown>
   TContext
 > => {
   return useMutation(getGhgSkipEntryMutationOptions(options), queryClient)
+}
+export const getGhgStartUploadUrl = (params?: GhgStartUploadParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/start_upload?${stringifiedParams}`
+    : `/api/v1/ghg/start_upload`
+}
+
+/**
+ * @summary ghg.start_upload
+ */
+export const ghgStartUpload = async (
+  startUploadIn: StartUploadIn,
+  params?: GhgStartUploadParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StartUploadResult> => {
+  return apiFetch<StartUploadResult>(getGhgStartUploadUrl(params), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(startUploadIn),
+  })
+}
+
+export const getGhgStartUploadMutationKey = () => ['ghgStartUpload'] as const
+
+export const getGhgStartUploadMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof ghgStartUpload>>,
+    TError,
+    GhgStartUploadMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof ghgStartUpload>>,
+  TError,
+  GhgStartUploadMutationVariables,
+  TContext
+> => {
+  const mutationKey = getGhgStartUploadMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof ghgStartUpload>>,
+    GhgStartUploadMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return ghgStartUpload(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type GhgStartUploadMutationResult = NonNullable<Awaited<ReturnType<typeof ghgStartUpload>>>
+export type GhgStartUploadMutationBody = StartUploadIn
+export type GhgStartUploadMutationError = ErrorType<Problem>
+export type GhgStartUploadMutationVariables = { data: StartUploadIn; params?: GhgStartUploadParams }
+
+/** @summary ghg.start_upload */
+export const useGhgStartUpload = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof ghgStartUpload>>,
+      TError,
+      GhgStartUploadMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof ghgStartUpload>>,
+  TError,
+  GhgStartUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(getGhgStartUploadMutationOptions(options), queryClient)
 }
 export const getGhgUpdateEntryUrl = (params?: GhgUpdateEntryParams) => {
   const normalizedParams = new URLSearchParams()
