@@ -3,8 +3,9 @@
 
 Header, "Scope Emission" cards, then one block per scope (a new page for each after the first):
 per question its name and total, GHG Protocol categories split by methodology, and the table.
-The footer repeats on every page. No logo until organizations have one (M9); today skips it
-when the file is missing. Text is autoescaped: site and organization names come from clients.
+The footer repeats on every page. Today's header logo is Growlity's fixed image, not the
+organization's, and is skipped when the file is missing; this report has none yet. Text is
+autoescaped: site and organization names come from clients.
 Noto Sans when the renderer has it (Gotenberg's image ships the Noto family), else Helvetica.
 """
 

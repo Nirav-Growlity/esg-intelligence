@@ -28,18 +28,23 @@ import type {
   FeatureMatrix,
   FeatureStates,
   HeldResult,
+  LogoCheck,
   MeasurementYearIn,
-  OrgCreateIn,
   OrgDetail,
   OrgPage,
-  OrgUpdateIn,
   OrgsChangeMeasurementYearParams,
+  OrgsCheckLogoBody,
+  OrgsCreateBody,
   OrgsCreateParams,
   OrgsDeleteParams,
   OrgsFeatureMatrixParams,
   OrgsListParams,
+  OrgsReplaceLogoBody,
+  OrgsReplaceLogoParams,
+  OrgsUpdateBody,
   OrgsUpdateParams,
   Problem,
+  ReplaceLogoResult,
   UpdateOrganizationResult,
 } from '../model'
 
@@ -198,6 +203,94 @@ export const useOrgsChangeMeasurementYear = <TError = ErrorType<Problem>, TConte
 > => {
   return useMutation(getOrgsChangeMeasurementYearMutationOptions(options), queryClient)
 }
+export const getOrgsCheckLogoUrl = () => {
+  return `/api/v1/orgs/check_logo`
+}
+
+/**
+ * Checks a logo before a save; stores nothing (organization/validate-logo/route.ts).
+ * @summary Check Logo
+ */
+export const orgsCheckLogo = async (
+  orgsCheckLogoBody: OrgsCheckLogoBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LogoCheck> => {
+  const formData = new FormData()
+  formData.append(`file`, orgsCheckLogoBody.file)
+
+  return apiFetch<LogoCheck>(getOrgsCheckLogoUrl(), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getOrgsCheckLogoMutationKey = () => ['orgsCheckLogo'] as const
+
+export const getOrgsCheckLogoMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orgsCheckLogo>>,
+    TError,
+    OrgsCheckLogoMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof orgsCheckLogo>>,
+  TError,
+  OrgsCheckLogoMutationVariables,
+  TContext
+> => {
+  const mutationKey = getOrgsCheckLogoMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof orgsCheckLogo>>,
+    OrgsCheckLogoMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return orgsCheckLogo(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type OrgsCheckLogoMutationResult = NonNullable<Awaited<ReturnType<typeof orgsCheckLogo>>>
+export type OrgsCheckLogoMutationBody = OrgsCheckLogoBody
+export type OrgsCheckLogoMutationError = ErrorType<Problem>
+export type OrgsCheckLogoMutationVariables = { data: OrgsCheckLogoBody }
+
+/**
+ * Checks a logo before a save; stores nothing (organization/validate-logo/route.ts).
+ * @summary Check Logo
+ */
+export const useOrgsCheckLogo = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof orgsCheckLogo>>,
+      TError,
+      OrgsCheckLogoMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof orgsCheckLogo>>,
+  TError,
+  OrgsCheckLogoMutationVariables,
+  TContext
+> => {
+  return useMutation(getOrgsCheckLogoMutationOptions(options), queryClient)
+}
 export const getOrgsCreateUrl = (params?: OrgsCreateParams) => {
   const normalizedParams = new URLSearchParams()
 
@@ -218,15 +311,20 @@ export const getOrgsCreateUrl = (params?: OrgsCreateParams) => {
  * @summary orgs.create
  */
 export const orgsCreate = async (
-  orgCreateIn: OrgCreateIn,
+  orgsCreateBody: OrgsCreateBody,
   params?: OrgsCreateParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<CreateOrganizationResult> => {
+  const formData = new FormData()
+  if (orgsCreateBody.file !== undefined && orgsCreateBody.file !== null) {
+    formData.append(`file`, orgsCreateBody.file)
+  }
+  formData.append(`payload`, orgsCreateBody.payload)
+
   return apiFetch<CreateOrganizationResult>(getOrgsCreateUrl(params), {
     ...options,
     method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(orgCreateIn),
+    body: formData,
   })
 }
 
@@ -269,9 +367,9 @@ export const getOrgsCreateMutationOptions = <
 }
 
 export type OrgsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof orgsCreate>>>
-export type OrgsCreateMutationBody = OrgCreateIn
+export type OrgsCreateMutationBody = OrgsCreateBody
 export type OrgsCreateMutationError = ErrorType<Problem>
-export type OrgsCreateMutationVariables = { data: OrgCreateIn; params?: OrgsCreateParams }
+export type OrgsCreateMutationVariables = { data: OrgsCreateBody; params?: OrgsCreateParams }
 
 /** @summary orgs.create */
 export const useOrgsCreate = <TError = ErrorType<Problem>, TContext = unknown>(
@@ -834,6 +932,106 @@ export function useOrgsList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getOrgsReplaceLogoUrl = (params?: OrgsReplaceLogoParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/orgs/replace_logo?${stringifiedParams}`
+    : `/api/v1/orgs/replace_logo`
+}
+
+/**
+ * @summary orgs.replace_logo
+ */
+export const orgsReplaceLogo = async (
+  orgsReplaceLogoBody: OrgsReplaceLogoBody,
+  params?: OrgsReplaceLogoParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ReplaceLogoResult> => {
+  const formData = new FormData()
+  formData.append(`file`, orgsReplaceLogoBody.file)
+
+  return apiFetch<ReplaceLogoResult>(getOrgsReplaceLogoUrl(params), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getOrgsReplaceLogoMutationKey = () => ['orgsReplaceLogo'] as const
+
+export const getOrgsReplaceLogoMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof orgsReplaceLogo>>,
+    TError,
+    OrgsReplaceLogoMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof orgsReplaceLogo>>,
+  TError,
+  OrgsReplaceLogoMutationVariables,
+  TContext
+> => {
+  const mutationKey = getOrgsReplaceLogoMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof orgsReplaceLogo>>,
+    OrgsReplaceLogoMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return orgsReplaceLogo(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type OrgsReplaceLogoMutationResult = NonNullable<Awaited<ReturnType<typeof orgsReplaceLogo>>>
+export type OrgsReplaceLogoMutationBody = OrgsReplaceLogoBody
+export type OrgsReplaceLogoMutationError = ErrorType<Problem>
+export type OrgsReplaceLogoMutationVariables = {
+  data: OrgsReplaceLogoBody
+  params?: OrgsReplaceLogoParams
+}
+
+/** @summary orgs.replace_logo */
+export const useOrgsReplaceLogo = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof orgsReplaceLogo>>,
+      TError,
+      OrgsReplaceLogoMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof orgsReplaceLogo>>,
+  TError,
+  OrgsReplaceLogoMutationVariables,
+  TContext
+> => {
+  return useMutation(getOrgsReplaceLogoMutationOptions(options), queryClient)
+}
 export const getOrgsUpdateUrl = (params?: OrgsUpdateParams) => {
   const normalizedParams = new URLSearchParams()
 
@@ -854,15 +1052,20 @@ export const getOrgsUpdateUrl = (params?: OrgsUpdateParams) => {
  * @summary orgs.update
  */
 export const orgsUpdate = async (
-  orgUpdateIn: OrgUpdateIn,
+  orgsUpdateBody: OrgsUpdateBody,
   params?: OrgsUpdateParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<UpdateOrganizationResult | HeldResult> => {
+  const formData = new FormData()
+  if (orgsUpdateBody.file !== undefined && orgsUpdateBody.file !== null) {
+    formData.append(`file`, orgsUpdateBody.file)
+  }
+  formData.append(`payload`, orgsUpdateBody.payload)
+
   return apiFetch<UpdateOrganizationResult | HeldResult>(getOrgsUpdateUrl(params), {
     ...options,
     method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(orgUpdateIn),
+    body: formData,
   })
 }
 
@@ -905,9 +1108,9 @@ export const getOrgsUpdateMutationOptions = <
 }
 
 export type OrgsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof orgsUpdate>>>
-export type OrgsUpdateMutationBody = OrgUpdateIn
+export type OrgsUpdateMutationBody = OrgsUpdateBody
 export type OrgsUpdateMutationError = ErrorType<Problem>
-export type OrgsUpdateMutationVariables = { data: OrgUpdateIn; params?: OrgsUpdateParams }
+export type OrgsUpdateMutationVariables = { data: OrgsUpdateBody; params?: OrgsUpdateParams }
 
 /** @summary orgs.update */
 export const useOrgsUpdate = <TError = ErrorType<Problem>, TContext = unknown>(
@@ -1074,6 +1277,161 @@ export function useOrgsDetail<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsDetail>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getOrgsLogoUrl = (orgId: string) => {
+  return `/api/v1/orgs/${orgId}/logo`
+}
+
+/**
+ * A redirect to the logo, signed for an hour. Today's image route takes any key and checks
+ * no session (security-findings S25); this one names an org the caller may read.
+ * @summary Org Logo
+ */
+export const orgsLogo = async (
+  orgId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<unknown> => {
+  return apiFetch<unknown>(getOrgsLogoUrl(orgId), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getOrgsLogoQueryKey = (orgId: string) => {
+  const queryKey = [`/api/v1/orgs/${orgId}/logo`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof orgsLogo>>,
+    ErrorType<void | Problem>
+  >
+}
+
+export const getOrgsLogoQueryOptions = <
+  TData = Awaited<ReturnType<typeof orgsLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  orgId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof orgsLogo>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getOrgsLogoQueryKey(orgId)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof orgsLogo>>> = ({ signal }) =>
+    orgsLogo(orgId, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: orgId !== null && orgId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof orgsLogo>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsLogo>>, TError>
+  }
+}
+
+export type OrgsLogoQueryResult = NonNullable<Awaited<ReturnType<typeof orgsLogo>>>
+export type OrgsLogoQueryError = ErrorType<void | Problem>
+
+/**
+ * A redirect to the logo, signed for an hour. Today's image route takes any key and checks
+ * no session (security-findings S25); this one names an org the caller may read.
+ * @summary Org Logo
+ */
+export function useOrgsLogo<
+  TData = Awaited<ReturnType<typeof orgsLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  orgId: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof orgsLogo>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orgsLogo>>,
+          TError,
+          Awaited<ReturnType<typeof orgsLogo>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsLogo>>, TError>
+}
+/**
+ * A redirect to the logo, signed for an hour. Today's image route takes any key and checks
+ * no session (security-findings S25); this one names an org the caller may read.
+ * @summary Org Logo
+ */
+export function useOrgsLogo<
+  TData = Awaited<ReturnType<typeof orgsLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  orgId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof orgsLogo>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orgsLogo>>,
+          TError,
+          Awaited<ReturnType<typeof orgsLogo>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsLogo>>, TError>
+}
+/**
+ * A redirect to the logo, signed for an hour. Today's image route takes any key and checks
+ * no session (security-findings S25); this one names an org the caller may read.
+ * @summary Org Logo
+ */
+export function useOrgsLogo<
+  TData = Awaited<ReturnType<typeof orgsLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  orgId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof orgsLogo>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsLogo>>, TError>
+}
+/**
+ * A redirect to the logo, signed for an hour. Today's image route takes any key and checks
+ * no session (security-findings S25); this one names an org the caller may read.
+ * @summary Org Logo
+ */
+export function useOrgsLogo<
+  TData = Awaited<ReturnType<typeof orgsLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  orgId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof orgsLogo>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsLogo>>, TError>
+} {
+  const queryOptions = getOrgsLogoQueryOptions(orgId, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsLogo>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

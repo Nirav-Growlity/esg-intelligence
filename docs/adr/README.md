@@ -43,11 +43,12 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 
 - Playwright runs locally (`just e2e`), not in CI. Add a CI job against compose when the e2e suite grows.
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
-- M8 or M9: a held organization logo change (today's `file_json` on a change request) arrives with the logo.
 - M9: audit log export (CSV, XLSX with XlsxWriter, ADR 0024). Super Admin notifications about staff changes also arrive with notifications.
 - M11: audit archives (ADR 0024); the trigger keeps refusing DELETE until then.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
-- Organization logo and reporting frameworks: with the modules that use them (reports, M8 or M9).
+- Reporting frameworks: with the modules that use them.
+- M11 import: check that imported logo keys use exactly today's `local`, `development`, `staging` and `production` prefixes (`orgs.logo._ENVIRONMENTS`).
+- Today's GHG PDF header and Excel export show Growlity's fixed logo (not the organization's); the rebuild has neither yet.
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
 - M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).

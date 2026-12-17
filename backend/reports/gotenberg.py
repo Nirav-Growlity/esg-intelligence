@@ -38,14 +38,19 @@ A2_LANDSCAPE: Final = Page("594mm", "420mm", "10mm", "16mm", "10mm", "10mm")
 SLIDE: Final = Page("1920px", "1080px")
 
 
-def _post(route: str, files: Mapping[str, bytes], fields: Mapping[str, str]) -> bytes:
+def _post(
+    route: str,
+    files: Mapping[str, bytes],
+    fields: Mapping[str, str],
+    timeout: httpx.Timeout = TIMEOUT,
+) -> bytes:
     multipart = [("files", (name, body, _content_type(name))) for name, body in files.items()]
     try:
         response = httpx.post(
             f"{settings.GOTENBERG_URL.rstrip('/')}{route}",
             data=dict(fields),
             files=multipart,
-            timeout=TIMEOUT,
+            timeout=timeout,
         )
     except httpx.HTTPError as error:
         raise RenderError(f"Gotenberg unreachable: {type(error).__name__}") from error
@@ -112,12 +117,17 @@ def html_to_png(
     height: int,
     assets: Mapping[str, bytes] | None = None,
     wait_for_ready: bool = False,
+    transparent: bool = False,
+    timeout: float | None = None,
 ) -> bytes:
     files: dict[str, bytes] = {"index.html": index_html.encode(), **(assets or {})}
     fields = {"width": str(width), "height": str(height), "format": "png", "clip": "true"}
     if wait_for_ready:
         fields["waitForExpression"] = READY
-    return _post("/forms/chromium/screenshot/html", files, fields)
+    if transparent:
+        fields["omitBackground"] = "true"
+    limit = httpx.Timeout(timeout, connect=10.0) if timeout is not None else TIMEOUT
+    return _post("/forms/chromium/screenshot/html", files, fields, limit)
 
 
 def merge(pdfs: list[bytes]) -> bytes:

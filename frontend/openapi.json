@@ -1026,6 +1026,17 @@
             "title": "Lasterror",
             "type": "string"
           },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl"
+          },
           "orgId": {
             "anyOf": [
               {
@@ -1048,6 +1059,10 @@
               }
             ],
             "title": "Orgname"
+          },
+          "removesLogo": {
+            "title": "Removeslogo",
+            "type": "boolean"
           },
           "requesterId": {
             "format": "uuid",
@@ -1105,7 +1120,9 @@
           "requesterRole",
           "deciderName",
           "before",
-          "after"
+          "after",
+          "logoUrl",
+          "removesLogo"
         ],
         "title": "ChangeDetail",
         "type": "object"
@@ -5524,6 +5541,34 @@
         "title": "LoginAsTargetOut",
         "type": "object"
       },
+      "LogoCheck": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "usableHeight": {
+            "title": "Usableheight",
+            "type": "integer"
+          },
+          "usableWidth": {
+            "title": "Usablewidth",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "width",
+          "height",
+          "usableWidth",
+          "usableHeight"
+        ],
+        "title": "LogoCheck",
+        "type": "object"
+      },
       "MatrixQuery": {
         "properties": {
           "org": {
@@ -5803,154 +5848,6 @@
         "title": "OptionsOut",
         "type": "object"
       },
-      "OrgCreateIn": {
-        "properties": {
-          "about": {
-            "default": "",
-            "title": "About",
-            "type": "string"
-          },
-          "address": {
-            "default": "",
-            "title": "Address",
-            "type": "string"
-          },
-          "adminDesignation": {
-            "default": "",
-            "title": "Admindesignation",
-            "type": "string"
-          },
-          "adminEmail": {
-            "default": "",
-            "title": "Adminemail",
-            "type": "string"
-          },
-          "adminMobile": {
-            "default": "",
-            "title": "Adminmobile",
-            "type": "string"
-          },
-          "adminName": {
-            "default": "",
-            "title": "Adminname",
-            "type": "string"
-          },
-          "city": {
-            "default": "",
-            "title": "City",
-            "type": "string"
-          },
-          "companyName": {
-            "default": "",
-            "title": "Companyname",
-            "type": "string"
-          },
-          "country": {
-            "default": "",
-            "title": "Country",
-            "type": "string"
-          },
-          "employee": {
-            "default": "",
-            "title": "Employee",
-            "type": "string"
-          },
-          "expiryDate": {
-            "default": "",
-            "format": "date-time",
-            "title": "Expirydate",
-            "type": "string"
-          },
-          "featureAccess": {
-            "title": "Featureaccess"
-          },
-          "industry": {
-            "default": "",
-            "title": "Industry",
-            "type": "string"
-          },
-          "makerCheckerEnabled": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Makercheckerenabled"
-          },
-          "measurementYear": {
-            "default": "",
-            "title": "Measurementyear",
-            "type": "string"
-          },
-          "orgCode": {
-            "default": "",
-            "title": "Orgcode",
-            "type": "string"
-          },
-          "scope3Selection": {
-            "default": "",
-            "title": "Scope3Selection",
-            "type": "string"
-          },
-          "sector": {
-            "default": "",
-            "title": "Sector",
-            "type": "string"
-          },
-          "siteLimit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sitelimit"
-          },
-          "state": {
-            "default": "",
-            "title": "State",
-            "type": "string"
-          },
-          "subSector": {
-            "default": "",
-            "title": "Subsector",
-            "type": "string"
-          },
-          "subscription": {
-            "default": "",
-            "title": "Subscription",
-            "type": "string"
-          },
-          "userLimit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Userlimit"
-          },
-          "website": {
-            "default": "",
-            "title": "Website",
-            "type": "string"
-          },
-          "zipCode": {
-            "default": "",
-            "title": "Zipcode",
-            "type": "string"
-          }
-        },
-        "title": "OrgCreateIn",
-        "type": "object"
-      },
       "OrgDetail": {
         "properties": {
           "about": {
@@ -5963,6 +5860,10 @@
           },
           "canEdit": {
             "title": "Canedit",
+            "type": "boolean"
+          },
+          "canReplaceLogo": {
+            "title": "Canreplacelogo",
             "type": "boolean"
           },
           "city": {
@@ -5994,6 +5895,17 @@
           "industry": {
             "title": "Industry",
             "type": "string"
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl"
           },
           "makerCheckerEnabled": {
             "title": "Makercheckerenabled",
@@ -6080,7 +5992,9 @@
           "measurementYear",
           "scope3Selection",
           "makerCheckerEnabled",
-          "canEdit"
+          "canEdit",
+          "logoUrl",
+          "canReplaceLogo"
         ],
         "title": "OrgDetail",
         "type": "object"
@@ -6596,6 +6510,17 @@
             "title": "Id",
             "type": "string"
           },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl"
+          },
           "measurementYear": {
             "title": "Measurementyear",
             "type": "string"
@@ -6661,7 +6586,8 @@
           "sitesCount",
           "adminName",
           "adminEmail",
-          "adminMobile"
+          "adminMobile",
+          "logoUrl"
         ],
         "title": "OrgRow",
         "type": "object"
@@ -6713,214 +6639,6 @@
           "siteLimit"
         ],
         "title": "OrgSitesOut",
-        "type": "object"
-      },
-      "OrgUpdateIn": {
-        "properties": {
-          "about": {
-            "default": "",
-            "title": "About",
-            "type": "string"
-          },
-          "address": {
-            "default": "",
-            "title": "Address",
-            "type": "string"
-          },
-          "adminDesignation": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Admindesignation"
-          },
-          "adminEmail": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Adminemail"
-          },
-          "adminMobile": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Adminmobile"
-          },
-          "adminName": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Adminname"
-          },
-          "city": {
-            "default": "",
-            "title": "City",
-            "type": "string"
-          },
-          "companyName": {
-            "default": "",
-            "title": "Companyname",
-            "type": "string"
-          },
-          "country": {
-            "default": "",
-            "title": "Country",
-            "type": "string"
-          },
-          "employee": {
-            "default": "",
-            "title": "Employee",
-            "type": "string"
-          },
-          "expiryDate": {
-            "default": "",
-            "format": "date-time",
-            "title": "Expirydate",
-            "type": "string"
-          },
-          "featureAccess": {
-            "title": "Featureaccess"
-          },
-          "id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Id"
-          },
-          "industry": {
-            "default": "",
-            "title": "Industry",
-            "type": "string"
-          },
-          "makerCheckerEnabled": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Makercheckerenabled"
-          },
-          "measurementYear": {
-            "default": "",
-            "title": "Measurementyear",
-            "type": "string"
-          },
-          "orgCode": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Orgcode"
-          },
-          "orgId": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Orgid"
-          },
-          "scope3Selection": {
-            "default": "",
-            "title": "Scope3Selection",
-            "type": "string"
-          },
-          "sector": {
-            "default": "",
-            "title": "Sector",
-            "type": "string"
-          },
-          "siteLimit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sitelimit"
-          },
-          "state": {
-            "default": "",
-            "title": "State",
-            "type": "string"
-          },
-          "subSector": {
-            "default": "",
-            "title": "Subsector",
-            "type": "string"
-          },
-          "subscription": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Subscription"
-          },
-          "userLimit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Userlimit"
-          },
-          "website": {
-            "default": "",
-            "title": "Website",
-            "type": "string"
-          },
-          "zipCode": {
-            "default": "",
-            "title": "Zipcode",
-            "type": "string"
-          }
-        },
-        "title": "OrgUpdateIn",
         "type": "object"
       },
       "OrgUserCreateIn": {
@@ -7933,6 +7651,23 @@
           "result"
         ],
         "title": "RenamePlatformUserResult",
+        "type": "object"
+      },
+      "ReplaceLogoResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Done"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "ReplaceLogoResult",
         "type": "object"
       },
       "RequestAccessIn": {
@@ -12057,6 +11792,79 @@
           }
         ],
         "summary": "Change",
+        "tags": [
+          "approvals",
+          "approvals"
+        ]
+      }
+    },
+    "/api/v1/approvals/changes/{change_id}/logo": {
+      "get": {
+        "description": "The held logo, signed for an hour, for the Super Admin deciding the request.",
+        "operationId": "approvals_change_logo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "change_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Change Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Found"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Change Logo",
         "tags": [
           "approvals",
           "approvals"
@@ -20366,6 +20174,95 @@
         ]
       }
     },
+    "/api/v1/orgs/check_logo": {
+      "post": {
+        "description": "Checks a logo before a save; stores nothing (organization/validate-logo/route.ts).",
+        "operationId": "orgs_check_logo",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoCheck"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          }
+        },
+        "security": [
+          {
+            "UploadAuth": []
+          }
+        ],
+        "summary": "Check Logo",
+        "tags": [
+          "orgs"
+        ]
+      }
+    },
     "/api/v1/orgs/create": {
       "post": {
         "operationId": "orgs_create",
@@ -20383,9 +20280,31 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/OrgCreateIn"
+                "properties": {
+                  "file": {
+                    "anyOf": [
+                      {
+                        "format": "binary",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "File"
+                  },
+                  "payload": {
+                    "title": "Payload",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "title": "MultiPartBodyParams",
+                "type": "object"
               }
             }
           },
@@ -20452,6 +20371,26 @@
             },
             "description": "Conflict"
           },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -20465,7 +20404,7 @@
         },
         "security": [
           {
-            "SessionAuth": []
+            "UploadAuth": []
           }
         ],
         "summary": "orgs.create",
@@ -20910,6 +20849,145 @@
         ]
       }
     },
+    "/api/v1/orgs/replace_logo": {
+      "post": {
+        "operationId": "orgs_replace_logo",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "title": "File",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "title": "FileParams",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplaceLogoResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "UploadAuth": []
+          }
+        ],
+        "summary": "orgs.replace_logo",
+        "tags": [
+          "orgs"
+        ]
+      }
+    },
     "/api/v1/orgs/update": {
       "post": {
         "operationId": "orgs_update",
@@ -20927,9 +21005,31 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/OrgUpdateIn"
+                "properties": {
+                  "file": {
+                    "anyOf": [
+                      {
+                        "format": "binary",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "File"
+                  },
+                  "payload": {
+                    "title": "Payload",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "payload"
+                ],
+                "title": "MultiPartBodyParams",
+                "type": "object"
               }
             }
           },
@@ -21006,6 +21106,26 @@
             },
             "description": "Conflict"
           },
+          "411": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Length Required"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -21019,7 +21139,7 @@
         },
         "security": [
           {
-            "SessionAuth": []
+            "UploadAuth": []
           }
         ],
         "summary": "orgs.update",
@@ -21102,6 +21222,78 @@
           }
         ],
         "summary": "Org Detail",
+        "tags": [
+          "orgs"
+        ]
+      }
+    },
+    "/api/v1/orgs/{org_id}/logo": {
+      "get": {
+        "description": "A redirect to the logo, signed for an hour. Today's image route takes any key and checks\nno session (security-findings S25); this one names an org the caller may read.",
+        "operationId": "orgs_logo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "org_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Org Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Found"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Org Logo",
         "tags": [
           "orgs"
         ]

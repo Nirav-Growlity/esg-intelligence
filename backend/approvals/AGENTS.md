@@ -20,7 +20,8 @@ Maker-checker for GHG entries, staff change requests and edit-access requests (M
 - An approve first checks that the fields the request changes still hold their old values ("This record changed after the request…"), except for deletes, which replay as sent.
 - A grant lets the staff member write while logged in as that org until `expires_at` (database clock). `accounts.principal.resolve` checks it on every request; `operations.core` refuses a write without one with 403 `impersonation_read_only`. The session is never ended for it.
 - Change and access audit rows are module `admin` with no org, so they stay off the organization's log.
-- Not built: the held logo file (with the logo, M8 or M9) and notifications to Super Admins (M9).
+- A held organization update with a logo keeps the original file under `organizations/<code>/pending/` and its key, name and type in `ChangeRequest.file` (today's `file_json`); a held removal stores `remove_company_image` in the payload. Approve replays the file through `orgs.update` (a missing file puts the request back to pending, 409); approve and reject delete it after commit. `GET /approvals/changes/{id}/logo` shows it to Super Admin. The held file is put after commit; a failed put cancels the request. An approved logo whose put fails after commit goes back to pending with `APPLY_FAILED` and keeps its file (`orgs.logo.put_failure_handler`).
+- Not built: notifications to Super Admins (M9).
 
 ## Tests
 

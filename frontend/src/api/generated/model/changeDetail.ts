@@ -17,8 +17,10 @@ export interface ChangeDetail {
   decisionNote: string
   id: string
   lastError: string
+  logoUrl: string | null
   orgId: string | null
   orgName: string | null
+  removesLogo: boolean
   requesterId: string
   requesterName: string
   requesterRole: string

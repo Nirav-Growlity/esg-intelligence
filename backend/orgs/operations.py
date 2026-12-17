@@ -11,7 +11,7 @@ import string
 import uuid
 from collections.abc import Callable
 from datetime import datetime, time
-from typing import Annotated, Any
+from typing import Annotated, Any, Final
 from uuid import UUID
 
 from django.core.exceptions import PermissionDenied
@@ -20,7 +20,7 @@ from django.core.validators import URLValidator
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from ninja.errors import ValidationError
-from pydantic import AfterValidator, BeforeValidator, ConfigDict
+from pydantic import AfterValidator, BeforeValidator, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError
 
@@ -33,9 +33,9 @@ from approvals.maker_checker import set_maker_checker
 from audit.writer import record
 from core.schema import Schema
 from geo.fields import CountryCode, StateCode
-from operations.core import Context, Operation, OperationError
+from operations.core import Context, FileIn, Operation, OperationError
 from operations.registry import register
-from orgs import features
+from orgs import features, logo
 from orgs.models import MeasurementYear, Organization, Plan, Scope3Method
 from sites.models import Site, SiteStatus
 from tenancy.scope import current, scoped
@@ -57,6 +57,7 @@ AUDIT_FIELDS = (
     "website",
     "expiry_date",
     "about",
+    "company_image",
     "measurement_year",
     "sector",
     "sub_sector",
@@ -287,6 +288,7 @@ class ProfileIn(FormSchema):
 
 class OrgCreateIn(ProfileIn):
     org_code: OrgCode = ""
+    logo: FileIn | None = None
     subscription: Subscription = ""
     admin_name: AdminName = ""
     admin_email: AdminEmail = ""
@@ -305,6 +307,8 @@ class OrgUpdateIn(ProfileIn):
     admin_email: str | None = None
     admin_mobile: str | None = None
     admin_designation: str | None = None
+    logo: FileIn | None = None
+    remove_company_image: bool = False
 
 
 class CreatedOut(Schema):
@@ -314,6 +318,23 @@ class CreatedOut(Schema):
 
 class Done(Schema):
     ok: bool = True
+
+
+LOGO_AND_REMOVAL: Final = "Choose either a replacement logo or removal, not both."
+FOREIGN_LOGO: Final = (
+    "The saved logo does not belong to this organization's storage scope. Please contact support."
+)
+
+
+def logo_error(status: int, code: str, message: str) -> OperationError:
+    return OperationError(status, code, message, errors=[{"field": "logo", "message": message}])
+
+
+def checked_logo(upload: FileIn) -> logo.CheckedLogo:
+    try:
+        return logo.check(upload.name, upload.content_type, upload.content)
+    except logo.LogoRejected as issue:
+        raise logo_error(400, issue.code, issue.message) from None
 
 
 # Shared steps.
@@ -457,6 +478,8 @@ class CreateOrganization(Operation[OrgCreateIn, CreatedOut]):
     name = "orgs.create"
     input = OrgCreateIn
     output = CreatedOut
+    form_file = "logo"
+    max_upload_bytes = logo.MAX_BYTES
 
     def authorize(self, ctx: Context, data: OrgCreateIn) -> None:
         ctx.signed_in().require_staff("organizations.create")
@@ -470,9 +493,11 @@ class CreateOrganization(Operation[OrgCreateIn, CreatedOut]):
             unreadable="Feature access must be an object",
             missing="Feature access must be configured",
         )
+        checked = checked_logo(data.logo) if data.logo is not None else None
         if _email_taken(data.admin_email):
             raise EMAIL_TAKEN
         default_limit = DEFAULT_LIMITS.get(data.subscription)
+        key = logo.image_key(data.org_code, checked.stored.name) if checked else None
         org_id = uuid.uuid7()
         with scoped(current().acting_in(org_id)):
             org = Organization.objects.create(
@@ -490,6 +515,7 @@ class CreateOrganization(Operation[OrgCreateIn, CreatedOut]):
                 industry=data.industry,
                 employee=data.employee,
                 about=data.about,
+                company_image=key,
                 subscription=data.subscription,
                 site_limit=data.site_limit if data.site_limit is not None else default_limit,
                 user_limit=data.user_limit if data.user_limit is not None else default_limit,
@@ -504,6 +530,8 @@ class CreateOrganization(Operation[OrgCreateIn, CreatedOut]):
             _invite_org_admin(
                 org, data.admin_name, data.admin_email, data.admin_mobile, data.admin_designation
             )
+        if checked is not None:
+            logo.save_after_commit(checked.stored, key, previous=None, org=org, robust=True)
         return CreatedOut(id=None if ctx.dry_run else org.id)
 
 
@@ -518,7 +546,8 @@ def _platform_only_fields(data: OrgUpdateIn) -> bool:
         "admin_designation",
         "maker_checker_enabled",
     )
-    return any(_has_value(getattr(data, field)) for field in fields)
+    changes_logo = data.logo is not None or data.remove_company_image
+    return changes_logo or any(_has_value(getattr(data, field)) for field in fields)
 
 
 def _admin_details_errors(data: OrgUpdateIn) -> dict[str, str]:
@@ -532,6 +561,9 @@ def _admin_details_errors(data: OrgUpdateIn) -> dict[str, str]:
     return _field_errors(checks)
 
 
+_UNCHANGED: Final = object()
+
+
 @register
 class UpdateOrganization(Operation[OrgUpdateIn, Done]):
     """Staff edit any org; an org admin (or owner/manager of an org without one) edits the
@@ -541,6 +573,8 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
     input = OrgUpdateIn
     output = Done
     may_hold = True
+    form_file = "logo"
+    max_upload_bytes = logo.MAX_BYTES
 
     def authorize(self, ctx: Context, data: OrgUpdateIn) -> None:
         principal = ctx.signed_in()
@@ -549,7 +583,9 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
             raise PermissionDenied(NOT_AUTHORIZED)
         if principal.staff is not None:
             principal.require_staff("organizations.update")
-        elif "feature_access" in data.model_fields_set:
+        if data.logo is not None and data.remove_company_image:
+            raise logo_error(400, "invalid_logo", LOGO_AND_REMOVAL)
+        if principal.staff is None and "feature_access" in data.model_fields_set:
             raise PermissionDenied("You are not authorized to update organization feature access.")
 
     def execute(self, ctx: Context, data: OrgUpdateIn) -> Done:
@@ -639,6 +675,10 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
             unreadable="Feature access settings are invalid.",
             missing="Feature access must be configured.",
         )
+        previous = org.company_image
+        changes_logo = data.logo is not None or data.remove_company_image
+        if changes_logo and logo.foreign_key(previous, org.org_code):
+            raise logo_error(400, "foreign_logo", FOREIGN_LOGO)
         checker = (
             data.maker_checker_enabled
             if data.maker_checker_enabled is not None
@@ -652,8 +692,17 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
                 "Add an org admin before turning on Maker-Checker:"
                 " only an org admin can approve entries.",
             )
+        checked = checked_logo(data.logo) if data.logo is not None else None
         # After the checks above, as today (organization/update/route.tsx:282).
-        hold(ctx, "organization.update", data, target_id=org.pk)
+        hold(
+            ctx,
+            "organization.update",
+            data,
+            target_id=org.pk,
+            file=data.logo,
+            removes_file=data.remove_company_image,
+            file_key=logo.pending_key(org.org_code, data.logo.name) if data.logo else None,
+        )
         before = snapshot(org)
         states_before = features.org_states(org)
         # The flag and its data effects: approving or deleting entries, or 409 while entries
@@ -668,18 +717,29 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
         }
         if data.subscription:
             values["subscription"] = data.subscription
-        org = self._save(org, values)
+        key = logo.image_key(org.org_code, checked.stored.name) if checked else None
+        if changes_logo:
+            values["company_image"] = key
+        org = self._save(org, values, logo_was=previous if changes_logo else _UNCHANGED)
         features.save(org, states, principal.user.pk)
         if with_admin:
             self._set_admin(org, data)
         audit_org("update", org, before, snapshot(org))
         _audit_features(org, states_before, features.org_states(org))
+        if changes_logo:
+            logo.save_after_commit(
+                checked.stored if checked else None, key, previous=previous, org=org
+            )
         return Done()
 
-    def _save(self, org: Organization, values: dict[str, Any]) -> Organization:
-        changed = Organization.objects.filter(
-            pk=org.pk, org_code=org.org_code, is_deleted=False
-        ).update(**values)
+    def _save(
+        self, org: Organization, values: dict[str, Any], *, logo_was: object = _UNCHANGED
+    ) -> Organization:
+        rows = Organization.objects.filter(pk=org.pk, org_code=org.org_code, is_deleted=False)
+        # Only when the save changes the logo: the one it replaces must still be there.
+        if logo_was is not _UNCHANGED:
+            rows = rows.filter(company_image=logo_was)
+        changed = rows.update(**values)
         if changed == 0:
             raise OperationError(
                 409, "conflict", "The organization changed while saving. Reload it and try again."
@@ -698,6 +758,61 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
         existing.name, existing.email = name, email
         existing.mobile, existing.designation = mobile, designation
         existing.save(update_fields=["name", "email", "mobile", "designation", "updated_at"])
+
+
+class ReplaceLogoIn(Schema):
+    file_name: str = Field(min_length=1, max_length=255)
+    content_type: str = ""
+    content: bytes
+
+
+ONLY_ORG_ADMIN: Final = "Only an org admin can change the organization logo"
+LOGO_CHANGED: Final = "The logo was changed meanwhile. Reload the page and try again."
+
+
+@register
+class ReplaceLogo(Operation[ReplaceLogoIn, Done]):
+    """An org admin replaces their own org's logo at once, never held; removing one stays with
+    staff (api/organization/logo/route.ts)."""
+
+    name = "orgs.replace_logo"
+    input = ReplaceLogoIn
+    output = Done
+    upload = True
+    max_upload_bytes = logo.MAX_BYTES
+
+    def authorize(self, ctx: Context, data: ReplaceLogoIn) -> None:
+        principal = ctx.signed_in()
+        if principal.is_impersonating or principal.user.role != ClientRole.ORG_ADMIN:
+            raise PermissionDenied(ONLY_ORG_ADMIN)
+
+    def execute(self, ctx: Context, data: ReplaceLogoIn) -> Done:
+        checked = checked_logo(
+            FileIn(name=data.file_name, content_type=data.content_type, content=data.content)
+        )
+        own = ctx.signed_in().user.org_id
+        org = Organization.objects.filter(pk=own, is_deleted=False).first() if own else None
+        if org is None:
+            raise OperationError(404, "not_found", "Organization not found")
+        previous = org.company_image
+        key = logo.image_key(org.org_code, checked.stored.name)
+        # Only if nobody changed the logo since it was read.
+        saved = Organization.objects.filter(pk=org.pk, company_image=previous).update(
+            company_image=key, updated_at=timezone.now()
+        )
+        if not saved:
+            raise OperationError(409, "conflict", LOGO_CHANGED)
+        record(
+            action="update",
+            module="organization",
+            object_type="organizations",
+            object_id=org.pk,
+            summary=f"Updated organization {org.company_name} · Logo",
+            before={"company_image": previous},
+            after={"company_image": key},
+        )
+        logo.save_after_commit(checked.stored, key, previous=previous, org=org)
+        return Done()
 
 
 class DeleteIn(Schema):

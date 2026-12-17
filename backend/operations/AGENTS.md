@@ -16,7 +16,8 @@ The operation layer: every write in the platform is one `Operation`. The API, th
 4. Business-rule refusals raise `OperationError(status, type, detail)`.
 5. Decorate with `@register`.
 6. An operation whose input is one uploaded file sets `upload = True` and `max_upload_bytes`; `http.py` mounts it as multipart `file` with no JSON route, refuses a declared length over the cap before CSRF parses the body, and builds the input from `file_name` and `content` (`factors.import_workbook`).
-7. Set `auth = "public"` for the few operations nobody is signed in for (accepting an invitation); they are still CSRF-checked. Set `allowed_while_impersonating = True` only for writes login as may make (stop login as).
+7. An operation whose JSON input also carries one optional file sets `form_file = "<field>"` (a `core.FileIn` field) and `max_upload_bytes`; `http.py` mounts it as multipart `payload` (the JSON object as text) plus an optional `file`. The JSON can never set the file field (`orgs.create`, `orgs.update`).
+8. Set `auth = "public"` for the few operations nobody is signed in for (accepting an invitation); they are still CSRF-checked. Set `allowed_while_impersonating = True` only for writes login as may make (stop login as).
 
 ## Changing the caller's session
 
@@ -30,7 +31,7 @@ Some saves change the session itself: a password change keeps this session valid
 ## Invariants
 
 - `run_operation` runs authorize and execute in one transaction. A dry run executes for real, then rolls back, and sets a short `lock_timeout` so a preview never stalls a save.
-- **Side effects only after commit.** Emails, file writes and job enqueues go through `transaction.on_commit` (Procrastinate jobs through the Django connector on the same connection), so a dry run or a refusal never triggers them. Never call Gotenberg or any other HTTP service directly inside `execute`. Object storage is the one exception, and only for reads: `execute` may sign a link or read an object's details and first bytes (an upload claim checks them before the write keeps the file), never put or delete an object. The one write is local only: with `DEBUG` on, the first signed link creates the RustFS bucket and its CORS rule (`files.storage`).
+- **Side effects only after commit.** Emails, file writes and job enqueues go through `transaction.on_commit` (Procrastinate jobs through the Django connector on the same connection), so a dry run or a refusal never triggers them. Never call Gotenberg or any other HTTP service directly inside `execute`, except to draw an uploaded SVG logo for its check (`orgs.logo`), since today refuses a bad logo in the same request. Object storage is the one exception, and only for reads: `execute` may sign a link or read an object's details and first bytes (an upload claim checks them before the write keeps the file), never put or delete an object. The one write is local only: with `DEBUG` on, the first signed link creates the RustFS bucket and its CORS rule (`files.storage`).
 - A dry run's output must not contain ids generated inside the rolled-back transaction (return `None`).
 - An agent actor can only dry-run. `run_operation` refuses a save from an agent, so no entry point can bypass it.
 - The org and actor come from the scope the HTTP auth set (`tenancy.scope.current()`), not from the input. Staff operations check their grant in `authorize`, then act in one named org with `scoped(current().acting_in(org_id))`.

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound, useNavigate } from '@tanstack/react-router'
 import { Lock, Plus, Search } from 'lucide-react'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -13,10 +13,12 @@ import {
   getOrgsDetailQueryKey,
   useOrgsChangeMeasurementYear,
   useOrgsDetail,
+  useOrgsReplaceLogo,
   useOrgsUpdate,
 } from '@/api/generated/orgs/orgs'
 import { AuditExplorer } from '@/components/audit/explorer'
 import { CountryStateFields } from '@/components/geo-fields'
+import { LogoField } from '@/components/logo-field'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
 import { SimpleSelect } from '@/components/simple-select'
@@ -35,6 +37,7 @@ import { SitesPanel } from '@/components/sites/site-table'
 import { canReadOrgAudit } from '@/lib/access'
 import { parseAuditSearch } from '@/lib/audit'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { NO_LOGO_CHANGE } from '@/lib/logo'
 import { useFormatDate } from '@/lib/format'
 import { useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
@@ -152,28 +155,53 @@ function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }
   const t = useTranslations('app')
   const queryClient = useQueryClient()
   const update = useOrgsUpdate()
+  const replaceLogo = useOrgsReplaceLogo()
   const formatDate = useFormatDate()
   const form = useForm<ProfileValues>({
     values: Object.fromEntries(PROFILE_FIELDS.map((f) => [f, org[f]])) as ProfileValues,
   })
   const { errors, isSubmitting, isDirty } = form.formState
   const [country, state] = useWatch({ control: form.control, name: ['country', 'state'] })
+  const [logo, setLogo] = useState(NO_LOGO_CHANGE)
+  const [checkingLogo, setCheckingLogo] = useState(false)
+  const onCheckingLogo = useCallback((on: boolean) => setCheckingLogo(on), [])
 
   const submit = form.handleSubmit(async (values) => {
-    try {
-      await update.mutateAsync({
-        data: {
-          ...values,
-          id: org.id,
-          measurementYear: org.measurementYear,
-          scope3Selection: org.scope3Selection,
-          expiryDate: org.expiryDate,
-        },
-      })
+    const refresh = async () => {
       await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(org.id) })
       await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
+    }
+    // The logo saves first, through its own route; the details only when one changed
+    // (UpdateOrganization.tsx:237-247).
+    if (logo.file) {
+      try {
+        await replaceLogo.mutateAsync({ data: { file: logo.file } })
+        setLogo(NO_LOGO_CHANGE)
+        toast.success(t('logo.saved'))
+      } catch (error) {
+        toast.error(errorMessage(error, t('common.somethingWrong')))
+        return
+      }
+      if (!isDirty) {
+        await refresh()
+        return
+      }
+    }
+    try {
+      const payload = {
+        ...values,
+        id: org.id,
+        measurementYear: org.measurementYear,
+        scope3Selection: org.scope3Selection,
+        expiryDate: org.expiryDate,
+      }
+      await update.mutateAsync({ data: { payload: JSON.stringify(payload) } })
+      await refresh()
       toast.success(t('orgSettings.updated'))
     } catch (error) {
+      // A logo saved just before still shows when the details are refused.
+      if (logo.file)
+        await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(org.id) })
       if (showFieldErrors(error, form.setError, PROFILE_FIELDS)) {
         toast.error(t('orgSettings.fieldsRequired'))
       } else {
@@ -224,9 +252,35 @@ function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }
           {field('industry')}
           {field('employee')}
           {field('about', true)}
-          {canEdit && (
+          {org.canReplaceLogo ? (
             <div className="sm:col-span-2">
-              <Button type="submit" disabled={isSubmitting || !isDirty}>
+              <LogoField
+                id="org-logo"
+                label={t('logo.label')}
+                currentUrl={org.logoUrl ?? null}
+                value={logo}
+                onChange={setLogo}
+                onChecking={onCheckingLogo}
+              />
+            </div>
+          ) : (
+            org.logoUrl && (
+              <div className="grid gap-1.5 sm:col-span-2">
+                <span className="text-sm font-medium">{t('logo.label')}</span>
+                <img
+                  src={org.logoUrl}
+                  alt={t('logo.label')}
+                  className="max-h-24 max-w-xs object-contain"
+                />
+              </div>
+            )
+          )}
+          {(canEdit || org.canReplaceLogo) && (
+            <div className="sm:col-span-2">
+              <Button
+                type="submit"
+                disabled={isSubmitting || checkingLogo || (!isDirty && !logo.file)}
+              >
                 {isSubmitting ? t('common.saving') : t('common.save')}
               </Button>
             </div>

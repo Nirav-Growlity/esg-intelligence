@@ -2,15 +2,17 @@
 
 - An OpenAI text model plans the image prompt from a brief (Responses API, storage off, 60 s),
   then the image model draws the whole A4 page, 1120 by 1584 PNG, high quality. With a logo the
-  image is an edit of the logo; the rebuild has no organization logo yet (M9), so it always
-  generates.
-- Without a logo the palette is today's default.
+  planner sees it and the image is an edit of it (fit inside 1024 px).
+- The palette follows the logo's main saturated colour (ghgClientReadyCover.ts choosePalette);
+  without a logo it is today's default, with a colourless one today's slate.
 - Any failure, a missing `OPENAI_API_KEY` included, stops the report with today's 503 message:
   the report is never produced without its cover.
 """
 
 import base64
+import io
 import json
+import math
 import re
 import time
 from collections.abc import Sequence
@@ -20,6 +22,7 @@ from typing import Any, Final
 import structlog
 from django.conf import settings
 from openai import OpenAI
+from PIL import Image
 
 log = structlog.get_logger(__name__)
 
@@ -47,8 +50,11 @@ class Palette:
     dark: str
 
 
-# `choosePalette` without a logo.
+# `choosePalette` without a logo, and with a logo that has no usable colour.
 DEFAULT_PALETTE: Final = Palette(accent="#87CBE8", title="#24566E", pale="#F0F8F4", dark="#24566E")
+SLATE_PALETTE: Final = Palette(accent="#334155", title="#334155", pale="#F4F6F8", dark="#334155")
+# Shown to the planner and edited by the image model.
+LOGO_EDGE: Final = 1024
 
 
 @dataclass(frozen=True)
@@ -57,6 +63,123 @@ class CoverOrganization:
     sector: str
     sub_sector: str
     industry: str
+    # The checked logo as PNG (orgs.logo), or None.
+    logo: bytes | None = None
+
+
+def _round(value: float) -> int:
+    # JavaScript's Math.round.
+    return math.floor(value + 0.5)
+
+
+def _rgb(color: str) -> tuple[int, int, int]:
+    value = color.lstrip("#")
+    return int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16)
+
+
+def _hex(values: Sequence[float]) -> str:
+    return "#" + "".join(f"{_round(v):02x}" for v in values).upper()
+
+
+def _luminance(color: str) -> float:
+    linear = [
+        c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        for c in (v / 255 for v in _rgb(color))
+    ]
+    return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722
+
+
+def contrast_with_white(color: str) -> float:
+    return 1.05 / (_luminance(color) + 0.05)
+
+
+def _darkened_for_contrast(color: str) -> str:
+    source = _rgb(color)
+    factor = 1.0
+    while factor > 0.2:
+        candidate = _hex([c * factor for c in source])
+        if contrast_with_white(candidate) >= 4.5:
+            return candidate
+        factor -= 0.04
+    return "#07505B"
+
+
+def _pale_tint(color: str) -> str:
+    return _hex([c * 0.08 + 255 * 0.92 for c in _rgb(color)])
+
+
+def _foreground(image: Image.Image) -> list[tuple[int, int, int]]:
+    """The logo's own pixels: opaque enough, and not its plain light background."""
+    small = image.convert("RGBA")
+    small.thumbnail((512, 512), Image.Resampling.LANCZOS)
+    width, height = small.size
+    pixels: list[tuple[int, int, int, int]] = list(small.get_flattened_data())  # type: ignore[arg-type]
+    background = pixels[0][:3]
+
+    def is_background(p: tuple[int, int, int, int]) -> bool:
+        return p[3] >= 250 and all(abs(p[c] - background[c]) <= 16 for c in range(3))
+
+    border = [
+        pixels[y * width + x]
+        for y in range(height)
+        for x in range(width)
+        if x in (0, width - 1) or y in (0, height - 1)
+    ]
+    corners = (0, width - 1, (height - 1) * width, height * width - 1)
+    uniform = (
+        min(background) >= 235
+        and max(background) - min(background) <= 16
+        and all(is_background(pixels[i]) for i in corners)
+        and sum(map(is_background, border)) / len(border) >= 0.98
+    )
+    shown = [p[:3] for p in pixels if p[3] >= 180 and (not uniform or not is_background(p))]
+    # A flat opaque mark is not an empty background just because every edge matches.
+    return shown or [p[:3] for p in pixels if p[3] >= 180]
+
+
+def _accent(logo: bytes) -> str | None:
+    try:
+        with Image.open(io.BytesIO(logo)) as image:
+            foreground = _foreground(image)
+    except Exception:
+        return None
+    clusters: dict[tuple[int, int, int], tuple[list[tuple[int, int, int]], list[float]]] = {}
+    for color in foreground:
+        high, low = max(color), min(color)
+        saturation = 0.0 if high == 0 else (high - low) / high
+        if saturation < 0.25 or low > 248 or high < 48:
+            continue
+        colors, score = clusters.setdefault(
+            (color[0] >> 4, color[1] >> 4, color[2] >> 4), ([], [0.0])
+        )
+        colors.append(color)
+        score[0] += saturation
+    if not clusters:
+        return None
+    # The first of equal scores wins, as JavaScript's stable sort leaves it.
+    colors, _score = max(clusters.values(), key=lambda cluster: cluster[1][0])
+    if len(colors) < 20:
+        return None
+    return _hex([sorted(c[channel] for c in colors)[len(colors) // 2] for channel in range(3)])
+
+
+def choose_palette(logo: bytes | None) -> Palette:
+    if logo is None:
+        return DEFAULT_PALETTE
+    accent = _accent(logo)
+    if accent is None:
+        return SLATE_PALETTE
+    title = _darkened_for_contrast(accent)
+    return Palette(accent=accent, title=title, pale=_pale_tint(accent), dark=title)
+
+
+def _fitted(logo: bytes) -> bytes:
+    with Image.open(io.BytesIO(logo)) as image:
+        fitted = image.copy()
+    fitted.thumbnail((LOGO_EDGE, LOGO_EDGE), Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    fitted.save(out, "PNG")
+    return out.getvalue()
 
 
 @dataclass(frozen=True)
@@ -180,12 +303,22 @@ def _client() -> Any:
     return OpenAI(api_key=key)
 
 
-def _plan(client: Any, text: str, timeout: float) -> str:
+def _plan(client: Any, text: str, logo: bytes | None, timeout: float) -> str:
+    content: list[dict[str, Any]] = [{"type": "input_text", "text": text}]
+    if logo is not None:
+        encoded = base64.b64encode(logo).decode()
+        content.append(
+            {
+                "type": "input_image",
+                "image_url": f"data:image/png;base64,{encoded}",
+                "detail": "high",
+            }
+        )
     response = client.responses.create(
         model=settings.REPORT_AI["cover_planner_model"],
         reasoning={"effort": "medium"},
         store=False,
-        input=[{"role": "user", "content": [{"type": "input_text", "text": text}]}],
+        input=[{"role": "user", "content": content}],
         text={
             "format": {
                 "type": "json_schema",
@@ -207,16 +340,21 @@ def _plan(client: Any, text: str, timeout: float) -> str:
     return prompt
 
 
-def _draw(client: Any, prompt: str, timeout: float) -> bytes:
-    response = client.images.generate(
-        model=settings.REPORT_AI["cover_image_model"],
-        prompt=prompt,
-        size=SIZE,
-        quality="high",
-        background="opaque",
-        output_format="png",
-        n=1,
-        timeout=timeout,
+def _draw(client: Any, prompt: str, logo: bytes | None, timeout: float) -> bytes:
+    params: dict[str, Any] = {
+        "model": settings.REPORT_AI["cover_image_model"],
+        "prompt": prompt,
+        "size": SIZE,
+        "quality": "high",
+        "background": "opaque",
+        "output_format": "png",
+        "n": 1,
+        "timeout": timeout,
+    }
+    response = (
+        client.images.edit(**params, image=("logo.png", logo, "image/png"))
+        if logo is not None
+        else client.images.generate(**params)
     )
     encoded = response.data[0].b64_json if response.data else None
     if not encoded:
@@ -236,15 +374,15 @@ def generate(
         if deadline_at <= time.monotonic():
             raise TimeoutError("No time is left for the cover.")
         client = _client()
-        palette = DEFAULT_PALETTE
+        palette = choose_palette(org.logo)
+        logo = _fitted(org.logo) if org.logo is not None else None
         left = deadline_at - time.monotonic()
-        prompt = _plan(
-            client, brief(org, years, labels, palette, False), min(PLANNER_TIMEOUT, left)
-        )
+        text = brief(org, years, labels, palette, logo is not None)
+        prompt = _plan(client, text, logo, min(PLANNER_TIMEOUT, left))
         left = deadline_at - time.monotonic()
         if left <= 0:
             raise TimeoutError("No time is left for the cover image.")
-        image = _draw(client, prompt, left)
+        image = _draw(client, prompt, logo, left)
         if time.monotonic() > deadline_at:
             raise TimeoutError("The cover took too long.")
         return Cover(image=image, palette=palette)

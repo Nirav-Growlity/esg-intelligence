@@ -17,20 +17,24 @@ from decimal import Decimal
 from typing import Any, Final
 from uuid import UUID
 
+import structlog
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from accounts.models import ClientRole, User
-from approvals.models import WAITING, ChangeRequest
+from approvals.models import WAITING, ChangeRequest, ChangeStatus
 from audit.writer import record
 from core.schema import Schema
+from files.storage import store
 from ghg.calc import jsnum
-from operations.core import Context, Held, OperationError
+from operations.core import Context, FileIn, Held, OperationError
 from orgs import features
 from orgs.models import Organization
 from sites.models import Site, SiteStatus
 from tenancy.scope import current, scoped
+
+log = structlog.get_logger(__name__)
 
 
 @dataclass(frozen=True)
@@ -293,14 +297,21 @@ def hold(
     *,
     target_id: UUID | None = None,
     org_id: UUID | None = None,
+    file: FileIn | None = None,
+    removes_file: bool = False,
+    file_key: str | None = None,
 ) -> None:
     """Returns when the change applies directly. Otherwise stores it as a change request and
     raises Held (202), or refuses it: 404 "Record not found", 400 "Nothing was changed.",
-    409 when the record already has an open request."""
+    409 when the record already has an open request.
+
+    A held logo (`file`) is kept as uploaded at `file_key` once the request commits; removing
+    one (`removes_file`) is stored as `remove_company_image` (ChangeRequests.ts:140-154)."""
     if not must_hold(ctx):
         return
     kind = CHANGE_TYPES[change_type]
-    sent = data.model_dump(mode="json")
+    files = {name for name in type(data).model_fields if isinstance(getattr(data, name), FileIn)}
+    sent = data.model_dump(mode="json", exclude=files)
     # Fields the caller left out are not part of the change (today's `field in payload`).
     proposed = {field: value for field, value in sent.items() if field in data.model_fields_set}
     payload: Values = sent
@@ -317,14 +328,20 @@ def hold(
             summary = f"{kind.label} {_record_name(sent, before)}".strip()
             if change_type not in STATE_CHANGES:
                 changes, old = diff(before, proposed, FIELDS[kind.target_type])
-                if not changes:
+                if not changes and file is None and not removes_file:
                     raise NOTHING_CHANGED
-                payload, before = {"id": str(target_id), **changes}, old
+                removal = {"remove_company_image": True} if removes_file else {}
+                payload, before = {"id": str(target_id), **removal, **changes}, old
             waiting = ChangeRequest.objects.filter(
                 target_type=kind.target_type, target_id=target_id, status__in=WAITING
             )
             if waiting.exists():
                 raise ALREADY_WAITING
+        held = (
+            {"key": file_key, "name": file.name, "type": file.content_type}
+            if file is not None and file_key is not None
+            else None
+        )
         try:
             # A request sent at the same moment loses on the one-open index, not on the check.
             with transaction.atomic():
@@ -337,9 +354,12 @@ def hold(
                     summary=summary[:500],
                     payload=payload,
                     before=before,
+                    file=held,
                 )
         except IntegrityError:
             raise ALREADY_WAITING from None
+        if file is not None and file_key is not None:
+            _keep_after_commit(file_key, file, request.pk)
         # An admin-console event, kept off the organization's own log.
         record(
             action="change_request",
@@ -354,6 +374,64 @@ def hold(
             },
         )
     raise Held(None if ctx.dry_run else request.pk)
+
+
+def _keep_after_commit(key: str, file: FileIn, request_id: UUID) -> None:
+    """Today uploads the file before saving the request, so a failed upload leaves no request;
+    here the put runs after commit and a failure cancels the request it belongs to."""
+    content, content_type = file.content, file.content_type or "application/octet-stream"
+    scope = current().platform()
+
+    def put() -> None:
+        try:
+            store().put(key, content, content_type)
+        except Exception:
+            with transaction.atomic(), scoped(scope):
+                cancelled = ChangeRequest.objects.filter(
+                    pk=request_id, status=ChangeStatus.PENDING
+                ).update(status=ChangeStatus.CANCELLED, updated_at=timezone.now())
+                if cancelled:
+                    record(
+                        action="change_cancel",
+                        module="admin",
+                        object_type="admin_change_requests",
+                        object_id=request_id,
+                        summary="Cancelled: the logo could not be stored",
+                    )
+            raise
+
+    transaction.on_commit(put)
+
+
+def held_file(request: ChangeRequest) -> dict[str, Any] | None:
+    """The held logo's input for the operation an approve runs, read back from storage."""
+    file = request.file
+    if not isinstance(file, dict) or not file.get("key"):
+        return None
+    try:
+        content = store().get(str(file["key"]))
+    except Exception:
+        log.exception("held_file_unreadable", change_request_id=str(request.pk))
+        return None
+    if content is None:
+        return None
+    return {
+        "name": file.get("name") or "",
+        "content_type": file.get("type") or "",
+        "content": content,
+    }
+
+
+def discard_held_file(request: ChangeRequest) -> None:
+    file = request.file
+    if not isinstance(file, dict) or not file.get("key"):
+        return
+    key = str(file["key"])
+
+    def delete() -> None:
+        store().delete([key])
+
+    transaction.on_commit(delete, robust=True)
 
 
 def waiting_target_ids(target_type: str) -> list[UUID]:

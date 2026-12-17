@@ -10,17 +10,18 @@ from uuid import UUID
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, OuterRef, Q, QuerySet, Subquery
 from django.db.models.functions import Coalesce
-from django.http import HttpRequest
-from ninja import Query, Router
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from ninja import File, Query, Router, UploadedFile
 from ninja.errors import HttpError
 
 from accounts.http_auth import SessionAuth
 from accounts.models import ClientRole, User
 from accounts.principal import Principal
-from core.problems import Problem
+from core.problems import Problem, problem_response
 from core.schema import Schema
 from geo import catalog as geo
-from orgs import features
+from operations.http import UploadAuth
+from orgs import features, logo
 from orgs.models import Organization
 from orgs.operations import may_edit_own_org
 from sites.models import Site, SiteStatus
@@ -80,6 +81,17 @@ class OrgRow(Schema):
     admin_name: str | None
     admin_email: str | None
     admin_mobile: str | None
+    logo_url: str | None
+
+
+def _own_logo(org: Organization) -> str | None:
+    key = org.company_image
+    return key if key and logo.in_image_folder(key, org.org_code) else None
+
+
+def logo_url(org: Organization) -> str | None:
+    key = _own_logo(org)
+    return f"/api/v1/orgs/{org.id}/logo?v={logo.version(key)}" if key else None
 
 
 class OrgPage(Schema):
@@ -136,7 +148,19 @@ def org_list(request: HttpRequest, filters: Query[ListFilters]) -> OrgPage:
         if filters.page_size != "all":
             start = (max(filters.page, 1) - 1) * PAGE_SIZE
             orgs = orgs[start : start + PAGE_SIZE]
-        items = [OrgRow.model_validate(org, from_attributes=True) for org in orgs]
+        items = [
+            OrgRow.model_validate(
+                {
+                    **{
+                        name: getattr(org, name)
+                        for name in OrgRow.model_fields
+                        if name != "logo_url"
+                    },
+                    "logo_url": logo_url(org),
+                }
+            )
+            for org in orgs
+        ]
     return OrgPage(items=items, total=total)
 
 
@@ -219,10 +243,39 @@ class OrgDetail(Schema):
     scope_3_selection: str
     maker_checker_enabled: bool
     can_edit: bool
+    logo_url: str | None
+    # Only an org admin replaces their own logo (api/organization/logo/route.ts:23).
+    can_replace_logo: bool
 
 
 @router.get("/{uuid:org_id}", response={200: OrgDetail, **ERRORS}, operation_id="orgs_detail")
 def org_detail(request: HttpRequest, org_id: UUID) -> OrgDetail:
+    """Staff with `organizations.view` read any org; everyone else only their own."""
+    principal = _principal(request)
+    org = _readable_org(request, org_id)
+    # The profile form's own rule; staff edit from the admin panel instead.
+    can_edit = (
+        principal.staff is None
+        and not principal.is_impersonating
+        and principal.user.org_id == org.id
+        and may_edit_own_org(principal.user)
+    )
+    derived = ("can_edit", "logo_url", "can_replace_logo")
+    fields = {name: getattr(org, name) for name in OrgDetail.model_fields if name not in derived}
+    can_replace_logo = (
+        not principal.is_impersonating
+        and principal.user.org_id == org.id
+        and principal.user.role == ClientRole.ORG_ADMIN
+    )
+    return OrgDetail(
+        **fields,
+        can_edit=can_edit,
+        logo_url=logo_url(org),
+        can_replace_logo=can_replace_logo,
+    )
+
+
+def _readable_org(request: HttpRequest, org_id: UUID) -> Organization:
     """Staff with `organizations.view` read any org; everyone else only their own."""
     principal = _principal(request)
     scope = current()
@@ -233,14 +286,68 @@ def org_detail(request: HttpRequest, org_id: UUID) -> OrgDetail:
         scope = scope.platform()
     with scoped(scope):
         org = Organization.objects.filter(pk=org_id, is_deleted=False).first()
-        if org is None:
-            raise _not_found()
-        # The profile form's own rule; staff edit from the admin panel instead.
-        can_edit = (
-            principal.staff is None
-            and not principal.is_impersonating
-            and principal.user.org_id == org.id
-            and may_edit_own_org(principal.user)
+    if org is None:
+        raise _not_found()
+    return org
+
+
+@router.get(
+    "/{uuid:org_id}/logo",
+    response={302: None, **ERRORS},
+    operation_id="orgs_logo",
+)
+def org_logo(request: HttpRequest, org_id: UUID) -> HttpResponse:
+    """A redirect to the logo, signed for an hour. Today's image route takes any key and checks
+    no session (security-findings S25); this one names an org the caller may read."""
+    org = _readable_org(request, org_id)
+    key = _own_logo(org)
+    url = logo.link(key) if key else None
+    if url is None:
+        raise HttpError(404, "Logo not found.")
+    response = HttpResponseRedirect(url)
+    response["Cache-Control"] = f"private, max-age={logo.LINK_SECONDS - 300}"
+    return response
+
+
+class LogoCheck(Schema):
+    width: int
+    height: int
+    usable_width: int
+    usable_height: int
+
+
+ADMIN_REQUIRED = "Administrator access required"
+
+
+@router.post(
+    "/check_logo",
+    auth=UploadAuth(logo.MAX_BYTES),
+    response={200: LogoCheck, 400: Problem, 401: Problem, 403: Problem, 413: Problem},
+    operation_id="orgs_check_logo",
+)
+def check_logo(
+    request: HttpRequest, response: HttpResponse, file: File[UploadedFile]
+) -> HttpResponse | LogoCheck:
+    """Checks a logo before a save; stores nothing (organization/validate-logo/route.ts)."""
+    principal = _principal(request)
+    if principal.staff is None and principal.user.role != ClientRole.ORG_ADMIN:
+        raise PermissionDenied(ADMIN_REQUIRED)
+    content = file.read(logo.MAX_BYTES + 1)
+    try:
+        checked = logo.check(file.name or "", file.content_type or "", content)
+    except logo.LogoRejected as issue:
+        refused = problem_response(
+            400,
+            type_=issue.code,
+            detail=issue.message,
+            errors=[{"field": "logo", "message": issue.message}],
         )
-    fields = {name: getattr(org, name) for name in OrgDetail.model_fields if name != "can_edit"}
-    return OrgDetail(**fields, can_edit=can_edit)
+        refused["Cache-Control"] = "no-store"
+        return refused
+    response["Cache-Control"] = "no-store"
+    return LogoCheck(
+        width=checked.width,
+        height=checked.height,
+        usable_width=checked.usable_width,
+        usable_height=checked.usable_height,
+    )

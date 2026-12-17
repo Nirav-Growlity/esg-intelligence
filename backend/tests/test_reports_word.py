@@ -18,9 +18,12 @@ import pytest
 from django.test import Client
 from docx import Document
 from docx.oxml.ns import qn
+from PIL import Image as PILImage
+from PIL import ImageDraw
 from pytest_django import Settings
 
 from accounts.models import User
+from files.storage import store
 from orgs.models import Organization
 from reports import client_ready as cr
 from reports import jobs, storage, tasks
@@ -410,20 +413,94 @@ def test_a_failed_translation_keeps_english(monkeypatch: pytest.MonkeyPatch) -> 
 # Cover
 
 
-def fake_openai(calls: list[str], *, image: bytes | None = PNG, plan: str = "A cover") -> Any:
+def fake_openai(
+    calls: list[str],
+    *,
+    image: bytes | None = PNG,
+    plan: str = "A cover",
+    seen: dict[str, Any] | None = None,
+) -> Any:
+    seen = seen if seen is not None else {}
+
     def create(**kwargs: Any) -> Any:
         calls.append("plan")
+        seen["plan"] = kwargs
         return SimpleNamespace(output_text=json.dumps({"prompt": plan}))
+
+    def drawn() -> Any:
+        data = [SimpleNamespace(b64_json=base64.b64encode(image).decode())] if image else []
+        return SimpleNamespace(data=data)
 
     def generate(**kwargs: Any) -> Any:
         calls.append("draw")
         assert kwargs["size"] == "1120x1584"
-        data = [SimpleNamespace(b64_json=base64.b64encode(image).decode())] if image else []
-        return SimpleNamespace(data=data)
+        return drawn()
+
+    def edit(**kwargs: Any) -> Any:
+        calls.append("edit")
+        assert kwargs["size"] == "1120x1584"
+        seen["edit"] = kwargs
+        return drawn()
 
     return SimpleNamespace(
-        responses=SimpleNamespace(create=create), images=SimpleNamespace(generate=generate)
+        responses=SimpleNamespace(create=create),
+        images=SimpleNamespace(generate=generate, edit=edit),
     )
+
+
+def _logo(ink: tuple[int, int, int], size: tuple[int, int] = (600, 200)) -> bytes:
+    image = PILImage.new("RGBA", size, (255, 255, 255, 255))
+    ImageDraw.Draw(image).rectangle((60, 40, 539, 159), fill=(*ink, 255))
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return out.getvalue()
+
+
+def test_the_palette_follows_the_logos_main_colour() -> None:
+    assert cover.choose_palette(_logo((30, 90, 200))) == cover.Palette(
+        accent="#1E5AC8", title="#1E5AC8", pale="#EDF2FB", dark="#1E5AC8"
+    )
+
+
+def test_a_light_logo_colour_is_darkened_for_white_text() -> None:
+    palette = cover.choose_palette(_logo((135, 203, 232)))
+
+    assert palette.accent == "#87CBE8"
+    assert palette.title == palette.dark != palette.accent
+    assert cover.contrast_with_white(palette.title) >= 4.5
+
+
+def test_a_logo_without_colour_gets_the_slate_palette() -> None:
+    assert cover.choose_palette(_logo((0, 0, 0))) == cover.Palette(
+        accent="#334155", title="#334155", pale="#F4F6F8", dark="#334155"
+    )
+
+
+def test_no_logo_gets_the_default_palette() -> None:
+    assert cover.choose_palette(None) == cover.DEFAULT_PALETTE
+
+
+def test_with_a_logo_the_cover_is_an_edit_of_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[str] = []
+    seen: dict[str, Any] = {}
+    monkeypatch.setattr(cover, "_client", lambda: fake_openai(calls, seen=seen))
+    big = _logo((30, 90, 200), (2400, 800))
+    org = cover.CoverOrganization("Acme", "manufacturing", "", "", logo=big)
+
+    art = cover.generate(
+        org, ["FY 2024-25"], dict(labels.LABELS_EN), deadline_at=time.monotonic() + 60
+    )
+
+    assert calls == ["plan", "edit"]
+    assert art.palette.accent == "#1E5AC8"
+    content = seen["plan"]["input"][0]["content"]
+    assert "authentic logo" in content[0]["text"]
+    assert content[1]["type"] == "input_image"
+    assert content[1]["image_url"].startswith("data:image/png;base64,")
+    name, sent, kind = seen["edit"]["image"]
+    assert (name, kind) == ("logo.png", "image/png")
+    with PILImage.open(io.BytesIO(sent)) as resized:
+        assert resized.size == (1024, 341)
 
 
 COVER_ORG = cover.CoverOrganization(
@@ -602,6 +679,45 @@ def test_the_job_translates_labels_but_keeps_the_hindi_cover_english(
 
     assert client.get(f"/api/v1/reports/jobs/{job_id}").json()["status"] == "completed"
     assert briefs == [labels.LABELS_EN]
+
+
+@pytest.mark.parametrize(
+    ("folder", "sent"),
+    [("organizations/{code}/images", True), ("organizations/OTHER/images", False)],
+)
+def test_the_job_sends_the_saved_logo_to_the_cover(
+    signed_in: SignIn,
+    org: Organization,
+    sites: list[Site],
+    bucket: dict[str, bytes],
+    monkeypatch: pytest.MonkeyPatch,
+    folder: str,
+    sent: bool,
+) -> None:
+    seed(org, *sites)
+    key = f"{folder.format(code=org.org_code)}/1_x_logo.png"
+    store().put(key, _logo((30, 90, 200)), "image/png")
+    with scoped(org_scope(org)):
+        Organization.objects.filter(pk=org.pk).update(company_image=key)
+    monkeypatch.setattr(ai, "text_model", lambda: None)
+    logos: list[bytes | None] = []
+
+    def generate(org: Any, years: Any, cover_labels: dict[str, str], *, deadline_at: float) -> Any:
+        logos.append(org.logo)
+        return ART
+
+    monkeypatch.setattr(cover, "generate", generate)
+    job_id = start_word(signed_in(admin(org)))
+
+    jobs.run(job_id)
+
+    assert len(logos) == 1
+    if not sent:
+        assert logos[0] is None
+        return
+    assert logos[0] is not None
+    with PILImage.open(io.BytesIO(logos[0])) as image:
+        assert image.format == "PNG"
 
 
 def test_a_feature_turned_off_before_the_build_fails_the_job(

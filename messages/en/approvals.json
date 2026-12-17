@@ -141,7 +141,10 @@
     "applying": "Applying...",
     "approved": "Change approved",
     "rejected": "Change rejected. Nothing was changed.",
-    "unableToSave": "Unable to save the decision"
+    "unableToSave": "Unable to save the decision",
+    "newLogo": "New logo",
+    "newLogoAlt": "New company logo",
+    "removesLogo": "The company logo will be removed."
   },
   "access": {
     "tab": "Access Requests",

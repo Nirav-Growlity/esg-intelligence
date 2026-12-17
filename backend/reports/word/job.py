@@ -15,6 +15,7 @@ from typing import Final
 import structlog
 
 from ghg import entry_rules as rules
+from orgs import logo
 from reports import access, client_ready
 from reports.client_ready import ClientReadyError
 from reports.jobs import Built, JobContext, JobFailure, builder
@@ -80,6 +81,7 @@ def build(ctx: JobContext) -> Built:
             sector=org.sector,
             sub_sector=org.sub_sector,
             industry=org.industry,
+            logo=logo.saved_png(org.company_image, org.org_code),
         )
     evidence = compile_evidence(data)
 

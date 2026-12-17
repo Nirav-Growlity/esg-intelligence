@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterable, Mapping
 from typing import Annotated, Any
 from uuid import UUID
@@ -6,8 +7,9 @@ import structlog
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import HttpRequest, HttpResponse
-from ninja import Body, File, NinjaAPI, Query, Router, Status, UploadedFile
+from ninja import Body, File, Form, NinjaAPI, Query, Router, Status, UploadedFile
 from ninja.errors import AuthenticationError, HttpError, ValidationError
+from pydantic import ValidationError as PydanticValidationError
 from pydantic import create_model
 from pydantic.alias_generators import to_camel
 
@@ -137,6 +139,9 @@ def _mount(router: Router, action: str, op_class: OperationClass) -> None:
     if getattr(op_class, "upload", False):
         _mount_upload(router, action, op_class)
         return
+    if op_class.form_file is not None:
+        _mount_form(router, action, op_class, op_class.form_file)
+        return
     input_model = op_class.input
     result_model = _result_model(op_class)
 
@@ -171,8 +176,58 @@ def _mount_upload(router: Router, action: str, op_class: OperationClass) -> None
         content = file.read(max_bytes + 1)
         if len(content) > max_bytes:
             raise HttpError(413, _too_large(max_bytes))
-        payload = op_class.input(file_name=(file.name or "upload")[:255], content=content)
+        fields: dict[str, Any] = {"file_name": (file.name or "upload")[:255], "content": content}
+        # Operations that check the declared type against the name take it too.
+        if "content_type" in op_class.input.model_fields:
+            fields["content_type"] = file.content_type or ""
+        payload = op_class.input(**fields)
         return _run(op_class, result_model, request, dry_run, payload)
+
+    router.post(
+        f"/{action}",
+        auth=UploadAuth(max_bytes),
+        response=_responses(op_class, result_model, (400, 401, 403, 404, 409, 411, 413, 422)),
+        operation_id=op_class.name.replace(".", "_"),
+        summary=op_class.name,
+    )(view)
+
+
+def _mount_form(router: Router, action: str, op_class: OperationClass, file_field: str) -> None:
+    """Multipart: the input's fields as JSON text in `payload`, and an optional `file` that
+    becomes the `file_field` input (`FileIn`). The JSON can't supply that field itself."""
+    max_bytes: int = op_class.max_upload_bytes  # type: ignore[attr-defined]
+    result_model = _result_model(op_class)
+
+    def view(
+        request: HttpRequest,
+        payload: Form[str],
+        file: File[UploadedFile | None] = None,
+        dry_run: Annotated[bool, Query(alias="dryRun")] = False,
+    ) -> Any:
+        try:
+            fields = json.loads(payload)
+        except ValueError:
+            raise HttpError(422, "Invalid request body.") from None
+        if not isinstance(fields, dict):
+            raise HttpError(422, "Invalid request body.")
+        fields.pop(file_field, None)
+        fields.pop(to_camel(file_field), None)
+        if file is not None:
+            content = file.read(max_bytes + 1)
+            if len(content) > max_bytes:
+                raise HttpError(413, _too_large(max_bytes))
+            fields[file_field] = {
+                "name": (file.name or "upload")[:255],
+                "content_type": file.content_type or "",
+                "content": content,
+            }
+        try:
+            data = op_class.input.model_validate(fields)
+        except PydanticValidationError as error:
+            raise ValidationError(
+                [{**err, "loc": ("body", "payload", *err["loc"])} for err in error.errors()]
+            ) from None
+        return _run(op_class, result_model, request, dry_run, data)
 
     router.post(
         f"/{action}",
