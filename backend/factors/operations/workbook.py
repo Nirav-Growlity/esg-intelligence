@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Any, ClassVar
 from uuid import UUID
 
+from django.db import transaction
 from django.db.models import Max
 from pydantic import Field
 
@@ -45,6 +46,7 @@ from factors.operations.common import (
 )
 from factors.operations.drafts import start
 from factors.publication import published_set
+from files.storage import store
 from ghg.forms import load_form
 from operations.core import Context, Operation, OperationError
 from operations.registry import register
@@ -54,6 +56,7 @@ TOTAL = "kg CO2e"
 # Today's DEFRA sets name their source this way (2025 and 2026 data).
 DEFRA_SOURCE_KEY = "defra_v_1_0"
 DEFRA_SOURCE_NAME = "Defra v 1.0"
+XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
 class ImportWorkbookIn(Schema):
@@ -207,6 +210,8 @@ class ImportWorkbook(Operation[ImportWorkbookIn, ImportWorkbookOut]):
             raise OperationError(422, "invalid_workbook", str(exc)) from exc
         check_year(workbook.year)
         sha256 = hashlib.sha256(data.content).hexdigest()
+        # Named by its hash, so importing the same file again writes the same object.
+        file_key = f"factors/desnz/{workbook.year}/{sha256}.xlsx"
         profile = load_profile()
         mapped_ids = {row.id for row in profile.rows}
         unmapped = [
@@ -228,11 +233,16 @@ class ImportWorkbook(Operation[ImportWorkbookIn, ImportWorkbookOut]):
         for code, rows in sorted(
             _targets_by_question(profile.rows).items(), key=lambda i: _question_order(i[0])
         ):
-            outcome = self._import_question(ctx, workbook, upload, code, rows, by_id, sha256)
+            outcome = self._import_question(
+                ctx, workbook, upload, code, rows, by_id, sha256, file_key
+            )
             if outcome is None:
                 skipped.append(code)
             else:
                 results.append(outcome)
+        content = data.content
+        # The import stands without its copy: a failed put is logged, not answered as an error.
+        transaction.on_commit(lambda: store().put(file_key, content, XLSX), robust=True)
         audit(
             action="import",
             object_type="factor_workbook",
@@ -267,6 +277,7 @@ class ImportWorkbook(Operation[ImportWorkbookIn, ImportWorkbookOut]):
         rows: list[ProfileRow],
         by_id: dict[str, FlatRow],
         sha256: str,
+        file_key: str,
     ) -> DraftImport | None:
         draft = (
             FactorYearSet.objects.select_for_update()
@@ -295,6 +306,7 @@ class ImportWorkbook(Operation[ImportWorkbookIn, ImportWorkbookOut]):
             valid_from=date(workbook.year, 1, 1),
             valid_to=date(workbook.year, 12, 31),
             source_file_sha256=sha256,
+            source_file_key=file_key,
             status=DatasetStatus.DRAFT,
             created_by=ctx.signed_in().user.pk,
             notes=f"DESNZ flat file {upload.file_name}, imported into {label(draft)}.",

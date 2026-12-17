@@ -10,6 +10,7 @@ from django.test import Client
 from testcontainers.community.postgres import PostgresContainer
 
 from accounts.principal import IMPERSONATOR_ID
+from files.storage import MemoryStorage, use
 from tenancy.scope import Scope, scoped
 
 # Same image as docker-compose.yml, so tests run on the Postgres that serves.
@@ -69,6 +70,15 @@ def as_owner(django_db_setup: Any, django_db_blocker: Any) -> Iterator[None]:
             yield
         finally:
             use_role(APP)
+
+
+@pytest.fixture(autouse=True)
+def memory_storage() -> Iterator[MemoryStorage]:
+    """Every test gets its own empty object store; nothing reaches R2 or RustFS."""
+    store = MemoryStorage()
+    use(store)
+    yield store
+    use(None)
 
 
 @pytest.fixture

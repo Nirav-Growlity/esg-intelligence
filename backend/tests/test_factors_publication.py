@@ -25,6 +25,7 @@ from factors.models import (
     YearSetStatus,
 )
 from factors.publication import js_round, multiply, variance
+from files.storage import MemoryStorage
 from tenancy.scope import Scope, scoped
 from tests.conftest import post_json
 from tests.factories import make_set, make_user
@@ -437,15 +438,36 @@ def test_an_import_into_an_approved_draft_sends_it_back(
     assert FactorYearSet.objects.get(pk=draft_id).approved_by is None
 
 
-def test_a_dry_run_import_leaves_nothing(
-    published: FactorYearSet, mapped: Callable[..., None]
+def test_the_imported_workbook_is_kept_in_storage(
+    published: FactorYearSet,
+    mapped: Callable[..., None],
+    memory_storage: MemoryStorage,
+    django_capture_on_commit_callbacks: Any,
 ) -> None:
     mapped(("1_1", "Q1", "gaseous_fuels.butane", "tonnes"))
-    response = upload(client_for(maker()), flat([row("1_1", 0.6)]), dry_run=True)
+    data = flat([row("1_1", 0.6)])
+    with django_capture_on_commit_callbacks(execute=True):
+        assert upload(client_for(maker()), data).status_code == 200
+
+    key = FactorImport.objects.get().dataset.source_file_key
+    assert key == f"factors/desnz/2025/{hashlib.sha256(data).hexdigest()}.xlsx"
+    assert memory_storage.get(key) == data
+
+
+def test_a_dry_run_import_leaves_nothing(
+    published: FactorYearSet,
+    mapped: Callable[..., None],
+    memory_storage: MemoryStorage,
+    django_capture_on_commit_callbacks: Any,
+) -> None:
+    mapped(("1_1", "Q1", "gaseous_fuels.butane", "tonnes"))
+    with django_capture_on_commit_callbacks(execute=True):
+        response = upload(client_for(maker()), flat([row("1_1", 0.6)]), dry_run=True)
     assert response.status_code == 200
     assert response.json()["result"]["drafts"][0]["draftId"] is None
     assert not WorkbookUpload.objects.exists()
     assert not FactorYearSet.objects.filter(status="draft").exists()
+    assert memory_storage.objects == {}
 
 
 def test_a_broken_workbook_is_refused_with_its_message(published: FactorYearSet) -> None:

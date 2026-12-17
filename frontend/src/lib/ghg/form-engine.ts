@@ -49,6 +49,7 @@ export interface FormField {
   calculate?: unknown
   placeholder?: string | null
   widget?: { type: string } | null
+  file?: { accept?: string; maxSize?: number; maxSizeMessage?: string } | null
 }
 
 export interface FactorSource {

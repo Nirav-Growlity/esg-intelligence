@@ -8,7 +8,7 @@ The GHG reports (M8, `docs/spec/reports.md`, `docs/spec/dashboard.md#reports-and
 - `numbers.py`: shown numbers (`formatReportNumber`, 2-place figures, shares, change against baseline), rounded in `Decimal` (ADR 0016).
 - `access.py`: feature keys per route, the caller's sites, the read-only "login as" refusal.
 - `gotenberg.py`: HTML to PDF or PNG, and PDF merge, through Gotenberg.
-- `storage.py`: report files in R2 (RustFS locally), signed links valid 3600 s, cleanup.
+- `storage.py`: report files through `files.storage` (R2, RustFS locally), signed links valid 3600 s, cleanup.
 - `jobs.py`, `tasks.py`, `builders.py`: report jobs on the Procrastinate worker, their status files, the daily cleanup.
 - `api.py`, mounted at `/api/v1/reports`, with one router per area in `routes/` and `GET /jobs/{job_id}` (`reports_job`):
   - `routes/ghg.py`: `GET /ghg/preview` (the report page's data), `POST /ghg/pdf` (signed link), `GET|POST /ghg/xlsx` (the file itself).

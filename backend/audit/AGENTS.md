@@ -13,7 +13,7 @@ The append-only audit log and the sign-in log, and the three screens that read t
 
 - No code sets the actor or org on a row; the trigger does, from the scope. A row can't be changed or removed by anyone, the owner role included.
 - Every operation's save writes at least one row (`operations.run_operation` enforces it).
-- Staff reads run in platform scope only after the grant check. The D2 rules live only in `visibility.py`: an org never sees staff work or work done through login as; impersonated work is visible only to Super Admin, on Admin Logs.
+- Staff reads run in platform scope only after the grant check. The D2 rules live only in `visibility.py`: an org never sees staff work or work done through login as; impersonated work is visible only to Super Admin, on Admin Logs. Upload bookkeeping (`module` files, `object_type` uploads) and, later, inbox marks are left off the org screen (ADR 0024); Growlity's log screens show them.
 - Snapshots are redacted on write and again on read.
 - Rows name their site (`site_name`, deleted and locked sites included). Not yet built: export and archives (M9); question labels arrive with forms (M3).
 

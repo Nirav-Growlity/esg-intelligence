@@ -27,6 +27,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0021](0021-report-ai-providers.md) | AI providers for reports | Anthropic SDK (`claude-haiku-5-5`) writes the Word narratives, OpenAI SDK draws the cover, as today |
 | [0022](0022-report-rendering.md) | Report rendering, page sizes and report sums | Today's page sizes; dashboard PDF from a print bundle fed by server data (A5, A40); Gotenberg without network; the three entry sums of today's reports kept |
 | [0023](0023-modernized-shell.md) | Modernized shell and surfaces | Inter font, collapsible sidebar, breadcrumb header, Ctrl/⌘K palette, layered surfaces, skeletons and one Empty style (overrides ADR 0002 A3 font and A8 navigation) |
+| [0024](0024-m9-platform-choices.md) | M9 platform choices | Translations from a B3 export plus Claude; Pillow with SVG drawn by Gotenberg; audit archives in M11; inbox writes and upload bookkeeping audited, off the org log; an edit keeps the file it shows |
 
 ## Open for later milestones
 
@@ -43,16 +44,15 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - Playwright runs locally (`just e2e`), not in CI. Add a CI job against compose when the e2e suite grows.
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
 - M8 or M9: a held organization logo change (today's `file_json` on a change request) arrives with the logo.
-- M9: audit log export (CSV, XLSX) and archives. XLSX needs a library outside the stack, so ask then. Super Admin notifications about staff changes also arrive with notifications.
+- M9: audit log export (CSV, XLSX with XlsxWriter, ADR 0024). Super Admin notifications about staff changes also arrive with notifications.
+- M11: audit archives (ADR 0024); the trigger keeps refusing DELETE until then.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
 - Organization logo and reporting frameworks: with the modules that use them (reports, M8 or M9).
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
-- Store uploaded DESNZ workbooks in object storage (`FactorDataset.source_file_key`) when storage lands; M3b keeps only the SHA-256.
 - M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
 - Calculated distances for every travel question worldwide (road, rail, sea, from start and end points) are wanted later; options in `docs/proposals/travel-distances.md`. New behaviour, so it needs an ADR and new form versions.
-- M9: entry file fields (Supporting Document) and the files a site delete removes.
-- The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; it has not run yet.
+- The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; `frontend/e2e/seed-org-admin.py` seeds one. It passes against the compose stack (M9), including a Supporting Document upload and download.
 - M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
 - M11: re-run B1 on the environment going live and import that export.
 - Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.

@@ -7,18 +7,22 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { History, Pencil, Trash2 } from 'lucide-react'
+import { FileDown, History, Link2, Pencil, Trash2 } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { useFormatter, useTranslations } from 'use-intl'
 
-import { ghgBulkDeleteEntries, ghgDeleteEntry } from '@/api/generated/ghg/ghg'
+import {
+  getGhgEntryDocumentUrl,
+  ghgBulkDeleteEntries,
+  ghgDeleteEntry,
+} from '@/api/generated/ghg/ghg'
 import type { EntryRow } from '@/api/generated/model'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Pager } from '@/components/pager'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Spinner } from '@/components/ui/spinner'
 import {
@@ -67,6 +71,65 @@ function gridFields(config: FormConfig, methodology?: string): FormField[] {
 }
 
 const inReview = (row: EntryRow) => row.approvalStatus === 'review'
+
+const hasDocuments = (config: FormConfig) =>
+  config.fields.some(
+    (f) =>
+      f.type === 'file' || f.id === 'supporting_document' || f.id === 'supporting_document_url',
+  )
+
+// AssessmentEntriesGridV2.tsx:463: a link typed into the form counts when it looks like one.
+const looksLikeUrl = (text: string) => {
+  const s = text.toLowerCase()
+  return (
+    s.startsWith('http') ||
+    s.startsWith('www') ||
+    ['drive.google.com', '.com', '.co', '.org', '.net', '.io', 'sharepoint.com'].some((part) =>
+      s.includes(part),
+    )
+  )
+}
+
+/** The stored file to download, else a link from the form, else nothing
+ * (AssessmentEntriesGridV2.tsx:424-490). */
+function DocumentCell({ row }: { row: EntryRow }) {
+  const t = useTranslations('ghg.grid')
+  if (row.fileKey) {
+    const name = row.fileName ?? ''
+    return (
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <a
+              href={getGhgEntryDocumentUrl(row.id)}
+              aria-label={t('download', { name })}
+              className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'text-primary')}
+            />
+          }
+        >
+          <FileDown className="size-4" />
+        </TooltipTrigger>
+        <TooltipContent>{name}</TooltipContent>
+      </Tooltip>
+    )
+  }
+  const info = row.info
+  const typed = info.supporting_document_url || info.supporting_document || info.supporting_doc
+  if (typeof typed === 'string' && looksLikeUrl(typed)) {
+    return (
+      <a
+        href={typed.startsWith('http') ? typed : `https://${typed}`}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={typed}
+        className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }), 'text-primary')}
+      >
+        <Link2 className="size-4" />
+      </a>
+    )
+  }
+  return '-'
+}
 
 /** The question's entries for the month: answers, source, factor, emission and status, with
  * history, edit and delete per row and a bulk delete mode. */
@@ -208,6 +271,15 @@ export function EntryGrid({
         header: code.startsWith('Q19') ? t('avoided') : t('emissions'),
         cell: ({ row }) => number(row.original.info.emissions ?? row.original.emission ?? 0),
       }),
+      ...(hasDocuments(config)
+        ? [
+            helper.display({
+              id: 'document',
+              header: t('document'),
+              cell: ({ row }) => <DocumentCell row={row.original} />,
+            }),
+          ]
+        : []),
       helper.display({
         id: 'remarks',
         header: t('remarks'),
