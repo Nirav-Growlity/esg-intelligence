@@ -1,11 +1,27 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import { ChevronDown, Eye, LogOut, Menu, UserRound } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import {
+  ChevronDown,
+  ChevronsUpDown,
+  Eye,
+  LogOut,
+  type LucideIcon,
+  Search,
+  UserRound,
+} from 'lucide-react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { SessionOut } from '@/api/generated/model'
+import { CommandPalette, type PaletteGroup } from '@/components/command-palette'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -16,27 +32,41 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Kbd } from '@/components/ui/kbd'
+import { Separator } from '@/components/ui/separator'
 import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from '@/components/ui/navigation-menu'
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarTrigger,
+  useSidebar,
+} from '@/components/ui/sidebar'
 import { useSignOut, useStopLoginAs } from '@/lib/account-actions'
 import { cn } from '@/lib/utils'
 
-/** A top-bar link, or a menu of links ("More"), as the current app's header has. */
+/** A sidebar link, or a group of links ("More"), in the order and with the gates of today's header. */
 export interface NavItem {
   to: string
   label: string
-  /** A count beside the label (the Super Admin's waiting approvals). */
+  icon?: LucideIcon
+  /** Beside the label (the Super Admin's waiting approvals); a dot stands in when collapsed. */
   badge?: ReactNode
+  /** What the badge says, read as part of the link's name and shown in its tooltip. */
+  badgeLabel?: string
   /** Other paths that belong to this section (the GHG report under Reports). */
   activeFor?: string[]
-  items?: { to: string; label: string }[]
+  items?: { to: string; label: string; icon?: LucideIcon }[]
 }
 
 interface ShellProps {
@@ -45,9 +75,31 @@ interface ShellProps {
   homeHref: string
   profileHref: string
   showThemeToggle: boolean
-  /** Extra controls left of the user menu (the org's settings button). */
-  actions?: ReactNode
+  /** Links above the user menu (the org's settings). */
+  footerNav?: NavItem[]
   children: ReactNode
+}
+
+// ADR 0023 G5: active items take the brand tint, hover stays neutral.
+const ACTIVE = 'data-active:bg-accent data-active:text-accent-foreground data-active:font-medium'
+
+function readSidebarOpen() {
+  try {
+    return !document.cookie.split('; ').includes('sidebar_state=false')
+  } catch {
+    return true
+  }
+}
+
+function isMac() {
+  return /Mac|iPhone|iPad/.test(navigator.platform)
+}
+
+function isEditable(target: EventTarget | null) {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+  )
 }
 
 export function AppShell({
@@ -56,62 +108,148 @@ export function AppShell({
   homeHref,
   profileHref,
   showThemeToggle,
-  actions,
+  footerNav = [],
   children,
 }: ShellProps) {
   const t = useTranslations('app.nav')
-  const [menuOpen, setMenuOpen] = useState(false)
+  const tu = useTranslations('app.userMenu')
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const [paletteOpen, setPaletteOpen] = useState(false)
+
+  // The profile page lives under /admin/user but belongs to no section.
+  const isActive = (to: string, also: string[] = []) =>
+    pathname !== profileHref &&
+    [to, ...also].some((path) => pathname === path || pathname.startsWith(`${path}/`))
+
+  const links = nav.filter((item) => !item.items)
+  const groups = nav.filter((item) => item.items)
+  const flat: NavItem[] = [...nav.flatMap((item) => item.items ?? [item]), ...footerNav]
+  const section =
+    flat.find((item) => isActive(item.to, item.activeFor))?.label ??
+    (pathname === profileHref ? tu('profile') : undefined)
+
+  const paletteGroups: PaletteGroup[] = [
+    {
+      value: t('goTo'),
+      items: nav.flatMap((item) =>
+        (item.items ?? [item]).map(({ to, label, icon }) => ({ to, label, icon })),
+      ),
+    },
+    {
+      value: t('account'),
+      items: [
+        ...footerNav.map(({ to, label, icon }) => ({ to, label, icon })),
+        { to: profileHref, label: tu('profile'), icon: UserRound },
+      ],
+    },
+  ].filter((group) => group.items.length > 0)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'k' || !(event.metaKey || event.ctrlKey)) return
+      // Typing in a field, or another dialog open (a form), keeps the shortcut out of the way.
+      const busy =
+        isEditable(event.target) || document.querySelector('[role="dialog"], [role="alertdialog"]')
+      if (busy && !paletteOpen) return
+      event.preventDefault()
+      setPaletteOpen((open) => !open)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [paletteOpen])
+
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <SidebarProvider defaultOpen={readSidebarOpen()}>
       <a
         href="#main"
         className="sr-only z-50 rounded-lg bg-card px-3 py-2 text-sm font-medium shadow-md focus-visible:not-sr-only focus-visible:fixed focus-visible:top-2 focus-visible:left-2 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {t('skipToContent')}
       </a>
-      <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur-sm">
-        <div className="flex h-14 w-full items-center gap-2 px-4 md:gap-8 md:px-6 lg:px-8">
-          {nav.length > 0 && (
-            <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-              <SheetTrigger
-                render={<Button variant="ghost" size="icon" className="-ml-2 md:hidden" />}
-                aria-label={t('openMenu')}
-              >
-                <Menu />
-              </SheetTrigger>
-              <SheetContent side="left" className="w-72 gap-0 p-0">
-                <SheetTitle className="sr-only">{t('label')}</SheetTitle>
-                <Brand href={homeHref} className="px-5" />
-                <MobileNav items={nav} onNavigate={() => setMenuOpen(false)} />
-              </SheetContent>
-            </Sheet>
-          )}
+      <Sidebar collapsible="icon" variant="inset" title={t('label')}>
+        <SidebarHeader>
           <Brand href={homeHref} />
-          <TopNav items={nav} profileHref={profileHref} />
+        </SidebarHeader>
+        <SidebarContent role="navigation" aria-label={t('label')}>
+          {links.length > 0 && (
+            <SidebarGroup>
+              <SidebarGroupContent>
+                <NavLinks items={links} isActive={isActive} />
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+          {groups.map((group) => (
+            <SidebarGroup key={group.label}>
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <NavLinks items={group.items ?? []} isActive={isActive} />
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </SidebarContent>
+        <SidebarFooter>
+          {footerNav.length > 0 && <NavLinks items={footerNav} isActive={isActive} />}
+          <UserMenu session={session} profileHref={profileHref} />
+        </SidebarFooter>
+        <SidebarRail aria-label={t('toggleSidebar')} title={t('toggleSidebar')} />
+      </Sidebar>
+      <SidebarInset id="main" tabIndex={-1} className="min-w-0 outline-none">
+        <header className="sticky top-0 z-20 flex h-13 shrink-0 items-center gap-2 border-b bg-background/90 px-3 backdrop-blur-sm md:rounded-t-xl md:px-4">
+          <SidebarTrigger aria-label={t('toggleSidebar')} className="-ml-1 text-muted-foreground" />
+          <Separator
+            orientation="vertical"
+            className="mr-1 data-vertical:h-4 data-vertical:self-center"
+          />
+          <Breadcrumb className="min-w-0">
+            <BreadcrumbList className="flex-nowrap">
+              {session.org?.companyName && (
+                <>
+                  <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                    <span className="truncate">{session.org.companyName}</span>
+                  </BreadcrumbItem>
+                  {section && <BreadcrumbSeparator className="hidden sm:block" />}
+                </>
+              )}
+              {section && (
+                <BreadcrumbItem className="min-w-0">
+                  <BreadcrumbPage className="truncate font-medium">{section}</BreadcrumbPage>
+                </BreadcrumbItem>
+              )}
+            </BreadcrumbList>
+          </Breadcrumb>
           <div className="ml-auto flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label={t('search')}
+              aria-keyshortcuts="Control+K Meta+K"
+              className="flex h-8 items-center gap-2 rounded-lg bg-muted px-2.5 text-sm text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 md:w-64"
+            >
+              <Search className="size-4 shrink-0" aria-hidden />
+              <span className="hidden truncate md:inline">{t('search')}</span>
+              <Kbd className="ml-auto hidden md:inline-flex">
+                {t('searchShortcut', { mac: String(isMac()) })}
+              </Kbd>
+            </button>
             {showThemeToggle && <ThemeToggle />}
-            {actions}
-            <UserMenu session={session} profileHref={profileHref} />
           </div>
-        </div>
-      </header>
-      <main
-        id="main"
-        tabIndex={-1}
-        className="w-full flex-1 px-4 py-6 outline-none md:px-6 lg:px-8"
-      >
-        {children}
-      </main>
+        </header>
+        <div className="w-full flex-1 px-4 py-6 md:px-6 lg:px-8">{children}</div>
+      </SidebarInset>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} groups={paletteGroups} />
       {session.impersonation && session.org && (
         <ImpersonationBadge name={session.org.companyName || session.user.name} />
       )}
-    </div>
+    </SidebarProvider>
   )
 }
 
-function Brand({ href, className }: { href: string; className?: string }) {
+function Brand({ href }: { href: string }) {
   return (
-    <Link to={href} className={cn('flex h-14 shrink-0 items-center', className)}>
+    <Link
+      to={href}
+      className="flex h-10 shrink-0 items-center rounded-md px-2 outline-none group-data-[collapsible=icon]:invisible focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+    >
       <img
         src="/growlity-logo.svg"
         alt="Growlity"
@@ -130,85 +268,47 @@ function Brand({ href, className }: { href: string; className?: string }) {
   )
 }
 
-// Registry navigation-menu, restyled as flat header links: no pill backgrounds, the current
-// section marked by colour and a bar on the header's bottom edge.
-const TOP_LINK =
-  'relative h-14 gap-1 rounded-none bg-transparent px-0 py-0 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-transparent hover:text-foreground focus:bg-transparent focus-visible:text-foreground focus-visible:underline focus-visible:ring-0 focus-visible:outline-none data-active:bg-transparent data-active:hover:bg-transparent data-active:focus:bg-transparent data-open:bg-transparent data-open:text-foreground data-popup-open:bg-transparent data-popup-open:text-foreground data-open:hover:bg-transparent data-popup-open:hover:bg-transparent data-open:focus:bg-transparent'
-const TOP_ACTIVE =
-  'text-primary hover:text-primary after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary'
-
-function TopNav({ items, profileHref }: { items: NavItem[]; profileHref: string }) {
-  const t = useTranslations('app.nav')
-  const pathname = useRouterState({ select: (state) => state.location.pathname })
-  // The profile page lives under /admin/user but belongs to no section.
-  const isActive = (to: string, also: string[] = []) =>
-    pathname !== profileHref &&
-    [to, ...also].some((path) => pathname === path || pathname.startsWith(`${path}/`))
-  if (!items.length) return null
+function NavLinks({
+  items,
+  isActive,
+}: {
+  items: NavItem[]
+  isActive: (to: string, also?: string[]) => boolean
+}) {
+  const { isMobile, setOpenMobile } = useSidebar()
   return (
-    <NavigationMenu aria-label={t('label')} className="hidden flex-none md:flex">
-      <NavigationMenuList className="gap-6">
-        {items.map((item) =>
-          item.items ? (
-            <NavigationMenuItem key={item.label}>
-              <NavigationMenuTrigger
-                className={cn(TOP_LINK, item.items.some((sub) => isActive(sub.to)) && TOP_ACTIVE)}
-              >
-                {item.label}
-              </NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <ul className="grid min-w-48 gap-0.5">
-                  {item.items.map((sub) => (
-                    <li key={sub.to}>
-                      <NavigationMenuLink
-                        active={isActive(sub.to)}
-                        render={<Link to={sub.to} />}
-                        className="data-active:text-primary"
-                      >
-                        {sub.label}
-                      </NavigationMenuLink>
-                    </li>
-                  ))}
-                </ul>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
-          ) : (
-            <NavigationMenuItem key={item.to}>
-              <NavigationMenuLink
-                active={isActive(item.to, item.activeFor)}
-                render={<Link to={item.to} />}
-                className={cn(TOP_LINK, isActive(item.to, item.activeFor) && TOP_ACTIVE)}
-              >
-                {item.label}
+    <SidebarMenu>
+      {items.map((item) => {
+        const Icon = item.icon
+        const active = isActive(item.to, item.activeFor)
+        return (
+          <SidebarMenuItem key={item.to}>
+            <SidebarMenuButton
+              isActive={active}
+              aria-current={active ? 'page' : undefined}
+              tooltip={item.badgeLabel ? `${item.label} · ${item.badgeLabel}` : item.label}
+              className={cn('relative', ACTIVE)}
+              render={<Link to={item.to} onClick={() => isMobile && setOpenMobile(false)} />}
+            >
+              {Icon && <Icon aria-hidden />}
+              <span>{item.label}</span>
+              {item.badgeLabel && <span className="sr-only">, {item.badgeLabel}</span>}
+              {item.badge && (
+                <span
+                  aria-hidden
+                  className="absolute top-1 right-1 hidden size-2 rounded-full bg-primary ring-2 ring-sidebar group-data-[collapsible=icon]:block"
+                />
+              )}
+            </SidebarMenuButton>
+            {item.badge && (
+              <SidebarMenuBadge aria-hidden={item.badgeLabel ? true : undefined}>
                 {item.badge}
-              </NavigationMenuLink>
-            </NavigationMenuItem>
-          ),
-        )}
-      </NavigationMenuList>
-    </NavigationMenu>
-  )
-}
-
-function MobileNav({ items, onNavigate }: { items: NavItem[]; onNavigate: () => void }) {
-  const t = useTranslations('app.nav')
-  const links: { to: string; label: string; badge?: ReactNode }[] = items.flatMap(
-    (item) => item.items ?? [item],
-  )
-  return (
-    <nav aria-label={t('label')} className="grid gap-0.5 px-3 py-2">
-      {links.map(({ to, label, badge }) => (
-        <Link
-          key={to}
-          to={to}
-          onClick={onNavigate}
-          className="flex h-10 items-center rounded-[10px] px-3 text-sm text-foreground/80 transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[status=active]:bg-accent data-[status=active]:font-medium data-[status=active]:text-accent-foreground"
-        >
-          {label}
-          {badge && <span className="ml-auto">{badge}</span>}
-        </Link>
-      ))}
-    </nav>
+              </SidebarMenuBadge>
+            )}
+          </SidebarMenuItem>
+        )
+      })}
+    </SidebarMenu>
   )
 }
 
@@ -221,47 +321,67 @@ function UserMenu({ session, profileHref }: { session: SessionOut; profileHref: 
   const t = useTranslations('app.userMenu')
   const signOut = useSignOut()
   const stopLoginAs = useStopLoginAs()
+  const { isMobile } = useSidebar()
   const { user } = session
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t('open')}
-        className="flex h-9 items-center gap-2 rounded-full pr-2 pl-1 text-sm outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 aria-expanded:bg-muted"
-      >
-        <Avatar className="size-7">
-          <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
-            {initials(user.name || user.email) || <UserRound className="size-4" />}
-          </AvatarFallback>
-        </Avatar>
-        <span className="hidden max-w-40 truncate font-medium sm:block">{user.name}</span>
-        <ChevronDown className="size-4 text-muted-foreground" aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel className="grid gap-0.5">
-            <span className="truncate text-sm font-medium text-foreground">{user.name}</span>
-            <span className="truncate font-normal">{user.email}</span>
-          </DropdownMenuLabel>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link to={profileHref} />}>
-          <UserRound />
-          {t('profile')}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        {session.impersonation ? (
-          <DropdownMenuItem onClick={() => void stopLoginAs('/')}>
-            <LogOut />
-            {t('stopImpersonating')}
-          </DropdownMenuItem>
-        ) : (
-          <DropdownMenuItem onClick={() => void signOut()}>
-            <LogOut />
-            {t('signOut')}
-          </DropdownMenuItem>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={t('open')}
+            render={
+              <SidebarMenuButton
+                size="lg"
+                className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
+              />
+            }
+          >
+            <Avatar className="size-8 rounded-lg">
+              <AvatarFallback className="rounded-lg bg-accent text-xs font-semibold text-accent-foreground">
+                {initials(user.name || user.email) || <UserRound className="size-4" />}
+              </AvatarFallback>
+            </Avatar>
+            <span className="grid min-w-0 flex-1 text-left leading-tight">
+              <span className="truncate text-sm font-medium text-sidebar-accent-foreground">
+                {user.name}
+              </span>
+              <span className="truncate text-xs">{user.email}</span>
+            </span>
+            <ChevronsUpDown className="ml-auto size-4" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side={isMobile ? 'top' : 'right'}
+            align="end"
+            sideOffset={8}
+            className="w-60"
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="grid gap-0.5">
+                <span className="truncate text-sm font-medium text-foreground">{user.name}</span>
+                <span className="truncate font-normal">{user.email}</span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<Link to={profileHref} />}>
+              <UserRound />
+              {t('profile')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            {session.impersonation ? (
+              <DropdownMenuItem onClick={() => void stopLoginAs('/')}>
+                <LogOut />
+                {t('stopImpersonating')}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={() => void signOut()}>
+                <LogOut />
+                {t('signOut')}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
   )
 }
 

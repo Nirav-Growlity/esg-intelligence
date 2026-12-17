@@ -1,9 +1,8 @@
-import { createFileRoute, Link, Outlet, useRouterState } from '@tanstack/react-router'
-import { Lock, Settings } from 'lucide-react'
+import { createFileRoute, Outlet } from '@tanstack/react-router'
+import { Factory, FileText, Gauge, LayoutDashboard, Lock, Settings } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
-import { AppShell } from '@/components/app-shell'
-import { buttonVariants } from '@/components/ui/button'
+import { AppShell, type NavItem } from '@/components/app-shell'
 import { effectiveState, orgGate, orgHome, showsGhgDashboard } from '@/lib/access'
 import { featuresQuery, goTo, loadSession, useFeatures, useSession } from '@/lib/session'
 
@@ -27,23 +26,27 @@ function OrgLayout() {
   const td = useTranslations('dashboard')
   const ti = useTranslations('intensity')
   const tr = useTranslations('reports')
+  const tn = useTranslations('app.nav')
   const reports = effectiveState(features, 'reports')
   // Dashboard opens the GHG dashboard when the org has it; Measure opens the site list;
   // org admins also get Intensity Metrics, as today's top bar (UserLayout.tsx:470). Reports
   // closes the bar unless its key is hidden, locked ones with a lock (UserLayout.tsx:362, :571).
-  const nav = [
-    ...(showsGhgDashboard(features) ? [{ to: '/ghg-emission/dashboard', label: td('nav') }] : []),
-    { to: '/sites', label: t('measure') },
+  const nav: NavItem[] = [
+    ...(showsGhgDashboard(features)
+      ? [{ to: '/ghg-emission/dashboard', label: td('nav'), icon: LayoutDashboard }]
+      : []),
+    { to: '/sites', label: t('measure'), icon: Factory },
     ...(session.user.role === 'org_admin'
-      ? [{ to: '/intensity-metrics', label: ti('title') }]
+      ? [{ to: '/intensity-metrics', label: ti('title'), icon: Gauge }]
       : []),
     ...(reports !== 'hidden'
       ? [
           {
             to: '/reports',
             label: tr('nav'),
+            // The lock replaces the icon so it still shows when the sidebar is collapsed.
+            icon: reports === 'locked' ? Lock : FileText,
             activeFor: ['/ghg-emission/report'],
-            badge: reports === 'locked' ? <Lock className="size-3.5" aria-hidden /> : undefined,
           },
         ]
       : []),
@@ -55,32 +58,17 @@ function OrgLayout() {
       homeHref={orgHome(features)}
       profileHref="/user/setting"
       showThemeToggle={effectiveState(features, 'theme_switch') === 'enabled'}
-      actions={<SettingsLink />}
+      footerNav={[
+        // The settings gear of the current app's header (UserLayout.tsx).
+        {
+          to: '/setting/organization',
+          label: tn('accountSettings'),
+          icon: Settings,
+          activeFor: ['/setting'],
+        },
+      ]}
     >
       <Outlet />
     </AppShell>
-  )
-}
-
-/** The gear at the right of the header, as in the current app. */
-function SettingsLink() {
-  const t = useTranslations('app.nav')
-  const onSettings = useRouterState({
-    select: (state) => state.location.pathname.startsWith('/setting'),
-  })
-  return (
-    <Link
-      to="/setting/$tab"
-      params={{ tab: 'organization' }}
-      aria-label={t('accountSettings')}
-      title={t('accountSettings')}
-      className={buttonVariants({
-        variant: 'ghost',
-        size: 'icon',
-        className: onSettings ? 'text-primary' : undefined,
-      })}
-    >
-      <Settings />
-    </Link>
   )
 }

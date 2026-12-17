@@ -26,6 +26,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0020](0020-report-files.md) | Report files on the server | XlsxWriter, python-pptx, python-docx (native Word chart), httpx for Gotenberg, boto3 for R2; signed links, report jobs and cleanup as today |
 | [0021](0021-report-ai-providers.md) | AI providers for reports | Anthropic SDK (`claude-haiku-5-5`) writes the Word narratives, OpenAI SDK draws the cover, as today |
 | [0022](0022-report-rendering.md) | Report rendering, page sizes and report sums | Today's page sizes; dashboard PDF from a print bundle fed by server data (A5, A40); Gotenberg without network; the three entry sums of today's reports kept |
+| [0023](0023-modernized-shell.md) | Modernized shell and surfaces | Inter font, collapsible sidebar, breadcrumb header, Ctrl/⌘K palette, layered surfaces, skeletons and one Empty style (overrides ADR 0002 A3 font and A8 navigation) |
 | [0024](0024-m9-platform-choices.md) | M9 platform choices | Translations from a B3 export plus Claude; Pillow with SVG drawn by Gotenberg; audit archives in M11; inbox writes and upload bookkeeping audited, off the org log; an edit keeps the file it shows |
 
 ## Open for later milestones

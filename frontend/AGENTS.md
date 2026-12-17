@@ -7,7 +7,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - `src/routes/`: TanStack Router file routes; `routeTree.gen.ts` is generated.
 - `src/api/generated/`: Orval client from `openapi.json`. Generated, committed, never edited. Run `just gen-client` after any API change; CI fails if it is stale.
 - `src/api/fetcher.ts`: the one fetch wrapper. Adds the CSRF header to writes and turns problem+json into `ApiError` (`fieldErrors` for forms).
-- `src/components/ui/`: shadcn registry components (style `base-nova`, on Base UI). Lint skips them.
+- `src/components/ui/`, `src/hooks/`: shadcn registry components and the hooks they bring (style `base-nova`, on Base UI). Lint skips them.
 - `src/index.css`: design tokens (brand colours, light and dark).
 
 ## UI components
@@ -18,7 +18,8 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
   - `field`, `input`, `textarea`: the invalid control points `aria-describedby` at its error. Email inputs don't spellcheck.
   - `input`, `input-group`: the soft filled look from ADR 0002 (no outline, `bg-input`, card on focus).
   - `button`, `badge`, `switch`, `tabs`, `toggle`, `navigation-menu`: `transition` instead of `transition-all`.
-- Restyle through `className` at the call site (for example, the top bar's flat links on `navigation-menu`), not by forking the file.
+  - `sidebar`: Ctrl/⌘B does nothing while focus is in a field, so typing keeps its own shortcuts. `Sidebar` takes a `title` for the phone sheet (translated, no description), and the state cookie lasts a year.
+- Restyle through `className` at the call site (for example, the active-link classes on `SidebarMenuButton` in the shell), not by forking the file.
 
 ## Pins and quirks
 
@@ -40,7 +41,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - Guards run in `beforeLoad`: `/` routes by `landingFor`, `/admin` uses `adminGate` and each section `requireGrant`, `/_org` uses `orgGate` (`src/lib/access.ts`). The server checks everything again; guards only choose the page.
 - The session's `siteGate` sends a client to `/no-assign`, `/site-locked` or `/lock-sites` before any org page; each of those pages admits only the clients its gate sends there (`requireSiteGate`). `/sites` redirects a missing or future month and year to the current one in Asia/Kolkata (`src/lib/period.ts`).
 - Countries and states are ISO codes picked from `/api/v1/geo` lists (ADR 0012, `src/lib/geo.ts`, `src/components/geo-fields.tsx`); a code the list lacks shows as the code.
-- Layout: one top bar for both panels (`src/components/app-shell.tsx`), as the current app has it: logo, section links (admin "More" holds Role Management), theme switch, the org's settings gear, user menu on the right.
+- Layout (ADR 0023): one shell for both panels (`src/components/app-shell.tsx`). A collapsible sidebar (Ctrl/⌘B; its state in the `sidebar_state` cookie) holds the logo, section links (admin "More" group holds Role Management), the org's settings link and the user menu; at phone width it is a sheet. The header has the toggle, the breadcrumb (org, then section, plain text), the palette trigger and the theme switch. The palette (`src/components/command-palette.tsx`, Ctrl/⌘K) lists exactly the shell's links, so it never shows a page the sidebar hides.
 
 ## GHG entries
 
