@@ -1,0 +1,131 @@
+{
+  "title": "Sites",
+  "measure": "Indicateur",
+  "period": {
+    "month": "Mois",
+    "year": "Année"
+  },
+  "search": "Rechercher des sites par nom ou par code...",
+  "searchLabel": "Rechercher des sites",
+  "columns": {
+    "site": "Nom du site",
+    "expiryDate": "Date d'expiration",
+    "actions": "Actions",
+    "completion": "Achèvement",
+    "total": "Émissions totales GHG (tCO₂e)"
+  },
+  "empty": "Aucun site trouvé pour la période sélectionnée.",
+  "emptySettings": "Aucun site trouvé",
+  "locked": "Verrouillé",
+  "count": "{live} / {limit} sites créés",
+  "countUnlimited": "{live} sites créés · Illimité",
+  "create": "Créer un nouveau site",
+  "upgrade": "Veuillez passer à la version supérieure pour en ajouter davantage.",
+  "contactToUnlock": "Contactez Growlity pour débloquer",
+  "created": "Site créé avec succès",
+  "updated": "Site mis à jour avec succès",
+  "deleted": "Site supprimé avec succès",
+  "form": {
+    "createTitle": "Créer un site",
+    "editTitle": "Modifier le site",
+    "create": "Créer un site",
+    "creating": "Création…",
+    "save": "Enregistrer les modifications",
+    "siteCode": "Code du site",
+    "siteName": "Nom du site",
+    "address": "Adresse",
+    "landmark": "Point de repère",
+    "country": "Pays",
+    "state": "État / Région",
+    "city": "Ville",
+    "zipCode": "Code postal",
+    "type": "Type d'installation",
+    "about": "Brève description",
+    "selectCountry": "Sélectionnez un pays",
+    "selectState": "Sélectionnez un État",
+    "selectType": "Sélectionnez un type",
+    "noMatches": "Aucune correspondance"
+  },
+  "types": {
+    "headQuarter": "Siège social",
+    "factory": "Usine",
+    "warehouse": "Entrepôt",
+    "corporateOffice": "Bureau d’entreprise",
+    "salesOffice": "Bureau des ventes",
+    "rdLab": "Laboratoire de recherche et développement / d'analyse",
+    "branchOffice": "Succursale"
+  },
+  "delete": {
+    "title": "Supprimer le site",
+    "toBeDeleted": "À supprimer",
+    "warning": "Avertissement de perte de données définitive : si vous supprimez ce site, vous perdrez définitivement toutes les données associées.",
+    "question": "Êtes-vous sûr de vouloir supprimer ce site ?",
+    "confirmTitle": "Confirmer la suppression définitive",
+    "final": "Cette action est définitive. Vous êtes sur le point de supprimer définitivement {name}.",
+    "phraseLabel": "Pour confirmer, saisissez DELETE ci-dessous :",
+    "phrasePlaceholder": "Saisissez DELETE",
+    "confirm": "Confirmer"
+  },
+  "lock": {
+    "lockTitle": "Verrouiller le site",
+    "unlockTitle": "Déverrouiller le site",
+    "lockBody": "Le site et toutes ses données seront masqués pour l'organisation, et les utilisateurs ayant uniquement accès à ce site en perdront l'accès. Rien ne sera supprimé, et vous pourrez le déverrouiller ultérieurement.",
+    "unlockBody": "Le site et toutes ses données seront de nouveau accessibles à l'organisation et à ses utilisateurs désignés. L'organisation doit respecter la limite de sites qui lui est autorisée.",
+    "lock": "Verrouiller",
+    "unlock": "Déverrouiller",
+    "locked": "{count, plural, one {Site verrouillé} other {Sites verrouillés}}",
+    "unlocked": "Site déverrouillé"
+  },
+  "lockSites": {
+    "title": "Sélectionner les sites à verrouiller",
+    "body": "{company} compte {live} sites actifs, mais votre offre en autorise {limit}. Verrouillez {count, plural, one {# site} other {# sites}} pour continuer. Un site verrouillé et toutes ses données seront masqués. Seul Growlity peut le déverrouiller.",
+    "selected": "{selected} sur {count} sélectionnés",
+    "submit": "{count, plural, one {Verrouiller le site} other {Verrouiller # sites}}",
+    "confirmTitle": "Verrouiller ces sites ?",
+    "confirmBody": "Les sites verrouillés et leurs données seront masqués, et les utilisateurs affectés uniquement à ces sites perdront l'accès. Seul Growlity peut les déverrouiller.",
+    "confirm": "Verrouiller",
+    "locking": "Verrouillage…",
+    "failed": "Impossible de verrouiller les sites. Veuillez réessayer."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portail verrouillé",
+    "lockedTitle": "Site verrouillé",
+    "pendingBody": "Votre organisation compte plus de sites que ce que son offre autorise. Le portail reste verrouillé tant que l'administrateur de votre organisation n'a pas choisi les sites à verrouiller.",
+    "lockedBody": "Le site qui vous est attribué est verrouillé, vous ne pouvez donc pas y accéder pour le moment. Veuillez contacter l'administrateur de votre organisation.",
+    "pendingSubject": "Verrouillage de site en attente - Growlity ESG",
+    "lockedSubject": "Site verrouillé - Growlity ESG",
+    "checkAgain": "Vérifier à nouveau"
+  },
+  "noAssign": {
+    "title": "Aucun site attribué",
+    "body": "Vous n'avez accès à aucun site de cette organisation. Veuillez contacter l'administrateur de votre organisation.",
+    "linkedTo": "Votre compte est associé à {company} ({code})",
+    "support": "Équipe d'assistance Growlity",
+    "subject": "Demande d'accès à un site - Growlity ESG",
+    "copied": "Adresse e-mail {who, select, admin {de l'administrateur} other {du support}} copiée dans le presse-papiers !",
+    "copy": "Copier l'adresse e-mail",
+    "refresh": "Vérifier l'accès / Actualiser",
+    "checking": "Vérification des autorisations du site mises à jour..."
+  },
+  "gate": {
+    "signedInAs": "Connecté en tant que {name}",
+    "signedInAt": "Connecté en tant que {name} chez {company}",
+    "orgAdmin": "Administration de l'organisation",
+    "emailAdmin": "Écrire à l'administrateur",
+    "signOut": "Se déconnecter",
+    "signingOut": "Déconnexion…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Calculer"
+  },
+  "pendingReview": "En attente de vérification ({count})",
+  "verify": "Vérifier"
+}

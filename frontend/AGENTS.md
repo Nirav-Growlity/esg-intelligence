@@ -31,7 +31,9 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 
 ## Messages
 
-- Texts live in `../messages/<locale>/<namespace>.json` (ADR 0004), shared with Django and imported through the `@messages` alias; `src/lib/messages.ts` loads them. `mail.json` belongs to the backend. Keys can't contain `.` (use-intl nests on it), so a dotted code such as a permission key is stored with `__`.
+- Texts live in `../messages/<locale>/<namespace>.json` (ADR 0004), shared with Django and imported through the `@messages` alias; `src/lib/messages.ts` loads them. `mail.json` belongs to the backend. English is in the bundle; another locale's files load on demand, and whatever they lack is filled from English (`withEnglish`).
+- The locale: `src/lib/locale.ts` (the 14 locales, today's picker names, the cookies), `src/lib/locale-store.ts` (the current locale and messages; `useChangeLocale` posts `/api/v1/accounts/locale`, loads the files and refetches every query), `src/components/locale-intl.tsx` (the app's `IntlProvider`). `main.tsx` loads the cookie's locale before the first render. Number and date formatting follows it through use-intl.
+- The language switch (`src/components/language-picker.tsx`) sits in the org panel's header before the bell, as today: hidden when the `translation` feature is hidden, a lock that only toasts when it is locked, and unless it is enabled the org pages go back to English. The admin panel and the sign-in pages have none, as today. Sign-out clears both cookies; leaving login as resets `app_locale` only. Keys can't contain `.` (use-intl nests on it), so a dotted code such as a permission key is stored with `__`.
 - No help text in the UI: titles, labels, buttons and empty/error messages only.
 
 ## Sign-in and access
@@ -55,7 +57,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 ## Dashboard
 
 - `/ghg-emission/dashboard/$site` (`allsites` or a site id; `/ghg-emission/dashboard` is all sites). Every filter lives in the URL (`src/lib/dashboard/filters.ts`); `/dashboard` redirects its old parameters here. `landingFor` sends people who see it here first (`showsGhgDashboard`, `src/lib/access.ts`).
-- `src/lib/dashboard/`: filters, site choice, number formats and the ECharts option builders. `src/components/charts/echart.tsx` is the one ECharts wrapper: it registers only the charts the screens draw, with the SVG renderer.
+- `src/lib/dashboard/`: filters, site choice, number formats and the ECharts option builders. `src/components/charts/echart.tsx` is the one ECharts wrapper. ECharts loads lazily through `load-echarts.ts` from `echarts-library.ts`, which registers only the charts the screens draw, with the SVG renderer. The print bundle aliases `load-echarts` to `print/load-echarts.ts` (static), since a lazy import leaves Vite's preload placeholder in its inlined script; `print/ready.tsx` waits for it before signalling.
 - A single site's view adds `SiteIntensityPanel` (`src/components/intensity`).
 
 ## Approvals
@@ -69,4 +71,6 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 
 ## Browser tests
 
-`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`. `ghg-entries.spec.ts` uses the same user, which must be an org admin with a site and Scope 1 enabled (an admin's entries are approved on save, so the test can delete its row). `ghg-protocol.spec.ts` needs the GHG Protocol enabled for that org; `approvals.spec.ts` also needs a Super Admin in `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD`.
+`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`. `ghg-entries.spec.ts` uses the same user, which must be an org admin with a site and Scope 1 enabled (an admin's entries are approved on save, so the test can delete its row). `ghg-protocol.spec.ts` needs the GHG Protocol enabled for that org; `approvals.spec.ts` also needs Maker-Checker on and a Super Admin in `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD`. Seed them with `e2e/seed-org-admin.py` (`E2E_MAKER_CHECKER=1`) and `e2e/seed-super-admin.py`. `phone-width.spec.ts` uses both users and fails if a GHG entry, approvals, dashboard or intensity screen scrolls sideways at 390 px.
+
+Phone width: a wide table scrolls inside its own `overflow-x-auto` box; a table's empty or error row (`TableMessage`) keeps to that box's visible width; a card header with several actions stacks them under the title below `sm`.

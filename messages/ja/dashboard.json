@@ -1,0 +1,72 @@
+{
+  "nav": "ダッシュボード",
+  "title": "GHGダッシュボード",
+  "filters": {
+    "reportingYear": "報告年度",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "時間枠",
+    "year": "年",
+    "from": "から",
+    "to": "に",
+    "month": "月",
+    "locations": "場所",
+    "allSite": "全サイト",
+    "baseline": "基準年",
+    "noComparison": "比較にならない"
+  },
+  "periods": {
+    "current": "当期",
+    "baseline": "ベースライン（{year}）"
+  },
+  "kpis": {
+    "total": "総温室効果ガス排出量",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "全体のシェア",
+    "method": "スコープ3の算定方法",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "チャート表示",
+    "year": "チャートの年",
+    "total": "合計",
+    "breakdown": "内訳（すべて）",
+    "Q1": "定置燃焼",
+    "Q2": "移動燃焼",
+    "Q3": "漏洩排出",
+    "Q4": "輸入電力",
+    "Q5": "輸入エネルギー",
+    "Q19": "再生可能電力発電",
+    "totalScope1": "合計Scope 1",
+    "totalScope2": "合計Scope 2",
+    "monthly": "{title}、月別排出量（TCO2Eq）",
+    "share": "{title}、カテゴリ別排出量",
+    "other": "その他",
+    "noData": "データなし",
+    "category": "カテゴリ",
+    "emissions": "TCO2Eq",
+    "percent": "共有"
+  },
+  "empty": {
+    "title": "ESGダッシュボードへようこそ",
+    "body": "サイトを作成して、排出量の追跡を開始しましょう。",
+    "action": "最初のサイトを作成する"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "アクセス禁止",
+    "body": "このサイトのダッシュボードデータを表示する権限がありません。"
+  },
+  "error": {
+    "title": "ダッシュボードを読み込めませんでした",
+    "retry": "再試行"
+  }
+}

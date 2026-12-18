@@ -624,3 +624,59 @@ def test_the_openapi_schema_lists_both_routes() -> None:
 
     assert "/api/v1/ghg/forms/{method}/{code}" in paths
     assert "/api/v1/ghg/forms/{method}/{code}/validate" in paths
+
+
+# Labels in the request's locale (today's translateFormSchema; ADR 0024)
+
+
+def test_the_form_comes_back_in_the_cookie_locale(signed_in: SignIn) -> None:
+    q1_set()
+    client = signed_in(client_user())
+    client.cookies["app_locale"] = "de"
+
+    body = client.get(form_url("defra", "Q1", "?year=2025")).json()
+
+    fields = {f["id"]: f for f in body["form"]["fields"]}
+    assert body["form"]["title"] == "Stationäre Verbrennung"
+    assert fields["type"]["label"] == "Typ"
+    assert fields["type"]["options"]["static"] == [
+        {"value": "diesel", "label": "Diesel"},
+        {"value": "petrol", "label": "Benzin"},
+    ]
+    assert body["emissionFactors"]["diesel"]["2025"]["litres"]["label"] == "Litres"
+
+
+def test_next_locale_wins_and_an_unknown_one_is_skipped(signed_in: SignIn) -> None:
+    q1_set()
+    client = signed_in(client_user())
+    client.cookies["NEXT_LOCALE"] = "fr"
+    client.cookies["app_locale"] = "de"
+    french = client.get(form_url("defra", "Q1", "?year=2025")).json()["form"]["title"]
+    client.cookies["NEXT_LOCALE"] = "xx"
+    german = client.get(form_url("defra", "Q1", "?year=2025")).json()["form"]["title"]
+    client.cookies["app_locale"] = " DE "
+    trimmed = client.get(form_url("defra", "Q1", "?year=2025")).json()["form"]["title"]
+
+    assert french not in ("Stationary Combustion", "Stationäre Verbrennung")
+    assert german == trimmed == "Stationäre Verbrennung"
+
+
+def test_without_a_locale_the_form_stays_english(signed_in: SignIn) -> None:
+    q1_set()
+
+    body = signed_in(client_user()).get(form_url("defra", "Q1", "?year=2025")).json()
+
+    assert body["form"]["title"] == "Stationary Combustion"
+
+
+def test_validation_messages_use_the_translated_label(signed_in: SignIn) -> None:
+    q1_set()
+    client = signed_in(client_user())
+    client.cookies["app_locale"] = "de"
+
+    values = {"type": "coal"}
+    body = post_json(client, validate_url("defra", "Q1"), {"year": 2025, "values": values}).json()
+
+    # `requiredMessage` sits under `validation`, which today's translator skips.
+    assert body["errors"]["type"] == 'Typ is invalid: "coal"'
+    assert body["errors"]["unit"] == "Please select a unit"

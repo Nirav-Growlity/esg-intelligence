@@ -79,3 +79,72 @@ Source: D:/esgtech-maindev. Old tip for diffs: 344299c81. Drift list: 3 of 25 ci
 - Whether every locale ships `kpiMonitoring.json` was not compared.
 - `localized-action-plan.service.ts` changed (single-row helpers removed); only the batch path used by the route was read.
 - Open questions on `ENABLE_I18N_V2`, glossary configuration and user-level locale persistence are unchanged and still need operations knowledge.
+
+## M9 build notes
+
+Built in M9 part C1 (locales). Read against D:/esgtech-maindev at d4a35ffd2.
+
+### Corrections to translations.md
+
+1. "A locale selector calls POST `/api/user/locale`" was wrong: no client code calls it. `LanguageSelector.tsx` sets both cookies in the browser through `TranslationContext.setLocale` and refreshes (`src/context/TranslationContext.tsx:76-90`). The Screens section now records the selector, its `translation` feature gate, the reset to English when the feature is off (`src/components/layouts/UserLayout.tsx:79-93,610-615`), that the admin and sign-in layouts have none, and the sign-out cookie handling (`src/components/DropdownList.tsx:72-86`).
+2. Report labels follow the locale cookie, not the route's `locale`: `getTranslations({locale})` in the GHG PDF and Excel routes goes through `src/i18n/request.ts`, which ignores the requested locale and returns `getServerLocale()` (next-intl 4 uses the config's `locale`). Question names follow the body's `locale` (`jsonLocale`, `src/models/report-models/GetReportSummary.tsx:63`), and so do the Excel's English-or-German labels and the German header table (`locale === "de"`, `export-excel/route.tsx:207,542-1139`, `generate/route.tsx:180`).
+
+### How the rebuild does it
+
+- Set locale is `POST /api/v1/accounts/locale` (`accounts_set_locale`), beside the other `accounts` routes. It takes `PublicAuth` like `check_invitation`: no session, CSRF checked, run in an empty scope. Nothing is saved, so it is not an operation and writes no audit row. It answers `{locale}`; today's `{data: {message, userId, locale}, status, message}` envelope and the echoed user id had no reader.
+- The picker posts to that endpoint instead of writing the cookies in the browser; the cookies come out the same. So does the reset to English when `translation` is not enabled.
+- Per-request resolution is `core.locale.request_locale`. The GHG PDF, Excel and page preview read their labels in it; mail stays English, as today (no mail in the first release reads a locale).
+- The GHG report labels today took from `reports`, `esg` and `common` now live in `reports.ghgFile` (English holds what today printed in English, including "methodology" and "Total:" from keys English lacked). The headers are only those today's lookup lists found in some locale's files; the German table is kept for a German body.
+- The Word report's labels are already translated by the model at run time (`reports/word/labels.py`, ai-features A24); unchanged.
+
+### Deviations (wrong-message fixes; no number or rule changes)
+
+1. A key missing inside a locale's file printed the key itself (`src/i18n/request.ts:83-89`). The rebuild fills it from English, on the frontend (`withEnglish`) and in Django (`core.messages.message`). A whole file missing still falls back to the English file, as today. In the reports this replaces today's printed key (e.g. `hub.preparedFor`) and, for a column header the locale's files lacked, the form's own header text, with the English label.
+2. A body that is not JSON answered 500 "Failed to update locale preference."; it is now a 400 problem ("Cannot parse request body", as every route). Any other bad body is today's 400 "Invalid locale provided.".
+
+### Message file sources
+
+- Each of the 13 locales (de fr es it nl pt pl sv da fi ja zh hi) has the same keys in the same order as English: 1,869 strings, plus the 85 picker and GHG report keys added in C1.
+- 1,290 strings per locale were taken from today's message files by exact English match.
+- 579 strings per locale were translated once with Claude (ADR 0024) and checked for ICU arguments, plurals, tags, numbers and units.
+- Of the 85 C1 keys, 79 per locale came from today's report labels (`ghg.json` `excelHeaders`, `reports.json` `ghgReport`) and the picker texts in `nav.json`; 6 were new. Wrong-meaning report labels were replaced the same way (for example fi Varastoraportti, a warehouse report, to GHG-inventaarioraportti; zh 网站名称 to 站点名称; fr Taper to Type). Today's report units read "( tCO2e )"; the inner spaces were dropped to match English.
+- Where several of today's keys share one English text but carry different translations, the shared text now has one translation.
+
+### Corrections to today's text
+
+These are wrong-message fixes (AGENTS.md exception 2). A machine translation of a single word or short label that meant something else was replaced. Style and terminology were not changed.
+
+- de: Armaturenbrett to Dashboard. Websites to Standorte (Site) and Website to Standort, Schleusenstelle to Standort sperren, Wohin möchtest du reisen to Wohin möchten Sie gehen.
+- fr: Actes to Actions. Clair to Effacer. Fermé to Verrouillé. Verrouillage to Verrouiller. Ouvrir (Unlock) to Déverrouiller. Site d'éclusage to Verrouiller le site. Économie... to Enregistrement... En bref to En cours d'examen. en vrac to en masse. Scénario to Script. Taper to Type.
+- es: Ahorrar to Guardar. Ahorro... to Guardando... Cerca to Cerrar. Comportamiento to Acciones. Cerrar and Descubrir (Lock and Unlock) to Bloquear and Desbloquear. Rever to Reintentar. Desconectar to Cerrar sesión. sede and sitio web to sitio. a granel to masiva. The register was normalized to usted.
+- it: Vicino to Chiudi (Close). Registrazione to Accedi (Sign In). Serratura to Blocca (Lock). Sceneggiatura to Script. Posizione to Siti (Locations in the dashboard filter) and Site to Sito. Sito web to Browser (browser column). sede to sito.
+- nl: Redden to Opslaan. Besparing... to Opslaan... Slot to Vergrendelen. site and website (as an organization site) to locatie.
+- pt: Preparar to Pronto (Ready). Trancar to Bloquear. European forms were switched to Brazilian (A enviar to Enviando, palavra-passe to senha, A importar to Importando). unidade and local (as a site) to site.
+- pl, sv, da, fi: "Site" was rendered as a website (witryna, Strona; webbplats; websted; sivusto). It is now a facility term: pl obiekt, sv anläggning, da lokation, fi toimipaikka. Grammatical gender, case and number were adjusted. The organization website field keeps the website word.
+  - pl: 80 strings. sv: 74. da: 76. fi: 74.
+  - pl, sv, da, fi, hi also had wrong-meaning labels kept from today's files. pl: Ratować to Zapisz, Oszczędność... to Zapisywanie..., Zamknąć to Zamknij, Zamek to Zablokuj, Zwyczaj to Niestandardowy, Nastawić to Resetuj, Pogląd to Podgląd, Aż do to Oczekujące. sv: Nära to Stäng, Sparande... to Sparar..., I avvaktan på to Väntande, Dela (share of total) to Andel, Avboka to Avbryt. da: Tæt to Luk, Spare to Gem, Skik to Brugerdefineret, Indtil to Afventer, Udsigt to Vis, Dele (share of total) to Andel, Ophæve to Annuller. fi: Viedä to Vie, Jakaa (share of total) to Osuus, Lukko (button) to Lukitse. hi: स्पष्ट (Clear button) to साफ़ करें.
+- fi: Lähellä to Sulje. Infinitive buttons (Tallentaa, Peruuttaa, Poistaa, Luoda, Hyväksyä, Hylätä) to imperatives.
+- ja: 消去 and 取り除く to 削除. 行動, アクション and 措置 (Actions) to 操作.
+- zh: 节省 to 保存. 创造 to 创建. 行动 and similar Actions labels to 操作. 待办的 to 待处理. 登入 to 登录. 网站 (Site) to 站点. Chinese numerals in the Scope 3 category names to digits (第二类 to 第2类).
+- hi: Infinitive buttons to imperatives (बचाना to सहेजें, मंज़ूरी देना to मंज़ूरी दें, अस्वीकार करना to अस्वीकार करें, प्रकाशित करना to प्रकाशित करें, ताला to लॉक करें). दाखिल करना to साइन इन.
+- Plural strings that lacked the categories a language needs were completed (pl few and many, for example). Where today's ja, zh and hi had replaced an ICU plural with `{count, number}`, the plural was restored. fr, es, it and pt carry no `many` category, which falls back to `other`. Strings that mirror English's `=1` and `other` form carry no `one`.
+- Where a locale wraps an English `{n, number}` or `{n}` in a plural (days and counts in de, fr, es, pl, sv, da audit summaries, and fr `ghg.bulk.valid` and `notifications.unread`), the argument is still used and the plural has `other`. A plural needs a number, so a caller of such a key must pass a number, as every current caller does.
+
+### Kept from today's text
+
+- The local GHG abbreviations stay where today's files use them: THG (de), GES (fr), GEI (es). They were restored in the audit module label, the audit entry and record type names, and in the new strings (dashboard card, approval table caption, load errors, report titles). Where today's files already write GHG (for example Émissions GHG, Emisiones GHG, GHG-Emissionen) GHG stays.
+- "GHG Protocol" follows today's files. Most strings keep GHG Protocol. The audit entry types keep today's local form (THG-Protokoll-Eintrag, Entrée Protocole GES, Entrada de Protocolo GEI).
+- Units (tCO₂e, tCO2e) are unchanged.
+- Today's other terms for a site stay in pl (zakład, miejsce, lokalizacja), sv (plats), da (sted) and fi (laitos). Terms for a site that read as a website in it (sito) and pt (site) were accepted from the translators.
+- Some weak but not wrong wording remains in the long strings taken from today's files. Only wrong-meaning errors were fixed.
+- The wrong-meaning check covered short labels and buttons. It was not an exhaustive read of every long string in pl, sv and da.
+
+### Form labels and question names
+
+- `getCachedTranslationsFromDb` reads one table, never both: `ui_translations_v2` by text when `ENABLE_I18N_V2=true`, else `ui_translations` by hash (`src/models/translation-models/translation-model.ts:38,56-84`). The old repository's own research says the environment runs with the flag on (`docs/features/database-localization/research.md:23`), so today's forms read v2. The rebuild applies v2, the offline catalog and the Enter/Select templates in today's order, and uses the legacy row only where today showed English.
+- `getCachedTranslations` keeps an empty cached value, but `translateFormSchema` treats an empty translation as missing and goes on to the catalog (`schema-translator.ts:218`). Entities are decoded on the cached value only (`translation-service.ts:68`), never on catalog values.
+- Option `label`/`text` are translated only inside an `options` array (`schema-translator.ts:105,164`). The rebuild's options sit in `options.static`, which today's walk reaches as an ordinary array of objects with a `label`, so the result is the same. A `requiredMessage`, `patternMessage` or other text under `validation` is never translated.
+- `translateFormSchema` also runs on the config the insert, update and bulk routes validate with (`get.ts:121`, `src/app/api/assessment/v2/insert/route.ts:148`), so today's server messages name translated labels in the caller's locale. The rebuild translates the forms read and its validate preview; the entry operations still validate against English labels.
+- `questions.name`/`title` per locale are read with a real locale only by the menu and page fallbacks (`src/models/question-models/get.ts:69-72,125-128`, behind the message keys every locale has) and the admin emission-factors page (`src/app/admin/emission-factors/page.tsx:26`). Audit question labels pass no locale and read English (`src/models/log-models/queryAuditLogs.ts:517,536,595`). The rebuild's factor catalog now shows today's `questions.title` in the request's locale instead of the form's own title.
+- Sources of the 3,202 form texts per locale (`backend/ghg/labels/<locale>.json`): today's v2 cache, catalog, templates and legacy rows give de 3,171, fr 3,097, es 3,118, ja 3,184, zh 3,112, and it 754, nl 745, pt 780, pl 745, sv 770, da 745, fi 745, hi 770 (the cache has no nl, pl, da or fi rows and only 90 it rows). The rest, 19,890 texts, were translated once with Claude and reviewed for numbers, codes, units, formulas and refrigerant names (ADR 0024 decision 1). No locale has a gap.
+- Today's cached values are kept as they are, including some wrong ones (ja `toe` as つま先 and `Wh` as えっ). Correcting the cache is left for a later pass.

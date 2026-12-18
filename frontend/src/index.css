@@ -155,6 +155,10 @@
   [data-slot='table'] {
     font-variant-numeric: tabular-nums;
   }
+  /* An empty or error message sizes itself to the visible part of a table that scrolls. */
+  [data-slot='table-container']:has([data-table-message]) {
+    container-type: inline-size;
+  }
 }
 
 /* Open, close and hover effects collapse to their end state; the events overlays wait on still fire. */

@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "Goedkeuringen",
+    "accessRequests": "Toegangsverzoeken",
+    "waiting": "{count} wachten"
+  },
+  "ghg": {
+    "title": "GHG Emissiegoedkeuring",
+    "year": "Jaar",
+    "month": "Maand",
+    "allMonths": "Alle maanden",
+    "disabled": "Maker-Checker is niet ingeschakeld voor deze organisatie. Vraag uw platformbeheerder om het in te schakelen in de organisatie-instellingen.",
+    "loadFailed": "Het laden van de goedkeuringswachtrij GHG is mislukt.",
+    "filters": {
+      "title": "Invoeren filteren",
+      "reset": "Filters resetten",
+      "scope": "Scope",
+      "approvalStatus": "Goedkeuringsstatus",
+      "question": "Vraag",
+      "methodology": "Methodologie",
+      "allMethodologies": "Alle methodologieën",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "Totaal aantal goedkeuringen",
+      "awaitingReview": "In afwachting van beoordeling",
+      "accepted": "Geaccepteerd",
+      "rejected": "Afgewezen"
+    },
+    "statuses": {
+      "review": "Wordt momenteel beoordeeld",
+      "approved": "Geaccepteerd",
+      "rejected": "Afgewezen",
+      "mixed": "Gemengde status"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHG Protocol"
+    },
+    "totalEmissions": "Totale emissies",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "Invoeren",
+      "range": "{start} – {end} van {total} invoeren",
+      "date": "Datum",
+      "entryPeriod": "Invoerperiode",
+      "site": "Locatie",
+      "methodology": "Methodologie",
+      "source": "Bron",
+      "emissionFactor": "Emissiefactor",
+      "ghgEmissions": "GHG Emissies (tCO₂e)",
+      "supportingDocs": "Ondersteunend document",
+      "attached": "Bijgevoegd",
+      "remarks": "Opmerkingen",
+      "status": "Status",
+      "comment": "Opmerking",
+      "action": "Actie",
+      "view": "Weergave",
+      "approve": "Goedkeuren",
+      "reject": "Afwijzen",
+      "caption": "GHG-goedkeuringsinvoeren voor {question}, {scope}, {period}, {site}",
+      "selectAll": "Selecteer alle selecteerbare items {count} op alle pagina's",
+      "selectRow": "Invoer {row} selecteren: {context}",
+      "approveRow": "Invoer {row} goedkeuren: {context}",
+      "rejectRow": "Invoer {row} afwijzen: {context}"
+    },
+    "selection": {
+      "count": "{count, plural, one {# invoer geselecteerd} other {# invoeren geselecteerd}}",
+      "approve": "Goedkeuring van geselecteerde",
+      "reject": "Geselecteerde afwijzen"
+    },
+    "empty": {
+      "title": "Geen resultaten gevonden",
+      "body": "Geen GHG invoeren komen overeen met de geselecteerde filters."
+    },
+    "noSite": "Geen locaties",
+    "dialog": {
+      "approveTitle": "Keur de GHG invoeren goed.",
+      "rejectTitle": "Verwerp GHG invoeren",
+      "commentLabel": "Goedkeuringscommentaar",
+      "reasonLabel": "Reden voor afwijzing",
+      "confirmApprove": "Bevestig goedkeuring ({count})",
+      "confirmReject": "Bevestig afwijzing ({count})",
+      "saving": "Opslaan..."
+    },
+    "toasts": {
+      "approved": "Geselecteerde GHG invoeren goedgekeurd.",
+      "rejected": "Geselecteerde GHG invoeren afgewezen.",
+      "unableToSave": "Deze beslissing kan niet worden opgeslagen."
+    }
+  },
+  "pendingReview": {
+    "title": "GHG Emissie - Beoordeling in afwachting",
+    "showAll": "Alles tonen",
+    "badge": "{count, plural, =0 {0 beoordelingen} =1 {1 beoordeling} other {# beoordelingen}}",
+    "off": "Maker-Checker is uitgeschakeld voor deze organisatie, dus er zijn geen gegevens die ter beoordeling dienen te worden voorgelegd.",
+    "empty": "Geen gegevens beschikbaar voor beoordeling",
+    "columns": {
+      "site": "Locatie",
+      "monthYear": "Maand / Jaar",
+      "inReview": "In beoordeling",
+      "actions": "Acties"
+    },
+    "verify": "Verifiëren",
+    "verifyLabel": "{site}, {period} verifiëren",
+    "invalidMonth": "Ongeldige maand"
+  },
+  "changes": {
+    "tab": "Wijzigingen",
+    "views": {
+      "pending": "In behandeling",
+      "history": "Geschiedenis"
+    },
+    "columns": {
+      "change": "Verandering",
+      "requestedBy": "Aangevraagd door",
+      "sent": "Verzonden",
+      "status": "Status"
+    },
+    "statuses": {
+      "pending": "In afwachting",
+      "applying": "Wordt toegepast",
+      "approved": "Goedgekeurd",
+      "rejected": "Afgewezen",
+      "cancelled": "Ingetrokken"
+    },
+    "empty": "Niets te tonen.",
+    "lastFailed": "Laatste goedkeuring mislukt: {error}",
+    "deletes": "Goedkeuren verwijdert dit record.",
+    "decided": "{status} door {name} op {time}",
+    "decidedNoName": "{status} op {time}",
+    "field": "Veld",
+    "before": "Voor",
+    "after": "Na",
+    "note": "Notitie",
+    "approve": "Goedkeuren",
+    "reject": "Afwijzen",
+    "applying": "Toepassen...",
+    "approved": "Wijziging goedgekeurd",
+    "rejected": "Wijziging afgewezen. Er is niets gewijzigd.",
+    "unableToSave": "De beslissing kan niet worden opgeslagen",
+    "newLogo": "Nieuw logo",
+    "newLogoAlt": "Nieuw bedrijfslogo",
+    "removesLogo": "Het bedrijfslogo wordt verwijderd."
+  },
+  "access": {
+    "tab": "Toegangsverzoeken",
+    "title": "Toegangsverzoeken",
+    "views": {
+      "pending": "In behandeling",
+      "active": "Actief",
+      "history": "Geschiedenis"
+    },
+    "view": "Weergave",
+    "columns": {
+      "organization": "Organisatie",
+      "requestedBy": "Aangevraagd door",
+      "reason": "Reden",
+      "duration": "Duur",
+      "ends": "Eindigt",
+      "sent": "Verzonden",
+      "status": "Status",
+      "actions": "Acties"
+    },
+    "states": {
+      "pending": "In behandeling",
+      "approved": "Actief",
+      "expired": "Verlopen",
+      "rejected": "Afgewezen",
+      "revoked": "Ingetrokken",
+      "cancelled": "Ingetrokken"
+    },
+    "activeUntil": "Actief tot {time}",
+    "hours": "{count, plural, one {# uur} other {# uur}}",
+    "actions": {
+      "review": "Beoordeling",
+      "manage": "Beheren",
+      "view": "Weergave"
+    },
+    "asked": "{name} ({role}) vroeg {hours} aan op {time}",
+    "reason": "Reden",
+    "endsAt": "Toegang eindigt op {time}",
+    "cancelledOn": "Geannuleerd door de aanvrager op {time}",
+    "decided": "Beslist door {name} op {time}",
+    "decidedNoName": "Beslist op {time}",
+    "giveAccessFor": "Toegang verlenen voor",
+    "note": "Notitie",
+    "reject": "Afwijzen",
+    "approve": "Goedkeuren",
+    "revoke": "Toegang intrekken",
+    "empty": "Geen record gevonden",
+    "approved": "Toegang goedgekeurd",
+    "rejected": "Verzoek afgewezen",
+    "revoked": "Toegang beëindigd",
+    "unableToSave": "De beslissing kan niet worden opgeslagen",
+    "request": {
+      "title": "Bewerktoegang aanvragen",
+      "organization": "Organisatie",
+      "chooseOrganization": "Selecteer organisatie",
+      "duration": "Duur",
+      "reason": "Reden",
+      "send": "Verzoek verzenden",
+      "sending": "Verzenden...",
+      "pendingExists": "U hebt al een openstaand verzoek voor deze organisatie",
+      "activeExists": "U hebt al toegang tot deze organisatie",
+      "sent": "Ter goedkeuring verzonden naar de Super Admin",
+      "unableToSend": "Het verzoek kan niet worden verzonden"
+    },
+    "mine": {
+      "title": "Mijn verzoeken",
+      "cancel": "Verzoek annuleren",
+      "cancelled": "Verzoek geannuleerd",
+      "manageData": "Gegevens beheren"
+    }
+  },
+  "requestEditAccess": "Bewerktoegang aanvragen",
+  "waitingForApproval": "Wachten op goedkeuring"
+}

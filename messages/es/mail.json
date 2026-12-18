@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Establezca su contraseña",
+      "body": "Hola {name}:\n\nSe ha creado una cuenta para usted en ESGtech.ai. Establezca su contraseña para iniciar sesión:\n\n{url}\n\nEste enlace solo funciona una vez y caduca en 72 horas.",
+      "heading": "Le damos la bienvenida a Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Su cuenta de administrador se ha creado correctamente.} other {Su cuenta de usuario se ha creado correctamente.}} Establezca su contraseña para acceder a su panel de control.",
+      "button": "Establecer su contraseña",
+      "note": "Este enlace solo funciona una vez y caduca en 72 horas."
+    },
+    "reset": {
+      "subject": "Restablecer contraseña",
+      "body": "Utilice este enlace para restablecer su contraseña:\n\n{url}\n\nEste enlace solo funciona una vez y caduca en 1 hora. Si no lo solicitó, ignore este correo.",
+      "heading": "Restablezca su contraseña",
+      "intro": "Hemos recibido una solicitud para restablecer la contraseña de su cuenta de Growlity | ESG Intelligence. Si no realizó esta solicitud, puede ignorar este correo electrónico.",
+      "button": "Restablecer contraseña",
+      "note": "Este enlace solo funciona una vez y caduca en 1 hora."
+    },
+    "code": {
+      "subject": "Su código de inicio de sesión",
+      "body": "Su código de inicio de sesión es {code}.\n\nCaduca en 10 minutos.",
+      "heading": "Su código de inicio de sesión",
+      "intro": "Utilice este código para iniciar sesión en Growlity | ESG Intelligence.",
+      "note": "Caduca en 10 minutos."
+    },
+    "admin_access": {
+      "subject": "Acceso de administrador concedido",
+      "body": "Ahora tiene acceso de administrador a Growlity\n\nYa puede abrir el panel de administración de Growlity. Inicie sesión con su correo electrónico y su contraseña actuales. Su contraseña no ha cambiado.\n\nIniciar sesión: {url}",
+      "heading": "Ahora tiene acceso de administrador a Growlity",
+      "intro": "Ya puede abrir el panel de administración de Growlity. Inicie sesión con su correo electrónico y su contraseña actuales. Su contraseña no ha cambiado.",
+      "button": "Iniciar sesión"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Todos los derechos reservados"
+  }
+}

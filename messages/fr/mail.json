@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Définissez votre mot de passe",
+      "body": "Bonjour {name},\n\nUn compte a été créé pour vous sur ESGtech.ai. Définissez votre mot de passe pour vous connecter :\n\n{url}\n\nCe lien n'est utilisable qu'une seule fois et expire dans 72 heures.",
+      "heading": "Bienvenue sur Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Votre compte administrateur a été créé avec succès.} other {Votre compte utilisateur a été créé avec succès.}} Définissez votre mot de passe pour accéder à votre tableau de bord.",
+      "button": "Définir votre mot de passe",
+      "note": "Ce lien n'est utilisable qu'une seule fois et expire dans 72 heures."
+    },
+    "reset": {
+      "subject": "Réinitialiser le mot de passe",
+      "body": "Utilisez ce lien pour réinitialiser votre mot de passe :\n\n{url}\n\nCe lien n'est utilisable qu'une seule fois et expire dans 1 heure. Si vous n'en avez pas fait la demande, ignorez cet e-mail.",
+      "heading": "Réinitialisez votre mot de passe",
+      "intro": "Nous avons reçu une demande de réinitialisation du mot de passe de votre compte Growlity | ESG Intelligence. Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.",
+      "button": "Réinitialiser le mot de passe",
+      "note": "Ce lien n'est utilisable qu'une seule fois et expire dans 1 heure."
+    },
+    "code": {
+      "subject": "Votre code de connexion",
+      "body": "Votre code de connexion est {code}.\n\nIl expire dans 10 minutes.",
+      "heading": "Votre code de connexion",
+      "intro": "Utilisez ce code pour vous connecter à Growlity | ESG Intelligence.",
+      "note": "Il expire dans 10 minutes."
+    },
+    "admin_access": {
+      "subject": "Accès administrateur accordé",
+      "body": "Vous disposez désormais d'un accès administrateur Growlity\n\nVous pouvez maintenant ouvrir le panneau d'administration Growlity. Connectez-vous avec votre adresse e-mail et votre mot de passe actuels. Votre mot de passe n'a pas changé.\n\nSe connecter : {url}",
+      "heading": "Vous disposez désormais d'un accès administrateur Growlity",
+      "intro": "Vous pouvez maintenant ouvrir le panneau d'administration Growlity. Connectez-vous avec votre adresse e-mail et votre mot de passe actuels. Votre mot de passe n'a pas changé.",
+      "button": "Se connecter"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Tous droits réservés"
+  }
+}

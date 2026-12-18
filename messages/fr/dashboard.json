@@ -1,0 +1,72 @@
+{
+  "nav": "Tableau de bord",
+  "title": "Tableau de bord GHG",
+  "filters": {
+    "reportingYear": "Année de référence",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Période",
+    "year": "Année",
+    "from": "Depuis",
+    "to": "À",
+    "month": "Mois",
+    "locations": "Sites",
+    "allSite": "Tous les sites",
+    "baseline": "Référence",
+    "noComparison": "Aucune comparaison"
+  },
+  "periods": {
+    "current": "Période en cours",
+    "baseline": "Référence ({year})"
+  },
+  "kpis": {
+    "total": "Émissions totales GHG",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Part du total",
+    "method": "Méthode Scope 3",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Vue du graphique",
+    "year": "Année du graphique",
+    "total": "Total",
+    "breakdown": "Décomposition (Tous)",
+    "Q1": "Combustion stationnaire",
+    "Q2": "Combustion mobile",
+    "Q3": "Émissions fugitives",
+    "Q4": "Électricité importée",
+    "Q5": "Énergie importée",
+    "Q19": "Production d'électricité renouvelable",
+    "totalScope1": "Total Scope 1",
+    "totalScope2": "Total Scope 2",
+    "monthly": "{title}, émissions mensuelles en TCO2Eq",
+    "share": "{title}, émissions par catégorie",
+    "other": "Autre",
+    "noData": "Aucune donnée",
+    "category": "Catégorie",
+    "emissions": "TCO2Eq",
+    "percent": "Part"
+  },
+  "empty": {
+    "title": "Bienvenue sur votre tableau de bord ESG",
+    "body": "Créez un site pour commencer à suivre les émissions.",
+    "action": "Créez votre premier site"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Accès interdit",
+    "body": "Vous n'avez pas l'autorisation de consulter les données du tableau de bord de ce site."
+  },
+  "error": {
+    "title": "Impossible de charger le tableau de bord",
+    "retry": "Réessayer"
+  }
+}

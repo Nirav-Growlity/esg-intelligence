@@ -13,6 +13,7 @@ problem+json; a failed render says so without the raw error (today returned the 
 import json
 import time
 import uuid
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Any, Final
@@ -25,9 +26,11 @@ from ninja import Query, Router
 from ninja.errors import HttpError
 from pydantic import PlainSerializer
 
+from core.locale import request_locale
 from core.problems import Problem
 from core.schema import Schema
 from reports import access, ghg_excel, ghg_pdf, gotenberg, storage
+from reports.after_commit import AfterCommit
 from reports.columns import text
 from reports.ghg_pdf import Table
 from reports.ghg_report import (
@@ -131,16 +134,17 @@ def _report(request: HttpRequest, body: ReportRequest, feature: str) -> GhgRepor
     who = access.caller(request, feature)
     if feature == access.GHG_DOWNLOAD:
         access.refuse_read_only(who)
-    return build(who, body)
+    # Labels read the request's locale cookie, as today's next-intl config does.
+    return build(who, replace(body, ui_locale=request_locale(request)))
 
 
-def _table(table: Table) -> GhgReportTable:
+def _table(report: GhgReport, table: Table) -> GhgReportTable:
     return GhgReportTable(
         methodology=table.methodology,
         methodology_label=table.methodology_label,
         total=table.total,
         columns=[
-            GhgReportColumn(header=pdf_header(c.header), is_numeric=c.is_numeric)
+            GhgReportColumn(header=pdf_header(report, c.header), is_numeric=c.is_numeric)
             for c in table.columns
         ],
         rows=table.rows,
@@ -187,7 +191,7 @@ def preview(
             GhgReportScope(
                 scope=s.scope,
                 heading=s.heading,
-                label=scope_label(s.scope),
+                label=scope_label(report, s.scope),
                 total=s.total,
                 questions=[
                     GhgReportQuestion(
@@ -196,7 +200,7 @@ def preview(
                         total_label=q.total_label,
                         total=q.total,
                         is_protocol=q.code.startswith("C") and len(q.code) <= 3,
-                        tables=[_table(t) for t in q.tables],
+                        tables=[_table(report, t) for t in q.tables],
                     )
                     for q in s.questions
                 ],
@@ -219,20 +223,28 @@ def _request(body: GhgReportIn, locale: str | None = None) -> ReportRequest:
 
 
 @router.post("/pdf", response={200: DownloadLink, **ERRORS}, operation_id="reports_ghg_pdf")
-def pdf(request: HttpRequest, payload: GhgReportIn, locale: str | None = None) -> DownloadLink:
+def pdf(request: HttpRequest, payload: GhgReportIn, locale: str | None = None) -> AfterCommit:
     """The A2 landscape PDF, as a link signed for 3600 s."""
     report = _report(request, _request(payload, locale), access.GHG_DOWNLOAD)
-    try:
-        body = ghg_pdf.render(report)
-    except gotenberg.RenderError:
-        log.exception("ghg_report_pdf_failed", org_id=str(report.org.pk))
-        raise HttpError(500, RENDER_FAILED) from None
-    # Today's key shape plus a random part: two exports in one millisecond must not share a file.
-    key = f"reports/temp/report-{report.org.pk}-{int(time.time() * 1000)}-{uuid.uuid4().hex}.pdf"
+    page, footer = ghg_pdf.html(report)
+    org_id = report.org.pk
     name = ghg_pdf.file_name(report)
-    storage.put(key, body, "application/pdf")
-    url, expires_at = storage.signed_url(key, name)
-    return DownloadLink(download_url=url, expires_at=expires_at, file_name=name)
+
+    def finish() -> DownloadLink:
+        try:
+            body = ghg_pdf.print_pdf(page, footer)
+        except gotenberg.RenderError:
+            log.exception("ghg_report_pdf_failed", org_id=str(org_id))
+            raise HttpError(500, RENDER_FAILED) from None
+        # Today's key shape plus a random part: two exports in one millisecond must not share
+        # a file.
+        key = f"reports/temp/report-{org_id}-{int(time.time() * 1000)}-{uuid.uuid4().hex}.pdf"
+        storage.put(key, body, "application/pdf")
+        url, expires_at = storage.signed_url(key, name)
+        return DownloadLink(download_url=url, expires_at=expires_at, file_name=name)
+
+    # Gotenberg and the upload run once the transaction has committed.
+    return AfterCommit(request, finish)
 
 
 def _xlsx(request: HttpRequest, report_request: ReportRequest) -> HttpResponse:

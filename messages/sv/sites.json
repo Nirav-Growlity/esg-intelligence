@@ -1,0 +1,131 @@
+{
+  "title": "Anläggningar",
+  "measure": "Mått",
+  "period": {
+    "month": "Månad",
+    "year": "År"
+  },
+  "search": "Sök anläggningar efter namn eller kod...",
+  "searchLabel": "Sök anläggningar",
+  "columns": {
+    "site": "Anläggningsnamn",
+    "expiryDate": "Utgångsdatum",
+    "actions": "Åtgärder",
+    "completion": "Komplettering",
+    "total": "Totala GHG utsläpp ( tCO₂e )"
+  },
+  "empty": "Inga anläggningar hittades för den valda perioden.",
+  "emptySettings": "Inga anläggningar hittades",
+  "locked": "Låst",
+  "count": "{live} / {limit} anläggningar skapade",
+  "countUnlimited": "{live} anläggningar skapade · Obegränsat",
+  "create": "Skapa ny anläggning",
+  "upgrade": "Uppgradera för att lägga till fler.",
+  "contactToUnlock": "Kontakta Growlity för att låsa upp",
+  "created": "Anläggningen skapades",
+  "updated": "Anläggningen har uppdaterats",
+  "deleted": "Anläggningen har raderats",
+  "form": {
+    "createTitle": "Skapa en anläggning",
+    "editTitle": "Redigera anläggning",
+    "create": "Skapa en anläggning",
+    "creating": "Skapar…",
+    "save": "Spara ändringar",
+    "siteCode": "Anläggningskod",
+    "siteName": "Anläggningsnamn",
+    "address": "Adress",
+    "landmark": "Landmärke",
+    "country": "Land",
+    "state": "Ange",
+    "city": "Stad",
+    "zipCode": "Postnummer",
+    "type": "Anläggningstyp",
+    "about": "Kort beskrivning",
+    "selectCountry": "Välj ett land",
+    "selectState": "Välj en stat",
+    "selectType": "Välj en typ",
+    "noMatches": "Inga träffar"
+  },
+  "types": {
+    "headQuarter": "Huvudkontor",
+    "factory": "Fabrik",
+    "warehouse": "Lager",
+    "corporateOffice": "Företagskontor",
+    "salesOffice": "Försäljningskontor",
+    "rdLab": "FoU / Analytiskt laboratorium",
+    "branchOffice": "Filialkontor"
+  },
+  "delete": {
+    "title": "Ta bort anläggning",
+    "toBeDeleted": "Ska raderas",
+    "warning": "Varning för permanent dataförlust: Om du raderar den här anläggningen förlorar du all tillhörande data permanent.",
+    "question": "Är du säker på att du vill ta bort den här anläggningen?",
+    "confirmTitle": "Bekräfta permanent radering",
+    "final": "Den här åtgärden är slutgiltig. Du håller på att radera {name} permanent.",
+    "phraseLabel": "Bekräfta genom att skriva DELETE nedan:",
+    "phrasePlaceholder": "Skriv RADERA",
+    "confirm": "Bekräfta"
+  },
+  "lock": {
+    "lockTitle": "Lås plats",
+    "unlockTitle": "Lås upp anläggningen",
+    "lockBody": "Anläggningen och all dess data kommer att döljas för organisationen, och användare som endast är tilldelade den här anläggningen förlorar åtkomst. Ingenting raderas och du kan låsa upp den senare.",
+    "unlockBody": "Anläggningen och all dess data kommer att vara synlig igen för organisationen och dess tilldelade användare. Organisationen måste vara under sin anläggningsgräns.",
+    "lock": "Låsa",
+    "unlock": "Låsa upp",
+    "locked": "{count, plural, one {Anläggningen låst} other {Anläggningarna låsta}}",
+    "unlocked": "Anläggningen upplåst"
+  },
+  "lockSites": {
+    "title": "Välj anläggningar att låsa",
+    "body": "{company} har {live} aktiva anläggningar, men din plan tillåter {limit}. Lås {count, plural, one {# anläggning} other {# anläggningar}} för att fortsätta. En låst anläggning och all dess data döljs. Endast Growlity kan låsa upp den.",
+    "selected": "{selected} av {count} valda",
+    "submit": "{count, plural, one {Lås anläggning} other {Lås # anläggningar}}",
+    "confirmTitle": "Låsa de här anläggningarna?",
+    "confirmBody": "Låsta anläggningar och deras data döljs, och användare som endast är tilldelade dem förlorar åtkomsten. Endast Growlity kan låsa upp dem.",
+    "confirm": "Låsa",
+    "locking": "Låser…",
+    "failed": "Det gick inte att låsa anläggningarna. Försök igen."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portalen låst",
+    "lockedTitle": "Anläggningen låst",
+    "pendingBody": "Din organisation har fler anläggningar än vad planen tillåter. Portalen förblir låst tills din organisationsadministratör har valt vilka anläggningar som ska låsas.",
+    "lockedBody": "Din tilldelade anläggning är låst, så du kan inte komma åt den just nu. Kontakta din organisationsadministratör för hjälp.",
+    "pendingSubject": "Anläggningslåsning väntar - Growlity ESG",
+    "lockedSubject": "Anläggning låst - Growlity ESG",
+    "checkAgain": "Kontrollera igen"
+  },
+  "noAssign": {
+    "title": "Inga anläggningar tilldelade",
+    "body": "Du har inte åtkomst till någon anläggning i den här organisationen. Kontakta din organisationsadministratör.",
+    "linkedTo": "Ditt konto är kopplat till {company} ({code})",
+    "support": "Growlitys supportteam",
+    "subject": "Begäran om anläggningsåtkomst - Growlity ESG",
+    "copied": "{who, select, admin {Administratörens} other {Supportens}} e-postadress har kopierats till urklipp!",
+    "copy": "Kopiera e-postadress",
+    "refresh": "Kontrollera åtkomst / Uppdatera",
+    "checking": "Kontrollerar uppdaterade anläggningsbehörigheter..."
+  },
+  "gate": {
+    "signedInAs": "Inloggad som {name}",
+    "signedInAt": "Inloggad som {name} hos {company}",
+    "orgAdmin": "Organisationsadministratör",
+    "emailAdmin": "Mejla administratören",
+    "signOut": "Logga ut",
+    "signingOut": "Loggar ut…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Kalkylera"
+  },
+  "pendingReview": "Väntar på granskning ({count})",
+  "verify": "Kontrollera"
+}

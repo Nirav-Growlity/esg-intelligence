@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Passwort festlegen",
+      "body": "Hallo {name},\n\nfür Sie wurde ein Konto bei ESGtech.ai erstellt. Legen Sie Ihr Passwort fest, um sich anzumelden:\n\n{url}\n\nDieser Link ist nur einmal gültig und läuft in 72 Stunden ab.",
+      "heading": "Willkommen bei Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Ihr Administratorkonto wurde erfolgreich erstellt.} other {Ihr Benutzerkonto wurde erfolgreich erstellt.}} Legen Sie Ihr Passwort fest, um auf Ihr Dashboard zuzugreifen.",
+      "button": "Passwort festlegen",
+      "note": "Dieser Link ist nur einmal gültig und läuft in 72 Stunden ab."
+    },
+    "reset": {
+      "subject": "Passwort zurücksetzen",
+      "body": "Verwenden Sie diesen Link, um Ihr Passwort zurückzusetzen:\n\n{url}\n\nDieser Link ist nur einmal gültig und läuft in 1 Stunde ab. Wenn Sie ihn nicht angefordert haben, ignorieren Sie diese E-Mail.",
+      "heading": "Passwort zurücksetzen",
+      "intro": "Wir haben eine Anfrage zum Zurücksetzen des Passworts für Ihr Growlity | ESG Intelligence-Konto erhalten. Wenn Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail ignorieren.",
+      "button": "Passwort zurücksetzen",
+      "note": "Dieser Link ist nur einmal gültig und läuft in 1 Stunde ab."
+    },
+    "code": {
+      "subject": "Ihr Anmeldecode",
+      "body": "Ihr Anmeldecode lautet {code}.\n\nEr läuft in 10 Minuten ab.",
+      "heading": "Ihr Anmeldecode",
+      "intro": "Verwenden Sie diesen Code, um sich bei Growlity | ESG Intelligence anzumelden.",
+      "note": "Er läuft in 10 Minuten ab."
+    },
+    "admin_access": {
+      "subject": "Administratorzugriff erteilt",
+      "body": "Sie haben jetzt Growlity-Administratorzugriff\n\nSie können jetzt das Growlity-Admin-Panel öffnen. Melden Sie sich mit Ihrer bestehenden E-Mail-Adresse und Ihrem bestehenden Passwort an. Ihr Passwort wurde nicht geändert.\n\nAnmelden: {url}",
+      "heading": "Sie haben jetzt Growlity-Administratorzugriff",
+      "intro": "Sie können jetzt das Growlity-Admin-Panel öffnen. Melden Sie sich mit Ihrer bestehenden E-Mail-Adresse und Ihrem bestehenden Passwort an. Ihr Passwort wurde nicht geändert.",
+      "button": "Anmelden"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Alle Rechte vorbehalten"
+  }
+}

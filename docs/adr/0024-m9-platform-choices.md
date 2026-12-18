@@ -38,6 +38,11 @@
 4. **Inbox writes are operations.** Mark read and clear write an audit row like every other save. `audit/visibility.py` keeps them off the organization's Audit Logs; only Growlity's log screens show them.
 5. **An edit keeps the file it shows.** The entry form starts the file field with the stored key (`file_key`), so saving without touching it keeps the object, `file_key` and, when nothing else changed, the approval. The field then also stores the key under the file field in `info`. Removing the file stays an explicit action and behaves as today. This overrides only the outcome of an untouched file field in `files.md` (edit) and `entries.md` E3; a new or removed file works as today.
 
+### Amendment: form labels (M9 part C)
+
+- Form labels are not ICU messages. They live in flat per-locale files, `backend/ghg/labels/<locale>.json`, as `{English text: translation}`, because form texts contain dots ("e.g. 18") that ICU message keys can't hold, and because today's translator looked them up by their text. Only texts in the rebuild's form definitions are written (`manage.py build_form_labels`); question names and titles per locale sit beside them in `questions.json`.
+- Today reads one cache table, chosen by a setting (`ENABLE_I18N_V2`, on in today's environment): `ui_translations_v2`. The generator follows today's order (v2, the offline catalog, the Enter/Select templates) and uses the legacy `ui_translations` row only to fill a text that none of those translates, never over v2, the catalog or a template. Texts still missing are translated once and reviewed, as decision 1 says.
+
 ## Consequences
 
 - Bridge task B3 (translation export) joins B1 and B2 in `docs/build-plan.md`, needed by M9 part C.

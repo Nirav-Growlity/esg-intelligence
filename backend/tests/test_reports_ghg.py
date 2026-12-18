@@ -2,24 +2,35 @@
 "Calculations"; ADR 0022 for the sums the renderers keep)."""
 
 import io
+import json
 import os
+import shutil
 import zipfile
 from collections.abc import Callable
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import httpx
 import pytest
-from django.test import Client, override_settings
+from django.db import connection
+from django.test import Client, RequestFactory, override_settings
+from django.test.utils import CaptureQueriesContext
 from python_calamine import CalamineWorkbook
 
 from accounts.models import User
 from factors.models import ChoiceItem, ChoiceList
 from orgs.models import FeatureAccess, Organization
-from reports import columns, ghg_excel, ghg_pdf, gotenberg, storage, summary, sums
+from reports import after_commit, columns, ghg_excel, ghg_pdf, gotenberg, storage, summary, sums
 from reports.access import Caller
 from reports.ghg_report import GhgReport, ReportRequest, build, parse_date
+from reports.ghg_report import cards as ghg_cards
+from reports.ghg_report import excel_header as ghg_excel_header
+from reports.ghg_report import pdf_details as ghg_pdf_details
+from reports.ghg_report import pdf_header as ghg_pdf_header
+from reports.schemas import DownloadLink
 from reports.summary import ReportEntry
 from sites.models import Site
 from tenancy.scope import scoped
@@ -526,8 +537,109 @@ def test_a_failed_render_is_a_problem_without_the_error(
     response = post_json(signed_in(admin(org)), f"{BASE}/pdf", BODY_2026)
 
     assert response.status_code == 500
-    assert response.json()["detail"] == "The report could not be generated."
+    assert response["Content-Type"] == "application/problem+json"
+    assert response.json() == {
+        "type": "about:blank",
+        "title": "Internal Server Error",
+        "status": 500,
+        "detail": "The report could not be generated.",
+    }
     assert "secret" not in response.content.decode()
+
+
+def test_the_pdf_is_printed_after_the_request_transaction(
+    signed_in: SignIn, org: Organization, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The figures are read in the request's transaction, in the caller's org; Gotenberg, the
+    upload and the link run after it commits and never touch the database."""
+    site = make_site(org, name="Pune Plant")
+    q_row(org, site, "Q1", "1234.5", year=2026, month=3, info={"emissions": "1234.5"})
+    rival = make_org(scope_3_selection="both", measurement_year="Calendar Year")
+    q_row(rival, make_site(rival, name="Rival Works"), "Q1", "9876.5", year=2026, month=3)
+    client = signed_in(admin(org))
+    outside = len(connection.atomic_blocks)
+    queries = CaptureQueriesContext(connection)
+    seen: dict[str, Any] = {}
+
+    def html_to_pdf(index_html: str, **kwargs: Any) -> bytes:
+        seen["html"] = index_html
+        seen["print"] = (len(connection.atomic_blocks), len(queries.captured_queries))
+        return b"%PDF-1.7 test"
+
+    def put(key: str, body: bytes, content_type: str) -> None:
+        seen["put"] = (len(connection.atomic_blocks), body)
+
+    def signed_url(key: str, file_name: str, seconds: int = 3600) -> tuple[str, datetime]:
+        seen["sign"] = (len(connection.atomic_blocks), len(queries.captured_queries))
+        return f"https://files.example/{key}", datetime(2026, 12, 16, 11, tzinfo=UTC)
+
+    monkeypatch.setattr(gotenberg, "html_to_pdf", html_to_pdf)
+    monkeypatch.setattr(storage, "put", put)
+    monkeypatch.setattr(storage, "signed_url", signed_url)
+
+    with queries:
+        response = post_json(client, f"{BASE}/pdf", BODY_2026)
+
+    assert response.status_code == 200, response.content
+    assert seen["print"][0] == outside
+    assert seen["put"] == (outside, b"%PDF-1.7 test")
+    assert seen["sign"] == (outside, seen["print"][1])
+    assert "Total GHG Emissions: 1,234.50000 TCO2Eq" in seen["html"]
+    assert "9,876.5" not in seen["html"]
+    assert "Rival Works" not in seen["html"]
+    # Ninja's own JSON, as before.
+    assert response["Content-Type"] == "application/json; charset=utf-8"
+    assert response.content.startswith(
+        f'{{"downloadUrl": "https://files.example/reports/temp/report-{org.pk}-'.encode()
+    )
+    assert response.content.endswith(
+        b'.pdf", "expiresAt": "2026-12-16T11:00:00Z", "fileName": "GHG-Report-All-Sites.pdf"}'
+    )
+
+
+def test_the_after_commit_step_starts_without_its_database_connection(
+    monkeypatch: pytest.MonkeyPatch, rf: RequestFactory
+) -> None:
+    """Outside a test's wrapping transaction the request's connection is closed before the
+    render, so none stays held for its length."""
+    closed: list[bool] = []
+    monkeypatch.setattr(
+        after_commit,
+        "connection",
+        SimpleNamespace(in_atomic_block=False, close=lambda: closed.append(True)),
+    )
+
+    def finish() -> DownloadLink:
+        assert closed == [True]
+        expires = datetime(2026, 12, 16, 11, tzinfo=UTC)
+        return DownloadLink(download_url="https://f.example/a", expires_at=expires, file_name="a")
+
+    response = after_commit.AfterCommit(rf.post(f"{BASE}/pdf"), finish).render()
+
+    assert response.status_code == 200
+    assert response.content == (
+        b'{"downloadUrl": "https://f.example/a", "expiresAt": "2026-12-16T11:00:00Z",'
+        b' "fileName": "a"}'
+    )
+
+
+def test_a_failed_upload_is_the_plain_500_problem(
+    signed_in: SignIn, org: Organization, no_render: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def broken(key: str, body: bytes, content_type: str) -> None:
+        raise RuntimeError("bucket secret")
+
+    monkeypatch.setattr(storage, "put", broken)
+
+    response = post_json(signed_in(admin(org)), f"{BASE}/pdf", BODY_2026)
+
+    assert response.status_code == 500
+    assert response["Content-Type"] == "application/problem+json"
+    assert response.json() == {
+        "type": "about:blank",
+        "title": "Internal Server Error",
+        "status": 500,
+    }
 
 
 def _gotenberg_url() -> str | None:
@@ -548,3 +660,128 @@ def test_gotenberg_prints_the_report(org: Organization, site: Site) -> None:
         pdf = ghg_pdf.render(report)
 
     assert pdf.startswith(b"%PDF")
+
+
+# Locales: labels follow the request's locale cookie (today's next-intl config reads the cookie,
+# i18n/request.ts), question names and the Excel's fixed German the body's `locale`.
+
+GERMAN_REPORTS = {
+    "ghgFile": {
+        "title": "THG-Bilanzbericht",
+        "preparedFor": "Erstellt für:",
+        "scopeEmission": "Emissionen nach Bereich",
+        "scopeLabel": "Bereich {scope}",
+        "totalGhgEmissions": "THG-Emissionen gesamt",
+        "allSites": "Alle Standorte",
+        "pdfHeaders": {"siteName": "Standortname"},
+        "excelHeaders": {"source": "Quelle"},
+    }
+}
+
+
+@pytest.fixture
+def german(tmp_path: Path, settings: Any) -> Path:
+    shutil.copytree(Path(settings.MESSAGES_DIR) / "en", tmp_path / "en")
+    (tmp_path / "de").mkdir()
+    (tmp_path / "de" / "reports.json").write_text(json.dumps(GERMAN_REPORTS), encoding="utf-8")
+    (tmp_path / "de" / "ghg.json").write_text(
+        json.dumps({"questions": {"Q1": {"name": "Stationäre Verbrennung"}}}), encoding="utf-8"
+    )
+    settings.MESSAGES_DIR = tmp_path
+    return tmp_path
+
+
+def test_pdf_labels_follow_the_ui_locale_with_english_behind(
+    german: Path, org: Organization, site: Site
+) -> None:
+    q_row(org, site, "Q1", "1", year=2026, month=3)
+    report = report_for(admin(org), ReportRequest(**CY_2026, locale="de", ui_locale="de"))
+    labels = [d.label for d in ghg_pdf_details(report)]
+    page, _ = ghg_pdf.html(report)
+
+    assert report.title == "THG-Bilanzbericht - Alle Standorte"
+    assert labels[:2] == ["Erstellt für:", "Website"]
+    assert "Bereich 1" in [c.label for c in ghg_cards(report)]
+    assert "Emissionen nach Bereich" in page
+    assert "<h3>Bereich 1</h3>" in page
+    assert '<span class="question-total">THG-Emissionen gesamt: ' in page
+    assert "STANDORTNAME" in page
+    assert "Stationäre Verbrennung" in page
+    assert "ERFASSUNGSZEITRAUM" in page
+
+
+def test_the_pdf_reads_the_cookie_and_names_questions_by_the_body(
+    german: Path, signed_in: SignIn, org: Organization, site: Site, no_render: dict[str, Any]
+) -> None:
+    q_row(org, site, "Q1", "1", year=2026, month=3)
+    client = signed_in(admin(org))
+    client.cookies["NEXT_LOCALE"] = "de"
+
+    response = post_json(client, f"{BASE}/pdf", BODY_2026)
+    html = no_render["html"]
+
+    assert response.status_code == 200, response.content
+    assert "THG-Bilanzbericht - Alle Standorte" in html
+    assert "Stationäre Verbrennung" not in html
+
+
+def test_headers_without_a_german_message_use_todays_german_table(
+    german: Path, org: Organization
+) -> None:
+    report = report_for(admin(org), ReportRequest(**CY_2026, locale="de", ui_locale="de"))
+    english_body = report_for(admin(org), ReportRequest(**CY_2026, ui_locale="de"))
+
+    assert ghg_pdf_header(report, "Site Name") == "Standortname"
+    assert ghg_pdf_header(report, "Facility Name") == "Name der Einrichtung"
+    assert ghg_pdf_header(report, "Type of Fuel") == "Fuel Type"
+    assert ghg_pdf_header(english_body, "Facility Name") == "Facility Name"
+    # The PDF's German table covers only today's header list, which lacks "Fuel Type"
+    # (generate/route.tsx:100-148, 180-212); the Excel checks it for every header.
+    assert ghg_pdf_header(report, "Fuel Type") == "Fuel Type"
+    assert ghg_excel_header(report, "Fuel Type") == "Kraftstoffart"
+    assert ghg_excel_header(report, "Source") == "Quelle"
+    assert ghg_excel_header(report, "Entry Period") == "Erfassungszeitraum"
+    assert ghg_excel_header(report, "consumption") == "Consumption"
+    assert ghg_excel_header(english_body, "Entry Period") == "Entry Period"
+
+
+def test_the_workbook_in_german(
+    german: Path, signed_in: SignIn, org: Organization, site: Site
+) -> None:
+    q_row(org, site, "Q1", "1", year=2026, month=3)
+    client = signed_in(admin(org))
+    client.cookies["NEXT_LOCALE"] = "de"
+
+    rows = _sheet(client.get(f"{BASE}/xlsx", {**CY_2026, "locale": "de"}).content)
+    flat = [str(c) for r in rows for c in r]
+
+    assert rows[0][0] == "THG-BILANZBERICHT"
+    assert rows[1][0] == "Alle Standorte"
+    assert "ORGANISATIONSDETAILS" in flat
+    assert _value_after(rows, "Organisation") == "Acme Industries"
+    assert "EMISSIONSZUSAMMENFASSUNG" in flat
+    assert "  Bereich 1" in flat
+    assert "THG-Gesamtemissionen (DEFRA)" in flat
+    assert "Vermiedene Emissionen" in flat
+    assert "DETAILLIERTE EMISSIONSDATEN" in flat
+    assert "BEREICH 1" in flat
+    assert "Stationäre Verbrennung" in flat
+    assert any(c.startswith("Gesamtemissionen: ") for c in flat)
+    assert "Erfassungszeitraum" in flat
+    assert "Erstellt von ESGtech  •  " in " ".join(flat)
+
+
+def test_an_english_body_keeps_the_fixed_excel_labels_english(
+    german: Path, signed_in: SignIn, org: Organization, site: Site
+) -> None:
+    q_row(org, site, "Q1", "1", year=2026, month=3)
+    client = signed_in(admin(org))
+    client.cookies["NEXT_LOCALE"] = "de"
+
+    rows = _sheet(client.get(f"{BASE}/xlsx", CY_2026).content)
+    flat = [str(c) for r in rows for c in r]
+
+    assert rows[0][0] == "THG-BILANZBERICHT"
+    assert "ORGANIZATION DETAILS" in flat
+    assert "Total GHG Emissions (DEFRA)" in flat
+    assert "  Bereich 1" in flat

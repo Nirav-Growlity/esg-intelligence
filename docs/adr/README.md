@@ -49,20 +49,19 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - Reporting frameworks: with the modules that use them.
 - M11 import: check that imported logo keys use exactly today's `local`, `development`, `staging` and `production` prefixes (`orgs.logo._ENVIRONMENTS`).
 - Today's GHG PDF header and Excel export show Growlity's fixed logo (not the organization's); the rebuild has neither yet.
+- The dashboard PDF prints in English (`frontend/print/main.tsx`). Today's capture forwards the user's cookies (`export-dashboard-pdf/route.ts:211-220`), so it prints in the locale cookie's language: pass the locale into the job and the print bundle.
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
 - M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
 - Calculated distances for every travel question worldwide (road, rail, sea, from start and end points) are wanted later; options in `docs/proposals/travel-distances.md`. New behaviour, so it needs an ADR and new form versions.
-- The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; `frontend/e2e/seed-org-admin.py` seeds one. It passes against the compose stack (M9), including a Supporting Document upload and download.
+- The GHG entry, GHG Protocol, approvals and phone-width Playwright specs pass against the compose stack (M9). They need `E2E_EMAIL`/`E2E_PASSWORD` for an org admin with a site, Scope 1 and the GHG Protocol (`frontend/e2e/seed-org-admin.py`, with `E2E_MAKER_CHECKER=1` for approvals) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` for a Super Admin (`frontend/e2e/seed-super-admin.py`).
 - The agent proposals Playwright spec (`frontend/e2e/agent-proposals.spec.ts`) has never run. It needs `E2E_EMAIL`/`E2E_PASSWORD` plus `E2E_PROPOSAL` from `frontend/e2e/seed-agent-proposal.py`.
 - Agents (ADR 0025): proposals cover single GHG entries; bulk upload stays a person's job. The audit export's columns don't name the agent yet (the screens do).
+- The M10 strings (`messages/en/agents.json`, `audit.json` `drawer.viaAgent`) are English only; the other 13 locales fall back to English until they are translated as ADR 0024 describes.
 - Agents: a proposal the person edited still names the agent on its confirmed audit rows. Approve and reject of an entry don't move its `updated_at`, so the changed-since check doesn't see them (the operation rechecks its own rules at confirm). The MCP rate limit is approximate under parallel calls (`DatabaseCache.incr` reads, then writes). `prompt=login` from a signed-in person doesn't ask for the password again.
 - M11: re-run B1 on the environment going live and import that export.
 - Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.
-- The Playwright specs `frontend/e2e/approvals.spec.ts` and `frontend/e2e/ghg-protocol.spec.ts` have never run. They need the stack plus `E2E_EMAIL`/`E2E_PASSWORD` (org admin) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` (Super Admin).
-- The M5 to M7 screens have had no phone-width check.
-- The dashboard chunk is about 600 kB; split it when the dashboard next changes.
-- Reports: the synchronous GHG PDF and client-ready deck renders call Gotenberg inside the request transaction (`ATOMIC_REQUESTS` plus the tenancy scope), holding a database connection for the render. Build the data in the transaction and render after it when load calls for it.
-- Reports: after the Word job's deadline, AI calls already started run to completion in their threads and are billed. Pass the remaining deadline as each SDK call's timeout if the cost matters.
+- ECharts is its own lazy chunk (about 590 kB, 200 kB gzipped), fetched when the first chart draws; the dashboard route is 19 kB. Only Vite's 500 kB warning remains for it, the main chunk and SheetJS.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
+- Entry create, update and bulk still validate against the English form, where today's insert route checks the translated one (`src/app/api/assessment/v2/insert/route.ts:148-182`), so their validation messages and the audit `questionTitle` are English. The forms read and the validate preview are translated (ADR 0024 amendment).
 - The shared `DatabaseCache` (`config/settings.py`) holds `MAX_ENTRIES` of 10,000 since M10 (sign-in, codes, resets, audit export and MCP rate limits). Past that, a cull can drop counts early. Revisit once real traffic is known.
