@@ -159,7 +159,8 @@ export function EntryPage({
 
         <div className="grid min-w-0 content-start gap-6">
           <Card ref={formRef} className="scroll-mt-20">
-            <CardHeader className="border-b">
+            {/* On a phone the actions go under the title instead of squeezing it. */}
+            <CardHeader className="border-b max-sm:flex max-sm:flex-col max-sm:gap-3">
               <CardTitle className="text-base">{title}</CardTitle>
               <CardAction className="flex flex-wrap gap-2">
                 {bulkState !== 'hidden' && (

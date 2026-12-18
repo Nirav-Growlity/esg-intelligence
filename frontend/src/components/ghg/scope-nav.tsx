@@ -51,8 +51,13 @@ export function ScopeTabs({ siteId, scope, month, year }: Place) {
         }
         void goTo(siteId, tab.landing, { month: String(month), year: String(year) })
       }}
+      className="max-w-full min-w-0"
     >
-      <TabsList aria-label={t('scopeNav.label')} className="max-w-full overflow-x-auto">
+      {/* Four tabs are wider than a phone: the list scrolls, from its first tab. */}
+      <TabsList
+        aria-label={t('scopeNav.label')}
+        className="max-w-full justify-start overflow-x-auto"
+      >
         {tabs.map((tab) => (
           <TabsTrigger key={tab.scope} value={tab.scope} title={t(`scopeNav.${tab.scope}`)}>
             {effectiveState(features, tab.feature) === 'locked' && (
