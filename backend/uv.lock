@@ -373,6 +373,11 @@ idp-oidc = [
     { name = "oauthlib" },
     { name = "pyjwt", extra = ["crypto"] },
 ]
+socialaccount = [
+    { name = "oauthlib" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "requests" },
+]
 
 [[package]]
 name = "django-ipware"
@@ -499,7 +504,7 @@ dependencies = [
     { name = "anthropic" },
     { name = "boto3" },
     { name = "django" },
-    { name = "django-allauth", extra = ["idp-oidc"] },
+    { name = "django-allauth", extra = ["idp-oidc", "socialaccount"] },
     { name = "django-ninja" },
     { name = "django-structlog" },
     { name = "granian" },
@@ -537,7 +542,7 @@ requires-dist = [
     { name = "anthropic", specifier = ">=2.21.0" },
     { name = "boto3", specifier = ">=1.40" },
     { name = "django", specifier = ">=6.1,<6.2" },
-    { name = "django-allauth", extras = ["idp-oidc"], specifier = ">=65.23.1" },
+    { name = "django-allauth", extras = ["idp-oidc", "socialaccount"], specifier = ">=65.23.1" },
     { name = "django-ninja", specifier = ">=1.8.0" },
     { name = "django-structlog", specifier = ">=11.0.0" },
     { name = "granian", specifier = ">=2.8.10" },
