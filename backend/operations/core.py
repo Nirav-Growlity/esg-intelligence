@@ -8,6 +8,7 @@ from django.http import HttpRequest
 
 from audit.writer import tally
 from core.schema import Schema
+from tenancy.scope import current
 
 if TYPE_CHECKING:
     from accounts.principal import Principal
@@ -117,6 +118,11 @@ class Operation[In: Schema, Out: Schema]:
     # The input field an optional uploaded file goes to (a `FileIn`). The operation is then
     # mounted as multipart: its other fields as JSON text in `payload`, the file in `file`.
     form_file: ClassVar[str | None] = None
+    # An agent may ask a person to save this operation's change (agents.propose).
+    agent_proposable: ClassVar[bool] = False
+    # An agent may save through this operation itself. Only storing a proposal does;
+    # tests/test_agents_tokens.py pins the list.
+    agent_may_save: ClassVar[bool] = False
 
     def authorize(self, ctx: Context, data: In) -> None:
         raise PermissionDenied("This operation declares no permission rule.")
@@ -155,8 +161,10 @@ def _keeps_writes(stop: Exception) -> bool:
 
 
 def run_operation[In: Schema, Out: Schema](op: Operation[In, Out], ctx: Context, data: In) -> Out:
-    # Enforced here, not in HTTP auth, so no caller can get around it (AGENTS.md).
-    if ctx.actor.kind == "agent" and not ctx.dry_run:
+    # Enforced here, not in HTTP auth, so no caller can get around it (AGENTS.md). The scope
+    # counts too: it is what Postgres and the audit trigger see.
+    is_agent = ctx.actor.kind == "agent" or current().actor_kind == "agent"
+    if is_agent and not ctx.dry_run and not op.agent_may_save:
         raise PermissionDenied("Agents can only preview; a person confirms the change.")
     _refuse_read_only(op, ctx)  # type: ignore[arg-type]
     # Checked before anything is written: after_save would refuse too, but only after commit.

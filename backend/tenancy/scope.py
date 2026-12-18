@@ -29,6 +29,9 @@ class Scope:
     actor_kind: ActorKind = "anonymous"
     impersonator_id: UUID | None = None
     request_id: str | None = None
+    # The OAuth client an agent acts through; kept when a person confirms that agent's
+    # pending action, so its audit rows name both (agents/AGENTS.md).
+    agent_client_id: str | None = None
     # Copied into audit rows; not read by policies.
     actor_role: str | None = None
     actor_name: str | None = None
@@ -63,7 +66,8 @@ def _apply(scope: Scope) -> None:
         cursor.execute(
             "SELECT set_config('app.scope', %s, true), set_config('app.org_id', %s, true),"
             " set_config('app.user_id', %s, true), set_config('app.actor_kind', %s, true),"
-            " set_config('app.impersonator_id', %s, true), set_config('app.request_id', %s, true)",
+            " set_config('app.impersonator_id', %s, true), set_config('app.request_id', %s, true),"
+            " set_config('app.agent_client_id', %s, true)",
             [
                 scope.kind,
                 _text(scope.org_id),
@@ -71,6 +75,7 @@ def _apply(scope: Scope) -> None:
                 scope.actor_kind,
                 _text(scope.impersonator_id),
                 _text(scope.request_id),
+                _text(scope.agent_client_id),
             ],
         )
 

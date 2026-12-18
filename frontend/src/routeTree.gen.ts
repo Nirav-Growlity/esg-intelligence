@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OrgRouteImport } from './routes/_org'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AgentConsentRouteImport } from './routes/agent-consent'
 import { Route as ChoosePanelRouteImport } from './routes/choose-panel'
 import { Route as FeatureUnavailableRouteImport } from './routes/feature-unavailable'
 import { Route as LockSitesRouteImport } from './routes/lock-sites'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NoAssignRouteImport } from './routes/no-assign'
 import { Route as SiteLockedRouteImport } from './routes/site-locked'
+import { Route as OrgAgentProposalsRouteImport } from './routes/_org/agent-proposals'
 import { Route as OrgAuditLogsRouteImport } from './routes/_org/audit-logs'
 import { Route as OrgDashboardRouteImport } from './routes/_org/dashboard'
 import { Route as OrgIntensityMetricsRouteImport } from './routes/_org/intensity-metrics'
@@ -70,6 +72,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgentConsentRoute = AgentConsentRouteImport.update({
+  id: '/agent-consent',
+  path: '/agent-consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChoosePanelRoute = ChoosePanelRouteImport.update({
   id: '/choose-panel',
   path: '/choose-panel',
@@ -99,6 +106,11 @@ const SiteLockedRoute = SiteLockedRouteImport.update({
   id: '/site-locked',
   path: '/site-locked',
   getParentRoute: () => rootRouteImport,
+} as any)
+const OrgAgentProposalsRoute = OrgAgentProposalsRouteImport.update({
+  id: '/agent-proposals',
+  path: '/agent-proposals',
+  getParentRoute: () => OrgRoute,
 } as any)
 const OrgAuditLogsRoute = OrgAuditLogsRouteImport.update({
   id: '/audit-logs',
@@ -301,12 +313,14 @@ const OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/agent-consent': typeof AgentConsentRoute
   '/choose-panel': typeof ChoosePanelRoute
   '/feature-unavailable': typeof FeatureUnavailableRoute
   '/lock-sites': typeof LockSitesRoute
   '/login': typeof LoginRoute
   '/no-assign': typeof NoAssignRoute
   '/site-locked': typeof SiteLockedRoute
+  '/agent-proposals': typeof OrgAgentProposalsRoute
   '/audit-logs': typeof OrgAuditLogsRoute
   '/dashboard': typeof OrgDashboardRoute
   '/intensity-metrics': typeof OrgIntensityMetricsRoute
@@ -347,12 +361,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agent-consent': typeof AgentConsentRoute
   '/choose-panel': typeof ChoosePanelRoute
   '/feature-unavailable': typeof FeatureUnavailableRoute
   '/lock-sites': typeof LockSitesRoute
   '/login': typeof LoginRoute
   '/no-assign': typeof NoAssignRoute
   '/site-locked': typeof SiteLockedRoute
+  '/agent-proposals': typeof OrgAgentProposalsRoute
   '/audit-logs': typeof OrgAuditLogsRoute
   '/dashboard': typeof OrgDashboardRoute
   '/intensity-metrics': typeof OrgIntensityMetricsRoute
@@ -396,12 +412,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_org': typeof OrgRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
+  '/agent-consent': typeof AgentConsentRoute
   '/choose-panel': typeof ChoosePanelRoute
   '/feature-unavailable': typeof FeatureUnavailableRoute
   '/lock-sites': typeof LockSitesRoute
   '/login': typeof LoginRoute
   '/no-assign': typeof NoAssignRoute
   '/site-locked': typeof SiteLockedRoute
+  '/_org/agent-proposals': typeof OrgAgentProposalsRoute
   '/_org/audit-logs': typeof OrgAuditLogsRoute
   '/_org/dashboard': typeof OrgDashboardRoute
   '/_org/intensity-metrics': typeof OrgIntensityMetricsRoute
@@ -445,12 +463,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/agent-consent'
     | '/choose-panel'
     | '/feature-unavailable'
     | '/lock-sites'
     | '/login'
     | '/no-assign'
     | '/site-locked'
+    | '/agent-proposals'
     | '/audit-logs'
     | '/dashboard'
     | '/intensity-metrics'
@@ -491,12 +511,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/agent-consent'
     | '/choose-panel'
     | '/feature-unavailable'
     | '/lock-sites'
     | '/login'
     | '/no-assign'
     | '/site-locked'
+    | '/agent-proposals'
     | '/audit-logs'
     | '/dashboard'
     | '/intensity-metrics'
@@ -539,12 +561,14 @@ export interface FileRouteTypes {
     | '/'
     | '/_org'
     | '/admin'
+    | '/agent-consent'
     | '/choose-panel'
     | '/feature-unavailable'
     | '/lock-sites'
     | '/login'
     | '/no-assign'
     | '/site-locked'
+    | '/_org/agent-proposals'
     | '/_org/audit-logs'
     | '/_org/dashboard'
     | '/_org/intensity-metrics'
@@ -588,6 +612,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   OrgRoute: typeof OrgRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
+  AgentConsentRoute: typeof AgentConsentRoute
   ChoosePanelRoute: typeof ChoosePanelRoute
   FeatureUnavailableRoute: typeof FeatureUnavailableRoute
   LockSitesRoute: typeof LockSitesRoute
@@ -620,6 +645,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agent-consent': {
+      id: '/agent-consent'
+      path: '/agent-consent'
+      fullPath: '/agent-consent'
+      preLoaderRoute: typeof AgentConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/choose-panel': {
@@ -663,6 +695,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/site-locked'
       preLoaderRoute: typeof SiteLockedRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_org/agent-proposals': {
+      id: '/_org/agent-proposals'
+      path: '/agent-proposals'
+      fullPath: '/agent-proposals'
+      preLoaderRoute: typeof OrgAgentProposalsRouteImport
+      parentRoute: typeof OrgRoute
     }
     '/_org/audit-logs': {
       id: '/_org/audit-logs'
@@ -927,6 +966,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface OrgRouteChildren {
+  OrgAgentProposalsRoute: typeof OrgAgentProposalsRoute
   OrgAuditLogsRoute: typeof OrgAuditLogsRoute
   OrgDashboardRoute: typeof OrgDashboardRoute
   OrgIntensityMetricsRoute: typeof OrgIntensityMetricsRoute
@@ -949,6 +989,7 @@ interface OrgRouteChildren {
 }
 
 const OrgRouteChildren: OrgRouteChildren = {
+  OrgAgentProposalsRoute: OrgAgentProposalsRoute,
   OrgAuditLogsRoute: OrgAuditLogsRoute,
   OrgDashboardRoute: OrgDashboardRoute,
   OrgIntensityMetricsRoute: OrgIntensityMetricsRoute,
@@ -1018,6 +1059,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   OrgRoute: OrgRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
+  AgentConsentRoute: AgentConsentRoute,
   ChoosePanelRoute: ChoosePanelRoute,
   FeatureUnavailableRoute: FeatureUnavailableRoute,
   LockSitesRoute: LockSitesRoute,

@@ -19,6 +19,7 @@ from ninja.errors import HttpError
 from accounts.http_auth import SessionAuth
 from accounts.models import User
 from accounts.principal import Principal
+from agents.auth import agent_or_session
 from audit.models import AuditLog
 from core.problems import Problem
 from core.schema import Schema
@@ -131,7 +132,12 @@ class EntryList(Schema):
     items: list[EntryRow]
 
 
-@router.get("/entries", response={200: EntryList, **ERRORS}, operation_id="ghg_entries")
+@router.get(
+    "/entries",
+    response={200: EntryList, **ERRORS},
+    operation_id="ghg_entries",
+    auth=agent_or_session(),
+)
 def entries(
     request: HttpRequest,
     site_id: Annotated[UUID, Query(alias="siteId")],
@@ -203,7 +209,10 @@ class ScopeQuestionsOut(Schema):
 
 
 @router.get(
-    "/questions", response={200: ScopeQuestionsOut, **ERRORS}, operation_id="ghg_scope_questions"
+    "/questions",
+    response={200: ScopeQuestionsOut, **ERRORS},
+    operation_id="ghg_scope_questions",
+    auth=agent_or_session(),
 )
 def scope_questions(
     request: HttpRequest,

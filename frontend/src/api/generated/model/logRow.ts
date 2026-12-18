@@ -11,6 +11,7 @@ export interface LogRow {
   actorId: string | null
   actorName: string | null
   actorRole: string
+  agentName: string | null
   changedFields: string[] | null
   id: string
   impersonatedBy: string | null

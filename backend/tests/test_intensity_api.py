@@ -62,7 +62,7 @@ def platform_rows(model: Any, **filters: Any) -> list[Any]:
 
 def audits(object_type: str) -> list[AuditLog]:
     with scoped(Scope(kind="platform")):
-        return list(AuditLog.objects.filter(object_type=object_type).order_by("action_at"))
+        return list(AuditLog.objects.filter(object_type=object_type).order_by("action_at", "id"))
 
 
 # GET /intensity/org (O2)

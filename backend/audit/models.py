@@ -21,6 +21,9 @@ class AuditLog(models.Model):
     actor_id = models.UUIDField(null=True)
     actor_kind = models.CharField(max_length=10, default="anonymous")
     impersonated_by = models.UUIDField(null=True)
+    # The agent's OAuth client: on its own proposals, and on the changes a person confirmed
+    # from them.
+    agent_client_id = models.CharField(max_length=100, null=True)  # noqa: DJ001 (the trigger writes NULL)
     org_id = models.UUIDField(null=True)
     request_id = models.CharField(max_length=64, blank=True, default="")
     # Copied at write time from the scope.

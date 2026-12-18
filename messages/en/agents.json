@@ -1,0 +1,75 @@
+{
+  "nav": "Agent proposals",
+  "queue": {
+    "title": "Agent proposals",
+    "tabs": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "columns": {
+      "select": "Select",
+      "proposal": "Proposal",
+      "period": "Period",
+      "emission": "Emission",
+      "agent": "Agent",
+      "for": "For",
+      "expires": "Expires",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "selectAll": "Select all",
+    "selectRow": "Select {summary}",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "edit": "Edit",
+    "confirmSelected": "Confirm {count, plural, one {# proposal} other {# proposals}}",
+    "rejectSelected": "Reject {count, plural, one {# proposal} other {# proposals}}",
+    "confirmed": "{count, plural, one {# proposal confirmed} other {# proposals confirmed}}",
+    "rejected": "{count, plural, one {# proposal rejected} other {# proposals rejected}}",
+    "someFailed": "{count, plural, one {# proposal could not be saved} other {# proposals could not be saved}}",
+    "empty": "No proposals",
+    "off": "Outside agents are off for your organization.",
+    "operations": {
+      "ghg_create_entry": "New entry",
+      "ghg_update_entry": "Change entry",
+      "ghg_delete_entry": "Delete entry",
+      "ghg_skip_entry": "Skip question"
+    },
+    "statuses": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "editTitle": "Edit proposal",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Proposal updated"
+  },
+  "consent": {
+    "title": "Allow {client}?",
+    "refusedTitle": "Agent can't connect",
+    "loading": "Connecting agent",
+    "scopes": {
+      "ghg:read": "Read your GHG sites, forms and entries",
+      "ghg:propose": "Propose GHG entries for you to confirm"
+    },
+    "allow": "Allow",
+    "deny": "Deny",
+    "errors": {
+      "not_allowed": "This account can't connect an agent.",
+      "agents_off": "Outside agents are off for your organization.",
+      "missing": "This link is incomplete. Start again from the agent."
+    }
+  },
+  "access": {
+    "title": "Outside agents",
+    "label": "Allow outside agents",
+    "on": "Outside agents on",
+    "off": "Outside agents off"
+  }
+}

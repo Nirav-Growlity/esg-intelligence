@@ -46,6 +46,8 @@ class SessionOrg(Schema):
     scope_3_selection: str
     maker_checker_enabled: bool
     expiry_date: datetime
+    # Outside agents may act for this org's people (agents.AgentAccess).
+    agents_enabled: bool = False
 
 
 class SessionStaff(Schema):
@@ -67,6 +69,12 @@ class SessionOut(Schema):
     site_gate: SiteGate
 
 
+def agents_enabled(org_id: UUID) -> bool:
+    from agents.models import AgentAccess
+
+    return AgentAccess.objects.filter(org_id=org_id, enabled=True).exists()
+
+
 @router.get("/session", response=SessionOut, operation_id="accounts_session")
 def session(request: HttpRequest) -> SessionOut:
     principal: Principal = request.auth  # type: ignore[attr-defined]
@@ -80,7 +88,14 @@ def session(request: HttpRequest) -> SessionOut:
         impersonation = Impersonation(by_name=staff_user.name, by_email=staff_user.email)
     return SessionOut(
         user=SessionUser.model_validate(user, from_attributes=True),
-        org=SessionOrg.model_validate(org, from_attributes=True) if org else None,
+        org=SessionOrg.model_validate(
+            {
+                **SessionOrg.model_validate(org, from_attributes=True).model_dump(),
+                "agents_enabled": agents_enabled(org.pk),
+            }
+        )
+        if org
+        else None,
         staff=SessionStaff(role=principal.staff.role, grants=sorted(principal.staff.grants))
         if principal.staff
         else None,

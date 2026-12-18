@@ -28,12 +28,13 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0022](0022-report-rendering.md) | Report rendering, page sizes and report sums | Today's page sizes; dashboard PDF from a print bundle fed by server data (A5, A40); Gotenberg without network; the three entry sums of today's reports kept |
 | [0023](0023-modernized-shell.md) | Modernized shell and surfaces | Inter font, collapsible sidebar, breadcrumb header, Ctrl/⌘K palette, layered surfaces, skeletons and one Empty style (overrides ADR 0002 A3 font and A8 navigation) |
 | [0024](0024-m9-platform-choices.md) | M9 platform choices | Translations from a B3 export plus Claude; Pillow with SVG drawn by Gotenberg; audit archives in M11; inbox writes and upload bookkeeping audited, off the org log; an edit keeps the file it shows |
+| [0025](0025-agent-layer.md) | Agent layer | allauth IdP replaces django-oauth-toolkit; CIMD only, 1 h / 30 d tokens; own stateless MCP endpoint; pending actions confirmed by the person; per-org switch; UI SDK for M10 screens only, never the Bridge (amends 0001, 0002 A2) |
 
 ## Open for later milestones
 
 - C4 rich-text editor: M8.
-- UI SDK as a shadcn base, and whether allauth's OAuth provider replaces django-oauth-toolkit: M10.
-- Staging host, container registry, secrets tooling, domains, MCP auth details: at the milestone that needs them. The AI provider for reports is settled in ADR 0021; the product agents (M10) choose their own.
+- UI SDK for the whole app (ADR 0025 uses it on the M10 screens only): a later milestone.
+- Staging host, container registry, secrets tooling, domains: at the milestone that needs them. The AI provider for reports is settled in ADR 0021; the product agents (M10) choose their own.
 
 ## Settled in M1
 
@@ -53,7 +54,9 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
 - Calculated distances for every travel question worldwide (road, rail, sea, from start and end points) are wanted later; options in `docs/proposals/travel-distances.md`. New behaviour, so it needs an ADR and new form versions.
 - The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; `frontend/e2e/seed-org-admin.py` seeds one. It passes against the compose stack (M9), including a Supporting Document upload and download.
-- M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
+- The agent proposals Playwright spec (`frontend/e2e/agent-proposals.spec.ts`) has never run. It needs `E2E_EMAIL`/`E2E_PASSWORD` plus `E2E_PROPOSAL` from `frontend/e2e/seed-agent-proposal.py`.
+- Agents (ADR 0025): proposals cover single GHG entries; bulk upload stays a person's job. The audit export's columns don't name the agent yet (the screens do).
+- Agents: a proposal the person edited still names the agent on its confirmed audit rows. Approve and reject of an entry don't move its `updated_at`, so the changed-since check doesn't see them (the operation rechecks its own rules at confirm). The MCP rate limit is approximate under parallel calls (`DatabaseCache.incr` reads, then writes). `prompt=login` from a signed-in person doesn't ask for the password again.
 - M11: re-run B1 on the environment going live and import that export.
 - Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.
 - The Playwright specs `frontend/e2e/approvals.spec.ts` and `frontend/e2e/ghg-protocol.spec.ts` have never run. They need the stack plus `E2E_EMAIL`/`E2E_PASSWORD` (org admin) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` (Super Admin).
@@ -62,4 +65,4 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - Reports: the synchronous GHG PDF and client-ready deck renders call Gotenberg inside the request transaction (`ATOMIC_REQUESTS` plus the tenancy scope), holding a database connection for the render. Build the data in the transaction and render after it when load calls for it.
 - Reports: after the Word job's deadline, AI calls already started run to completion in their threads and are billed. Pass the remaining deadline as each SDK call's timeout if the cost matters.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
-- The shared `DatabaseCache` (`config/settings.py`) keeps Django's default `MAX_ENTRIES` of 300. Past that, a cull can drop rate-limit counts (sign-in, codes, resets, audit export) early. Raise it once real traffic is known.
+- The shared `DatabaseCache` (`config/settings.py`) holds `MAX_ENTRIES` of 10,000 since M10 (sign-in, codes, resets, audit export and MCP rate limits). Past that, a cull can drop counts early. Revisit once real traffic is known.

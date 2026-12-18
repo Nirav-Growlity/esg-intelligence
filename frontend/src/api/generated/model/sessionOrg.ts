@@ -6,6 +6,7 @@
  */
 
 export interface SessionOrg {
+  agentsEnabled?: boolean
   companyName: string
   expiryDate: string
   id: string

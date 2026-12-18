@@ -33,10 +33,10 @@ Four deliberate exceptions:
 | API conventions | `/api/v1`, errors as RFC 9457 problem+json, UUIDv7 primary keys (Postgres `uuidv7()`) |
 | Jobs | Procrastinate (Postgres queue and cron, no Redis) |
 | Database | PostgreSQL 18, Row-Level Security on `org_id` |
-| Auth | django-allauth headless with session cookies (password, MFA, later OIDC/SAML), django-oauth-toolkit for agent tokens |
+| Auth | django-allauth headless with session cookies (password, MFA, later OIDC/SAML), allauth's OAuth/OIDC provider for agent tokens (ADR 0025) |
 | Numbers | `Decimal` everywhere in calculations, never `float`, except the per-row step in `ghg/calc/jsnum.py` that reproduces today's stored values (ADR 0016); displayed per user locale with `Intl.NumberFormat` |
 | Translations | ICU JSON message files shared by both sides: use-intl in the frontend, icu-messageformat in Django |
-| Frontend | React 19, Vite, Bun, TanStack Router/Query/Table v9 (no TanStack Start), shadcn/ui on Base UI, Tailwind 4, Inter (`@fontsource-variable/inter`, ADR 0023), lucide icons, react-hook-form + Zod, Zustand, date-fns, Uppy, SheetJS CE (bulk `.xlsx` in the browser, ADR 0017), airport-data-js 2.0.0 (flight search and distance, ADR 0018), sonner, ECharts, Motion + GSAP (tw-animate-css for simple cases), API client generated from OpenAPI by Orval |
+| Frontend | React 19, Vite, Bun, TanStack Router/Query/Table v9 (no TanStack Start), shadcn/ui on Base UI (UI SDK `@ui-sdk/react` for the M10 agent screens only, ADR 0025), Tailwind 4, Inter (`@fontsource-variable/inter`, ADR 0023), lucide icons, react-hook-form + Zod, Zustand, date-fns, Uppy, SheetJS CE (bulk `.xlsx` in the browser, ADR 0017), airport-data-js 2.0.0 (flight search and distance, ADR 0018), sonner, ECharts, Motion + GSAP (tw-animate-css for simple cases), API client generated from OpenAPI by Orval |
 | Frontend tooling | ESLint + Prettier, Vitest + Testing Library |
 | Services | Gotenberg (PDF), ZeptoMail over SMTP (Mailpit locally), Cloudflare R2 (RustFS locally), Sentry |
 | Reports | XlsxWriter (Excel), python-pptx (PowerPoint), python-docx (Word, native charts via python-pptx), httpx (Gotenberg), boto3 (R2), Anthropic SDK for report text and OpenAI SDK for the cover image (ADRs 0020 to 0022) |

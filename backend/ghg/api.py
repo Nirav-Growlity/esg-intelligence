@@ -12,6 +12,7 @@ from ninja.errors import HttpError
 from pydantic import Field
 
 from accounts.http_auth import SessionAuth
+from agents.auth import agent_or_session
 from core.problems import Problem
 from core.schema import Schema
 from factors.lookup import Factors, Resolved, resolve
@@ -31,7 +32,9 @@ from ghg.validation import (
 
 log = structlog.get_logger(__name__)
 
-# POST is a read here, but SessionAuth still checks CSRF on it like any unsafe method.
+# POST is a read here, but SessionAuth still checks CSRF on it like any unsafe method. Agents
+# may read the forms with a token (agents.auth); the write block keys on operations, not on
+# the HTTP method, so this POST is open to them.
 router = Router(tags=["ghg"], by_alias=True, auth=SessionAuth())
 router.add_router("", entries_router)
 
@@ -151,6 +154,7 @@ def _emission_factors(
     "/forms/{method}/{code}",
     response={200: FormConfigOut, **ERRORS},
     operation_id="ghg_form_config",
+    auth=agent_or_session(),
 )
 def form_config(
     request: HttpRequest,
@@ -176,6 +180,7 @@ def form_config(
     "/forms/{method}/{code}/validate",
     response={200: FormValidateOut, **ERRORS},
     operation_id="ghg_form_validate",
+    auth=agent_or_session(),
 )
 def form_validate(
     request: HttpRequest, method: str, code: str, payload: FormValidateIn

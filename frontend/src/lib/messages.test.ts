@@ -23,6 +23,7 @@ describe('messagesFor', () => {
   it('loads the shared English files the screens use', () => {
     expect(Object.keys(messagesFor('en')).sort()).toEqual([
       'admin',
+      'agents',
       'app',
       'approvals',
       'audit',

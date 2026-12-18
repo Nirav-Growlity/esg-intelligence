@@ -112,6 +112,7 @@
     "growlitySupportAsPerson": "Growlity Support logged in as this person",
     "as": "as",
     "viaGrowlitySupport": "via Growlity Support",
+    "viaAgent": "via {agent}",
     "newSnapshot": "New Snapshot",
     "oldSnapshot": "Old Snapshot",
     "copyJson": "Copy JSON",
