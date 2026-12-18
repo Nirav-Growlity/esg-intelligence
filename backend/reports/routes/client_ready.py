@@ -2,7 +2,8 @@
 
 - Both need the `reports.ghg_client_ready` feature; the report covers the caller's live sites.
 - The deck (pptx) and the PDF deck are built in the request and handed out as a signed link, as
-  today; the Word report runs as a job the browser polls (ADR 0020).
+  today, drawn after the request's transaction commits (`after_commit`); the Word report runs as
+  a job the browser polls (ADR 0020).
 - A request today's schema would refuse gets 400 with the schema's first message, in today's
   field order (route.ts:38-60, :85).
 """
@@ -21,6 +22,7 @@ from pydantic import ConfigDict, WithJsonSchema
 from core.problems import Problem
 from core.schema import Schema
 from reports import access, client_ready, deck_pdf, deck_pptx, jobs, storage
+from reports.after_commit import AfterCommit
 from reports.client_ready import ClientReadyError
 from reports.schemas import DownloadLink, JobStarted
 
@@ -227,20 +229,27 @@ def generate(request: HttpRequest, body: GenerateIn) -> Any:
         data = client_ready.build(who.org, sites, years, selection, label)
     except ClientReadyError as error:
         raise _refusal(error) from None
-    try:
-        if kind == "pdf":
-            body_bytes, content_type = deck_pdf.render(data), deck_pdf.CONTENT_TYPE
-        else:
-            body_bytes, content_type = deck_pptx.render(data), deck_pptx.CONTENT_TYPE
-        if not body_bytes:
-            raise RuntimeError(f"Generated {kind.upper()} document was empty.")
-    except Exception:
-        # Today's 500 message; the cause goes to the log only.
-        log.exception("client_ready_render_failed", format=kind)
-        raise HttpError(500, UNABLE) from None
+    org_id = who.org.pk
     name = client_ready.file_name(who.org.company_name, years, kind)
-    # Today's key shape plus a random part: two decks in the same millisecond must not share a file.
-    key = f"reports/temp/{who.org.pk}/{int(time.time() * 1000)}-{uuid.uuid4().hex}-{name}"
-    storage.put(key, body_bytes, content_type)
-    url, expires = storage.signed_url(key, name)
-    return DownloadLink(download_url=url, expires_at=expires, file_name=name)
+
+    def finish() -> DownloadLink:
+        try:
+            if kind == "pdf":
+                body_bytes, content_type = deck_pdf.render(data), deck_pdf.CONTENT_TYPE
+            else:
+                body_bytes, content_type = deck_pptx.render(data), deck_pptx.CONTENT_TYPE
+            if not body_bytes:
+                raise RuntimeError(f"Generated {kind.upper()} document was empty.")
+        except Exception:
+            # Today's 500 message; the cause goes to the log only.
+            log.exception("client_ready_render_failed", format=kind)
+            raise HttpError(500, UNABLE) from None
+        # Today's key shape plus a random part: two decks in the same millisecond must not share
+        # a file.
+        key = f"reports/temp/{org_id}/{int(time.time() * 1000)}-{uuid.uuid4().hex}-{name}"
+        storage.put(key, body_bytes, content_type)
+        url, expires = storage.signed_url(key, name)
+        return DownloadLink(download_url=url, expires_at=expires, file_name=name)
+
+    # The deck is drawn, printed and uploaded once the transaction has committed.
+    return AfterCommit(request, finish)

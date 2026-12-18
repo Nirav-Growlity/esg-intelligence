@@ -59,7 +59,5 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - The Playwright specs `frontend/e2e/approvals.spec.ts` and `frontend/e2e/ghg-protocol.spec.ts` have never run. They need the stack plus `E2E_EMAIL`/`E2E_PASSWORD` (org admin) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` (Super Admin).
 - The M5 to M7 screens have had no phone-width check.
 - The dashboard chunk is about 600 kB; split it when the dashboard next changes.
-- Reports: the synchronous GHG PDF and client-ready deck renders call Gotenberg inside the request transaction (`ATOMIC_REQUESTS` plus the tenancy scope), holding a database connection for the render. Build the data in the transaction and render after it when load calls for it.
-- Reports: after the Word job's deadline, AI calls already started run to completion in their threads and are billed. Pass the remaining deadline as each SDK call's timeout if the cost matters.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
 - The shared `DatabaseCache` (`config/settings.py`) keeps Django's default `MAX_ENTRIES` of 300. Past that, a cull can drop rate-limit counts (sign-in, codes, resets, audit export) early. Raise it once real traffic is known.

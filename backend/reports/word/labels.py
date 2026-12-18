@@ -541,7 +541,7 @@ def _request(
             "properties": {key: {"type": "string"} for key in keys},
             "required": list(keys),
         },
-        timeout=ai.call_budget(LABELS_TIMEOUT, deadline_at),
+        timeout=ai.time_for_call(LABELS_TIMEOUT, deadline_at),
     )
 
 

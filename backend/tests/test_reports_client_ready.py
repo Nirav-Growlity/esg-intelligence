@@ -11,7 +11,9 @@ from typing import Any
 
 import httpx
 import pytest
+from django.db import connection
 from django.test import Client, override_settings
+from django.test.utils import CaptureQueriesContext
 from pptx import Presentation
 
 from accounts.models import User
@@ -580,8 +582,95 @@ def test_a_failed_render_is_todays_500(
     response = post_json(signed_in(admin(org)), f"{BASE}/generate", body)
 
     assert response.status_code == 500
-    assert response.json()["detail"] == "Unable to generate the GHG summary report."
+    assert response["Content-Type"] == "application/problem+json"
+    assert response.json() == {
+        "type": "about:blank",
+        "title": "Internal Server Error",
+        "status": 500,
+        "detail": "Unable to generate the GHG summary report.",
+    }
     assert "secret" not in response.content.decode()
+
+
+@pytest.mark.parametrize("kind", ["pptx", "pdf"])
+def test_the_deck_is_rendered_after_the_request_transaction(
+    signed_in: SignIn,
+    org: Organization,
+    sites: list[Site],
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+) -> None:
+    """The figures are read in the request's transaction, in the caller's org; the render, the
+    upload and the link run after it commits and never touch the database."""
+    seed(org, *sites)
+    rival = make_org(scope_3_selection="both", company_name="Rival Corp")
+    q_row(rival, make_site(rival, name="Rival Works"), "Q1", "9", year=2025, month=6)
+    client = signed_in(admin(org))
+    outside = len(connection.atomic_blocks)
+    queries = CaptureQueriesContext(connection)
+    seen: dict[str, Any] = {}
+    renderer = deck_pptx if kind == "pptx" else deck_pdf
+    real: Callable[[cr.PresentationData], bytes] = renderer.render
+
+    def render(data: cr.PresentationData) -> bytes:
+        seen["render"] = (len(connection.atomic_blocks), len(queries.captured_queries))
+        seen["data"] = data
+        return real(data)
+
+    def html_to_pdf(index_html: str, **kwargs: Any) -> bytes:
+        seen["print"] = len(connection.atomic_blocks)
+        return b"%PDF-1.7 part"
+
+    def put(key: str, body: bytes, content_type: str) -> None:
+        seen["put"] = len(connection.atomic_blocks)
+
+    def signed_url(key: str, file_name: str, seconds: int = 3600) -> tuple[str, datetime]:
+        seen["sign"] = (len(connection.atomic_blocks), len(queries.captured_queries))
+        return f"https://files.example/{key}", datetime(2026, 12, 16, 11, tzinfo=UTC)
+
+    monkeypatch.setattr(renderer, "render", render)
+    monkeypatch.setattr(gotenberg, "html_to_pdf", html_to_pdf)
+    monkeypatch.setattr(gotenberg, "merge", lambda parts: b"%PDF-1.7 deck")
+    monkeypatch.setattr(deck_pdf, "_echarts", lambda: b"/* echarts */")
+    monkeypatch.setattr(storage, "put", put)
+    monkeypatch.setattr(storage, "signed_url", signed_url)
+    body = {"siteIds": None, "financialYears": [2025, 2024], "format": kind}
+
+    with queries:
+        response = post_json(client, f"{BASE}/generate", body)
+
+    assert response.status_code == 200, response.content
+    assert seen["render"][0] == outside
+    assert seen.get("print", outside) == outside
+    assert seen["put"] == outside
+    assert seen["sign"] == (outside, seen["render"][1])
+    data: cr.PresentationData = seen["data"]
+    assert {s.name for s in data.sites} == {"Pune Plant", "Mumbai Office"}
+    assert [y.start_year for y in data.years] == [2024, 2025]
+    assert data.years[1].total_defra == Decimal("7")
+    assert response.json()["fileName"] == f"GHG-Client-Ready-Acme-Industries-FY-2024-26.{kind}"
+
+
+def test_a_render_failure_after_the_transaction_writes_nothing(
+    signed_in: SignIn,
+    org: Organization,
+    sites: list[Site],
+    no_store: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seed(org, *sites)
+
+    def empty(data: Any) -> bytes:
+        return b""
+
+    monkeypatch.setattr(deck_pptx, "render", empty)
+    body = {"siteIds": None, "financialYears": [2025], "format": "pptx"}
+
+    response = post_json(signed_in(admin(org)), f"{BASE}/generate", body)
+
+    assert response.status_code == 500
+    assert response.json()["detail"] == "Unable to generate the GHG summary report."
+    assert "key" not in no_store
 
 
 def test_the_word_report_starts_a_job(

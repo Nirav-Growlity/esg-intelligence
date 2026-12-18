@@ -5,6 +5,9 @@ providers/anthropic.ts and ghg-word-report/callBudget.ts).
   template text.
 - The SDK never retries (`max_retries=0`): the report waits on the call and has its template text
   to fall back on. A second attempt with the rejection reasons is the caller's business.
+- Each call's SDK timeout is the time left before the caller's deadline, less the reserve, never
+  above the call's cap (`time_for_call`), and with nothing left no call starts. The SDK applies
+  the timeout to each wait (connect, send, read), so it bounds a call without making it exact.
 - Claude's structured output takes no `maxItems` and no `minItems` above 1; callers check the
   counts themselves.
 """
@@ -36,6 +39,14 @@ def call_budget(cap: float, deadline_at: float = float("inf")) -> float:
     return max(0.0, min(cap, deadline_at - time.monotonic() - FALLBACK_RESERVE))
 
 
+def time_for_call(cap: float, deadline_at: float) -> float:
+    """The call's timeout (`call_budget`), or TimeoutError before a call with no time left."""
+    budget = call_budget(cap, deadline_at)
+    if budget <= 0:
+        raise TimeoutError("No time is left for the model call.")
+    return budget
+
+
 def _without_item_counts(schema: Any) -> Any:
     if isinstance(schema, list):
         return [_without_item_counts(item) for item in schema]
@@ -56,8 +67,6 @@ class AnthropicModel:
     def generate_json(
         self, *, system: str, input: str, schema_name: str, schema: dict[str, Any], timeout: float
     ) -> Any:
-        if timeout <= 0:
-            raise TimeoutError("No time is left for the model call.")
         response = self.client.messages.create(
             model=self.model,
             max_tokens=MAX_TOKENS,
