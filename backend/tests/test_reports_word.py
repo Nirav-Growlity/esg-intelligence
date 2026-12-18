@@ -14,6 +14,8 @@ from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any
 
+import httpx2
+import openai
 import pytest
 from django.test import Client
 from docx import Document
@@ -47,17 +49,46 @@ PNG = base64.b64decode(
 ART = cover.Cover(image=PNG, palette=cover.DEFAULT_PALETTE)
 
 
-class FakeModel:
-    """The text model: answers from a queue (an exception is raised), records every call."""
+class Clock:
+    """`time.monotonic` and `time.sleep` for one module, moved only by the test."""
 
-    def __init__(self, *answers: Any) -> None:
+    def __init__(self, now: float = 1000.0) -> None:
+        self.now = now
+        self.slept: list[float] = []
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def time(self) -> float:
+        """Wall time: 2026-12-16 10:00 UTC when the test starts."""
+        return 1797415200.0 + self.now - 1000.0
+
+    def sleep(self, seconds: float) -> None:
+        self.slept.append(seconds)
+        self.now += seconds
+
+    def install(self, monkeypatch: pytest.MonkeyPatch, *modules: Any) -> None:
+        for module in modules:
+            monkeypatch.setattr(module, "time", self)
+
+
+class FakeModel:
+    """The text model: answers from a queue (an exception is raised), records every call. With a
+    clock, each call takes `takes` seconds."""
+
+    def __init__(self, *answers: Any, clock: Clock | None = None, takes: float = 0.0) -> None:
         self.answers = list(answers)
         self.calls: list[dict[str, Any]] = []
+        self.clock, self.takes = clock, takes
 
     def generate_json(
         self, *, system: str, input: str, schema_name: str, schema: dict[str, Any], timeout: float
     ) -> Any:
-        self.calls.append({"system": system, "input": input, "schema": schema_name})
+        self.calls.append(
+            {"system": system, "input": input, "schema": schema_name, "timeout": timeout}
+        )
+        if self.clock is not None:
+            self.clock.now += self.takes
         answer = self.answers.pop(0)
         if isinstance(answer, Exception):
             raise answer
@@ -351,6 +382,53 @@ def test_no_second_attempt_when_a_whole_call_no_longer_fits(
     assert len(model.calls) == 1
 
 
+def test_each_narrative_call_gets_the_time_left_before_the_deadline(
+    evidence: Evidence, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, ai)
+    bad = {**answer(evidence), "executiveSummary": ["Too short."]}
+    model = FakeModel(bad, answer(evidence), clock=clock, takes=20.0)
+    monkeypatch.setattr(ai, "text_model", lambda: model)
+
+    result = narratives.generate(
+        evidence, locale="en", labels=labels.LABELS_EN, deadline_at=clock.now + 80
+    )
+
+    assert result.source == "ai"
+    # The time left less today's 30 s reserve, never above the 60 s cap.
+    assert [c["timeout"] for c in model.calls] == [50.0, 30.0]
+
+
+def test_the_narrative_call_is_capped_when_time_is_plenty(
+    evidence: Evidence, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, ai)
+    model = FakeModel(answer(evidence), clock=clock)
+    monkeypatch.setattr(ai, "text_model", lambda: model)
+
+    narratives.generate(evidence, locale="de", labels=labels.LABELS_EN, deadline_at=clock.now + 295)
+
+    assert [c["timeout"] for c in model.calls] == [120.0]
+
+
+def test_no_narrative_call_starts_without_time_left(
+    evidence: Evidence, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, ai)
+    model = FakeModel(answer(evidence))
+    monkeypatch.setattr(ai, "text_model", lambda: model)
+
+    result = narratives.generate(
+        evidence, locale="en", labels=labels.LABELS_EN, deadline_at=clock.now + ai.FALLBACK_RESERVE
+    )
+
+    assert (result.source, result.fallback_reason) == ("template", "api_error")
+    assert model.calls == []
+
+
 def test_the_call_budget_keeps_todays_reserve() -> None:
     now = time.monotonic()
     assert ai.call_budget(60.0) == 60.0
@@ -408,6 +486,32 @@ def test_a_rejected_label_is_retried_then_kept_in_english(
 def test_a_failed_translation_keeps_english(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(ai, "text_model", lambda: FakeModel(TimeoutError()))
     assert labels.translate("fr") == labels.LABELS_EN
+
+
+def test_each_label_call_gets_the_time_left_before_the_deadline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, ai)
+    good = {key: f"[de] {value}" for key, value in labels.LABELS_EN.items()}
+    lost = next(k for k, v in labels.LABELS_EN.items() if "{" in v)
+    model = FakeModel({**good, lost: "kein Platzhalter"}, {lost: good[lost]}, clock=clock, takes=40)
+    monkeypatch.setattr(ai, "text_model", lambda: model)
+
+    out = labels.translate("de", deadline_at=clock.now + 100)
+
+    assert out[lost] == good[lost]
+    assert [c["timeout"] for c in model.calls] == [70.0, 30.0]
+
+
+def test_no_label_call_starts_without_time_left(monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, ai)
+    model = FakeModel({key: f"[de] {value}" for key, value in labels.LABELS_EN.items()})
+    monkeypatch.setattr(ai, "text_model", lambda: model)
+
+    assert labels.translate("de", deadline_at=clock.now + 10) == labels.LABELS_EN
+    assert model.calls == []
 
 
 # Cover
@@ -517,6 +621,188 @@ def test_the_cover_is_planned_then_drawn(monkeypatch: pytest.MonkeyPatch) -> Non
     assert calls == ["plan", "draw"]
     assert art.image == PNG
     assert art.palette == cover.DEFAULT_PALETTE
+
+
+def timed_openai(clock: Clock, steps: list[tuple[str, float, Exception | None]]) -> Any:
+    """OpenAI as a script of (call, seconds it takes, error or None); records each call's
+    timeout and the clock when it started."""
+    started: list[tuple[str, float, float]] = []
+    plan = SimpleNamespace(output_text=json.dumps({"prompt": "A cover"}))
+    drawn = SimpleNamespace(data=[SimpleNamespace(b64_json=base64.b64encode(PNG).decode())])
+
+    def step(kind: str, kwargs: dict[str, Any]) -> Any:
+        started.append((kind, kwargs["timeout"], clock.now))
+        expected, takes, error = steps.pop(0)
+        assert kind == expected
+        clock.now += takes
+        if error is not None:
+            raise error
+        return plan if kind == "plan" else drawn
+
+    return SimpleNamespace(
+        started=started,
+        responses=SimpleNamespace(create=lambda **kw: step("plan", kw)),
+        images=SimpleNamespace(
+            generate=lambda **kw: step("draw", kw), edit=lambda **kw: step("draw", kw)
+        ),
+    )
+
+
+def _openai_request() -> httpx2.Request:
+    return httpx2.Request("POST", "https://api.openai.com/v1/responses")
+
+
+def server_error(status: int = 500, **headers: str) -> openai.APIStatusError:
+    response = httpx2.Response(status, headers=headers, request=_openai_request())
+    return openai.APIStatusError("failed", response=response, body=None)
+
+
+def test_each_cover_call_gets_the_time_left_before_its_deadline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, cover)
+    client = timed_openai(clock, [("plan", 30.0, None), ("draw", 50.0, None)])
+    monkeypatch.setattr(cover, "_client", lambda: client)
+
+    art = cover.generate(
+        COVER_ORG, ["FY 2024-25"], dict(labels.LABELS_EN), deadline_at=clock.now + 100
+    )
+
+    assert art.image == PNG
+    # The planner keeps today's 60 s cap; the image gets what is left of the cover's time.
+    assert client.started == [("plan", 60.0, 1000.0), ("draw", 70.0, 1030.0)]
+
+
+def test_a_failed_cover_call_is_retried_with_the_time_left(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, cover)
+    monkeypatch.setattr(cover, "random", SimpleNamespace(random=lambda: 0.0))
+    client = timed_openai(
+        clock,
+        [
+            ("plan", 10.0, server_error(503)),
+            ("plan", 5.0, server_error(429, **{"retry-after": "2"})),
+            ("plan", 5.0, None),
+            ("draw", 1.0, server_error(500)),
+            ("draw", 5.0, None),
+        ],
+    )
+    monkeypatch.setattr(cover, "_client", lambda: client)
+
+    cover.generate(COVER_ORG, ["FY 2024-25"], dict(labels.LABELS_EN), deadline_at=clock.now + 100)
+
+    # openai-node's retries: two more attempts, its backoff or the server's Retry-After between.
+    assert clock.slept == [0.5, 2.0, 0.5]
+    assert [(kind, timeout) for kind, timeout, _ in client.started] == [
+        ("plan", 60.0),
+        ("plan", 49.5),
+        ("plan", 42.5),
+        ("draw", 77.5),
+        ("draw", 76.0),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("error", "attempts"),
+    [
+        (server_error(400), 1),
+        (server_error(500, **{"x-should-retry": "false"}), 1),
+        (server_error(400, **{"x-should-retry": "true"}), 3),
+        (openai.APIConnectionError(request=_openai_request()), 3),
+    ],
+)
+def test_cover_calls_retry_what_openai_node_retries_and_twice_at_most(
+    monkeypatch: pytest.MonkeyPatch, error: Exception, attempts: int
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, cover)
+    client = timed_openai(clock, [("plan", 1.0, error)] * attempts)
+    monkeypatch.setattr(cover, "_client", lambda: client)
+
+    with pytest.raises(cover.CoverError):
+        cover.generate(
+            COVER_ORG, ["FY 2024-25"], dict(labels.LABELS_EN), deadline_at=clock.now + 100
+        )
+
+    assert len(client.started) == attempts
+
+
+@pytest.mark.parametrize(
+    ("headers", "wait"),
+    [
+        # Any finite wait the server asks for, however long.
+        ({"retry-after": "150"}, 150.0),
+        ({"retry-after-ms": "1500"}, 1.5),
+        ({"retry-after": "2.5 s"}, 2.5),
+        ({"retry-after": "Wed, 16 Dec 2026 10:00:15 GMT"}, 5.0),
+        # A zero retry-after-ms gives way to retry-after (`!timeoutMillis`).
+        ({"retry-after-ms": "0", "retry-after": "3"}, 3.0),
+        # Zero, negative, unreadable or too long for a timer: at once.
+        ({"retry-after": "0"}, 0.0),
+        ({"retry-after-ms": "0"}, 0.0),
+        ({"retry-after": "-5"}, 0.0),
+        ({"retry-after": "soon"}, 0.0),
+        ({"retry-after": "1e999"}, 0.0),
+        ({"retry-after-ms": "abc", "retry-after": "4"}, 4.0),
+    ],
+)
+def test_cover_retries_wait_as_openai_node_does(
+    monkeypatch: pytest.MonkeyPatch, headers: dict[str, str], wait: float
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, cover)
+    client = timed_openai(
+        clock,
+        [("plan", 10.0, None), ("draw", 0.0, server_error(429, **headers)), ("draw", 0.0, None)],
+    )
+    monkeypatch.setattr(cover, "_client", lambda: client)
+
+    cover.generate(COVER_ORG, ["FY 2024-25"], dict(labels.LABELS_EN), deadline_at=clock.now + 260)
+
+    assert clock.slept == [wait]
+    # The retry gets what is left of the 250 s the image had.
+    assert [(kind, timeout) for kind, timeout, _ in client.started[1:]] == [
+        ("draw", 250.0),
+        ("draw", 250.0 - wait),
+    ]
+
+
+def test_no_cover_call_starts_after_the_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, cover)
+    timed_out = openai.APITimeoutError(request=_openai_request())
+    client = timed_openai(clock, [("plan", 20.0, None), ("draw", 80.0, timed_out)])
+    monkeypatch.setattr(cover, "_client", lambda: client)
+
+    with pytest.raises(cover.CoverError):
+        cover.generate(
+            COVER_ORG, ["FY 2024-25"], dict(labels.LABELS_EN), deadline_at=clock.now + 100
+        )
+
+    # The image call timed out at the deadline: no retry, nothing slept.
+    assert [kind for kind, _, _ in client.started] == ["plan", "draw"]
+    assert clock.slept == []
+
+
+def test_a_retry_that_would_end_past_the_planners_time_is_not_made(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = Clock()
+    clock.install(monkeypatch, cover)
+    late = server_error(429, **{"retry-after": "30"})
+    client = timed_openai(clock, [("plan", 40.0, late)])
+    monkeypatch.setattr(cover, "_client", lambda: client)
+
+    with pytest.raises(cover.CoverError):
+        cover.generate(
+            COVER_ORG, ["FY 2024-25"], dict(labels.LABELS_EN), deadline_at=clock.now + 200
+        )
+
+    assert len(client.started) == 1
+    assert clock.slept == []
 
 
 def test_the_brief_quotes_client_text_and_drops_unclassified_values() -> None:

@@ -7,26 +7,42 @@
   without a logo it is today's default, with a colourless one today's slate.
 - Any failure, a missing `OPENAI_API_KEY` included, stops the report with today's 503 message:
   the report is never produced without its cover.
+- Each call's SDK timeout is the time left before its deadline: the planner's 60 s or the cover's,
+  whichever ends first, then the cover's. Today's openai-node retries (two more attempts on a
+  connection error, a timeout, 408, 409, 429 or 5xx, after the server's Retry-After or node's
+  backoff) are made here, each with the time then left, and none that would start past the
+  deadline: today's abort signal ended them there.
 """
 
 import base64
+import email.utils
 import io
 import json
 import math
+import random
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
 import structlog
 from django.conf import settings
-from openai import OpenAI
+from openai import APIConnectionError, APIStatusError, OpenAI
 from PIL import Image
 
 log = structlog.get_logger(__name__)
 
 PLANNER_TIMEOUT: Final = 60.0
+# openai-node's defaults (today's SDK, 6.49.0): retries and backoff.
+RETRIES: Final = 2
+FIRST_DELAY: Final = 0.5
+LONGEST_DELAY: Final = 8.0
+# Node's setTimeout runs a longer wait at once.
+NODE_TIMER_LIMIT_MS: Final = 2**31 - 1
+_JS_FLOAT: Final = re.compile(
+    r"[+-]?(?:Infinity|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)"
+)
 SIZE: Final = "1120x1584"
 FAILED: Final = (
     "The report cover could not be generated. Please try generating the Word report again."
@@ -300,7 +316,76 @@ def _client() -> Any:
     key = settings.REPORT_AI["openai_api_key"]
     if not key:
         raise RuntimeError("OPENAI_API_KEY is not set.")
-    return OpenAI(api_key=key)
+    # Retries are `_within`'s (openai-node's rules), bounded by the deadline.
+    return OpenAI(api_key=key, max_retries=0)
+
+
+def _js_parse_float(text: str) -> float | None:
+    """`parseFloat(text)`, None for NaN."""
+    match = _JS_FLOAT.match(text.lstrip())
+    return float(match.group().replace("Infinity", "inf")) if match else None
+
+
+def _server_wait_ms(error: APIStatusError) -> float | None:
+    """openai-node's `retryRequest`: the wait the server asked for in milliseconds (NaN for an
+    unreadable date), or None to back off."""
+    headers = error.response.headers
+    wait: float | None = None
+    if millis := headers.get("retry-after-ms"):
+        wait = _js_parse_float(millis)
+    after = headers.get("retry-after")
+    # `!timeoutMillis`: a zero retry-after-ms gives way too.
+    if after and not wait:
+        seconds = _js_parse_float(after)
+        wait = seconds * 1000 if seconds is not None else _date_ms(after)
+    return wait
+
+
+def _date_ms(text: str) -> float:
+    """`Date.parse(text) - Date.now()`, NaN for what Python's HTTP date parser can't read."""
+    date = email.utils.parsedate_tz(text)
+    if date is None:
+        return math.nan
+    return float(email.utils.mktime_tz(date)) * 1000 - time.time() * 1000
+
+
+def _retry_delay(error: Exception, retries_taken: int) -> float | None:
+    """Seconds before openai-node would try again, or None when it would not (`shouldRetry`)."""
+    if isinstance(error, APIStatusError):
+        should_retry = error.response.headers.get("x-should-retry")
+        if should_retry == "false" or (
+            should_retry != "true"
+            and error.status_code not in (408, 409, 429)
+            and error.status_code < 500
+        ):
+            return None
+        wait = _server_wait_ms(error)
+        if wait is not None:
+            # Node's timer runs at once for a wait under 1 ms, NaN or past its limit.
+            return wait / 1000 if 1 <= wait <= NODE_TIMER_LIMIT_MS else 0.0
+    elif not isinstance(error, APIConnectionError):
+        return None
+    # `calculateDefaultRetryTimeoutMillis`.
+    backoff = min(FIRST_DELAY * 2.0**retries_taken, LONGEST_DELAY)
+    return backoff * (1 - 0.25 * random.random())  # noqa: S311 (jitter, as openai-node)
+
+
+def _within[T](deadline_at: float, call: Callable[[float], T]) -> T:
+    """`call(timeout)` with the time left before `deadline_at`, retried as openai-node would
+    retry it, as long as a retry starts before the deadline."""
+    retries_taken = 0
+    while True:
+        left = deadline_at - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("No time is left for the cover.")
+        try:
+            return call(left)
+        except Exception as error:
+            delay = _retry_delay(error, retries_taken) if retries_taken < RETRIES else None
+            if delay is None or time.monotonic() + delay >= deadline_at:
+                raise
+        time.sleep(delay)
+        retries_taken += 1
 
 
 def _plan(client: Any, text: str, logo: bytes | None, timeout: float) -> str:
@@ -376,13 +461,10 @@ def generate(
         client = _client()
         palette = choose_palette(org.logo)
         logo = _fitted(org.logo) if org.logo is not None else None
-        left = deadline_at - time.monotonic()
         text = brief(org, years, labels, palette, logo is not None)
-        prompt = _plan(client, text, logo, min(PLANNER_TIMEOUT, left))
-        left = deadline_at - time.monotonic()
-        if left <= 0:
-            raise TimeoutError("No time is left for the cover image.")
-        image = _draw(client, prompt, logo, left)
+        planned_by = min(deadline_at, time.monotonic() + PLANNER_TIMEOUT)
+        prompt = _within(planned_by, lambda timeout: _plan(client, text, logo, timeout))
+        image = _within(deadline_at, lambda timeout: _draw(client, prompt, logo, timeout))
         if time.monotonic() > deadline_at:
             raise TimeoutError("The cover took too long.")
         return Cover(image=image, palette=palette)

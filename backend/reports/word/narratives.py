@@ -907,7 +907,7 @@ def _attempt(
         input=json.dumps(model_facts(evidence), ensure_ascii=False, separators=(",", ":")),
         schema_name="ghg_word_report_narratives",
         schema=OUTPUT_SCHEMA,
-        timeout=ai.call_budget(_timeout(locale), deadline_at),
+        timeout=ai.time_for_call(_timeout(locale), deadline_at),
     )
     parsed = parse(output, locale)
     if not isinstance(parsed, Narratives):

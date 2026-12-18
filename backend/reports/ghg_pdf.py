@@ -160,7 +160,11 @@ def html(report: GhgReport) -> tuple[str, str]:
 
 
 def render(report: GhgReport) -> bytes:
-    page, footer = html(report)
+    return print_pdf(*html(report))
+
+
+def print_pdf(page: str, footer: str) -> bytes:
+    """Gotenberg only, no database: the route calls it after its transaction."""
     return gotenberg.html_to_pdf(page, page=gotenberg.A2_LANDSCAPE, footer_html=footer)
 
 
