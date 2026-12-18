@@ -2,11 +2,14 @@
 "Calculations"; ADR 0022 for the sums the renderers keep)."""
 
 import io
+import json
 import os
+import shutil
 import zipfile
 from collections.abc import Callable
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -23,6 +26,10 @@ from orgs.models import FeatureAccess, Organization
 from reports import after_commit, columns, ghg_excel, ghg_pdf, gotenberg, storage, summary, sums
 from reports.access import Caller
 from reports.ghg_report import GhgReport, ReportRequest, build, parse_date
+from reports.ghg_report import cards as ghg_cards
+from reports.ghg_report import excel_header as ghg_excel_header
+from reports.ghg_report import pdf_details as ghg_pdf_details
+from reports.ghg_report import pdf_header as ghg_pdf_header
 from reports.schemas import DownloadLink
 from reports.summary import ReportEntry
 from sites.models import Site
@@ -653,3 +660,128 @@ def test_gotenberg_prints_the_report(org: Organization, site: Site) -> None:
         pdf = ghg_pdf.render(report)
 
     assert pdf.startswith(b"%PDF")
+
+
+# Locales: labels follow the request's locale cookie (today's next-intl config reads the cookie,
+# i18n/request.ts), question names and the Excel's fixed German the body's `locale`.
+
+GERMAN_REPORTS = {
+    "ghgFile": {
+        "title": "THG-Bilanzbericht",
+        "preparedFor": "Erstellt für:",
+        "scopeEmission": "Emissionen nach Bereich",
+        "scopeLabel": "Bereich {scope}",
+        "totalGhgEmissions": "THG-Emissionen gesamt",
+        "allSites": "Alle Standorte",
+        "pdfHeaders": {"siteName": "Standortname"},
+        "excelHeaders": {"source": "Quelle"},
+    }
+}
+
+
+@pytest.fixture
+def german(tmp_path: Path, settings: Any) -> Path:
+    shutil.copytree(Path(settings.MESSAGES_DIR) / "en", tmp_path / "en")
+    (tmp_path / "de").mkdir()
+    (tmp_path / "de" / "reports.json").write_text(json.dumps(GERMAN_REPORTS), encoding="utf-8")
+    (tmp_path / "de" / "ghg.json").write_text(
+        json.dumps({"questions": {"Q1": {"name": "Stationäre Verbrennung"}}}), encoding="utf-8"
+    )
+    settings.MESSAGES_DIR = tmp_path
+    return tmp_path
+
+
+def test_pdf_labels_follow_the_ui_locale_with_english_behind(
+    german: Path, org: Organization, site: Site
+) -> None:
+    q_row(org, site, "Q1", "1", year=2026, month=3)
+    report = report_for(admin(org), ReportRequest(**CY_2026, locale="de", ui_locale="de"))
+    labels = [d.label for d in ghg_pdf_details(report)]
+    page, _ = ghg_pdf.html(report)
+
+    assert report.title == "THG-Bilanzbericht - Alle Standorte"
+    assert labels[:2] == ["Erstellt für:", "Website"]
+    assert "Bereich 1" in [c.label for c in ghg_cards(report)]
+    assert "Emissionen nach Bereich" in page
+    assert "<h3>Bereich 1</h3>" in page
+    assert '<span class="question-total">THG-Emissionen gesamt: ' in page
+    assert "STANDORTNAME" in page
+    assert "Stationäre Verbrennung" in page
+    assert "ERFASSUNGSZEITRAUM" in page
+
+
+def test_the_pdf_reads_the_cookie_and_names_questions_by_the_body(
+    german: Path, signed_in: SignIn, org: Organization, site: Site, no_render: dict[str, Any]
+) -> None:
+    q_row(org, site, "Q1", "1", year=2026, month=3)
+    client = signed_in(admin(org))
+    client.cookies["NEXT_LOCALE"] = "de"
+
+    response = post_json(client, f"{BASE}/pdf", BODY_2026)
+    html = no_render["html"]
+
+    assert response.status_code == 200, response.content
+    assert "THG-Bilanzbericht - Alle Standorte" in html
+    assert "Stationäre Verbrennung" not in html
+
+
+def test_headers_without_a_german_message_use_todays_german_table(
+    german: Path, org: Organization
+) -> None:
+    report = report_for(admin(org), ReportRequest(**CY_2026, locale="de", ui_locale="de"))
+    english_body = report_for(admin(org), ReportRequest(**CY_2026, ui_locale="de"))
+
+    assert ghg_pdf_header(report, "Site Name") == "Standortname"
+    assert ghg_pdf_header(report, "Facility Name") == "Name der Einrichtung"
+    assert ghg_pdf_header(report, "Type of Fuel") == "Fuel Type"
+    assert ghg_pdf_header(english_body, "Facility Name") == "Facility Name"
+    # The PDF's German table covers only today's header list, which lacks "Fuel Type"
+    # (generate/route.tsx:100-148, 180-212); the Excel checks it for every header.
+    assert ghg_pdf_header(report, "Fuel Type") == "Fuel Type"
+    assert ghg_excel_header(report, "Fuel Type") == "Kraftstoffart"
+    assert ghg_excel_header(report, "Source") == "Quelle"
+    assert ghg_excel_header(report, "Entry Period") == "Erfassungszeitraum"
+    assert ghg_excel_header(report, "consumption") == "Consumption"
+    assert ghg_excel_header(english_body, "Entry Period") == "Entry Period"
+
+
+def test_the_workbook_in_german(
+    german: Path, signed_in: SignIn, org: Organization, site: Site
+) -> None:
+    q_row(org, site, "Q1", "1", year=2026, month=3)
+    client = signed_in(admin(org))
+    client.cookies["NEXT_LOCALE"] = "de"
+
+    rows = _sheet(client.get(f"{BASE}/xlsx", {**CY_2026, "locale": "de"}).content)
+    flat = [str(c) for r in rows for c in r]
+
+    assert rows[0][0] == "THG-BILANZBERICHT"
+    assert rows[1][0] == "Alle Standorte"
+    assert "ORGANISATIONSDETAILS" in flat
+    assert _value_after(rows, "Organisation") == "Acme Industries"
+    assert "EMISSIONSZUSAMMENFASSUNG" in flat
+    assert "  Bereich 1" in flat
+    assert "THG-Gesamtemissionen (DEFRA)" in flat
+    assert "Vermiedene Emissionen" in flat
+    assert "DETAILLIERTE EMISSIONSDATEN" in flat
+    assert "BEREICH 1" in flat
+    assert "Stationäre Verbrennung" in flat
+    assert any(c.startswith("Gesamtemissionen: ") for c in flat)
+    assert "Erfassungszeitraum" in flat
+    assert "Erstellt von ESGtech  •  " in " ".join(flat)
+
+
+def test_an_english_body_keeps_the_fixed_excel_labels_english(
+    german: Path, signed_in: SignIn, org: Organization, site: Site
+) -> None:
+    q_row(org, site, "Q1", "1", year=2026, month=3)
+    client = signed_in(admin(org))
+    client.cookies["NEXT_LOCALE"] = "de"
+
+    rows = _sheet(client.get(f"{BASE}/xlsx", CY_2026).content)
+    flat = [str(c) for r in rows for c in r]
+
+    assert rows[0][0] == "THG-BILANZBERICHT"
+    assert "ORGANIZATION DETAILS" in flat
+    assert "Total GHG Emissions (DEFRA)" in flat
+    assert "  Bereich 1" in flat

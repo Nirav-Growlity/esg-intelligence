@@ -19,13 +19,12 @@ from django.template.loader import render_to_string
 from reports import gotenberg
 from reports.columns import Column, columns, row, text
 from reports.ghg_report import (
-    METHODOLOGY,
     STANDARDS,
-    TOTAL,
     UNIT,
     GhgReport,
     cards,
     is_avoided,
+    label,
     pdf_details,
     pdf_header,
     question_name,
@@ -93,7 +92,9 @@ def _question(report: GhgReport, block: QuestionBlock) -> Question:
     return Question(
         code=code,
         name=question_name(code, report.locale),
-        total_label="Total Avoided Emissions" if is_avoided(code) else "Total GHG Emissions",
+        total_label=label(
+            report, "totalAvoidedEmissions" if is_avoided(code) else "totalGhgEmissions"
+        ),
         total=pdf_question_total(report.summary, code, entries),
         tables=tables,
     )
@@ -104,7 +105,7 @@ def scopes(report: GhgReport) -> list[Scope]:
     return [
         Scope(
             scope=block.scope,
-            heading=scope_heading(block.scope),
+            heading=scope_heading(report, block.scope),
             total=totals.get(block.scope, Decimal(0)),
             questions=[_question(report, q) for q in block.questions],
         )
@@ -114,6 +115,7 @@ def scopes(report: GhgReport) -> list[Scope]:
 
 def html(report: GhgReport) -> tuple[str, str]:
     """The page and its footer."""
+    methodology, total = label(report, "methodology"), label(report, "total")
     blocks = [
         {
             "heading": s.heading,
@@ -124,14 +126,14 @@ def html(report: GhgReport) -> tuple[str, str]:
                     "tables": [
                         {
                             "methodology": (
-                                f"{METHODOLOGY}: {t.methodology_label}" if t.methodology else None
+                                f"{methodology}: {t.methodology_label}" if t.methodology else None
                             ),
                             "total": (
-                                f"{TOTAL}: {format_report_number(t.total)} {UNIT}"
+                                f"{total}: {format_report_number(t.total)} {UNIT}"
                                 if t.methodology
                                 else None
                             ),
-                            "headers": [pdf_header(c.header).upper() for c in t.columns],
+                            "headers": [pdf_header(report, c.header).upper() for c in t.columns],
                             "rows": t.rows,
                         }
                         for t in q.tables
@@ -147,6 +149,7 @@ def html(report: GhgReport) -> tuple[str, str]:
         {
             "title": report.title,
             "standards": STANDARDS,
+            "scope_emission": label(report, "scopeEmission"),
             "details": pdf_details(report),
             "cards": [
                 {"label": c.label, "value": format_report_number(c.value), "unit": UNIT}

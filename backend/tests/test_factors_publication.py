@@ -572,3 +572,21 @@ def test_discarding_a_multiplied_draft_removes_its_datasets(published: FactorYea
     assert own
     assert op(client, "discard", {"draftId": draft_id}).status_code == 200
     assert not FactorDataset.objects.filter(pk__in=own).exists()
+
+
+# The catalog's question titles: today's `questions.title` in the page's locale
+
+
+def test_catalog_titles_are_todays_question_titles_in_the_locale() -> None:
+    client = client_for(staff("emission_factors.view"))
+
+    english = client.get("/api/v1/factors/catalog?method=defra").json()["questions"]
+    client.cookies["app_locale"] = "de"
+    german = client.get("/api/v1/factors/catalog?method=ghgp").json()["questions"]
+
+    assert english[0] == {
+        "code": "Q1",
+        "title": "GHG Inventory of Direct Emissions from Stationary Combustion",
+    }
+    assert german[0]["code"] == "C1"
+    assert german[0]["title"] == "Eingekaufte Waren und Dienstleistungen"

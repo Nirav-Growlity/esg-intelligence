@@ -1,0 +1,18 @@
+{
+  "title": "通知",
+  "open": "通知、{count, plural, =0 {未読なし} other {未読#件}}",
+  "unread": "未読{count}件",
+  "clearAll": "すべてクリア",
+  "viewAll": "すべての通知を表示",
+  "loadMore": "もっと読み込む",
+  "loading": "通知を読み込んでいます...",
+  "empty": "まだ通知はありません",
+  "emptyFound": "通知が見つかりませんでした",
+  "adminLogs": "管理ログ",
+  "adminEmpty": "通知はまだありません。",
+  "titles": {
+    "changeRequested": "承認が必要です",
+    "accessRequested": "編集アクセスがリクエストされました",
+    "organizationChanged": "組織が変更されました"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "nav": "Kojelauta",
+  "title": "GHG Kojelauta",
+  "filters": {
+    "reportingYear": "Raportointivuosi",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Aikataulu",
+    "year": "Vuosi",
+    "from": "Alkaen",
+    "to": "Kohti",
+    "month": "Kuukausi",
+    "locations": "Sijainnit",
+    "allSite": "Kaikki toimipaikat",
+    "baseline": "Perusura",
+    "noComparison": "Ei vertailua"
+  },
+  "periods": {
+    "current": "Kuluva kausi",
+    "baseline": "Lähtötaso ({year})"
+  },
+  "kpis": {
+    "total": "Kasvihuonekaasujen kokonaispäästöt",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Osuus kokonaismäärästä",
+    "method": "Scope 3 -menetelmä",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Kaavionäkymä",
+    "year": "Kaavion vuosi",
+    "total": "Yhteensä",
+    "breakdown": "Erittely (kaikki)",
+    "Q1": "Kiinteä poltto",
+    "Q2": "Mobiili polttojärjestelmä",
+    "Q3": "Hajapäästöt",
+    "Q4": "Tuontisähkö",
+    "Q5": "Tuontienergia",
+    "Q19": "Uusiutuvan sähkön tuotanto",
+    "totalScope1": "Yhteensä Scope 1",
+    "totalScope2": "Yhteensä Scope 2",
+    "monthly": "{title}, kuukausittaiset päästöt yksikössä TCO2Eq",
+    "share": "{title}, päästöt kategorioittain",
+    "other": "Muu",
+    "noData": "Ei tietoja",
+    "category": "Luokka",
+    "emissions": "TCO2Eq",
+    "percent": "Osuus"
+  },
+  "empty": {
+    "title": "Tervetuloa ESG hallintapaneeliisi",
+    "body": "Luo toimipaikka aloittaaksesi päästöjen seurannan.",
+    "action": "Luo ensimmäinen toimipaikkasi"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Pääsy kielletty",
+    "body": "Sinulla ei ole oikeutta nähdä tämän toimipaikan kojelaudan tietoja."
+  },
+  "error": {
+    "title": "Kojelautaa ei voitu ladata",
+    "retry": "Yritä uudelleen"
+  }
+}

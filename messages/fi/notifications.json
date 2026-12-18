@@ -1,0 +1,18 @@
+{
+  "title": "Ilmoitukset",
+  "open": "Ilmoitukset, {count, plural, =0 {ei lukemattomia} other {# lukematonta}}",
+  "unread": "{count} lukematonta",
+  "clearAll": "Tyhjennä kaikki",
+  "viewAll": "Näytä kaikki ilmoitukset",
+  "loadMore": "Lataa lisää",
+  "loading": "Ilmoituksia ladataan...",
+  "empty": "Ei vielä ilmoituksia",
+  "emptyFound": "Ei ilmoituksia",
+  "adminLogs": "Ylläpitolokit",
+  "adminEmpty": "Ei vielä ilmoituksia.",
+  "titles": {
+    "changeRequested": "Hyväksyntä tarvitaan",
+    "accessRequested": "Muokkausoikeutta pyydetty",
+    "organizationChanged": "Organisaatio muuttunut"
+  }
+}

@@ -1,0 +1,360 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "Kiinteä poltto",
+      "title": "GHG Kiinteiden polttolaitosten suorien päästöjen luettelo"
+    },
+    "Q2": {
+      "name": "Mobiili polttojärjestelmä",
+      "title": "GHG Liikkuvien polttolaitosten suorien päästöjen luettelo"
+    },
+    "Q3": {
+      "name": "Hajapäästöt",
+      "title": "GHG Hajapäästöjen suorien päästöjen luettelo"
+    },
+    "Q4": {
+      "name": "Ostettu sähkö",
+      "title": "Ostetun tai hankitun sähkön GHG päästöjen luettelo"
+    },
+    "Q5": {
+      "name": "Ostettu lämpö ja höyry",
+      "title": "Ostetun lämmön ja höyryn GHG päästöjen luettelo"
+    },
+    "Q6": {
+      "name": "Vesihuolto",
+      "title": "Kokonaisvedenkulutuksen inventaario"
+    },
+    "Q7": {
+      "name": "Vedenkäsittely",
+      "title": "Käsitellyn veden kokonaismäärän inventaario"
+    },
+    "Q8": {
+      "name": "Ostetut tavarat",
+      "title": "Organisaation ostamien tavaroiden GHG päästöjen luettelo"
+    },
+    "Q9": {
+      "name": "Jätteenkäsittely",
+      "title": "Toiminnassa syntyvien jätteiden päästöjen GHG"
+    },
+    "Q10": {
+      "name": "Liikematkat (lento)",
+      "title": "Ilmaliikenteen päästöjen luettelo GHG"
+    },
+    "Q11": {
+      "name": "Liikematkailu (meri)",
+      "title": "Merikuljetusten päästöjen luettelo GHG"
+    },
+    "Q12": {
+      "name": "Liikematkailu (maa)",
+      "title": "Maaliikenteen päästöjen luettelo GHG"
+    },
+    "Q13": {
+      "name": "Ylävirran toiminnot",
+      "title": "Ylävirran tavaroiden kuljetuksesta aiheutuvien päästöjen luettelo GHG"
+    },
+    "Q14": {
+      "name": "Hotellimajoitus",
+      "title": "Työtarkoituksessa hotelliyöpymisten päästöjen luettelo"
+    },
+    "Q15": {
+      "name": "Ruoan kulutus",
+      "title": "Yrityksen työvoiman ruoanlaittoon liittyvien päästöjen luettelo GHG"
+    },
+    "Q16": {
+      "name": "Työntekijän työmatka",
+      "title": "Työntekijöiden kotoa toimistolle ja toimistolle kulkemisesta aiheutuvien GHG luettelo."
+    },
+    "Q17": {
+      "name": "Siirto- ja jakeluhäviöt",
+      "title": "Tuontisähkön aiheuttamien siirto- ja jakeluhäviöiden luettelo"
+    },
+    "Q18": {
+      "name": "Alavirran toiminnot",
+      "title": "Tavaroiden alavirran kuljetuksesta aiheutuvien päästöjen luettelo GHG"
+    },
+    "Q19": {
+      "name": "Uusiutuvan sähkön tuotanto - vältetyt päästöt",
+      "title": "Uusiutuvan sähkön tuotanto - vältetyt päästöt"
+    },
+    "C1": {
+      "name": "Kategoria 1: Ostetut tavarat ja palvelut",
+      "title": "Kategoria 1: Ostetut tavarat ja palvelut"
+    },
+    "C2": {
+      "name": "Luokka 2: Pääomahyödykkeet",
+      "title": "Luokka 2: Pääomahyödykkeet"
+    },
+    "C3": {
+      "name": "Kategoria 3: Polttoaine- ja energiatoiminnot",
+      "title": "Kategoria 3: Polttoaine- ja energiatoiminnot"
+    },
+    "C4": {
+      "name": "Kategoria 4: Ylävirran kuljetus ja jakelu",
+      "title": "Kategoria 4: Ylävirran kuljetus ja jakelu"
+    },
+    "C5": {
+      "name": "Kategoria 5: Toiminnassa syntyvä jäte",
+      "title": "Kategoria 5: Toiminnassa syntyvä jäte"
+    },
+    "C6": {
+      "name": "Kategoria 6: Liikematkat",
+      "title": "Kategoria 6: Liikematkat"
+    },
+    "C7": {
+      "name": "Kategoria 7: Työntekijöiden työmatkat",
+      "title": "Kategoria 7: Työntekijöiden työmatkat"
+    },
+    "C8": {
+      "name": "Luokka 8: Ylävirran vuokratut omaisuuserät",
+      "title": "Luokka 8: Ylävirran vuokratut omaisuuserät"
+    },
+    "C9": {
+      "name": "Kategoria 9: Alavirran kuljetus ja jakelu",
+      "title": "Kategoria 9: Alavirran kuljetus ja jakelu"
+    },
+    "C10": {
+      "name": "Kategoria 10: Myytyjen tuotteiden jalostus",
+      "title": "Kategoria 10: Myytyjen tuotteiden jalostus"
+    },
+    "C11": {
+      "name": "Kategoria 11: Myytyjen tuotteiden käyttö",
+      "title": "Kategoria 11: Myytyjen tuotteiden käyttö"
+    },
+    "C12": {
+      "name": "Kategoria 12: Myytyjen tuotteiden käsittely käyttöiän päätyttyä",
+      "title": "Kategoria 12: Myytyjen tuotteiden käsittely käyttöiän päätyttyä"
+    },
+    "C13": {
+      "name": "Kategoria 13: Alavirran vuokratut omaisuuserät",
+      "title": "Kategoria 13: Alavirran vuokratut omaisuuserät"
+    },
+    "C14": {
+      "name": "Kategoria 14: Franchising-yritykset",
+      "title": "Kategoria 14: Franchising-yritykset"
+    },
+    "C15": {
+      "name": "Kategoria 15: Sijoitukset",
+      "title": "Kategoria 15: Sijoitukset"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (Suora)",
+    "2": "Scope 2 (Epäsuora)",
+    "3": "Scope 3 (DEFRA)",
+    "label": "Scopet",
+    "noQuestions": "Tälle aihealueelle ei ole saatavilla arviointikysymyksiä.",
+    "locked": "Ota yhteyttä järjestelmänvalvojaan ottaaksesi tämän ominaisuuden käyttöön",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "Metodologiat"
+  },
+  "methodologies": {
+    "average_data_method": "Keskiarvo - Datamenetelmä",
+    "spend_based_method": "Kulutukseen perustuva menetelmä",
+    "supplier_specific_method": "Toimittajakohtainen menetelmä",
+    "hybrid_method": "Hybridi-menetelmä",
+    "average_product_based_method": "Keskimääräiseen tuotteeseen perustuva menetelmä",
+    "average_spend_based_method": "Keskimääräiseen kulutukseen perustuva menetelmä",
+    "distance_based_method": "Etäisyyteen perustuva menetelmä",
+    "fuel_based_method": "Polttoainepohjainen menetelmä",
+    "site_specific_method": "Paikkakohtainen menetelmä",
+    "waste_type_specific_method": "Jätetyyppi - erityinen menetelmä",
+    "asset_specific_method": "Omaisuuskohtainen menetelmä",
+    "lesor_specific_method": "Vuokranantajakohtainen menetelmä",
+    "direct_use_phase_emissions": "Suora käyttö - vaihemenetelmä",
+    "indirect_use_phase_method": "Epäsuora käyttö - vaihemenetelmä",
+    "waste_specific_method": "Jätekohtainen menetelmä",
+    "material_composition_method": "Materiaalikoostumus - Menetelmä",
+    "frenchises_specific_method": "Franchising-yritykset - erityinen menetelmä",
+    "franchises_specific_method": "Franchising-yritykset - erityinen menetelmä",
+    "investmentspecific_method": "Sijoituskohtainen menetelmä",
+    "investment_specific_method": "Sijoituskohtainen menetelmä"
+  },
+  "page": {
+    "sites": "Toimipaikat",
+    "progress": "{answered} / {total}",
+    "progressLabel": "Vastatut kysymykset",
+    "bulkImport": "Joukkotuonti",
+    "bulkImportLocked": "Ota yhteyttä järjestelmänvalvojaan ottaaksesi käyttöön joukkotuonnin",
+    "viewHistory": "Näytä historia",
+    "skipNext": "Ohita ja seuraava",
+    "skipped": "Arviointi ohitettu onnistuneesti",
+    "loadFailed": "GHG-arvioinnin lataus epäonnistui kysymykselle {code}",
+    "protocolLoadFailed": "GHG Protocol -arvioinnin lataus epäonnistui kysymykselle {code}",
+    "siteMissing": "Toimipaikan tietoja ei voitu ladata. Yritä uudelleen."
+  },
+  "form": {
+    "save": "Tallenna",
+    "saveContinue": "Tallenna ja jatka",
+    "reset": "Nollaa",
+    "saved": "Tallennettu onnistuneesti",
+    "future": "Tulevia osallistumisia ei voi enää tehdä",
+    "select": "Valitse {label}",
+    "noOptions": "Ei vaihtoehtoja löytynyt",
+    "preview": "Päästö",
+    "editing": "Muokataan kirjausta",
+    "editTitle": "Muokataanko hyväksyttyjä tietoja?",
+    "editBody": "Nämä tiedot on hyväksytty. Jos muutat niitä, ne palaavat tarkistettaviksi eivätkä näy raporteissa, ennen kuin ylläpitäjä hyväksyy ne uudelleen.",
+    "editConfirm": "Muokkaa",
+    "file": {
+      "drop": "Valitse tiedosto",
+      "current": "Nykyinen",
+      "selected": "Valittu",
+      "replace": "Korvata",
+      "remove": "Poista tiedosto",
+      "cancel": "Peruuta lähetys",
+      "wrongType": "Tiedostotyyppi ei ole sallittu",
+      "tooLarge": "Tiedoston koko ylittää {size} MB:n rajan",
+      "failed": "Tiedoston lähetys epäonnistui"
+    }
+  },
+  "airports": {
+    "search": "Etsi lentokenttä",
+    "noResults": "Ei lentokenttiä löytynyt",
+    "origin": "Lähtölentoasema",
+    "destination": "Määränpään lentoasema",
+    "distance": "{origin} – {destination}: {km, number} km ({miles, number} mi)",
+    "reset": "Nollaa"
+  },
+  "grid": {
+    "date": "Päivämäärä",
+    "period": "Sisäänpääsyjakso",
+    "status": "Hyväksyntätila",
+    "source": "Lähde",
+    "factor": "Päästökerroin",
+    "emissions": "Päästöt (tCO₂e)",
+    "avoided": "Vältetyt päästöt (tCO₂e)",
+    "document": "Todisteasiakirja",
+    "download": "Lataa {name}",
+    "remarks": "Todisteet / Huomautukset",
+    "actions": "Toiminnot",
+    "showing": "Näytetään {count} tietuetta",
+    "bulkDelete": "Joukkopoisto",
+    "deleteCount": "Poista ({count})",
+    "empty": "Ei tietueita",
+    "waiting": "Odotetaan hyväksyntää",
+    "history": "Näytä historia",
+    "selectAll": "Valitse kaikki kirjaukset",
+    "selectRow": "Valitse kirjaus",
+    "statuses": {
+      "review": "Arvostelussa",
+      "approved": "Hyväksytty",
+      "rejected": "Hylätty"
+    },
+    "deleteTitle": "Poistetaanko merkintä?",
+    "deleteBody": "Haluatko varmasti poistaa tämän merkinnän?",
+    "deleteWarning": "Tätä toimintoa ei voi perua.",
+    "deleted": "Arviointi poistettu onnistuneesti",
+    "bulkTitle": "Vahvista joukkopoisto",
+    "bulkBody": "Haluatko varmasti poistaa valitut {count} merkinnät pysyvästi?",
+    "bulkWarning": "Varoitus: Tätä toimintoa ei voi perua. Kaikki valitut tiedot poistetaan pysyvästi.",
+    "bulkConfirm": "Poista kaikki valitut",
+    "bulkDeleted": "Arviointien poisto onnistui",
+    "selectOne": "Valitse poistettava merkintä vähintään yksi."
+  },
+  "footer": {
+    "from": "Päästöt: {name}",
+    "avoided": "Vältetyt päästöt: {name}",
+    "unit": "tCO₂e",
+    "previousLabel": "Edellinen kysymys",
+    "nextLabel": "Seuraava kysymys"
+  },
+  "history": {
+    "questionTitle": "Täydellinen kysymyshistoria",
+    "rowTitle": "Versiohistoria - Merkintä # {id}",
+    "total": "{count} revisiota yhteensä kaikissa kirjauksissa",
+    "rowTotal": "{count} revisiota",
+    "actions": {
+      "insert": "Luotu",
+      "update": "Päivitetty",
+      "delete": "Poistettu",
+      "ghg_approval_approved": "Hyväksytty",
+      "ghg_approval_rejected": "Hylätty",
+      "ghg_approval_self_override": "Itse hyväksytty ohitus"
+    },
+    "entry": "Merkintä # {id}",
+    "unknownUser": "Tuntematon käyttäjä",
+    "changedFields": "Muutettu {count} kenttää: {labels}",
+    "changed": "Muutettu {count} kenttää",
+    "created": "Alkuperäinen merkintä luotu",
+    "deleted": "Merkintä poistettu",
+    "hideChanges": "Piilota muutokset",
+    "viewEntry": "Näytä koko merkintä",
+    "hideDetails": "Piilota tiedot",
+    "added": "Kenttä lisätty",
+    "removed": "Kenttä poistettu",
+    "modified": "Muokattu",
+    "before": "Ennen",
+    "after": "Jälkeen",
+    "empty": "Tyhjä",
+    "approvalStatus": "Hyväksynnän tila: {status}",
+    "reason": "Syy: {reason}",
+    "none": "Ei löytynyt muutoshistoriaa",
+    "failed": "Versiohistorian lataaminen epäonnistui",
+    "retry": "Yritä uudelleen",
+    "emissions": "GHG Päästöt ( tCO2e )",
+    "factor": "Päästökerroin",
+    "source": "Päästölähde"
+  },
+  "bulk": {
+    "title": "Massatietojen tuonti",
+    "addRow": "+ Lisää rivi",
+    "clearIssues": "Selkeät ongelmat",
+    "clearAll": "Tyhjennä kaikki",
+    "download": "Lataa mallipohja",
+    "downloading": "Lasketaan...",
+    "upload": "Lataa tiedosto (Excel)",
+    "uploading": "Vahvistetaan ladattuja tietueita...",
+    "save": "Tallenna merkinnät",
+    "saveCount": "Tallenna kirjaukset ({count})",
+    "batch": "Käsitellään erää {batch}/{total}...",
+    "total": "Yhteensä: {count}",
+    "valid": "{count} valmiina",
+    "invalid": "{count} ongelmallista",
+    "columns": {
+      "index": "#",
+      "year": "Vuosi",
+      "month": "Kuukausi",
+      "status": "Status",
+      "actions": "Toiminnot"
+    },
+    "status": {
+      "empty": "Tyhjä",
+      "ready": "Valmis",
+      "server": "Palvelinvirhe",
+      "issues": "{count, plural, =1 {1 ongelma} other {# ongelmaa}}"
+    },
+    "select": "Napsauta valitaksesi...",
+    "fillPrevious": "Täytä ensin edelliset kentät",
+    "duplicate": "Kopioi tämä rivi",
+    "deleteRow": "Poista tämä rivi",
+    "empty": "Ei näytettäviä rivejä",
+    "issuesTitle": "Korjattavat ongelmat:",
+    "rowIssue": "Rivi {index} :",
+    "serverError": "Palvelinvirhe: {message}",
+    "fillOne": "Täytä vähintään yksi rivi ennen lähettämistä",
+    "fixErrors": "Korjaa validointivirheet ennen lähettämistä",
+    "cleared": "Tyhjensi kaikki rivit, joissa oli validointiongelmia",
+    "templateFailed": "Mallin lataus epäonnistui.",
+    "badFile": "Valitse kelvollinen Excel-tiedosto (.xlsx)",
+    "imported": "{count, plural, =1 {Tuotu 1 rivi onnistuneesti} other {Tuotu # riviä onnistuneesti}}",
+    "importFailed": "Tuonti epäonnistui. Tarkista tiedostomuoto.",
+    "noTemplateSheet": "Excel-tiedostossa on oltava \"Template\"-taulukko. Käytä ladattua mallia.",
+    "noRows": "Excel-tiedostossa on oltava otsikot ja vähintään yksi tietorivi",
+    "batchFailed": "Erä {batch} epäonnistui — tuonti pysäytetty. Korjaa korostetut rivit ja yritä uudelleen.",
+    "done": "{count} merkinnät tuotu onnistuneesti",
+    "travelCategory": "Lataa kategorialle",
+    "chooseCategory": "-- Valitse kategoria --",
+    "travelCategories": {
+      "air": "Työmatkat (lento)",
+      "land": "Työmatkat (maa)",
+      "sea": "Työmatkat (meri)",
+      "hotel": "Hotellimajoitus"
+    }
+  }
+}

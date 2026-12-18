@@ -48,6 +48,7 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - Reporting frameworks: with the modules that use them.
 - M11 import: check that imported logo keys use exactly today's `local`, `development`, `staging` and `production` prefixes (`orgs.logo._ENVIRONMENTS`).
 - Today's GHG PDF header and Excel export show Growlity's fixed logo (not the organization's); the rebuild has neither yet.
+- The dashboard PDF prints in English (`frontend/print/main.tsx`). Today's capture forwards the user's cookies (`export-dashboard-pdf/route.ts:211-220`), so it prints in the locale cookie's language: pass the locale into the job and the print bundle.
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
 - M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
@@ -58,4 +59,5 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.
 - ECharts is its own lazy chunk (about 590 kB, 200 kB gzipped), fetched when the first chart draws; the dashboard route is 19 kB. Only Vite's 500 kB warning remains for it, the main chunk and SheetJS.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
+- Entry create, update and bulk still validate against the English form, where today's insert route checks the translated one (`src/app/api/assessment/v2/insert/route.ts:148-182`), so their validation messages and the audit `questionTitle` are English. The forms read and the validate preview are translated (ADR 0024 amendment).
 - The shared `DatabaseCache` (`config/settings.py`) keeps Django's default `MAX_ENTRIES` of 300. Past that, a cull can drop rate-limit counts (sign-in, codes, resets, audit export) early. Raise it once real traffic is known.

@@ -1,0 +1,131 @@
+{
+  "title": "站点",
+  "measure": "措施",
+  "period": {
+    "month": "月",
+    "year": "年"
+  },
+  "search": "按名称或代码搜索站点……",
+  "searchLabel": "搜索站点",
+  "columns": {
+    "site": "站点名称",
+    "expiryDate": "到期日",
+    "actions": "操作",
+    "completion": "完成度",
+    "total": "总排放量（GHG）（tCO₂e）"
+  },
+  "empty": "未找到所选时间段内的站点。",
+  "emptySettings": "未找到站点",
+  "locked": "已锁定",
+  "count": "已创建 {live}/{limit} 个站点",
+  "countUnlimited": "已创建 {live} 个站点 · 无限制",
+  "create": "创建新站点",
+  "upgrade": "请升级以添加更多站点。",
+  "contactToUnlock": "请联系 Growlity 解锁",
+  "created": "网站创建成功",
+  "updated": "网站已成功更新",
+  "deleted": "网站已成功删除",
+  "form": {
+    "createTitle": "创建站点",
+    "editTitle": "编辑站点",
+    "create": "创建站点",
+    "creating": "正在创建…",
+    "save": "保存更改",
+    "siteCode": "站点代码",
+    "siteName": "站点名称",
+    "address": "地址",
+    "landmark": "地标",
+    "country": "国家",
+    "state": "状态",
+    "city": "城市",
+    "zipCode": "邮政编码",
+    "type": "设施类型",
+    "about": "简要描述",
+    "selectCountry": "选择国家/地区",
+    "selectState": "选择一个州",
+    "selectType": "选择类型",
+    "noMatches": "无匹配项"
+  },
+  "types": {
+    "headQuarter": "总部",
+    "factory": "工厂",
+    "warehouse": "仓库",
+    "corporateOffice": "公司办公室",
+    "salesOffice": "销售办事处",
+    "rdLab": "研发/分析实验室",
+    "branchOffice": "分公司办事处"
+  },
+  "delete": {
+    "title": "删除站点",
+    "toBeDeleted": "待删除",
+    "warning": "数据永久丢失警告：如果删除此站点，将永久丢失所有关联数据。",
+    "question": "您确定要删除此站点吗？",
+    "confirmTitle": "确认永久删除",
+    "final": "此操作不可撤销。您即将永久删除{name}。",
+    "phraseLabel": "请在下方输入 DELETE 以确认：",
+    "phrasePlaceholder": "输入 DELETE",
+    "confirm": "确认"
+  },
+  "lock": {
+    "lockTitle": "锁定站点",
+    "unlockTitle": "解锁网站",
+    "lockBody": "该网站及其所有数据将对组织隐藏，仅分配到该网站的用户将失去访问权限。数据不会被删除，您可以稍后解锁。",
+    "unlockBody": "该网站及其所有数据将再次对组织及其指定用户可见。组织必须在其网站访问量限制范围内。",
+    "lock": "锁定",
+    "unlock": "解锁",
+    "locked": "{count, plural, other {站点已锁定}}",
+    "unlocked": "站点已解锁"
+  },
+  "lockSites": {
+    "title": "选择要锁定的站点",
+    "body": "{company}有 {live} 个活跃站点，但您的套餐允许 {limit} 个。请锁定 {count, plural, other {# 个站点}}以继续。被锁定的站点及其所有数据将被隐藏，只有 Growlity 可以解锁。",
+    "selected": "已选择 {selected}/{count}",
+    "submit": "{count, plural, other {锁定 # 个站点}}",
+    "confirmTitle": "锁定这些站点？",
+    "confirmBody": "被锁定的站点及其数据将被隐藏，仅分配到这些站点的用户将失去访问权限。只有 Growlity 可以解锁。",
+    "confirm": "锁定",
+    "locking": "正在锁定…",
+    "failed": "网站锁定失败，请重试。"
+  },
+  "siteLocked": {
+    "pendingTitle": "门户已锁定",
+    "lockedTitle": "站点已锁定",
+    "pendingBody": "您的组织的站点数量超出了套餐允许的上限。在组织管理员选择要锁定的站点之前，门户将保持锁定。",
+    "lockedBody": "您被分配的站点已被锁定，因此目前无法访问。请联系您的组织管理员寻求帮助。",
+    "pendingSubject": "站点锁定待处理 - Growlity ESG",
+    "lockedSubject": "站点已锁定 - Growlity ESG",
+    "checkAgain": "重新检查"
+  },
+  "noAssign": {
+    "title": "未分配站点",
+    "body": "您无权访问此组织中的任何站点。请联系您的组织管理员。",
+    "linkedTo": "您的账户已关联到{company}（{code}）",
+    "support": "Growlity 支持团队",
+    "subject": "站点访问请求 - Growlity ESG",
+    "copied": "{who, select, admin {管理员} other {支持团队}}邮箱已复制到剪贴板！",
+    "copy": "复制邮箱",
+    "refresh": "检查访问权限 / 刷新",
+    "checking": "正在检查更新后的网站权限……"
+  },
+  "gate": {
+    "signedInAs": "已登录为{name}",
+    "signedInAt": "已登录为{company}的{name}",
+    "orgAdmin": "组织管理员",
+    "emailAdmin": "给管理员发送邮件",
+    "signOut": "登出",
+    "signingOut": "正在登出…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "计算"
+  },
+  "pendingReview": "待审核（{count}）",
+  "verify": "核实"
+}

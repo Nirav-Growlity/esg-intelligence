@@ -1010,7 +1010,8 @@ export const getGhgFormConfigUrl = (method: string, code: string, params: GhgFor
 }
 
 /**
- * `month` and `bulk` only change the India CEA factor of Q4 and Q19.
+ * `month` and `bulk` only change the India CEA factor of Q4 and Q19. Labels come in the
+ * request's locale (today's translateFormSchema); factors and values never change.
  * @summary Form Config
  */
 export const ghgFormConfig = async (
@@ -1071,7 +1072,8 @@ export type GhgFormConfigQueryResult = NonNullable<Awaited<ReturnType<typeof ghg
 export type GhgFormConfigQueryError = ErrorType<Problem>
 
 /**
- * `month` and `bulk` only change the India CEA factor of Q4 and Q19.
+ * `month` and `bulk` only change the India CEA factor of Q4 and Q19. Labels come in the
+ * request's locale (today's translateFormSchema); factors and values never change.
  * @summary Form Config
  */
 export function useGhgFormConfig<
@@ -1098,7 +1100,8 @@ export function useGhgFormConfig<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFormConfig>>, TError>
 }
 /**
- * `month` and `bulk` only change the India CEA factor of Q4 and Q19.
+ * `month` and `bulk` only change the India CEA factor of Q4 and Q19. Labels come in the
+ * request's locale (today's translateFormSchema); factors and values never change.
  * @summary Form Config
  */
 export function useGhgFormConfig<
@@ -1125,7 +1128,8 @@ export function useGhgFormConfig<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFormConfig>>, TError>
 }
 /**
- * `month` and `bulk` only change the India CEA factor of Q4 and Q19.
+ * `month` and `bulk` only change the India CEA factor of Q4 and Q19. Labels come in the
+ * request's locale (today's translateFormSchema); factors and values never change.
  * @summary Form Config
  */
 export function useGhgFormConfig<
@@ -1144,7 +1148,8 @@ export function useGhgFormConfig<
   queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFormConfig>>, TError>
 }
 /**
- * `month` and `bulk` only change the India CEA factor of Q4 and Q19.
+ * `month` and `bulk` only change the India CEA factor of Q4 and Q19. Labels come in the
+ * request's locale (today's translateFormSchema); factors and values never change.
  * @summary Form Config
  */
 export function useGhgFormConfig<

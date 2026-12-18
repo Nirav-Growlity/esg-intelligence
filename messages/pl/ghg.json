@@ -1,0 +1,360 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "Spalanie stacjonarne",
+      "title": "GHG Inwentaryzacja emisji bezpośrednich ze spalania stacjonarnego"
+    },
+    "Q2": {
+      "name": "Mobilne spalanie",
+      "title": "GHG Inwentaryzacja emisji bezpośrednich ze spalania mobilnego"
+    },
+    "Q3": {
+      "name": "Emisje uciekające",
+      "title": "GHG Inwentaryzacja emisji bezpośrednich ze źródeł uciekających"
+    },
+    "Q4": {
+      "name": "Zakupiona energia elektryczna",
+      "title": "Inwentaryzacja pośrednich emisji GHG z zakupionej lub pozyskanej energii elektrycznej"
+    },
+    "Q5": {
+      "name": "Zakupione ciepło i para",
+      "title": "Inwentaryzacja pośrednich emisji GHG z zakupionego ciepła i pary"
+    },
+    "Q6": {
+      "name": "Zaopatrzenie w wodę",
+      "title": "Inwentaryzacja całkowitego zużycia świeżej wody"
+    },
+    "Q7": {
+      "name": "Uzdatnianie wody",
+      "title": "Inwentaryzacja całkowitej ilości oczyszczonej wody"
+    },
+    "Q8": {
+      "name": "Zakupione towary",
+      "title": "Inwentaryzacja pośrednich emisji GHG z towarów zakupionych przez organizację"
+    },
+    "Q9": {
+      "name": "Utylizacja odpadów",
+      "title": "Inwentaryzacja emisji GHG z odpadów wytworzonych w ramach działalności operacyjnej"
+    },
+    "Q10": {
+      "name": "Podróże służbowe (lotnicze)",
+      "title": "Inwentaryzacja emisji GHG z transportu lotniczego"
+    },
+    "Q11": {
+      "name": "Podróże służbowe (morskie)",
+      "title": "Inwentaryzacja emisji GHG pochodzących z transportu morskiego"
+    },
+    "Q12": {
+      "name": "Podróże służbowe (lądowe)",
+      "title": "Inwentaryzacja emisji GHG pochodzących z transportu lądowego"
+    },
+    "Q13": {
+      "name": "Działania w górnym biegu rzeki",
+      "title": "Inwentaryzacja emisji GHG pochodzących z transportu towarów w górnym biegu rzeki"
+    },
+    "Q14": {
+      "name": "Pobyt w hotelu",
+      "title": "Inwentaryzacja emisji związanych z noclegami w hotelach w celach służbowych"
+    },
+    "Q15": {
+      "name": "Konsumpcja żywności",
+      "title": "Inwentaryzacja emisji GHG związanych z przygotowywaniem żywności dla pracowników firmy"
+    },
+    "Q16": {
+      "name": "Dojazdy pracowników",
+      "title": "Inwentaryzacja emisji GHG wynikających z dojazdów pracowników z domu do biura i odwrotnie."
+    },
+    "Q17": {
+      "name": "Straty przesyłowe i dystrybucyjne",
+      "title": "Inwentaryzacja strat przesyłowych i dystrybucyjnych z tytułu importowanej energii elektrycznej"
+    },
+    "Q18": {
+      "name": "Działania downstream",
+      "title": "Inwentaryzacja emisji GHG pochodzących z transportu towarów w dół rzeki"
+    },
+    "Q19": {
+      "name": "Produkcja energii elektrycznej ze źródeł odnawialnych – uniknięta emisja",
+      "title": "Produkcja energii elektrycznej ze źródeł odnawialnych – uniknięta emisja"
+    },
+    "C1": {
+      "name": "Kategoria 1: Zakupione towary i usługi",
+      "title": "Kategoria 1: Zakupione towary i usługi"
+    },
+    "C2": {
+      "name": "Kategoria 2: Dobra kapitałowe",
+      "title": "Kategoria 2: Dobra kapitałowe"
+    },
+    "C3": {
+      "name": "Kategoria 3: Działalność związana z paliwami i energią",
+      "title": "Kategoria 3: Działalność związana z paliwami i energią"
+    },
+    "C4": {
+      "name": "Kategoria 4: Transport i dystrybucja na wcześniejszych etapach łańcucha",
+      "title": "Kategoria 4: Transport i dystrybucja na wcześniejszych etapach łańcucha"
+    },
+    "C5": {
+      "name": "Kategoria 5: Odpady wytwarzane w trakcie działalności operacyjnej",
+      "title": "Kategoria 5: Odpady wytwarzane w trakcie działalności operacyjnej"
+    },
+    "C6": {
+      "name": "Kategoria 6: Podróże służbowe",
+      "title": "Kategoria 6: Podróże służbowe"
+    },
+    "C7": {
+      "name": "Kategoria 7: Dojazdy pracowników",
+      "title": "Kategoria 7: Dojazdy pracowników"
+    },
+    "C8": {
+      "name": "Kategoria 8: Aktywa dzierżawione w górnym biegu rzeki",
+      "title": "Kategoria 8: Aktywa dzierżawione w górnym biegu rzeki"
+    },
+    "C9": {
+      "name": "Kategoria 9: Transport i dystrybucja na dalszych etapach łańcucha",
+      "title": "Kategoria 9: Transport i dystrybucja na dalszych etapach łańcucha"
+    },
+    "C10": {
+      "name": "Kategoria 10: Przetwarzanie produktów sprzedanych",
+      "title": "Kategoria 10: Przetwarzanie produktów sprzedanych"
+    },
+    "C11": {
+      "name": "Kategoria 11: Wykorzystanie sprzedanych produktów",
+      "title": "Kategoria 11: Wykorzystanie sprzedanych produktów"
+    },
+    "C12": {
+      "name": "Kategoria 12: Postępowanie z produktami sprzedanymi po zakończeniu ich eksploatacji",
+      "title": "Kategoria 12: Postępowanie z produktami sprzedanymi po zakończeniu ich eksploatacji"
+    },
+    "C13": {
+      "name": "Kategoria 13: Aktywa leasingowane w dół łańcucha dostaw",
+      "title": "Kategoria 13: Aktywa leasingowane w dół łańcucha dostaw"
+    },
+    "C14": {
+      "name": "Kategoria 14: Franczyzy",
+      "title": "Kategoria 14: Franczyzy"
+    },
+    "C15": {
+      "name": "Kategoria 15: Inwestycje",
+      "title": "Kategoria 15: Inwestycje"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (Bezpośrednio)",
+    "2": "Scope 2 (pośrednie)",
+    "3": "Scope 3 (DEFRA)",
+    "label": "Zakresy",
+    "noQuestions": "Dla tego zakresu nie ma pytań oceniających.",
+    "locked": "Aby włączyć tę funkcję, skontaktuj się z administratorem",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "Metodyki"
+  },
+  "methodologies": {
+    "average_data_method": "Średnia - Metoda danych",
+    "spend_based_method": "Metoda oparta na wydatkach",
+    "supplier_specific_method": "Dostawca - Metoda konkretna",
+    "hybrid_method": "Metoda hybrydowa",
+    "average_product_based_method": "Metoda oparta na średnim produkcie",
+    "average_spend_based_method": "Metoda oparta na średnich wydatkach",
+    "distance_based_method": "Metoda oparta na odległości",
+    "fuel_based_method": "Metoda oparta na paliwie",
+    "site_specific_method": "Metoda specyficzna dla miejsca",
+    "waste_type_specific_method": "Rodzaj odpadów – konkretna metoda",
+    "asset_specific_method": "Aktywa - Metoda specyficzna",
+    "lesor_specific_method": "Wynajmujący - Metoda szczegółowa",
+    "direct_use_phase_emissions": "Bezpośrednie użycie – metoda fazowa",
+    "indirect_use_phase_method": "Pośrednie wykorzystanie – metoda fazowa",
+    "waste_specific_method": "Odpady - Metoda specyficzna",
+    "material_composition_method": "Skład materiału - Metoda",
+    "frenchises_specific_method": "Franczyzy - Metoda Konkretna",
+    "franchises_specific_method": "Franczyzy - Metoda Konkretna",
+    "investmentspecific_method": "Inwestycja - Metoda Specyficzna",
+    "investment_specific_method": "Inwestycja - Metoda Specyficzna"
+  },
+  "page": {
+    "sites": "Obiekty",
+    "progress": "{answered} z {total}",
+    "progressLabel": "Udzielone odpowiedzi",
+    "bulkImport": "Import zbiorczy",
+    "bulkImportLocked": "Skontaktuj się z administratorem, aby włączyć import zbiorczy",
+    "viewHistory": "Wyświetl historię",
+    "skipNext": "Pomiń i przejdź dalej",
+    "skipped": "Ocena pomyślnie pominięta",
+    "loadFailed": "Nie udało się wczytać oceny GHG dla pytania {code}",
+    "protocolLoadFailed": "Nie udało się wczytać oceny GHG Protocol dla pytania {code}",
+    "siteMissing": "Nie udało się wczytać danych obiektu. Spróbuj ponownie."
+  },
+  "form": {
+    "save": "Zapisz",
+    "saveContinue": "Zapisz i kontynuuj",
+    "reset": "Resetuj",
+    "saved": "Zapisano pomyślnie",
+    "future": "Przyszłe wpisy nie są dostępne do wprowadzenia",
+    "select": "Wybierz {label}",
+    "noOptions": "Nie znaleziono opcji",
+    "preview": "Emisja",
+    "editing": "Edycja wpisu",
+    "editTitle": "Edytować zaakceptowane dane?",
+    "editBody": "Te dane zostały zaakceptowane. Jeśli je zmienisz, wrócą do sekcji „Przegląd” i nie będą widoczne w raportach, dopóki administrator ich ponownie nie zatwierdzi.",
+    "editConfirm": "Edytuj",
+    "file": {
+      "drop": "Wybierz plik",
+      "current": "Aktualny",
+      "selected": "Wybrany",
+      "replace": "Zastępować",
+      "remove": "Usuń plik",
+      "cancel": "Anuluj przesyłanie",
+      "wrongType": "Niedozwolony typ pliku",
+      "tooLarge": "Rozmiar pliku przekracza limit {size} MB",
+      "failed": "Nie udało się przesłać pliku"
+    }
+  },
+  "airports": {
+    "search": "Szukaj lotniska",
+    "noResults": "Nie znaleziono lotnisk",
+    "origin": "Lotnisko wylotu",
+    "destination": "Lotnisko docelowe",
+    "distance": "{origin} – {destination}: {km, number} km ({miles, number} mi)",
+    "reset": "Resetuj"
+  },
+  "grid": {
+    "date": "Data",
+    "period": "Okres wejścia",
+    "status": "Status zatwierdzenia",
+    "source": "Źródło",
+    "factor": "Współczynnik emisji",
+    "emissions": "Emisje (tCO₂e)",
+    "avoided": "Uniknięte emisje (tCO₂e)",
+    "document": "Dokument pomocniczy",
+    "download": "Pobierz {name}",
+    "remarks": "Dowody / Uwagi",
+    "actions": "Akcje",
+    "showing": "Wyświetlono rekordów: {count}",
+    "bulkDelete": "Usuwanie zbiorcze",
+    "deleteCount": "Usuń ({count})",
+    "empty": "Nie znaleziono rekordu",
+    "waiting": "Oczekiwanie na zatwierdzenie",
+    "history": "Wyświetl historię",
+    "selectAll": "Zaznacz wszystkie wpisy",
+    "selectRow": "Zaznacz wpis",
+    "statuses": {
+      "review": "W przeglądzie",
+      "approved": "Zatwierdzony",
+      "rejected": "Odrzucony"
+    },
+    "deleteTitle": "Usunąć wpis?",
+    "deleteBody": "Czy na pewno chcesz usunąć ten wpis?",
+    "deleteWarning": "Tej czynności nie można cofnąć.",
+    "deleted": "Ocena została pomyślnie usunięta",
+    "bulkTitle": "Potwierdź usunięcie zbiorcze",
+    "bulkBody": "Czy na pewno chcesz trwale usunąć wybrane wpisy {count} ?",
+    "bulkWarning": "Ostrzeżenie: Tej czynności nie można cofnąć. Wszystkie wybrane dane zostaną trwale usunięte.",
+    "bulkConfirm": "Usuń wszystkie zaznaczone",
+    "bulkDeleted": "Oceny zostały pomyślnie usunięte",
+    "selectOne": "Proszę wybrać co najmniej jeden wpis do usunięcia."
+  },
+  "footer": {
+    "from": "Emisje z: {name}",
+    "avoided": "Emisje uniknięte dzięki: {name}",
+    "unit": "tCO₂e",
+    "previousLabel": "Poprzednie pytanie",
+    "nextLabel": "Następne pytanie"
+  },
+  "history": {
+    "questionTitle": "Pełna historia pytań",
+    "rowTitle": "Historia rewizji – wpis nr {id}",
+    "total": "Łącznie rewizji we wszystkich wpisach: {count}",
+    "rowTotal": "Rewizji: {count}",
+    "actions": {
+      "insert": "Utworzono",
+      "update": "Zaktualizowano",
+      "delete": "Usunięto",
+      "ghg_approval_approved": "Zatwierdzony",
+      "ghg_approval_rejected": "Odrzucony",
+      "ghg_approval_self_override": "Samodzielne zatwierdzenie z pominięciem"
+    },
+    "entry": "Wpis nr {id}",
+    "unknownUser": "Nieznany użytkownik",
+    "changedFields": "Zmienione pola ({count}): {labels}",
+    "changed": "Zmienione pola: {count}",
+    "created": "Utworzono wpis początkowy",
+    "deleted": "Wpis usunięty",
+    "hideChanges": "Ukryj zmiany",
+    "viewEntry": "Zobacz cały wpis",
+    "hideDetails": "Ukryj szczegóły",
+    "added": "Dodano pole",
+    "removed": "Pole usunięte",
+    "modified": "Zmodyfikowany",
+    "before": "Przed",
+    "after": "Po",
+    "empty": "Pusty",
+    "approvalStatus": "Status zatwierdzenia: {status}",
+    "reason": "Powód: {reason}",
+    "none": "Nie znaleziono historii rewizji",
+    "failed": "Nie udało się załadować historii zmian",
+    "retry": "Spróbuj ponownie",
+    "emissions": "GHG Emisje ( tCO2e )",
+    "factor": "Współczynnik emisji",
+    "source": "Źródło emisji"
+  },
+  "bulk": {
+    "title": "Import danych zbiorczych",
+    "addRow": "Dodaj wiersz",
+    "clearIssues": "Wyczyść problemy",
+    "clearAll": "Wyczyść wszystko",
+    "download": "Pobierz szablon",
+    "downloading": "Obliczenie...",
+    "upload": "Prześlij plik (Excel)",
+    "uploading": "Sprawdzanie poprawności przesłanych rekordów...",
+    "save": "Zapisz wpisy",
+    "saveCount": "Zapisz wpisy ({count})",
+    "batch": "Przetwarzanie partii {batch} z {total}...",
+    "total": "Razem: {count}",
+    "valid": "Gotowe: {count}",
+    "invalid": "Z problemami: {count}",
+    "columns": {
+      "index": "#",
+      "year": "Rok",
+      "month": "Miesiąc",
+      "status": "Status",
+      "actions": "Akcje"
+    },
+    "status": {
+      "empty": "Pusty",
+      "ready": "Gotowy",
+      "server": "Błąd serwera",
+      "issues": "{count, plural, =1 {1 problem} few {# problemy} many {# problemów} other {# problemu}}"
+    },
+    "select": "Kliknij, aby wybrać...",
+    "fillPrevious": "Najpierw wypełnij poprzednie pola",
+    "duplicate": "Duplikuj ten wiersz",
+    "deleteRow": "Usuń ten wiersz",
+    "empty": "Brak wierszy do wyświetlenia",
+    "issuesTitle": "Problemy do rozwiązania:",
+    "rowIssue": "Wiersz {index} :",
+    "serverError": "Błąd serwera: {message}",
+    "fillOne": "Przed wysłaniem proszę wypełnić co najmniej jeden wiersz",
+    "fixErrors": "Przed wysłaniem popraw błędy walidacji",
+    "cleared": "Wyczyszczono wszystkie wiersze z problemami z walidacją",
+    "templateFailed": "Nie udało się pobrać szablonu.",
+    "badFile": "Proszę wybrać prawidłowy plik Excel (.xlsx)",
+    "imported": "{count, plural, =1 {Zaimportowano pomyślnie 1 wiersz} one {Zaimportowano pomyślnie # wiersz} few {Zaimportowano pomyślnie # wiersze} many {Zaimportowano pomyślnie # wierszy} other {Zaimportowano pomyślnie # wiersza}}",
+    "importFailed": "Import nie powiódł się. Sprawdź format pliku.",
+    "noTemplateSheet": "Plik Excel musi zawierać arkusz „Template”. Użyj pobranego szablonu.",
+    "noRows": "Plik Excel musi zawierać nagłówki i co najmniej jeden wiersz danych",
+    "batchFailed": "Niepowodzenie importu partii {batch} — import zatrzymany. Popraw zaznaczone wiersze i spróbuj ponownie.",
+    "done": "{count} wpisów zaimportowano pomyślnie",
+    "travelCategory": "Pobierz dla kategorii",
+    "chooseCategory": "-- Wybierz kategorię --",
+    "travelCategories": {
+      "air": "Podróże służbowe (lotnicze)",
+      "land": "Podróże służbowe (lądowe)",
+      "sea": "Podróże służbowe (morskie)",
+      "hotel": "Pobyt w hotelu"
+    }
+  }
+}

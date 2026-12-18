@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "Zatwierdzenia",
+    "accessRequests": "Wnioski o dostęp",
+    "waiting": "{count} czeka"
+  },
+  "ghg": {
+    "title": "GHG Homologacja emisji",
+    "year": "Rok",
+    "month": "Miesiąc",
+    "allMonths": "Wszystkie miesiące",
+    "disabled": "Maker-Checker nie jest włączony dla tej organizacji. Poproś administratora platformy o włączenie go w ustawieniach organizacji.",
+    "loadFailed": "Nie udało się załadować kolejki zatwierdzenia GHG .",
+    "filters": {
+      "title": "Filtruj wpisy",
+      "reset": "Zresetuj filtry",
+      "scope": "Zakres",
+      "approvalStatus": "Status zatwierdzenia",
+      "question": "Pytanie",
+      "methodology": "Metodologia",
+      "allMethodologies": "Wszystkie metodologie",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "Suma zatwierdzeń",
+      "awaitingReview": "Oczekiwanie na recenzję",
+      "accepted": "Przyjęty",
+      "rejected": "Odrzucony"
+    },
+    "statuses": {
+      "review": "W trakcie przeglądu",
+      "approved": "Przyjęty",
+      "rejected": "Odrzucony",
+      "mixed": "Status mieszany"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHG Protocol"
+    },
+    "totalEmissions": "Łączne emisje",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "Wpisy",
+      "range": "{start} – {end} z {total} wpisów",
+      "date": "Data",
+      "entryPeriod": "Okres wejścia",
+      "site": "Obiekt",
+      "methodology": "Metodologia",
+      "source": "Źródło",
+      "emissionFactor": "Współczynnik emisji",
+      "ghgEmissions": "GHG Emisje ( tCO₂e )",
+      "supportingDocs": "Dokument pomocniczy",
+      "attached": "Załączono",
+      "remarks": "Uwagi",
+      "status": "Status",
+      "comment": "Komentarz",
+      "action": "Działanie",
+      "view": "Podgląd",
+      "approve": "Zatwierdzić",
+      "reject": "Odrzucić",
+      "caption": "Wpisy do zatwierdzenia GHG dla: {question}, {scope}, {period}, {site}",
+      "selectAll": "Zaznacz wszystkie {count} wpisy możliwe do wybrania na wszystkich stronach",
+      "selectRow": "Wybierz wpis {row}: {context}",
+      "approveRow": "Zatwierdź wpis {row}: {context}",
+      "rejectRow": "Odrzuć wpis {row}: {context}"
+    },
+    "selection": {
+      "count": "{count, plural, one {Wybrano # wpis} few {Wybrano # wpisy} many {Wybrano # wpisów} other {Wybrano # wpisu}}",
+      "approve": "Zatwierdź wybrane",
+      "reject": "Odrzuć wybrane"
+    },
+    "empty": {
+      "title": "Nie znaleziono wpisów",
+      "body": "Żaden wpis GHG nie spełnia kryteriów wybranych filtrów."
+    },
+    "noSite": "Brak obiektów",
+    "dialog": {
+      "approveTitle": "Zatwierdź wpisy GHG",
+      "rejectTitle": "Odrzuć wpisy GHG",
+      "commentLabel": "Komentarz zatwierdzający",
+      "reasonLabel": "Powód odrzucenia",
+      "confirmApprove": "Potwierdź zatwierdzenie ( {count} )",
+      "confirmReject": "Potwierdź odrzucenie ( {count} )",
+      "saving": "Zapisywanie..."
+    },
+    "toasts": {
+      "approved": "Zatwierdzono wybrane GHG wpisów.",
+      "rejected": "Wybrane GHG wpisy zostały odrzucone.",
+      "unableToSave": "Nie można zapisać tej decyzji."
+    }
+  },
+  "pendingReview": {
+    "title": "GHG Emisja - Oczekuje na przegląd",
+    "showAll": "Pokaż wszystko",
+    "badge": "{count, plural, =0 {0 wpisów w recenzji} =1 {1 wpis w recenzji} few {# wpisy w recenzji} many {# wpisów w recenzji} other {# wpisu w recenzji}}",
+    "off": "Maker-Checker jest wyłączony dla tej organizacji, więc żadne dane nie oczekują na sprawdzenie.",
+    "empty": "Brak danych w przeglądzie",
+    "columns": {
+      "site": "Obiekt",
+      "monthYear": "Miesiąc / Rok",
+      "inReview": "W przeglądzie",
+      "actions": "Akcje"
+    },
+    "verify": "Zweryfikować",
+    "verifyLabel": "Zweryfikuj: {site}, {period}",
+    "invalidMonth": "Nieprawidłowy miesiąc"
+  },
+  "changes": {
+    "tab": "Zmiany",
+    "views": {
+      "pending": "Oczekujące",
+      "history": "Historia"
+    },
+    "columns": {
+      "change": "Zmiana",
+      "requestedBy": "Zgłaszający",
+      "sent": "Wysłano",
+      "status": "Status"
+    },
+    "statuses": {
+      "pending": "Oczekuje",
+      "applying": "Stosowanie",
+      "approved": "Zatwierdzony",
+      "rejected": "Odrzucony",
+      "cancelled": "Anulowano"
+    },
+    "empty": "Brak pozycji.",
+    "lastFailed": "Ostatnie zatwierdzenie nie powiodło się: {error}",
+    "deletes": "Zatwierdzenie usunie ten rekord.",
+    "decided": "{status} przez {name}, {time}",
+    "decidedNoName": "{status}, {time}",
+    "field": "Pole",
+    "before": "Przed",
+    "after": "Po",
+    "note": "Notatka",
+    "approve": "Zatwierdzić",
+    "reject": "Odrzucić",
+    "applying": "Stosowanie...",
+    "approved": "Zmiana została zatwierdzona",
+    "rejected": "Zmiana została odrzucona. Nic nie zostało zmienione.",
+    "unableToSave": "Nie udało się zapisać decyzji",
+    "newLogo": "Nowe logo",
+    "newLogoAlt": "Nowe logo firmy",
+    "removesLogo": "Logo firmy zostanie usunięte."
+  },
+  "access": {
+    "tab": "Wnioski o dostęp",
+    "title": "Wnioski o dostęp",
+    "views": {
+      "pending": "Oczekujące",
+      "active": "Aktywny",
+      "history": "Historia"
+    },
+    "view": "Podgląd",
+    "columns": {
+      "organization": "Organizacja",
+      "requestedBy": "Zgłaszający",
+      "reason": "Powód",
+      "duration": "Czas trwania",
+      "ends": "Kończy się",
+      "sent": "Wysłano",
+      "status": "Status",
+      "actions": "Akcje"
+    },
+    "states": {
+      "pending": "Oczekuje",
+      "approved": "Aktywny",
+      "expired": "Wygasł",
+      "rejected": "Odrzucony",
+      "revoked": "Odwołany",
+      "cancelled": "Anulowano"
+    },
+    "activeUntil": "Aktywny do: {time}",
+    "hours": "{count, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}}",
+    "actions": {
+      "review": "Recenzja",
+      "manage": "Zarządzaj",
+      "view": "Podgląd"
+    },
+    "asked": "{name} ({role}) poprosił(a) o dostęp na {hours}, {time}",
+    "reason": "Powód",
+    "endsAt": "Dostęp kończy się: {time}",
+    "cancelledOn": "Anulowane przez zgłaszającego, {time}",
+    "decided": "Decyzja: {name}, {time}",
+    "decidedNoName": "Decyzja zapadła {time}",
+    "giveAccessFor": "Przyznaj dostęp na",
+    "note": "Notatka",
+    "reject": "Odrzucić",
+    "approve": "Zatwierdzić",
+    "revoke": "Odwołaj dostęp",
+    "empty": "Nie znaleziono rekordu",
+    "approved": "Dostęp został zatwierdzony",
+    "rejected": "Wniosek został odrzucony",
+    "revoked": "Dostęp został zakończony",
+    "unableToSave": "Nie udało się zapisać decyzji",
+    "request": {
+      "title": "Poproś o dostęp do edycji",
+      "organization": "Organizacja",
+      "chooseOrganization": "Wybierz organizację",
+      "duration": "Czas trwania",
+      "reason": "Powód",
+      "send": "Wyślij wniosek",
+      "sending": "Wysyłanie...",
+      "pendingExists": "Masz już oczekujący wniosek dla tej organizacji",
+      "activeExists": "Masz już dostęp do tej organizacji",
+      "sent": "Wysłano do Super Admina do zatwierdzenia",
+      "unableToSend": "Nie udało się wysłać wniosku"
+    },
+    "mine": {
+      "title": "Moje wnioski",
+      "cancel": "Anuluj żądanie",
+      "cancelled": "Wniosek został anulowany",
+      "manageData": "Zarządzaj danymi"
+    }
+  },
+  "requestEditAccess": "Poproś o dostęp do edycji",
+  "waitingForApproval": "Oczekiwanie na zatwierdzenie"
+}

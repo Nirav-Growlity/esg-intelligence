@@ -3,6 +3,7 @@ import { Factory, FileText, Gauge, LayoutDashboard, Lock, Settings } from 'lucid
 import { useTranslations } from 'use-intl'
 
 import { AppShell, type NavItem } from '@/components/app-shell'
+import { LanguageSwitch } from '@/components/language-picker'
 import { NotificationBell } from '@/components/notifications/notification-bell'
 import { effectiveState, orgGate, orgHome, showsGhgDashboard } from '@/lib/access'
 import { featuresQuery, goTo, loadSession, useFeatures, useSession } from '@/lib/session'
@@ -59,7 +60,13 @@ function OrgLayout() {
       homeHref={orgHome(features)}
       profileHref="/user/setting"
       showThemeToggle={effectiveState(features, 'theme_switch') === 'enabled'}
-      headerActions={<NotificationBell />}
+      headerActions={
+        <>
+          {/* Between the assistant and the bell, as today's header (Header/index.tsx:76). */}
+          <LanguageSwitch state={effectiveState(features, 'translation')} />
+          <NotificationBell />
+        </>
+      }
       footerNav={[
         // The settings gear of the current app's header (UserLayout.tsx).
         {

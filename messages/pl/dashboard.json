@@ -1,0 +1,72 @@
+{
+  "nav": "Panel",
+  "title": "GHG Panel",
+  "filters": {
+    "reportingYear": "Rok sprawozdawczy",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Ramy czasowe",
+    "year": "Rok",
+    "from": "Z",
+    "to": "Do",
+    "month": "Miesiąc",
+    "locations": "Lokalizacje",
+    "allSite": "Wszystkie obiekty",
+    "baseline": "Wartość bazowa",
+    "noComparison": "Bez porównania"
+  },
+  "periods": {
+    "current": "Bieżący okres",
+    "baseline": "Linia bazowa ({year})"
+  },
+  "kpis": {
+    "total": "Całkowita emisja GHG",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Udział w całości",
+    "method": "Metoda Scope 3",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Widok wykresu",
+    "year": "Rok wykresu",
+    "total": "Całkowity",
+    "breakdown": "Awaria (wszystko)",
+    "Q1": "Spalanie stacjonarne",
+    "Q2": "Mobilne spalanie",
+    "Q3": "Emisje ulotne",
+    "Q4": "Importowana energia elektryczna",
+    "Q5": "Energia importowana",
+    "Q19": "Wytwarzanie energii odnawialnej",
+    "totalScope1": "Razem Scope 1",
+    "totalScope2": "Razem Scope 2",
+    "monthly": "{title}, emisje miesięczne w TCO2Eq",
+    "share": "{title}, emisje według kategorii",
+    "other": "Inny",
+    "noData": "Brak danych",
+    "category": "Kategoria",
+    "emissions": "TCO2Eq",
+    "percent": "Udział"
+  },
+  "empty": {
+    "title": "Witamy w Twoim panelu ESG",
+    "body": "Utwórz obiekt, aby zacząć śledzić emisje.",
+    "action": "Utwórz swój pierwszy obiekt"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Brak dostępu",
+    "body": "Nie masz uprawnień do wyświetlania danych panelu dla tego obiektu."
+  },
+  "error": {
+    "title": "Nie udało się wczytać panelu",
+    "retry": "Spróbuj ponownie"
+  }
+}

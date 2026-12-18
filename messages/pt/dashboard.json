@@ -1,0 +1,72 @@
+{
+  "nav": "Painel",
+  "title": "Painel de controle GHG",
+  "filters": {
+    "reportingYear": "Ano de referência",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Período de tempo",
+    "year": "Ano",
+    "from": "De",
+    "to": "Para",
+    "month": "Mês",
+    "locations": "Locais",
+    "allSite": "Todos os sites",
+    "baseline": "Linha de base",
+    "noComparison": "Sem comparação"
+  },
+  "periods": {
+    "current": "Período atual",
+    "baseline": "Linha de base ({year})"
+  },
+  "kpis": {
+    "total": "Emissões totais GHG",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Participação no total",
+    "method": "Método do Scope 3",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Visualização do gráfico",
+    "year": "Ano do gráfico",
+    "total": "Total",
+    "breakdown": "Análise (Todas)",
+    "Q1": "Combustão estacionária",
+    "Q2": "Combustão Móvel",
+    "Q3": "Emissões Fugitivas",
+    "Q4": "Eletricidade importada",
+    "Q5": "Energia importada",
+    "Q19": "Geração de eletricidade renovável",
+    "totalScope1": "Total Scope 1",
+    "totalScope2": "Total Scope 2",
+    "monthly": "{title}, emissões mensais em TCO2Eq",
+    "share": "{title}, emissões por categoria",
+    "other": "Outro",
+    "noData": "Sem dados",
+    "category": "Categoria",
+    "emissions": "TCO2Eq",
+    "percent": "Participação"
+  },
+  "empty": {
+    "title": "Bem-vindo ao seu painel de controle ESG",
+    "body": "Crie um site para começar a acompanhar as emissões.",
+    "action": "Crie seu primeiro site"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Acesso proibido",
+    "body": "Você não tem permissão para ver os dados do painel deste site."
+  },
+  "error": {
+    "title": "Não foi possível carregar o painel",
+    "retry": "Tente novamente"
+  }
+}

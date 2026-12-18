@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Ustaw swoje hasło",
+      "body": "Witaj, {name}!\n\nNa platformie ESGtech.ai zostało dla Ciebie utworzone konto. Ustaw hasło, aby się zalogować:\n\n{url}\n\nLink działa jednorazowo i wygasa po 72 godzinach.",
+      "heading": "Witamy w Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Twoje konto administratora zostało pomyślnie utworzone.} other {Twoje konto użytkownika zostało pomyślnie utworzone.}} Ustaw hasło, aby uzyskać dostęp do swojego panelu.",
+      "button": "Ustaw swoje hasło",
+      "note": "Link działa jednorazowo i wygasa po 72 godzinach."
+    },
+    "reset": {
+      "subject": "Zresetuj hasło",
+      "body": "Użyj tego linku, aby zresetować hasło:\n\n{url}\n\nLink działa jednorazowo i wygasa po 1 godzinie. Jeśli nie prosisz o reset, zignoruj tę wiadomość.",
+      "heading": "Zresetuj swoje hasło",
+      "intro": "Otrzymaliśmy prośbę o zresetowanie hasła do Twojego konta Growlity | ESG Intelligence. Jeśli to nie Ty wysłałeś(-aś) tę prośbę, możesz bezpiecznie zignorować tę wiadomość.",
+      "button": "Zresetuj hasło",
+      "note": "Link działa jednorazowo i wygasa po 1 godzinie."
+    },
+    "code": {
+      "subject": "Twój kod logowania",
+      "body": "Twój kod logowania to {code}.\n\nWygasa po 10 minutach.",
+      "heading": "Twój kod logowania",
+      "intro": "Użyj tego kodu, aby zalogować się do Growlity | ESG Intelligence.",
+      "note": "Wygasa po 10 minutach."
+    },
+    "admin_access": {
+      "subject": "Przyznano dostęp administratora",
+      "body": "Masz teraz dostęp administratora Growlity\n\nMożesz teraz otworzyć panel administracyjny Growlity. Zaloguj się, używając dotychczasowego adresu e-mail i hasła. Twoje hasło nie zostało zmienione.\n\nZaloguj się: {url}",
+      "heading": "Masz teraz dostęp administratora Growlity",
+      "intro": "Możesz teraz otworzyć panel administracyjny Growlity. Zaloguj się, używając dotychczasowego adresu e-mail i hasła. Twoje hasło nie zostało zmienione.",
+      "button": "Logowanie"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Wszelkie prawa zastrzeżone"
+  }
+}

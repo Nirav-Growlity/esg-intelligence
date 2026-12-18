@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "审批",
+    "accessRequests": "访问请求",
+    "waiting": "{count}等待中"
+  },
+  "ghg": {
+    "title": "温室气体排放审批",
+    "year": "年",
+    "month": "月",
+    "allMonths": "所有月份",
+    "disabled": "此组织未启用 Maker-Checker 功能。请联系您的平台管理员，在组织设置中启用该功能。",
+    "loadFailed": "加载GHG审批队列失败。",
+    "filters": {
+      "title": "筛选条目",
+      "reset": "重置筛选",
+      "scope": "范围",
+      "approvalStatus": "审批状态",
+      "question": "问题",
+      "methodology": "方法论",
+      "allMethodologies": "所有方法",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "审批统计",
+      "awaitingReview": "待审核",
+      "accepted": "公认",
+      "rejected": "已拒绝"
+    },
+    "statuses": {
+      "review": "审核中",
+      "approved": "接受",
+      "rejected": "已拒绝",
+      "mixed": "混合状态"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHG Protocol"
+    },
+    "totalEmissions": "总排放量",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "明细记录",
+      "range": "第 {start}–{end} 条，共 {total} 条记录",
+      "date": "日期",
+      "entryPeriod": "填报周期",
+      "site": "站点",
+      "methodology": "方法论",
+      "source": "来源",
+      "emissionFactor": "排放因子",
+      "ghgEmissions": "温室气体排放量 (tCO₂e)",
+      "supportingDocs": "佐证材料",
+      "attached": "已附带",
+      "remarks": "备注",
+      "status": "状态",
+      "comment": "评论",
+      "action": "操作",
+      "view": "查看",
+      "approve": "批准",
+      "reject": "拒绝",
+      "caption": "{question}、{scope}、{period}、{site}的 GHG 审批条目",
+      "selectAll": "选择所有页面上所有可选的{count}条目",
+      "selectRow": "选择条目 {row}：{context}",
+      "approveRow": "批准条目 {row}：{context}",
+      "rejectRow": "驳回条目 {row}：{context}"
+    },
+    "selection": {
+      "count": "{count, plural, other {已选择 # 个条目}}",
+      "approve": "批准所选",
+      "reject": "拒绝所选"
+    },
+    "empty": {
+      "title": "未找到任何条目",
+      "body": "没有GHG条目符合所选筛选条件。"
+    },
+    "noSite": "无站点",
+    "dialog": {
+      "approveTitle": "批准GHG条目",
+      "rejectTitle": "拒绝GHG条目",
+      "commentLabel": "批准评论",
+      "reasonLabel": "拒绝理由",
+      "confirmApprove": "确认批准（ {count} ）",
+      "confirmReject": "确认拒绝（ {count} ）",
+      "saving": "保存中..."
+    },
+    "toasts": {
+      "approved": "已批准选定的GHG条目。",
+      "rejected": "选定的GHG条目被拒绝。",
+      "unableToSave": "无法保存此决定。"
+    }
+  },
+  "pendingReview": {
+    "title": "GHG排放 - 待审核",
+    "showAll": "显示全部",
+    "badge": "{count, plural, =0 {0 条待审核条目} =1 {1 条待审核条目} other {# 条待审核条目}}",
+    "off": "该组织的 Maker-Checker 已关闭，因此没有数据等待审核。",
+    "empty": "审核中无数据",
+    "columns": {
+      "site": "站点",
+      "monthYear": "月/年",
+      "inReview": "回顾",
+      "actions": "操作"
+    },
+    "verify": "核实",
+    "verifyLabel": "核实{site}，{period}",
+    "invalidMonth": "无效月份"
+  },
+  "changes": {
+    "tab": "变化",
+    "views": {
+      "pending": "待处理",
+      "history": "历史记录"
+    },
+    "columns": {
+      "change": "变化",
+      "requestedBy": "请求人",
+      "sent": "已发送",
+      "status": "状态"
+    },
+    "statuses": {
+      "pending": "等待中",
+      "applying": "应用中",
+      "approved": "已批准",
+      "rejected": "已拒绝",
+      "cancelled": "已撤销"
+    },
+    "empty": "暂无内容。",
+    "lastFailed": "上次批准失败：{error}",
+    "deletes": "批准后将删除此记录。",
+    "decided": "{name}于{time}{status}",
+    "decidedNoName": "{time}{status}",
+    "field": "字段",
+    "before": "变更前",
+    "after": "变更后",
+    "note": "备注",
+    "approve": "批准",
+    "reject": "拒绝",
+    "applying": "应用中...",
+    "approved": "变更已批准",
+    "rejected": "变更已驳回，未做任何更改。",
+    "unableToSave": "无法保存决定",
+    "newLogo": "新徽标",
+    "newLogoAlt": "新的公司徽标",
+    "removesLogo": "公司徽标将被移除。"
+  },
+  "access": {
+    "tab": "访问请求",
+    "title": "访问请求",
+    "views": {
+      "pending": "待处理",
+      "active": "积极的",
+      "history": "历史记录"
+    },
+    "view": "查看",
+    "columns": {
+      "organization": "组织",
+      "requestedBy": "请求人",
+      "reason": "原因",
+      "duration": "时长",
+      "ends": "结束时间",
+      "sent": "已发送",
+      "status": "状态",
+      "actions": "操作"
+    },
+    "states": {
+      "pending": "待处理",
+      "approved": "积极的",
+      "expired": "已过期",
+      "rejected": "已拒绝",
+      "revoked": "已撤销",
+      "cancelled": "已撤销"
+    },
+    "activeUntil": "有效期至{time}",
+    "hours": "{count, plural, other {#小时}}",
+    "actions": {
+      "review": "审查",
+      "manage": "管理",
+      "view": "查看"
+    },
+    "asked": "{name}（{role}）于{time}申请了{hours}的访问权限",
+    "reason": "原因",
+    "endsAt": "访问权限将于{time}结束",
+    "cancelledOn": "请求人已于{time}取消",
+    "decided": "{name}于{time}做出决定",
+    "decidedNoName": "已于{time}做出决定",
+    "giveAccessFor": "授予访问权限时长",
+    "note": "备注",
+    "reject": "拒绝",
+    "approve": "批准",
+    "revoke": "撤销访问权限",
+    "empty": "未找到记录",
+    "approved": "访问权限已批准",
+    "rejected": "请求已驳回",
+    "revoked": "访问权限已结束",
+    "unableToSave": "无法保存决定",
+    "request": {
+      "title": "申请编辑权限",
+      "organization": "组织",
+      "chooseOrganization": "选择组织",
+      "duration": "时长",
+      "reason": "原因",
+      "send": "发送请求",
+      "sending": "发送中...",
+      "pendingExists": "您已有针对此组织的待处理请求",
+      "activeExists": "您已拥有此组织的访问权限",
+      "sent": "已发送给超级管理员审批",
+      "unableToSend": "无法发送请求"
+    },
+    "mine": {
+      "title": "我的请求",
+      "cancel": "取消请求",
+      "cancelled": "请求已取消",
+      "manageData": "管理数据"
+    }
+  },
+  "requestEditAccess": "申请编辑权限",
+  "waitingForApproval": "等待批准"
+}

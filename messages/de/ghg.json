@@ -1,0 +1,360 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "Stationäre Verbrennung",
+      "title": "Treibhausgasinventar direkter Emissionen aus stationärer Verbrennung"
+    },
+    "Q2": {
+      "name": "Mobile Verbrennung",
+      "title": "Treibhausgasinventar direkter Emissionen aus mobiler Verbrennung"
+    },
+    "Q3": {
+      "name": "Flüchtige Emissionen",
+      "title": "Treibhausgasinventar direkter Emissionen aus flüchtigen Quellen"
+    },
+    "Q4": {
+      "name": "Eingekaufter Strom",
+      "title": "Inventar indirekter Treibhausgasemissionen aus eingekauftem oder bezogenem Strom"
+    },
+    "Q5": {
+      "name": "Eingekaufte Wärme und Dampf",
+      "title": "Inventar indirekter Treibhausgasemissionen aus eingekaufter Wärme und Dampf"
+    },
+    "Q6": {
+      "name": "Wasserversorgung",
+      "title": "Treibhausgasinventar des gesamten Frischwasserverbrauchs"
+    },
+    "Q7": {
+      "name": "Wasseraufbereitung",
+      "title": "Treibhausgasinventar des gesamten aufbereiteten Wassers"
+    },
+    "Q8": {
+      "name": "Eingekaufte Waren",
+      "title": "Inventar indirekter Treibhausgasemissionen aus den von der Organisation eingekauften Waren"
+    },
+    "Q9": {
+      "name": "Abfallentsorgung",
+      "title": "Treibhausgasinventar der im operativen Betrieb anfallenden Abfälle"
+    },
+    "Q10": {
+      "name": "Geschäftsreisen (Luft)",
+      "title": "Treibhausgasinventar der Emissionen durch Flugreisen"
+    },
+    "Q11": {
+      "name": "Geschäftsreisen (See)",
+      "title": "Treibhausgasinventar der Emissionen durch Seereisen"
+    },
+    "Q12": {
+      "name": "Geschäftsreisen (Land)",
+      "title": "Treibhausgasinventar der Emissionen durch Landreisen"
+    },
+    "Q13": {
+      "name": "Vorgelagerte Aktivitäten",
+      "title": "Treibhausgasinventar der Emissionen aus vorgelagerten Warentransporten"
+    },
+    "Q14": {
+      "name": "Hotelaufenthalte",
+      "title": "Treibhausgasinventar der beruflich bedingten Hotelübernachtungen"
+    },
+    "Q15": {
+      "name": "Lebensmittelverbrauch",
+      "title": "Treibhausgasinventar der Emissionen durch Verpflegung der Belegschaft"
+    },
+    "Q16": {
+      "name": "Pendeln der Mitarbeiter",
+      "title": "Treibhausgasinventar der Emissionen aus dem Arbeitsweg der Mitarbeiter"
+    },
+    "Q17": {
+      "name": "Übertragungs- und Verteilungsverluste",
+      "title": "Treibhausgasinventar der Netzverluste durch importierten Strom"
+    },
+    "Q18": {
+      "name": "Nachgelagerte Aktivitäten",
+      "title": "Treibhausgasinventar der Emissionen aus nachgelagerten Warentransporten"
+    },
+    "Q19": {
+      "name": "Erzeugung erneuerbarer Energie - vermiedene Emissionen",
+      "title": "Erzeugung erneuerbarer Energie - vermiedene Emissionen"
+    },
+    "C1": {
+      "name": "Kategorie 1: Eingekaufte Waren & Dienstleistungen",
+      "title": "Kategorie 1: Eingekaufte Waren & Dienstleistungen"
+    },
+    "C2": {
+      "name": "Kategorie 2: Investitionsgüter (Capital Goods)",
+      "title": "Kategorie 2: Investitionsgüter (Capital Goods)"
+    },
+    "C3": {
+      "name": "Kategorie 3: Brennstoff- & energiebezogene Aktivitäten",
+      "title": "Kategorie 3: Brennstoff- & energiebezogene Aktivitäten"
+    },
+    "C4": {
+      "name": "Kategorie 4: Vorgelagerter Transport & Vertrieb",
+      "title": "Kategorie 4: Vorgelagerter Transport & Vertrieb"
+    },
+    "C5": {
+      "name": "Kategorie 5: Abfälle aus dem operativen Betrieb",
+      "title": "Kategorie 5: Abfälle aus dem operativen Betrieb"
+    },
+    "C6": {
+      "name": "Kategorie 6: Geschäftsreisen",
+      "title": "Kategorie 6: Geschäftsreisen"
+    },
+    "C7": {
+      "name": "Kategorie 7: Pendeln der Mitarbeiter",
+      "title": "Kategorie 7: Pendeln der Mitarbeiter"
+    },
+    "C8": {
+      "name": "Kategorie 8: Vorgelagerte geleaste Vermögenswerte",
+      "title": "Kategorie 8: Vorgelagerte geleaste Vermögenswerte"
+    },
+    "C9": {
+      "name": "Kategorie 9: Nachgelagerter Transport & Vertrieb",
+      "title": "Kategorie 9: Nachgelagerter Transport & Vertrieb"
+    },
+    "C10": {
+      "name": "Kategorie 10: Weiterverarbeitung verkaufter Produkte",
+      "title": "Kategorie 10: Weiterverarbeitung verkaufter Produkte"
+    },
+    "C11": {
+      "name": "Kategorie 11: Nutzung verkaufter Produkte",
+      "title": "Kategorie 11: Nutzung verkaufter Produkte"
+    },
+    "C12": {
+      "name": "Kategorie 12: Entsorgung & Verwertung verkaufter Produkte am Lebensende",
+      "title": "Kategorie 12: Entsorgung & Verwertung verkaufter Produkte am Lebensende"
+    },
+    "C13": {
+      "name": "Kategorie 13: Nachgelagerte vermietete / geleaste Vermögenswerte",
+      "title": "Kategorie 13: Nachgelagerte vermietete / geleaste Vermögenswerte"
+    },
+    "C14": {
+      "name": "Kategorie 14: Franchisenetzwerke",
+      "title": "Kategorie 14: Franchisenetzwerke"
+    },
+    "C15": {
+      "name": "Kategorie 15: Investitionen",
+      "title": "Kategorie 15: Investitionen"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (Direkt)",
+    "2": "Scope 2 (Indirekt)",
+    "3": "Scope 3 (DEFRA)",
+    "label": "Scopes",
+    "noQuestions": "Für diesen Bereich sind keine Bewertungsfragen verfügbar.",
+    "locked": "Wenden Sie sich an Ihren Administrator, um diese Funktion zu aktivieren.",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "Methodiken"
+  },
+  "methodologies": {
+    "average_data_method": "Durchschnittsdaten-Methode",
+    "spend_based_method": "Ausgabenbasierte Methode",
+    "supplier_specific_method": "Lieferantenspezifische Methode",
+    "hybrid_method": "Hybride Methode",
+    "average_product_based_method": "Produktbasierte Durchschnittsmethode",
+    "average_spend_based_method": "Ausgabenbasierte Durchschnittsmethode",
+    "distance_based_method": "Distanzbasierte Methode",
+    "fuel_based_method": "Kraftstoffbasierte Methode",
+    "site_specific_method": "Standortspezifische Methode",
+    "waste_type_specific_method": "Abfallartspezifische Methode",
+    "asset_specific_method": "Anlagenspezifische Methode",
+    "lesor_specific_method": "Vermieterspezifische Methode",
+    "direct_use_phase_emissions": "Direkte Nutzungsphasen-Methode",
+    "indirect_use_phase_method": "Indirekte Nutzungsphasen-Methode",
+    "waste_specific_method": "Abfallspezifische Methode",
+    "material_composition_method": "Materialzusammensetzungs-Methode",
+    "frenchises_specific_method": "Franchise-spezifische Methode",
+    "franchises_specific_method": "Franchise-spezifische Methode",
+    "investmentspecific_method": "Investitionsspezifische Methode",
+    "investment_specific_method": "Investitionsspezifische Methode"
+  },
+  "page": {
+    "sites": "Standorte",
+    "progress": "{answered} von {total}",
+    "progressLabel": "Beantwortete Fragen",
+    "bulkImport": "Massenimport",
+    "bulkImportLocked": "Wenden Sie sich an Ihren Administrator, um den Massenimport zu aktivieren.",
+    "viewHistory": "Verlauf anzeigen",
+    "skipNext": "Überspringen & Weiter",
+    "skipped": "Erfassung erfolgreich übersprungen",
+    "loadFailed": "Die THG-Erfassung für Frage {code} konnte nicht geladen werden",
+    "protocolLoadFailed": "Die GHG-Protocol-Erfassung für Frage {code} konnte nicht geladen werden",
+    "siteMissing": "Die Standortdetails konnten nicht geladen werden. Bitte versuchen Sie es erneut."
+  },
+  "form": {
+    "save": "Speichern",
+    "saveContinue": "Speichern & Weiter",
+    "reset": "Zurücksetzen",
+    "saved": "Erfolgreich gespeichert",
+    "future": "Zukünftige Einträge können nicht erfasst werden",
+    "select": "{label} auswählen",
+    "noOptions": "Keine Optionen gefunden",
+    "preview": "Emission",
+    "editing": "Eintrag wird bearbeitet",
+    "editTitle": "Akzeptierte Daten bearbeiten?",
+    "editBody": "Diese Daten sind akzeptiert. Wenn Sie sie ändern, werden sie wieder zur Überprüfung vorgelegt und erst nach erneuter Genehmigung durch einen Administrator in Berichten angezeigt.",
+    "editConfirm": "Bearbeiten",
+    "file": {
+      "drop": "Datei auswählen",
+      "current": "Aktuell",
+      "selected": "Ausgewählt",
+      "replace": "Ersetzen",
+      "remove": "Datei entfernen",
+      "cancel": "Upload abbrechen",
+      "wrongType": "Dateityp nicht zulässig",
+      "tooLarge": "Die Dateigröße überschreitet das Limit von {size} MB",
+      "failed": "Die Datei konnte nicht hochgeladen werden"
+    }
+  },
+  "airports": {
+    "search": "Flughafen suchen",
+    "noResults": "Keine Flughäfen gefunden",
+    "origin": "Abflughafen",
+    "destination": "Zielflughafen",
+    "distance": "{origin} nach {destination}: {km, number} km ({miles, number} mi)",
+    "reset": "Zurücksetzen"
+  },
+  "grid": {
+    "date": "Datum",
+    "period": "Erfassungszeitraum",
+    "status": "Genehmigungsstatus",
+    "source": "Quelle",
+    "factor": "Emissionsfaktor",
+    "emissions": "Emissionen (tCO₂e)",
+    "avoided": "Vermiedene Emissionen (tCO₂e)",
+    "document": "Belegdokument",
+    "download": "{name} herunterladen",
+    "remarks": "Nachweis / Bemerkungen",
+    "actions": "Aktionen",
+    "showing": "{count} Datensätze werden angezeigt",
+    "bulkDelete": "Massenlöschung",
+    "deleteCount": "Löschen ({count})",
+    "empty": "Kein Datensatz gefunden",
+    "waiting": "Warten auf Genehmigung",
+    "history": "Verlauf anzeigen",
+    "selectAll": "Alle Einträge auswählen",
+    "selectRow": "Eintrag auswählen",
+    "statuses": {
+      "review": "In Prüfung",
+      "approved": "Genehmigt",
+      "rejected": "Abgelehnt"
+    },
+    "deleteTitle": "Eintrag löschen?",
+    "deleteBody": "Sind Sie sicher, dass Sie diesen Eintrag löschen möchten?",
+    "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "deleted": "Erfassung erfolgreich gelöscht",
+    "bulkTitle": "Massenlöschung bestätigen",
+    "bulkBody": "Sind Sie sicher, dass Sie die ausgewählten {count} Einträge dauerhaft löschen möchten?",
+    "bulkWarning": "Warnung: Diese Aktion kann nicht rückgängig gemacht werden. Alle ausgewählten Daten werden dauerhaft gelöscht.",
+    "bulkConfirm": "Alle Ausgewählten löschen",
+    "bulkDeleted": "Erfassungen erfolgreich gelöscht",
+    "selectOne": "Bitte wählen Sie mindestens einen Eintrag zum Löschen aus."
+  },
+  "footer": {
+    "from": "Emissionen aus {name}",
+    "avoided": "Vermiedene Emissionen aus {name}",
+    "unit": "tCO₂e",
+    "previousLabel": "Vorherige Frage",
+    "nextLabel": "Nächste Frage"
+  },
+  "history": {
+    "questionTitle": "Vollständiger Frageverlauf",
+    "rowTitle": "Änderungsverlauf - Eintrag #{id}",
+    "total": "{count} Revision(en) insgesamt über alle Einträge",
+    "rowTotal": "{count} Revision(en)",
+    "actions": {
+      "insert": "Erstellt",
+      "update": "Aktualisiert",
+      "delete": "Gelöscht",
+      "ghg_approval_approved": "Genehmigt",
+      "ghg_approval_rejected": "Abgelehnt",
+      "ghg_approval_self_override": "Selbst genehmigte Überschreibung"
+    },
+    "entry": "Eintrag #{id}",
+    "unknownUser": "Unbekannter Benutzer",
+    "changedFields": "{count} Feld(er) geändert: {labels}",
+    "changed": "{count} Feld(er) geändert",
+    "created": "Ersteintrag erstellt",
+    "deleted": "Eintrag gelöscht",
+    "hideChanges": "Änderungen ausblenden",
+    "viewEntry": "Vollständigen Eintrag anzeigen",
+    "hideDetails": "Details ausblenden",
+    "added": "Feld hinzugefügt",
+    "removed": "Feld entfernt",
+    "modified": "Geändert",
+    "before": "Vorher",
+    "after": "Nachher",
+    "empty": "Leer",
+    "approvalStatus": "Genehmigungsstatus: {status}",
+    "reason": "Grund: {reason}",
+    "none": "Kein Änderungsverlauf gefunden",
+    "failed": "Revisionsverlauf konnte nicht geladen werden",
+    "retry": "Erneut versuchen",
+    "emissions": "GHG-Emissionen (tCO2e)",
+    "factor": "Emissionsfaktor",
+    "source": "Emissionsquelle"
+  },
+  "bulk": {
+    "title": "Massendatenimport",
+    "addRow": "Zeile hinzufügen",
+    "clearIssues": "Probleme löschen",
+    "clearAll": "Alles leeren",
+    "download": "Vorlage herunterladen",
+    "downloading": "Wird berechnet...",
+    "upload": "Datei hochladen (Excel)",
+    "uploading": "Hochgeladene Datensätze werden überprüft...",
+    "save": "Einträge speichern",
+    "saveCount": "Einträge speichern ({count})",
+    "batch": "Stapel {batch} von {total} wird verarbeitet...",
+    "total": "Gesamt: {count}",
+    "valid": "{count} bereit",
+    "invalid": "{count} mit Problemen",
+    "columns": {
+      "index": "#",
+      "year": "Jahr",
+      "month": "Monat",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "status": {
+      "empty": "Leer",
+      "ready": "Bereit",
+      "server": "Serverfehler",
+      "issues": "{count, plural, =1 {1 Problem} other {# Probleme}}"
+    },
+    "select": "Klicken zum Auswählen...",
+    "fillPrevious": "Zuerst vorherige Felder ausfüllen",
+    "duplicate": "Diese Zeile duplizieren",
+    "deleteRow": "Diese Zeile löschen",
+    "empty": "Keine Zeilen zum Anzeigen",
+    "issuesTitle": "Zu behebende Probleme:",
+    "rowIssue": "Zeile {index}:",
+    "serverError": "Serverfehler: {message}",
+    "fillOne": "Bitte füllen Sie vor dem Absenden mindestens eine Zeile aus",
+    "fixErrors": "Bitte beheben Sie die Validierungsfehler vor dem Absenden",
+    "cleared": "Alle Zeilen mit Validierungsproblemen wurden gelöscht",
+    "templateFailed": "Der Download der Vorlage ist fehlgeschlagen.",
+    "badFile": "Bitte wählen Sie eine gültige Excel-Datei (.xlsx) aus",
+    "imported": "{count, plural, =1 {1 Zeile erfolgreich importiert} other {# Zeilen erfolgreich importiert}}",
+    "importFailed": "Import fehlgeschlagen. Bitte überprüfen Sie das Dateiformat.",
+    "noTemplateSheet": "Die Excel-Datei muss ein Blatt „Template“ enthalten. Bitte verwenden Sie die heruntergeladene Vorlage.",
+    "noRows": "Die Excel-Datei muss Kopfzeilen und mindestens eine Datenzeile enthalten",
+    "batchFailed": "Batch {batch} fehlgeschlagen — Import gestoppt. Bitte markierte Zeilen korrigieren und erneut versuchen.",
+    "done": "{count} Einträge erfolgreich importiert",
+    "travelCategory": "Für Kategorie herunterladen",
+    "chooseCategory": "-- Kategorie wählen --",
+    "travelCategories": {
+      "air": "Geschäftsreisen (Flug)",
+      "land": "Geschäftsreisen (Land)",
+      "sea": "Geschäftsreisen (See)",
+      "hotel": "Hotelaufenthalt"
+    }
+  }
+}

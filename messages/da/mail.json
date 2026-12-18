@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Angiv din adgangskode",
+      "body": "Hej {name}\n\nDer er oprettet en konto til dig på ESGtech.ai. Angiv din adgangskode for at logge ind:\n\n{url}\n\nLinket virker én gang og udløber efter 72 timer.",
+      "heading": "Velkommen til Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Din administratorkonto er oprettet.} other {Din brugerkonto er oprettet.}} Angiv din adgangskode for at få adgang til dit dashboard.",
+      "button": "Angiv din adgangskode",
+      "note": "Linket virker én gang og udløber efter 72 timer."
+    },
+    "reset": {
+      "subject": "Nulstil adgangskode",
+      "body": "Brug dette link til at nulstille din adgangskode:\n\n{url}\n\nLinket virker én gang og udløber efter 1 time. Hvis du ikke har bedt om det, kan du ignorere denne mail.",
+      "heading": "Nulstil din adgangskode",
+      "intro": "Vi har modtaget en anmodning om at nulstille adgangskoden til din Growlity | ESG Intelligence-konto. Hvis du ikke har sendt anmodningen, kan du roligt ignorere denne e-mail.",
+      "button": "Nulstil adgangskode",
+      "note": "Linket virker én gang og udløber efter 1 time."
+    },
+    "code": {
+      "subject": "Din logincode",
+      "body": "Din logincode er {code}.\n\nDen udløber efter 10 minutter.",
+      "heading": "Din logincode",
+      "intro": "Brug denne kode til at logge ind på Growlity | ESG Intelligence.",
+      "note": "Den udløber efter 10 minutter."
+    },
+    "admin_access": {
+      "subject": "Administratoradgang givet",
+      "body": "Du har nu administratoradgang hos Growlity\n\nDu kan nu åbne Growlitys adminpanel. Log ind med din nuværende e-mailadresse og adgangskode. Din adgangskode er ikke ændret.\n\nLog ind: {url}",
+      "heading": "Du har nu administratoradgang hos Growlity",
+      "intro": "Du kan nu åbne Growlitys adminpanel. Log ind med din nuværende e-mailadresse og adgangskode. Din adgangskode er ikke ændret.",
+      "button": "Log ind"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Alle rettigheder forbeholdes"
+  }
+}

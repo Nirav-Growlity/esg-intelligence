@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Stel uw wachtwoord in",
+      "body": "Hallo {name},\n\nEr is een account voor u aangemaakt op ESGtech.ai. Stel uw wachtwoord in om in te loggen:\n\n{url}\n\nDeze link werkt eenmalig en verloopt na 72 uur.",
+      "heading": "Welkom bij Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Uw beheerdersaccount is succesvol aangemaakt.} other {Uw gebruikersaccount is succesvol aangemaakt.}} Stel uw wachtwoord in om toegang te krijgen tot uw dashboard.",
+      "button": "Stel uw wachtwoord in",
+      "note": "Deze link werkt eenmalig en verloopt na 72 uur."
+    },
+    "reset": {
+      "subject": "Wachtwoord opnieuw instellen",
+      "body": "Gebruik deze link om uw wachtwoord opnieuw in te stellen:\n\n{url}\n\nDeze link werkt eenmalig en verloopt na 1 uur. Als u dit niet hebt aangevraagd, kunt u deze e-mail negeren.",
+      "heading": "Stel uw wachtwoord opnieuw in",
+      "intro": "We hebben een verzoek ontvangen om het wachtwoord van uw Growlity | ESG Intelligence-account opnieuw in te stellen. Als u dit verzoek niet hebt gedaan, kunt u deze e-mail veilig negeren.",
+      "button": "Wachtwoord opnieuw instellen",
+      "note": "Deze link werkt eenmalig en verloopt na 1 uur."
+    },
+    "code": {
+      "subject": "Uw inlogcode",
+      "body": "Uw inlogcode is {code}.\n\nDeze verloopt na 10 minuten.",
+      "heading": "Uw inlogcode",
+      "intro": "Gebruik deze code om in te loggen bij Growlity | ESG Intelligence.",
+      "note": "Deze verloopt na 10 minuten."
+    },
+    "admin_access": {
+      "subject": "Beheerderstoegang verleend",
+      "body": "U hebt nu Growlity-beheerderstoegang\n\nU kunt nu het Growlity-beheerpaneel openen. Log in met uw bestaande e-mailadres en wachtwoord. Uw wachtwoord is niet gewijzigd.\n\nInloggen: {url}",
+      "heading": "U hebt nu Growlity-beheerderstoegang",
+      "intro": "U kunt nu het Growlity-beheerpaneel openen. Log in met uw bestaande e-mailadres en wachtwoord. Uw wachtwoord is niet gewijzigd.",
+      "button": "Inloggen"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Alle rechten voorbehouden"
+  }
+}

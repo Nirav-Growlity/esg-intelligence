@@ -1,0 +1,1934 @@
+{
+  "en": {
+    "C1": {
+      "name": "Purchased Goods and Services",
+      "title": "Purchased Goods and Services"
+    },
+    "C10": {
+      "name": "Processing of Sold Products",
+      "title": "Processing of Sold Products"
+    },
+    "C11": {
+      "name": "Use of Sold Products",
+      "title": "Use of Sold Products"
+    },
+    "C12": {
+      "name": "End-of-Life Treatment of Sold Products",
+      "title": "End-of-Life Treatment of Sold Products"
+    },
+    "C13": {
+      "name": "Downstream Leased Assets",
+      "title": "Downstream Leased Assets"
+    },
+    "C14": {
+      "name": "Franchises",
+      "title": "Franchises"
+    },
+    "C15": {
+      "name": "Investments",
+      "title": "Investments"
+    },
+    "C2": {
+      "name": "Capital Goods",
+      "title": "Capital Goods"
+    },
+    "C3": {
+      "name": "Fuel- and Energy-Related Activities Not Included in Scope 1 or Scope 2",
+      "title": "Fuel- and Energy-Related Activities Not Included in Scope 1 or Scope 2"
+    },
+    "C4": {
+      "name": "Upstream Transportation and Distribution",
+      "title": "Upstream Transportation and Distribution"
+    },
+    "C5": {
+      "name": "Waste Generated in Operations",
+      "title": "Waste Generated in Operations"
+    },
+    "C6": {
+      "name": "Business Travel",
+      "title": "Business Travel"
+    },
+    "C7": {
+      "name": "Employee Commuting",
+      "title": "Employee Commuting"
+    },
+    "C8": {
+      "name": "Upstream Leased Assets",
+      "title": "Upstream Leased Assets"
+    },
+    "C9": {
+      "name": "Downstream Transportation and Distribution",
+      "title": "Downstream Transportation and Distribution"
+    },
+    "Q1": {
+      "name": "Stationary Combustion",
+      "title": "GHG Inventory of Direct Emissions from Stationary Combustion"
+    },
+    "Q10": {
+      "name": "Business Travel (Air)",
+      "title": "Inventory of GHG Emissions from transportation by Air"
+    },
+    "Q11": {
+      "name": "Business Travel (Sea)",
+      "title": "Inventory of GHG Emissions from transportation by Sea"
+    },
+    "Q12": {
+      "name": "Business Travel (Land)",
+      "title": "Inventory of GHG Emissions from transportation by Land"
+    },
+    "Q13": {
+      "name": "Upstream Activities",
+      "title": "Inventory of GHG Emissions from Upstream transportation of goods"
+    },
+    "Q14": {
+      "name": "Hotel Stay",
+      "title": "Inventory of Emissions associated with overnight hotel stays for work purpose"
+    },
+    "Q15": {
+      "name": "Food Consumption",
+      "title": "Inventory of GHG Emissions associated with preparation of food for the manpower of the company"
+    },
+    "Q16": {
+      "name": "Employee Commute",
+      "title": "Inventory of GHG Emissions due to Employee Commute from home to office and Vice Versa."
+    },
+    "Q17": {
+      "name": "Transmission & Distribution Loss",
+      "title": "Inventory of Transmission & Distribution Loss due to Imported Electricity"
+    },
+    "Q18": {
+      "name": "Downstream Activities",
+      "title": "Inventory of GHG Emissions from Downstream transportation of goods"
+    },
+    "Q19": {
+      "name": "Renewable Electricity Generation - Avoided Emission",
+      "title": "Renewable Electricity Generation - Avoided Emission"
+    },
+    "Q2": {
+      "name": "Mobile Combustion",
+      "title": "GHG Inventory of Direct Emissions from Mobile Combustion"
+    },
+    "Q3": {
+      "name": "Fugitive Emissions",
+      "title": "GHG Inventory of Direct Emissions from Fugitive Sources"
+    },
+    "Q4": {
+      "name": "Purchased Electricity",
+      "title": "Inventory of Indirect GHG Emissions from Purchased or Acquired Electricity"
+    },
+    "Q5": {
+      "name": "Purchased Heat and Steam",
+      "title": "Inventory of Indirect GHG Emissions from Purchased Heat and Steam"
+    },
+    "Q6": {
+      "name": "Water Supply",
+      "title": "Inventory of Total Fresh Water Consumption"
+    },
+    "Q7": {
+      "name": "Water Treatment",
+      "title": "Inventory of Total Water Treated"
+    },
+    "Q8": {
+      "name": "Purchased Goods",
+      "title": "Inventory of Indirect GHG Emissions from the Goods purchased by the organization"
+    },
+    "Q9": {
+      "name": "Waste Disposal",
+      "title": "Inventory of GHG Emissions from waste generated in Operations"
+    }
+  },
+  "de": {
+    "C1": {
+      "name": "Eingekaufte Waren und Dienstleistungen",
+      "title": "Eingekaufte Waren und Dienstleistungen"
+    },
+    "C10": {
+      "name": "Verarbeitung verkaufter Produkte",
+      "title": "Verarbeitung verkaufter Produkte"
+    },
+    "C11": {
+      "name": "Nutzung verkaufter Produkte",
+      "title": "Nutzung verkaufter Produkte"
+    },
+    "C12": {
+      "name": "Behandlung verkaufter Produkte am Lebensende",
+      "title": "Behandlung verkaufter Produkte am Lebensende"
+    },
+    "C13": {
+      "name": "Nachgelagerte geleaste Vermögenswerte",
+      "title": "Nachgelagerte geleaste Vermögenswerte"
+    },
+    "C14": {
+      "name": "Franchisen",
+      "title": "Franchisen"
+    },
+    "C15": {
+      "name": "Investitionen",
+      "title": "Investitionen"
+    },
+    "C2": {
+      "name": "Investitionsgüter",
+      "title": "Investitionsgüter"
+    },
+    "C3": {
+      "name": "Brennstoff- und energiebezogene Aktivitäten",
+      "title": "Brennstoff- und energiebezogene Aktivitäten (nicht in Scope 1 oder Scope 2 enthalten)"
+    },
+    "C4": {
+      "name": "Vorgelagerte Transporte und Distribution",
+      "title": "Vorgelagerte Transporte und Distribution"
+    },
+    "C5": {
+      "name": "Im Betrieb anfallender Abfall",
+      "title": "Im Betrieb anfallender Abfall"
+    },
+    "C6": {
+      "name": "Geschäftsreisen",
+      "title": "Geschäftsreisen"
+    },
+    "C7": {
+      "name": "Pendeln der Mitarbeiter",
+      "title": "Pendeln der Mitarbeiter"
+    },
+    "C8": {
+      "name": "Vorgelagerte geleaste Vermögenswerte",
+      "title": "Vorgelagerte geleaste Vermögenswerte"
+    },
+    "C9": {
+      "name": "Nachgelagerte Transporte und Distribution",
+      "title": "Nachgelagerte Transporte und Distribution"
+    },
+    "Q1": {
+      "name": "Stationäre Verbrennung",
+      "title": "Treibhausgasinventar direkter Emissionen aus stationärer Verbrennung"
+    },
+    "Q10": {
+      "name": "Geschäftsreisen (Luft)",
+      "title": "Treibhausgasinventar der Emissionen durch Flugreisen"
+    },
+    "Q11": {
+      "name": "Geschäftsreisen (See)",
+      "title": "Treibhausgasinventar der Emissionen durch Seereisen"
+    },
+    "Q12": {
+      "name": "Geschäftsreisen (Land)",
+      "title": "Treibhausgasinventar der Emissionen durch Landreisen"
+    },
+    "Q13": {
+      "name": "Vorgelagerte Aktivitäten",
+      "title": "Treibhausgasinventar der Emissionen aus vorgelagerten Warentransporten"
+    },
+    "Q14": {
+      "name": "Hotelaufenthalte",
+      "title": "Treibhausgasinventar der beruflich bedingten Hotelübernachtungen"
+    },
+    "Q15": {
+      "name": "Lebensmittelverbrauch",
+      "title": "Treibhausgasinventar der Emissionen durch Verpflegung der Belegschaft"
+    },
+    "Q16": {
+      "name": "Pendeln der Mitarbeiter",
+      "title": "Treibhausgasinventar der Emissionen aus dem Arbeitsweg der Mitarbeiter"
+    },
+    "Q17": {
+      "name": "Übertragungs- und Verteilungsverluste",
+      "title": "Treibhausgasinventar der Netzverluste durch importierten Strom"
+    },
+    "Q18": {
+      "name": "Nachgelagerte Aktivitäten",
+      "title": "Treibhausgasinventar der Emissionen aus nachgelagerten Warentransporten"
+    },
+    "Q19": {
+      "name": "Erzeugung erneuerbarer Energie - vermiedene Emissionen",
+      "title": "Erzeugung erneuerbarer Energie - vermiedene Emissionen"
+    },
+    "Q2": {
+      "name": "Mobile Verbrennung",
+      "title": "Treibhausgasinventar direkter Emissionen aus mobiler Verbrennung"
+    },
+    "Q3": {
+      "name": "Flüchtige Emissionen",
+      "title": "Treibhausgasinventar direkter Emissionen aus flüchtigen Quellen"
+    },
+    "Q4": {
+      "name": "Eingekaufter Strom",
+      "title": "Inventar indirekter Treibhausgasemissionen aus eingekauftem oder bezogenem Strom"
+    },
+    "Q5": {
+      "name": "Eingekaufte Wärme und Dampf",
+      "title": "Inventar indirekter Treibhausgasemissionen aus eingekaufter Wärme und Dampf"
+    },
+    "Q6": {
+      "name": "Wasserversorgung",
+      "title": "Treibhausgasinventar des gesamten Frischwasserverbrauchs"
+    },
+    "Q7": {
+      "name": "Wasseraufbereitung",
+      "title": "Treibhausgasinventar des gesamten aufbereiteten Wassers"
+    },
+    "Q8": {
+      "name": "Eingekaufte Waren",
+      "title": "Inventar indirekter Treibhausgasemissionen aus den von der Organisation eingekauften Waren"
+    },
+    "Q9": {
+      "name": "Abfallentsorgung",
+      "title": "Treibhausgasinventar der im operativen Betrieb anfallenden Abfälle"
+    }
+  },
+  "fr": {
+    "C1": {
+      "name": "Biens et services achetés",
+      "title": "Biens et services achetés"
+    },
+    "C10": {
+      "name": "Traitement des produits vendus",
+      "title": "Traitement des produits vendus"
+    },
+    "C11": {
+      "name": "Utilisation des produits vendus",
+      "title": "Utilisation des produits vendus"
+    },
+    "C12": {
+      "name": "Traitement en fin de vie des produits vendus",
+      "title": "Traitement en fin de vie des produits vendus"
+    },
+    "C13": {
+      "name": "Actifs loués en aval",
+      "title": "Actifs loués en aval"
+    },
+    "C14": {
+      "name": "Franchises",
+      "title": "Franchises"
+    },
+    "C15": {
+      "name": "Investissements",
+      "title": "Investissements"
+    },
+    "C2": {
+      "name": "Biens d'équipement",
+      "title": "Biens d'équipement"
+    },
+    "C3": {
+      "name": "Activités liées aux combustibles et à l'énergie non incluses dans Scope 1 ou Scope 2",
+      "title": "Activités liées aux combustibles et à l'énergie non incluses dans Scope 1 ou Scope 2"
+    },
+    "C4": {
+      "name": "Transport et distribution en amont",
+      "title": "Transport et distribution en amont"
+    },
+    "C5": {
+      "name": "Déchets générés lors des opérations",
+      "title": "Déchets générés lors des opérations"
+    },
+    "C6": {
+      "name": "Voyages d'affaires",
+      "title": "Voyages d'affaires"
+    },
+    "C7": {
+      "name": "Déplacements domicile-travail des employés",
+      "title": "Déplacements domicile-travail des employés"
+    },
+    "C8": {
+      "name": "Actifs loués en amont",
+      "title": "Actifs loués en amont"
+    },
+    "C9": {
+      "name": "Transport et distribution en aval",
+      "title": "Transport et distribution en aval"
+    },
+    "Q1": {
+      "name": "Combustion stationnaire",
+      "title": "GHG Inventaire des émissions directes issues de la combustion stationnaire"
+    },
+    "Q10": {
+      "name": "Voyages d'affaires (avion)",
+      "title": "Inventaire des émissions de GHG liées au transport aérien"
+    },
+    "Q11": {
+      "name": "Voyages d'affaires (maritimes)",
+      "title": "Inventaire des émissions GHG liées au transport maritime"
+    },
+    "Q12": {
+      "name": "Voyages d'affaires (terrestres)",
+      "title": "Inventaire des émissions de GHG liées aux transports terrestres"
+    },
+    "Q13": {
+      "name": "Activités en amont",
+      "title": "Inventaire des émissions GHG liées au transport en amont de marchandises"
+    },
+    "Q14": {
+      "name": "Séjour à l'hôtel",
+      "title": "Inventaire des émissions liées aux nuitées d'hôtel pour raisons professionnelles"
+    },
+    "Q15": {
+      "name": "Consommation alimentaire",
+      "title": "Inventaire des émissions GHG liées à la préparation des repas pour le personnel de l'entreprise"
+    },
+    "Q16": {
+      "name": "Trajet domicile-travail des employés",
+      "title": "Inventaire des émissions de GHG dues aux déplacements domicile-travail des employés et vice versa."
+    },
+    "Q17": {
+      "name": "Pertes de transmission et de distribution",
+      "title": "Inventaire des pertes de transport et de distribution dues à l'électricité importée"
+    },
+    "Q18": {
+      "name": "Activités en aval",
+      "title": "Inventaire des émissions GHG liées au transport de marchandises en aval"
+    },
+    "Q19": {
+      "name": "Production d'électricité renouvelable - Émissions évitées",
+      "title": "Production d'électricité renouvelable - Émissions évitées"
+    },
+    "Q2": {
+      "name": "Combustion mobile",
+      "title": "GHG Inventaire des émissions directes issues de la combustion mobile"
+    },
+    "Q3": {
+      "name": "Émissions fugitives",
+      "title": "GHG Inventaire des émissions directes provenant de sources fugitives"
+    },
+    "Q4": {
+      "name": "Électricité achetée",
+      "title": "Inventaire des émissions indirectes GHG provenant de l'électricité achetée ou acquise"
+    },
+    "Q5": {
+      "name": "Chauffage et vapeur achetés",
+      "title": "Inventaire des émissions indirectes GHG provenant de la chaleur et de la vapeur achetées"
+    },
+    "Q6": {
+      "name": "Approvisionnement en eau",
+      "title": "Inventaire de la consommation totale d'eau douce"
+    },
+    "Q7": {
+      "name": "Traitement de l'eau",
+      "title": "Inventaire total des eaux traitées"
+    },
+    "Q8": {
+      "name": "Marchandises achetées",
+      "title": "Inventaire des émissions indirectes GHG provenant des biens achetés par l'organisation"
+    },
+    "Q9": {
+      "name": "Élimination des déchets",
+      "title": "Inventaire des émissions de GHG provenant des déchets générés lors des opérations"
+    }
+  },
+  "es": {
+    "C1": {
+      "name": "Bienes y servicios adquiridos",
+      "title": "Bienes y servicios adquiridos"
+    },
+    "C10": {
+      "name": "Procesamiento de los productos vendidos",
+      "title": "Procesamiento de los productos vendidos"
+    },
+    "C11": {
+      "name": "Uso de los productos vendidos",
+      "title": "Uso de los productos vendidos"
+    },
+    "C12": {
+      "name": "Tratamiento al final de la vida útil de los productos vendidos",
+      "title": "Tratamiento al final de la vida útil de los productos vendidos"
+    },
+    "C13": {
+      "name": "Activos arrendados aguas abajo",
+      "title": "Activos arrendados aguas abajo"
+    },
+    "C14": {
+      "name": "Franquicias",
+      "title": "Franquicias"
+    },
+    "C15": {
+      "name": "Inversiones",
+      "title": "Inversiones"
+    },
+    "C2": {
+      "name": "Bienes de equipo",
+      "title": "Bienes de equipo"
+    },
+    "C3": {
+      "name": "Actividades relacionadas con combustibles y energía no incluidas en Scope 1 o Scope 2",
+      "title": "Actividades relacionadas con combustibles y energía no incluidas en Scope 1 o Scope 2"
+    },
+    "C4": {
+      "name": "Transporte y distribución aguas arriba",
+      "title": "Transporte y distribución aguas arriba"
+    },
+    "C5": {
+      "name": "Residuos generados en las operaciones",
+      "title": "Residuos generados en las operaciones"
+    },
+    "C6": {
+      "name": "Viajes de negocios",
+      "title": "Viajes de negocios"
+    },
+    "C7": {
+      "name": "Desplazamientos de los empleados",
+      "title": "Desplazamientos de los empleados"
+    },
+    "C8": {
+      "name": "Activos arrendados en la fase inicial de la producción",
+      "title": "Activos arrendados en la fase inicial de la producción"
+    },
+    "C9": {
+      "name": "Transporte y distribución aguas abajo",
+      "title": "Transporte y distribución aguas abajo"
+    },
+    "Q1": {
+      "name": "Combustión estacionaria",
+      "title": "GHG Inventario de emisiones directas de combustión estacionaria"
+    },
+    "Q10": {
+      "name": "Viajes de negocios (aéreos)",
+      "title": "Inventario de emisiones de GHG procedentes del transporte aéreo"
+    },
+    "Q11": {
+      "name": "Viajes de negocios (marítimos)",
+      "title": "Inventario de emisiones de GHG procedentes del transporte marítimo"
+    },
+    "Q12": {
+      "name": "Viajes de negocios (terrestres)",
+      "title": "Inventario de emisiones de GHG procedentes del transporte terrestre"
+    },
+    "Q13": {
+      "name": "Actividades aguas arriba",
+      "title": "Inventario de emisiones de GHG procedentes del transporte ascendente de mercancías"
+    },
+    "Q14": {
+      "name": "Estancia en hotel",
+      "title": "Inventario de emisiones asociadas a pernoctaciones en hoteles por motivos laborales"
+    },
+    "Q15": {
+      "name": "Consumo de alimento",
+      "title": "Inventario de emisiones GHG asociadas con la preparación de alimentos para el personal de la empresa."
+    },
+    "Q16": {
+      "name": "Desplazamiento del empleado",
+      "title": "Inventario de emisiones de GHG debidas al desplazamiento de los empleados desde casa a la oficina y viceversa."
+    },
+    "Q17": {
+      "name": "Pérdidas de transmisión y distribución",
+      "title": "Inventario de pérdidas de transmisión y distribución debidas a la electricidad importada"
+    },
+    "Q18": {
+      "name": "Actividades posteriores",
+      "title": "Inventario de emisiones de GHG procedentes del transporte descendente de mercancías"
+    },
+    "Q19": {
+      "name": "Generación de electricidad renovable: emisiones evitadas",
+      "title": "Generación de electricidad renovable: emisiones evitadas"
+    },
+    "Q2": {
+      "name": "Combustión móvil",
+      "title": "GHG Inventario de emisiones directas de la combustión móvil"
+    },
+    "Q3": {
+      "name": "Emisiones fugitivas",
+      "title": "GHG Inventario de emisiones directas de fuentes fugitivas"
+    },
+    "Q4": {
+      "name": "Electricidad comprada",
+      "title": "Inventario de emisiones indirectas GHG procedentes de electricidad comprada o adquirida"
+    },
+    "Q5": {
+      "name": "Calefacción y vapor adquiridos",
+      "title": "Inventario de emisiones indirectas GHG procedentes de calor y vapor adquiridos"
+    },
+    "Q6": {
+      "name": "Suministro de agua",
+      "title": "Inventario del consumo total de agua dulce"
+    },
+    "Q7": {
+      "name": "Tratamiento de agua",
+      "title": "Inventario del total de agua tratada"
+    },
+    "Q8": {
+      "name": "Artículos comprados",
+      "title": "Inventario de emisiones indirectas GHG procedentes de los bienes adquiridos por la organización"
+    },
+    "Q9": {
+      "name": "Eliminación de residuos",
+      "title": "Inventario de GHG Emisiones de residuos generados en las operaciones"
+    }
+  },
+  "it": {
+    "C1": {
+      "name": "Beni e servizi acquistati",
+      "title": "Beni e servizi acquistati"
+    },
+    "C10": {
+      "name": "Elaborazione dei prodotti venduti",
+      "title": "Elaborazione dei prodotti venduti"
+    },
+    "C11": {
+      "name": "Utilizzo dei prodotti venduti",
+      "title": "Utilizzo dei prodotti venduti"
+    },
+    "C12": {
+      "name": "Trattamento a fine vita dei prodotti venduti",
+      "title": "Trattamento a fine vita dei prodotti venduti"
+    },
+    "C13": {
+      "name": "Attività in leasing a valle",
+      "title": "Attività in leasing a valle"
+    },
+    "C14": {
+      "name": "Franchising",
+      "title": "Franchising"
+    },
+    "C15": {
+      "name": "Investimenti",
+      "title": "Investimenti"
+    },
+    "C2": {
+      "name": "Beni strumentali",
+      "title": "Beni strumentali"
+    },
+    "C3": {
+      "name": "Attività connesse a combustibili ed energia non incluse in Scope 1 o Scope 2",
+      "title": "Attività connesse a combustibili ed energia non incluse in Scope 1 o Scope 2"
+    },
+    "C4": {
+      "name": "Trasporto e distribuzione a monte",
+      "title": "Trasporto e distribuzione a monte"
+    },
+    "C5": {
+      "name": "Rifiuti generati durante le operazioni",
+      "title": "Rifiuti generati durante le operazioni"
+    },
+    "C6": {
+      "name": "Viaggi d'affari",
+      "title": "Viaggi d'affari"
+    },
+    "C7": {
+      "name": "Pendolarismo dei dipendenti",
+      "title": "Pendolarismo dei dipendenti"
+    },
+    "C8": {
+      "name": "Attività in concessione a monte",
+      "title": "Attività in concessione a monte"
+    },
+    "C9": {
+      "name": "Trasporto e distribuzione a valle",
+      "title": "Trasporto e distribuzione a valle"
+    },
+    "Q1": {
+      "name": "Combustione stazionaria",
+      "title": "GHG Inventario delle emissioni dirette derivanti dalla combustione stazionaria"
+    },
+    "Q10": {
+      "name": "Viaggi d'affari (aerei)",
+      "title": "Inventario delle GHG derivanti dal trasporto aereo"
+    },
+    "Q11": {
+      "name": "Viaggi d'affari (marittimi)",
+      "title": "Inventario delle GHG derivanti dal trasporto via mare"
+    },
+    "Q12": {
+      "name": "Viaggi d'affari (a terra)",
+      "title": "Inventario delle GHG derivanti dai trasporti terrestri"
+    },
+    "Q13": {
+      "name": "Attività a monte",
+      "title": "Inventario delle emissioni di GHG provenienti dal trasporto a monte delle merci"
+    },
+    "Q14": {
+      "name": "Soggiorno in hotel",
+      "title": "Inventario delle emissioni associate ai pernottamenti in hotel per motivi di lavoro"
+    },
+    "Q15": {
+      "name": "Consumo di cibo",
+      "title": "Inventario di GHG Emissioni associate alla preparazione del cibo per la forza lavoro dell'azienda"
+    },
+    "Q16": {
+      "name": "Pendolarismo dei dipendenti",
+      "title": "Inventario delle emissioni GHG dovute al tragitto casa-ufficio e viceversa dei dipendenti."
+    },
+    "Q17": {
+      "name": "Perdite di trasmissione e distribuzione",
+      "title": "Inventario delle perdite di trasmissione e distribuzione dovute all'elettricità importata"
+    },
+    "Q18": {
+      "name": "Attività a valle",
+      "title": "Inventario delle emissioni di GHG derivanti dal trasporto a valle delle merci"
+    },
+    "Q19": {
+      "name": "Produzione di energia elettrica da fonti rinnovabili - Emissioni evitate",
+      "title": "Produzione di energia elettrica da fonti rinnovabili - Emissioni evitate"
+    },
+    "Q2": {
+      "name": "Combustione mobile",
+      "title": "GHG Inventario delle emissioni dirette derivanti dalla combustione di veicoli"
+    },
+    "Q3": {
+      "name": "Emissioni fuggitive",
+      "title": "GHG Inventario delle emissioni dirette da fonti fuggitive"
+    },
+    "Q4": {
+      "name": "Elettricità acquistata",
+      "title": "Inventario delle emissioni indirette GHG derivanti dall'elettricità acquistata o acquisita"
+    },
+    "Q5": {
+      "name": "Riscaldamento e vapore acquistati",
+      "title": "Inventario delle emissioni indirette GHG derivanti da calore e vapore acquistati"
+    },
+    "Q6": {
+      "name": "Approvvigionamento idrico",
+      "title": "Inventario del consumo totale di acqua dolce"
+    },
+    "Q7": {
+      "name": "Trattamento delle acque",
+      "title": "Inventario dell'acqua totale trattata"
+    },
+    "Q8": {
+      "name": "Beni acquistati",
+      "title": "Inventario delle emissioni indirette GHG derivanti dai beni acquistati dall'organizzazione"
+    },
+    "Q9": {
+      "name": "Smaltimento dei rifiuti",
+      "title": "Inventario delle emissioni di GHG derivanti dai rifiuti generati nelle operazioni"
+    }
+  },
+  "nl": {
+    "C1": {
+      "name": "Aangekochte goederen en diensten",
+      "title": "Aangekochte goederen en diensten"
+    },
+    "C10": {
+      "name": "Verwerking van verkochte producten",
+      "title": "Verwerking van verkochte producten"
+    },
+    "C11": {
+      "name": "Gebruik van verkochte producten",
+      "title": "Gebruik van verkochte producten"
+    },
+    "C12": {
+      "name": "Afhandeling van verkochte producten aan het einde van hun levensduur",
+      "title": "Afhandeling van verkochte producten aan het einde van hun levensduur"
+    },
+    "C13": {
+      "name": "Downstream geleasede activa",
+      "title": "Downstream geleasede activa"
+    },
+    "C14": {
+      "name": "Franchises",
+      "title": "Franchises"
+    },
+    "C15": {
+      "name": "Investeringen",
+      "title": "Investeringen"
+    },
+    "C2": {
+      "name": "Kapitaalgoederen",
+      "title": "Kapitaalgoederen"
+    },
+    "C3": {
+      "name": "Brandstof- en energiegerelateerde activiteiten die niet zijn opgenomen in Scope 1 of Scope 2",
+      "title": "Brandstof- en energiegerelateerde activiteiten die niet zijn opgenomen in Scope 1 of Scope 2"
+    },
+    "C4": {
+      "name": "Stroomopwaarts transport en distributie",
+      "title": "Stroomopwaarts transport en distributie"
+    },
+    "C5": {
+      "name": "Afval dat tijdens de bedrijfsvoering wordt gegenereerd",
+      "title": "Afval dat tijdens de bedrijfsvoering wordt gegenereerd"
+    },
+    "C6": {
+      "name": "Zakelijke reizen",
+      "title": "Zakelijke reizen"
+    },
+    "C7": {
+      "name": "Pendelen van werknemers",
+      "title": "Pendelen van werknemers"
+    },
+    "C8": {
+      "name": "Stroomopwaartse geleasede activa",
+      "title": "Stroomopwaartse geleasede activa"
+    },
+    "C9": {
+      "name": "Transport en distributie stroomafwaarts",
+      "title": "Transport en distributie stroomafwaarts"
+    },
+    "Q1": {
+      "name": "Stationaire verbranding",
+      "title": "GHG Inventaris van directe emissies van stationaire verbranding"
+    },
+    "Q10": {
+      "name": "Zakelijke reizen (vliegreizen)",
+      "title": "Inventarisatie van GHG emissies van transport door de lucht"
+    },
+    "Q11": {
+      "name": "Zakelijke reizen (over zee)",
+      "title": "Inventarisatie van GHG emissies van zeetransport"
+    },
+    "Q12": {
+      "name": "Zakelijke reizen (over land)",
+      "title": "Inventarisatie van GHG emissies van transport over land"
+    },
+    "Q13": {
+      "name": "Stroomopwaartse activiteiten",
+      "title": "Inventarisatie van GHG emissies van het transport van goederen stroomopwaarts"
+    },
+    "Q14": {
+      "name": "Hotelovernachting",
+      "title": "Inventarisatie van emissies in verband met hotelovernachtingen voor werkdoeleinden"
+    },
+    "Q15": {
+      "name": "Voedselconsumptie",
+      "title": "Inventarisatie van GHG emissies gerelateerd aan de bereiding van voedsel voor het personeel van het bedrijf"
+    },
+    "Q16": {
+      "name": "Pendelen van werknemers",
+      "title": "Inventarisatie van GHG emissies als gevolg van woon-werkverkeer van werknemers."
+    },
+    "Q17": {
+      "name": "Transmissie- en distributieverlies",
+      "title": "Inventarisatie van transmissie- en distributieverliezen als gevolg van geïmporteerde elektriciteit"
+    },
+    "Q18": {
+      "name": "Activiteiten stroomafwaarts",
+      "title": "Inventarisatie van GHG emissies van het transport van goederen stroomafwaarts"
+    },
+    "Q19": {
+      "name": "Hernieuwbare elektriciteitsopwekking - Vermeden emissies",
+      "title": "Hernieuwbare elektriciteitsopwekking - Vermeden emissies"
+    },
+    "Q2": {
+      "name": "Mobiele verbranding",
+      "title": "GHG Inventarisatie van directe emissies van mobiele verbranding"
+    },
+    "Q3": {
+      "name": "Diffuse emissies",
+      "title": "GHG Inventaris van directe emissies uit diffuse bronnen"
+    },
+    "Q4": {
+      "name": "Aangekochte elektriciteit",
+      "title": "Inventarisatie van indirecte GHG emissies van ingekochte of verworven elektriciteit"
+    },
+    "Q5": {
+      "name": "Aangeschafte verwarming en stoom",
+      "title": "Inventarisatie van indirecte GHG emissies van ingekochte warmte en stoom"
+    },
+    "Q6": {
+      "name": "Watervoorziening",
+      "title": "Inventarisatie van het totale zoetwaterverbruik"
+    },
+    "Q7": {
+      "name": "Waterbehandeling",
+      "title": "Inventaris van de totale hoeveelheid behandeld water"
+    },
+    "Q8": {
+      "name": "Aangekochte goederen",
+      "title": "Inventarisatie van indirecte GHG emissies van de door de organisatie aangeschafte goederen"
+    },
+    "Q9": {
+      "name": "Afvalverwerking",
+      "title": "Inventarisatie van GHG emissies van afval dat tijdens de bedrijfsvoering wordt gegenereerd"
+    }
+  },
+  "pt": {
+    "C1": {
+      "name": "Bens e serviços adquiridos",
+      "title": "Bens e serviços adquiridos"
+    },
+    "C10": {
+      "name": "Processamento de produtos vendidos",
+      "title": "Processamento de produtos vendidos"
+    },
+    "C11": {
+      "name": "Utilização de produtos vendidos",
+      "title": "Utilização de produtos vendidos"
+    },
+    "C12": {
+      "name": "Tratamento de fim de vida útil de produtos vendidos",
+      "title": "Tratamento de fim de vida útil de produtos vendidos"
+    },
+    "C13": {
+      "name": "Ativos arrendados a jusante",
+      "title": "Ativos arrendados a jusante"
+    },
+    "C14": {
+      "name": "Franquias",
+      "title": "Franquias"
+    },
+    "C15": {
+      "name": "Investimentos",
+      "title": "Investimentos"
+    },
+    "C2": {
+      "name": "Bens de capital",
+      "title": "Bens de capital"
+    },
+    "C3": {
+      "name": "Atividades relacionadas a combustíveis e energia não incluídas em Scope 1 ou Scope 2",
+      "title": "Atividades relacionadas a combustíveis e energia não incluídas em Scope 1 ou Scope 2"
+    },
+    "C4": {
+      "name": "Transporte e distribuição a montante",
+      "title": "Transporte e distribuição a montante"
+    },
+    "C5": {
+      "name": "Resíduos gerados nas operações",
+      "title": "Resíduos gerados nas operações"
+    },
+    "C6": {
+      "name": "Viagens de negócios",
+      "title": "Viagens de negócios"
+    },
+    "C7": {
+      "name": "Deslocamento do funcionário",
+      "title": "Deslocamento do funcionário"
+    },
+    "C8": {
+      "name": "Ativos arrendados a montante",
+      "title": "Ativos arrendados a montante"
+    },
+    "C9": {
+      "name": "Transporte e distribuição a jusante",
+      "title": "Transporte e distribuição a jusante"
+    },
+    "Q1": {
+      "name": "Combustão estacionária",
+      "title": "GHG Inventário de Emissões Diretas da Combustão Estacionária"
+    },
+    "Q10": {
+      "name": "Viagens de negócios (aéreas)",
+      "title": "Inventário de emissões de GHG provenientes do transporte aéreo"
+    },
+    "Q11": {
+      "name": "Viagens de negócios (marítimas)",
+      "title": "Inventário de emissões de GHG provenientes do transporte marítimo"
+    },
+    "Q12": {
+      "name": "Viagens de negócios (terrestres)",
+      "title": "Inventário de emissões de GHG provenientes do transporte terrestre"
+    },
+    "Q13": {
+      "name": "Atividades a montante",
+      "title": "Inventário de emissões de GHG provenientes do transporte de mercadorias a montante"
+    },
+    "Q14": {
+      "name": "Estadia em hotel",
+      "title": "Inventário de emissões associadas a pernoites em hotéis para fins de trabalho."
+    },
+    "Q15": {
+      "name": "Consumo de alimentos",
+      "title": "Inventário de GHG Emissões associadas à preparação de alimentos para os funcionários da empresa"
+    },
+    "Q16": {
+      "name": "Deslocamento do funcionário",
+      "title": "Inventário de emissões de GHG devido ao deslocamento dos funcionários de casa para o escritório e vice-versa."
+    },
+    "Q17": {
+      "name": "Perda na transmissão e distribuição",
+      "title": "Inventário de perdas na transmissão e distribuição devido à eletricidade importada"
+    },
+    "Q18": {
+      "name": "Atividades a jusante",
+      "title": "Inventário de emissões de GHG provenientes do transporte de mercadorias a jusante"
+    },
+    "Q19": {
+      "name": "Geração de eletricidade renovável - Emissões evitadas",
+      "title": "Geração de eletricidade renovável - Emissões evitadas"
+    },
+    "Q2": {
+      "name": "Combustão Móvel",
+      "title": "GHG Inventário de Emissões Diretas da Combustão Móvel"
+    },
+    "Q3": {
+      "name": "Emissões Fugitivas",
+      "title": "GHG Inventário de Emissões Diretas de Fontes Fugitivas"
+    },
+    "Q4": {
+      "name": "Eletricidade comprada",
+      "title": "Inventário de Emissões Indiretas GHG da Eletricidade Comprada ou Adquirida"
+    },
+    "Q5": {
+      "name": "Calor e vapor adquiridos",
+      "title": "Inventário de Emissões GHG de Calor e Vapor Adquiridos"
+    },
+    "Q6": {
+      "name": "Fornecimento de água",
+      "title": "Inventário do Consumo Total de Água Doce"
+    },
+    "Q7": {
+      "name": "Tratamento de água",
+      "title": "Inventário de Água Total Tratada"
+    },
+    "Q8": {
+      "name": "Mercadorias adquiridas",
+      "title": "Inventário de Emissões Indiretas GHG dos Bens adquiridos pela organização"
+    },
+    "Q9": {
+      "name": "Descarte de resíduos",
+      "title": "Inventário de GHG Emissões de resíduos gerados nas Operações"
+    }
+  },
+  "pl": {
+    "C1": {
+      "name": "Zakupione towary i usługi",
+      "title": "Zakupione towary i usługi"
+    },
+    "C10": {
+      "name": "Przetwarzanie Sprzedanych Produktów",
+      "title": "Przetwarzanie Sprzedanych Produktów"
+    },
+    "C11": {
+      "name": "Wykorzystanie sprzedanych produktów",
+      "title": "Wykorzystanie sprzedanych produktów"
+    },
+    "C12": {
+      "name": "Postępowanie z produktami sprzedanymi po zakończeniu ich eksploatacji",
+      "title": "Postępowanie z produktami sprzedanymi po zakończeniu ich eksploatacji"
+    },
+    "C13": {
+      "name": "Aktywa dzierżawione w dół rzeki",
+      "title": "Aktywa dzierżawione w dół rzeki"
+    },
+    "C14": {
+      "name": "Franczyzy",
+      "title": "Franczyzy"
+    },
+    "C15": {
+      "name": "Inwestycje",
+      "title": "Inwestycje"
+    },
+    "C2": {
+      "name": "Dobra kapitałowe",
+      "title": "Dobra kapitałowe"
+    },
+    "C3": {
+      "name": "Działalność związana z paliwem i energią nieujęta w Scope 1 lub Scope 2",
+      "title": "Działalność związana z paliwem i energią nieujęta w Scope 1 lub Scope 2"
+    },
+    "C4": {
+      "name": "Transport i dystrybucja w górnym biegu rzeki",
+      "title": "Transport i dystrybucja w górnym biegu rzeki"
+    },
+    "C5": {
+      "name": "Odpady wytwarzane w operacjach",
+      "title": "Odpady wytwarzane w operacjach"
+    },
+    "C6": {
+      "name": "Podróże służbowe",
+      "title": "Podróże służbowe"
+    },
+    "C7": {
+      "name": "Dojazdy pracowników",
+      "title": "Dojazdy pracowników"
+    },
+    "C8": {
+      "name": "Aktywa dzierżawione w górnym biegu rzeki",
+      "title": "Aktywa dzierżawione w górnym biegu rzeki"
+    },
+    "C9": {
+      "name": "Transport i dystrybucja downstream",
+      "title": "Transport i dystrybucja downstream"
+    },
+    "Q1": {
+      "name": "Spalanie stacjonarne",
+      "title": "GHG Inwentaryzacja emisji bezpośrednich ze spalania stacjonarnego"
+    },
+    "Q10": {
+      "name": "Podróże służbowe (lotnicze)",
+      "title": "Inwentaryzacja emisji GHG z transportu lotniczego"
+    },
+    "Q11": {
+      "name": "Podróże służbowe (morskie)",
+      "title": "Inwentaryzacja emisji GHG pochodzących z transportu morskiego"
+    },
+    "Q12": {
+      "name": "Podróże służbowe (lądowe)",
+      "title": "Inwentaryzacja emisji GHG pochodzących z transportu lądowego"
+    },
+    "Q13": {
+      "name": "Działania w górnym biegu rzeki",
+      "title": "Inwentaryzacja emisji GHG pochodzących z transportu towarów w górnym biegu rzeki"
+    },
+    "Q14": {
+      "name": "Pobyt w hotelu",
+      "title": "Inwentaryzacja emisji związanych z noclegami w hotelach w celach służbowych"
+    },
+    "Q15": {
+      "name": "Konsumpcja żywności",
+      "title": "Inwentaryzacja emisji GHG związanych z przygotowywaniem żywności dla pracowników firmy"
+    },
+    "Q16": {
+      "name": "Dojazdy pracowników",
+      "title": "Inwentaryzacja emisji GHG wynikających z dojazdów pracowników z domu do biura i odwrotnie."
+    },
+    "Q17": {
+      "name": "Straty przesyłowe i dystrybucyjne",
+      "title": "Inwentaryzacja strat przesyłowych i dystrybucyjnych z tytułu importowanej energii elektrycznej"
+    },
+    "Q18": {
+      "name": "Działania downstream",
+      "title": "Inwentaryzacja emisji GHG pochodzących z transportu towarów w dół rzeki"
+    },
+    "Q19": {
+      "name": "Produkcja energii elektrycznej ze źródeł odnawialnych – uniknięta emisja",
+      "title": "Produkcja energii elektrycznej ze źródeł odnawialnych – uniknięta emisja"
+    },
+    "Q2": {
+      "name": "Mobilne spalanie",
+      "title": "GHG Inwentaryzacja emisji bezpośrednich ze spalania mobilnego"
+    },
+    "Q3": {
+      "name": "Emisje uciekające",
+      "title": "GHG Inwentaryzacja emisji bezpośrednich ze źródeł uciekających"
+    },
+    "Q4": {
+      "name": "Zakupiona energia elektryczna",
+      "title": "Inwentaryzacja pośrednich emisji GHG z zakupionej lub pozyskanej energii elektrycznej"
+    },
+    "Q5": {
+      "name": "Zakupione ciepło i para",
+      "title": "Inwentaryzacja pośrednich emisji GHG z zakupionego ciepła i pary"
+    },
+    "Q6": {
+      "name": "Zaopatrzenie w wodę",
+      "title": "Inwentaryzacja całkowitego zużycia świeżej wody"
+    },
+    "Q7": {
+      "name": "Uzdatnianie wody",
+      "title": "Inwentaryzacja całkowitej ilości oczyszczonej wody"
+    },
+    "Q8": {
+      "name": "Zakupione towary",
+      "title": "Inwentaryzacja pośrednich emisji GHG z towarów zakupionych przez organizację"
+    },
+    "Q9": {
+      "name": "Utylizacja odpadów",
+      "title": "Inwentaryzacja emisji GHG z odpadów wytworzonych w ramach działalności operacyjnej"
+    }
+  },
+  "sv": {
+    "C1": {
+      "name": "Köpta varor och tjänster",
+      "title": "Köpta varor och tjänster"
+    },
+    "C10": {
+      "name": "Bearbetning av sålda produkter",
+      "title": "Bearbetning av sålda produkter"
+    },
+    "C11": {
+      "name": "Användning av sålda produkter",
+      "title": "Användning av sålda produkter"
+    },
+    "C12": {
+      "name": "Uttjänt hantering av sålda produkter",
+      "title": "Uttjänt hantering av sålda produkter"
+    },
+    "C13": {
+      "name": "Nedströms leasade tillgångar",
+      "title": "Nedströms leasade tillgångar"
+    },
+    "C14": {
+      "name": "Franchises",
+      "title": "Franchises"
+    },
+    "C15": {
+      "name": "Investeringar",
+      "title": "Investeringar"
+    },
+    "C2": {
+      "name": "Kapitalvaror",
+      "title": "Kapitalvaror"
+    },
+    "C3": {
+      "name": "Bränsle- och energirelaterade aktiviteter som inte ingår i Scope 1 eller Scope 2",
+      "title": "Bränsle- och energirelaterade aktiviteter som inte ingår i Scope 1 eller Scope 2"
+    },
+    "C4": {
+      "name": "Uppströms transport och distribution",
+      "title": "Uppströms transport och distribution"
+    },
+    "C5": {
+      "name": "Avfall genererat i verksamheten",
+      "title": "Avfall genererat i verksamheten"
+    },
+    "C6": {
+      "name": "Affärsresor",
+      "title": "Affärsresor"
+    },
+    "C7": {
+      "name": "Anställdas pendling",
+      "title": "Anställdas pendling"
+    },
+    "C8": {
+      "name": "Uppströms leasade tillgångar",
+      "title": "Uppströms leasade tillgångar"
+    },
+    "C9": {
+      "name": "Nedströms transport och distribution",
+      "title": "Nedströms transport och distribution"
+    },
+    "Q1": {
+      "name": "Stationär förbränning",
+      "title": "GHG Inventering av direkta utsläpp från stationär förbränning"
+    },
+    "Q10": {
+      "name": "Affärsresor (flyg)",
+      "title": "Inventering av GHG Utsläpp från flygtransporter"
+    },
+    "Q11": {
+      "name": "Affärsresor (Sjö)",
+      "title": "Inventering av GHG Utsläpp från sjötransporter"
+    },
+    "Q12": {
+      "name": "Affärsresor (land)",
+      "title": "Inventering av GHG Utsläpp från transporter på land"
+    },
+    "Q13": {
+      "name": "Uppströms aktiviteter",
+      "title": "Inventering av GHG Utsläpp från uppströms transport av varor"
+    },
+    "Q14": {
+      "name": "Hotellvistelse",
+      "title": "Inventering av utsläpp i samband med hotellövernattningar i tjänsten"
+    },
+    "Q15": {
+      "name": "Matkonsumtion",
+      "title": "Inventering av GHG Utsläpp i samband med matlagning för företagets personal"
+    },
+    "Q16": {
+      "name": "Anställds pendling",
+      "title": "Inventering av GHG utsläpp på grund av anställdas pendling mellan hemmet och kontoret och vice versa."
+    },
+    "Q17": {
+      "name": "Transmissions- och distributionsförlust",
+      "title": "Inventering av förluster vid överföring och distribution på grund av importerad el"
+    },
+    "Q18": {
+      "name": "Nedströmsaktiviteter",
+      "title": "Inventering av GHG Utsläpp från nedströmstransport av varor"
+    },
+    "Q19": {
+      "name": "Förnybar elproduktion - Undvikna utsläpp",
+      "title": "Förnybar elproduktion - Undvikna utsläpp"
+    },
+    "Q2": {
+      "name": "Mobil förbränning",
+      "title": "GHG Inventering av direkta utsläpp från mobil förbränning"
+    },
+    "Q3": {
+      "name": "Flyktiga utsläpp",
+      "title": "GHG Inventering av direkta utsläpp från flyktiga källor"
+    },
+    "Q4": {
+      "name": "Köpt el",
+      "title": "Inventering av indirekta GHG utsläpp från köpt eller förvärvad el"
+    },
+    "Q5": {
+      "name": "Köpt värme och ånga",
+      "title": "Inventering av indirekta GHG utsläpp från inköpt värme och ånga"
+    },
+    "Q6": {
+      "name": "Vattenförsörjning",
+      "title": "Inventering av total färskvattenförbrukning"
+    },
+    "Q7": {
+      "name": "Vattenbehandling",
+      "title": "Inventering av totalt renat vatten"
+    },
+    "Q8": {
+      "name": "Köpta varor",
+      "title": "Inventering av indirekta GHG utsläpp från de varor som köpts in av organisationen"
+    },
+    "Q9": {
+      "name": "Avfallshantering",
+      "title": "Inventering av GHG Utsläpp från avfall som genereras i verksamheten"
+    }
+  },
+  "da": {
+    "C1": {
+      "name": "Købte varer og tjenester",
+      "title": "Købte varer og tjenester"
+    },
+    "C10": {
+      "name": "Behandling af solgte produkter",
+      "title": "Behandling af solgte produkter"
+    },
+    "C11": {
+      "name": "Brug af solgte produkter",
+      "title": "Brug af solgte produkter"
+    },
+    "C12": {
+      "name": "Behandling af solgte produkter ved udtjent levetid",
+      "title": "Behandling af solgte produkter ved udtjent levetid"
+    },
+    "C13": {
+      "name": "Downstream-leasede aktiver",
+      "title": "Downstream-leasede aktiver"
+    },
+    "C14": {
+      "name": "Franchiser",
+      "title": "Franchiser"
+    },
+    "C15": {
+      "name": "Investeringer",
+      "title": "Investeringer"
+    },
+    "C2": {
+      "name": "Kapitalgoder",
+      "title": "Kapitalgoder"
+    },
+    "C3": {
+      "name": "Brændstof- og energirelaterede aktiviteter, der ikke er inkluderet i Scope 1 eller Scope 2",
+      "title": "Brændstof- og energirelaterede aktiviteter, der ikke er inkluderet i Scope 1 eller Scope 2"
+    },
+    "C4": {
+      "name": "Opstrøms transport og distribution",
+      "title": "Opstrøms transport og distribution"
+    },
+    "C5": {
+      "name": "Affald genereret i driften",
+      "title": "Affald genereret i driften"
+    },
+    "C6": {
+      "name": "Forretningsrejser",
+      "title": "Forretningsrejser"
+    },
+    "C7": {
+      "name": "Medarbejderpendling",
+      "title": "Medarbejderpendling"
+    },
+    "C8": {
+      "name": "Upstream leasede aktiver",
+      "title": "Upstream leasede aktiver"
+    },
+    "C9": {
+      "name": "Nedstrømstransport og distribution",
+      "title": "Nedstrømstransport og distribution"
+    },
+    "Q1": {
+      "name": "Stationær forbrænding",
+      "title": "GHG Opgørelse over direkte emissioner fra stationær forbrænding"
+    },
+    "Q10": {
+      "name": "Forretningsrejser (fly)",
+      "title": "Opgørelse over GHG Emissioner fra lufttransport"
+    },
+    "Q11": {
+      "name": "Forretningsrejser (sørejser)",
+      "title": "Opgørelse over GHG Emissioner fra søtransport"
+    },
+    "Q12": {
+      "name": "Forretningsrejser (land)",
+      "title": "Opgørelse over GHG Emissioner fra transport til lands"
+    },
+    "Q13": {
+      "name": "Opstrøms aktiviteter",
+      "title": "Opgørelse over GHG Emissioner fra opstrøms transport af varer"
+    },
+    "Q14": {
+      "name": "Hotelophold",
+      "title": "Opgørelse over emissioner forbundet med hotelovernatninger i forbindelse med arbejde"
+    },
+    "Q15": {
+      "name": "Madforbrug",
+      "title": "Opgørelse over GHG Emissioner forbundet med tilberedning af mad til virksomhedens personale"
+    },
+    "Q16": {
+      "name": "Medarbejderpendling",
+      "title": "Opgørelse over GHG emissioner som følge af medarbejderpendling fra hjem til kontor og omvendt."
+    },
+    "Q17": {
+      "name": "Transmissions- og distributionstab",
+      "title": "Opgørelse over transmissions- og distributionstab som følge af importeret elektricitet"
+    },
+    "Q18": {
+      "name": "Nedstrømsaktiviteter",
+      "title": "Opgørelse over GHG Emissioner fra downstream-transport af varer"
+    },
+    "Q19": {
+      "name": "Vedvarende elproduktion - Undgået emission",
+      "title": "Vedvarende elproduktion - Undgået emission"
+    },
+    "Q2": {
+      "name": "Mobil forbrænding",
+      "title": "GHG Opgørelse over direkte emissioner fra mobil forbrænding"
+    },
+    "Q3": {
+      "name": "Flygtige emissioner",
+      "title": "GHG Opgørelse over direkte emissioner fra flygtige kilder"
+    },
+    "Q4": {
+      "name": "Købt elektricitet",
+      "title": "Opgørelse over indirekte GHG emissioner fra købt eller erhvervet elektricitet"
+    },
+    "Q5": {
+      "name": "Købt varme og damp",
+      "title": "Opgørelse over indirekte GHG emissioner fra købt varme og damp"
+    },
+    "Q6": {
+      "name": "Vandforsyning",
+      "title": "Opgørelse over det samlede forbrug af ferskvand"
+    },
+    "Q7": {
+      "name": "Vandbehandling",
+      "title": "Opgørelse over samlet behandlet vand"
+    },
+    "Q8": {
+      "name": "Købte varer",
+      "title": "Opgørelse over indirekte GHG emissioner fra de varer, som organisationen har købt"
+    },
+    "Q9": {
+      "name": "Affaldshåndtering",
+      "title": "Opgørelse over GHG Emissioner fra affald genereret i driften"
+    }
+  },
+  "fi": {
+    "C1": {
+      "name": "Ostetut tavarat ja palvelut",
+      "title": "Ostetut tavarat ja palvelut"
+    },
+    "C10": {
+      "name": "Myytyjen tuotteiden käsittely",
+      "title": "Myytyjen tuotteiden käsittely"
+    },
+    "C11": {
+      "name": "Myytyjen tuotteiden käyttö",
+      "title": "Myytyjen tuotteiden käyttö"
+    },
+    "C12": {
+      "name": "Myytyjen tuotteiden käyttöiän loppukäsittely",
+      "title": "Myytyjen tuotteiden käyttöiän loppukäsittely"
+    },
+    "C13": {
+      "name": "Alavirran vuokratut omaisuuserät",
+      "title": "Alavirran vuokratut omaisuuserät"
+    },
+    "C14": {
+      "name": "Franchising-yritykset",
+      "title": "Franchising-yritykset"
+    },
+    "C15": {
+      "name": "Investoinnit",
+      "title": "Investoinnit"
+    },
+    "C2": {
+      "name": "Pääomahyödykkeet",
+      "title": "Pääomahyödykkeet"
+    },
+    "C3": {
+      "name": "Polttoaineeseen ja energiaan liittyvät toiminnot, jotka eivät sisälly Scope 1 tai Scope 2 luetteloihin",
+      "title": "Polttoaineeseen ja energiaan liittyvät toiminnot, jotka eivät sisälly Scope 1 tai Scope 2 luetteloihin"
+    },
+    "C4": {
+      "name": "Ylävirran kuljetus ja jakelu",
+      "title": "Ylävirran kuljetus ja jakelu"
+    },
+    "C5": {
+      "name": "Toiminnassa syntyvä jäte",
+      "title": "Toiminnassa syntyvä jäte"
+    },
+    "C6": {
+      "name": "Liikematkailu",
+      "title": "Liikematkailu"
+    },
+    "C7": {
+      "name": "Työntekijöiden työmatkat",
+      "title": "Työntekijöiden työmatkat"
+    },
+    "C8": {
+      "name": "Ylävirran vuokratut omaisuuserät",
+      "title": "Ylävirran vuokratut omaisuuserät"
+    },
+    "C9": {
+      "name": "Jatkovirran kuljetus ja jakelu",
+      "title": "Jatkovirran kuljetus ja jakelu"
+    },
+    "Q1": {
+      "name": "Kiinteä poltto",
+      "title": "GHG Kiinteiden polttolaitosten suorien päästöjen luettelo"
+    },
+    "Q10": {
+      "name": "Liikematkat (lento)",
+      "title": "Ilmaliikenteen päästöjen luettelo GHG"
+    },
+    "Q11": {
+      "name": "Liikematkailu (meri)",
+      "title": "Merikuljetusten päästöjen luettelo GHG"
+    },
+    "Q12": {
+      "name": "Liikematkailu (maa)",
+      "title": "Maaliikenteen päästöjen luettelo GHG"
+    },
+    "Q13": {
+      "name": "Ylävirran toiminnot",
+      "title": "Ylävirran tavaroiden kuljetuksesta aiheutuvien päästöjen luettelo GHG"
+    },
+    "Q14": {
+      "name": "Hotellimajoitus",
+      "title": "Työtarkoituksessa hotelliyöpymisten päästöjen luettelo"
+    },
+    "Q15": {
+      "name": "Ruoan kulutus",
+      "title": "Yrityksen työvoiman ruoanlaittoon liittyvien päästöjen luettelo GHG"
+    },
+    "Q16": {
+      "name": "Työntekijän työmatka",
+      "title": "Työntekijöiden kotoa toimistolle ja toimistolle kulkemisesta aiheutuvien GHG luettelo."
+    },
+    "Q17": {
+      "name": "Siirto- ja jakeluhäviöt",
+      "title": "Tuontisähkön aiheuttamien siirto- ja jakeluhäviöiden luettelo"
+    },
+    "Q18": {
+      "name": "Alavirran toiminnot",
+      "title": "Tavaroiden alavirran kuljetuksesta aiheutuvien päästöjen luettelo GHG"
+    },
+    "Q19": {
+      "name": "Uusiutuvan sähkön tuotanto - vältetyt päästöt",
+      "title": "Uusiutuvan sähkön tuotanto - vältetyt päästöt"
+    },
+    "Q2": {
+      "name": "Mobiili polttojärjestelmä",
+      "title": "GHG Liikkuvien polttolaitosten suorien päästöjen luettelo"
+    },
+    "Q3": {
+      "name": "Hajapäästöt",
+      "title": "GHG Hajapäästöjen suorien päästöjen luettelo"
+    },
+    "Q4": {
+      "name": "Ostettu sähkö",
+      "title": "Ostetun tai hankitun sähkön GHG päästöjen luettelo"
+    },
+    "Q5": {
+      "name": "Ostettu lämpö ja höyry",
+      "title": "Ostetun lämmön ja höyryn GHG päästöjen luettelo"
+    },
+    "Q6": {
+      "name": "Vesihuolto",
+      "title": "Kokonaisvedenkulutuksen inventaario"
+    },
+    "Q7": {
+      "name": "Vedenkäsittely",
+      "title": "Käsitellyn veden kokonaismäärän inventaario"
+    },
+    "Q8": {
+      "name": "Ostetut tavarat",
+      "title": "Organisaation ostamien tavaroiden GHG päästöjen luettelo"
+    },
+    "Q9": {
+      "name": "Jätteenkäsittely",
+      "title": "Toiminnassa syntyvien jätteiden päästöjen GHG"
+    }
+  },
+  "ja": {
+    "C1": {
+      "name": "購入した商品およびサービス",
+      "title": "購入した商品およびサービス"
+    },
+    "C10": {
+      "name": "販売済み製品の処理",
+      "title": "販売済み製品の処理"
+    },
+    "C11": {
+      "name": "販売製品の使用",
+      "title": "販売製品の使用"
+    },
+    "C12": {
+      "name": "販売済み製品のライフサイクル終了時の処理",
+      "title": "販売済み製品のライフサイクル終了時の処理"
+    },
+    "C13": {
+      "name": "下流リース資産",
+      "title": "下流リース資産"
+    },
+    "C14": {
+      "name": "フランチャイズ",
+      "title": "フランチャイズ"
+    },
+    "C15": {
+      "name": "投資",
+      "title": "投資"
+    },
+    "C2": {
+      "name": "資本財",
+      "title": "資本財"
+    },
+    "C3": {
+      "name": "Scope 1またはScope 2に含まれない燃料およびエネルギー関連活動",
+      "title": "Scope 1またはScope 2に含まれない燃料およびエネルギー関連活動"
+    },
+    "C4": {
+      "name": "上流輸送および流通",
+      "title": "上流輸送および流通"
+    },
+    "C5": {
+      "name": "操業で発生する廃棄物",
+      "title": "操業で発生する廃棄物"
+    },
+    "C6": {
+      "name": "出張",
+      "title": "出張"
+    },
+    "C7": {
+      "name": "従業員の通勤",
+      "title": "従業員の通勤"
+    },
+    "C8": {
+      "name": "上流リース資産",
+      "title": "上流リース資産"
+    },
+    "C9": {
+      "name": "下流輸送および流通",
+      "title": "下流輸送および流通"
+    },
+    "Q1": {
+      "name": "定置燃焼",
+      "title": "GHG定置燃焼による直接排出量の目録"
+    },
+    "Q10": {
+      "name": "出張（航空券）",
+      "title": "航空輸送によるGHG排出量のインベントリ"
+    },
+    "Q11": {
+      "name": "出張（船旅）",
+      "title": "海上輸送による排出GHGの目録"
+    },
+    "Q12": {
+      "name": "出張（陸路）",
+      "title": "陸上輸送によるGHG排出量のインベントリ"
+    },
+    "Q13": {
+      "name": "上流工程",
+      "title": "上流の貨物輸送からのGHG量インベントリ"
+    },
+    "Q14": {
+      "name": "ホテル滞在",
+      "title": "業務目的でのホテル宿泊に伴う排出量の目録"
+    },
+    "Q15": {
+      "name": "食品消費",
+      "title": "会社の従業員向け食品の調理に関連する排出量の目録GHG"
+    },
+    "Q16": {
+      "name": "従業員の通勤",
+      "title": "従業員の自宅からオフィスへの通勤、およびその逆の通勤によるGHG排出量のインベントリ。"
+    },
+    "Q17": {
+      "name": "送配電損失",
+      "title": "輸入電力による送配電損失のインベントリ"
+    },
+    "Q18": {
+      "name": "下流工程",
+      "title": "商品の下流輸送からのGHG量インベントリ"
+    },
+    "Q19": {
+      "name": "再生可能エネルギー発電 - 排出削減",
+      "title": "再生可能エネルギー発電 - 排出削減"
+    },
+    "Q2": {
+      "name": "移動燃焼",
+      "title": "GHG移動式燃焼による直接排出量の目録"
+    },
+    "Q3": {
+      "name": "漏洩排出",
+      "title": "GHG漏洩源からの直接排出量目録"
+    },
+    "Q4": {
+      "name": "購入した電気",
+      "title": "購入または取得した電力からの間接GHG量の目録"
+    },
+    "Q5": {
+      "name": "購入した熱と蒸気",
+      "title": "購入した熱と蒸気からの間接GHG量のインベントリ"
+    },
+    "Q6": {
+      "name": "給水",
+      "title": "淡水総消費量の目録"
+    },
+    "Q7": {
+      "name": "水処理",
+      "title": "処理水総量のインベントリ"
+    },
+    "Q8": {
+      "name": "購入した商品",
+      "title": "組織が購入した商品からの間接GHG量の目録"
+    },
+    "Q9": {
+      "name": "廃棄物処理",
+      "title": "操業で発生した廃棄物からの排出量の目録GHG"
+    }
+  },
+  "zh": {
+    "C1": {
+      "name": "采购的商品和服务",
+      "title": "采购的商品和服务"
+    },
+    "C10": {
+      "name": "已售产品的处理",
+      "title": "已售产品的处理"
+    },
+    "C11": {
+      "name": "已售产品的使用",
+      "title": "已售产品的使用"
+    },
+    "C12": {
+      "name": "已售产品的报废处理",
+      "title": "已售产品的报废处理"
+    },
+    "C13": {
+      "name": "下游租赁资产",
+      "title": "下游租赁资产"
+    },
+    "C14": {
+      "name": "特许经营",
+      "title": "特许经营"
+    },
+    "C15": {
+      "name": "投资",
+      "title": "投资"
+    },
+    "C2": {
+      "name": "资本货物",
+      "title": "资本货物"
+    },
+    "C3": {
+      "name": "未包含在Scope 1或Scope 2中的燃料和能源相关活动",
+      "title": "未包含在Scope 1或Scope 2中的燃料和能源相关活动"
+    },
+    "C4": {
+      "name": "上游运输和配送",
+      "title": "上游运输和配送"
+    },
+    "C5": {
+      "name": "运营过程中产生的废物",
+      "title": "运营过程中产生的废物"
+    },
+    "C6": {
+      "name": "商务旅行",
+      "title": "商务旅行"
+    },
+    "C7": {
+      "name": "员工通勤",
+      "title": "员工通勤"
+    },
+    "C8": {
+      "name": "上游租赁资产",
+      "title": "上游租赁资产"
+    },
+    "C9": {
+      "name": "下游运输和配送",
+      "title": "下游运输和配送"
+    },
+    "Q1": {
+      "name": "固定燃烧",
+      "title": "GHG固定燃烧直接排放清单"
+    },
+    "Q10": {
+      "name": "商务旅行（航空）",
+      "title": "空气运输排放清单GHG ）"
+    },
+    "Q11": {
+      "name": "商务旅行（海运）",
+      "title": "海运排放清单GHG ）"
+    },
+    "Q12": {
+      "name": "商务旅行（陆路）",
+      "title": "陆路交通排放清单（ GHG ）"
+    },
+    "Q13": {
+      "name": "上游活动",
+      "title": "货物上游运输排放清单GHG ）"
+    },
+    "Q14": {
+      "name": "酒店住宿",
+      "title": "因工作需要入住酒店过夜相关的排放清单"
+    },
+    "Q15": {
+      "name": "食物消费",
+      "title": "公司员工食品制备相关的GHG排放量清单"
+    },
+    "Q16": {
+      "name": "员工通勤",
+      "title": "员工从家到办公室以及从办公室到家通勤所产生的GHG排放量清单。"
+    },
+    "Q17": {
+      "name": "输配电损耗",
+      "title": "进口电力造成的输配电损耗清单"
+    },
+    "Q18": {
+      "name": "下游活动",
+      "title": "下游货物运输排放清单GHG ）"
+    },
+    "Q19": {
+      "name": "可再生电力生产——避免排放",
+      "title": "可再生电力生产——避免排放"
+    },
+    "Q2": {
+      "name": "移动燃烧",
+      "title": "GHG移动燃烧直接排放清单"
+    },
+    "Q3": {
+      "name": "逸散排放",
+      "title": "GHG无组织源直接排放清单"
+    },
+    "Q4": {
+      "name": "购入电力",
+      "title": "购入或获取电力产生的间接GHG清单"
+    },
+    "Q5": {
+      "name": "购买热能和蒸汽",
+      "title": "购入热能和蒸汽的GHG排放清单"
+    },
+    "Q6": {
+      "name": "供水",
+      "title": "淡水总消耗量清单"
+    },
+    "Q7": {
+      "name": "水处理",
+      "title": "处理水总量清单"
+    },
+    "Q8": {
+      "name": "购入商品",
+      "title": "组织所购商品产生的间接排放清单GHG"
+    },
+    "Q9": {
+      "name": "废物处理",
+      "title": "运营过程中产生的废物排放清单GHG ）"
+    }
+  },
+  "hi": {
+    "C1": {
+      "name": "खरीदी गई वस्तुएं और सेवाएं",
+      "title": "खरीदी गई वस्तुएं और सेवाएं"
+    },
+    "C10": {
+      "name": "बेचे गए उत्पादों का प्रसंस्करण",
+      "title": "बेचे गए उत्पादों का प्रसंस्करण"
+    },
+    "C11": {
+      "name": "बेचे गए उत्पादों का उपयोग",
+      "title": "बेचे गए उत्पादों का उपयोग"
+    },
+    "C12": {
+      "name": "बेचे गए उत्पादों का जीवन-समाप्ति उपचार",
+      "title": "बेचे गए उत्पादों का जीवन-समाप्ति उपचार"
+    },
+    "C13": {
+      "name": "डाउनस्ट्रीम लीज्ड एसेट्स",
+      "title": "डाउनस्ट्रीम लीज्ड एसेट्स"
+    },
+    "C14": {
+      "name": "फ्रेंचाइजी",
+      "title": "फ्रेंचाइजी"
+    },
+    "C15": {
+      "name": "निवेश",
+      "title": "निवेश"
+    },
+    "C2": {
+      "name": "पूंजीगत माल",
+      "title": "पूंजीगत माल"
+    },
+    "C3": {
+      "name": "ईंधन और ऊर्जा से संबंधित गतिविधियाँ जो Scope 1 या Scope 2 में शामिल नहीं हैं",
+      "title": "ईंधन और ऊर्जा से संबंधित गतिविधियाँ जो Scope 1 या Scope 2 में शामिल नहीं हैं"
+    },
+    "C4": {
+      "name": "अपस्ट्रीम परिवहन और वितरण",
+      "title": "अपस्ट्रीम परिवहन और वितरण"
+    },
+    "C5": {
+      "name": "परिचालन में उत्पन्न अपशिष्ट",
+      "title": "परिचालन में उत्पन्न अपशिष्ट"
+    },
+    "C6": {
+      "name": "व्यापार हेतु यात्रा",
+      "title": "व्यापार हेतु यात्रा"
+    },
+    "C7": {
+      "name": "कर्मचारी आवागमन",
+      "title": "कर्मचारी आवागमन"
+    },
+    "C8": {
+      "name": "अपस्ट्रीम लीज्ड एसेट्स",
+      "title": "अपस्ट्रीम लीज्ड एसेट्स"
+    },
+    "C9": {
+      "name": "अनुप्रवाह परिवहन और वितरण",
+      "title": "अनुप्रवाह परिवहन और वितरण"
+    },
+    "Q1": {
+      "name": "स्थिर दहन",
+      "title": "GHG दहन से प्रत्यक्ष उत्सर्जन की सूची"
+    },
+    "Q10": {
+      "name": "व्यावसायिक यात्रा (हवाई यात्रा)",
+      "title": "हवाई परिवहन से होने वाले GHG उत्सर्जन की सूची"
+    },
+    "Q11": {
+      "name": "व्यापारिक यात्रा (समुद्री)",
+      "title": "समुद्री परिवहन से होने वाले GHG उत्सर्जन की सूची"
+    },
+    "Q12": {
+      "name": "व्यापारिक यात्रा (भूमि मार्ग)",
+      "title": "भूमि परिवहन से होने वाले GHG उत्सर्जन की सूची"
+    },
+    "Q13": {
+      "name": "अपस्ट्रीम गतिविधियाँ",
+      "title": "माल के अपस्ट्रीम परिवहन से होने वाले GHG उत्सर्जन की सूची"
+    },
+    "Q14": {
+      "name": "होटल में ठहरना",
+      "title": "कार्य के उद्देश्य से होटल में रात भर ठहरने से संबंधित उत्सर्जन की सूची"
+    },
+    "Q15": {
+      "name": "खाद्य उपभोग",
+      "title": "कंपनी के कर्मचारियों के लिए भोजन तैयार करने से संबंधित GHG उत्सर्जन की सूची"
+    },
+    "Q16": {
+      "name": "कर्मचारी आवागमन",
+      "title": "कर्मचारियों द्वारा घर से कार्यालय और कार्यालय से घर आने-जाने के कारण होने वाले GHG उत्सर्जन की सूची।"
+    },
+    "Q17": {
+      "name": "संचरण एवं वितरण हानि",
+      "title": "आयातित बिजली के कारण पारेषण और वितरण हानि की सूची"
+    },
+    "Q18": {
+      "name": "अनुप्रवाह गतिविधियाँ",
+      "title": "माल के अनुप्रवाह परिवहन से होने वाले GHG उत्सर्जन की सूची"
+    },
+    "Q19": {
+      "name": "नवीकरणीय ऊर्जा से बिजली उत्पादन - उत्सर्जन में कमी",
+      "title": "नवीकरणीय ऊर्जा से बिजली उत्पादन - उत्सर्जन में कमी"
+    },
+    "Q2": {
+      "name": "मोबाइल दहन",
+      "title": "मोबाइल दहन से प्रत्यक्ष उत्सर्जन GHG सूची"
+    },
+    "Q3": {
+      "name": "भगोड़ा उत्सर्जन",
+      "title": "GHG अप्रत्यक्ष स्रोतों से प्रत्यक्ष उत्सर्जन की सूची"
+    },
+    "Q4": {
+      "name": "खरीदी गई बिजली",
+      "title": "खरीदी गई या अधिग्रहित बिजली से होने वाले GHG उत्सर्जन की सूची"
+    },
+    "Q5": {
+      "name": "खरीदी गई ऊष्मा और भाप",
+      "title": "खरीदी गई ऊष्मा और भाप से होने वाले अप्रत्यक्ष उत्सर्जन की सूची GHG"
+    },
+    "Q6": {
+      "name": "जलापूर्ति",
+      "title": "ताजे पानी की कुल खपत का विवरण"
+    },
+    "Q7": {
+      "name": "जल उपचार",
+      "title": "उपचारित कुल जल की सूची"
+    },
+    "Q8": {
+      "name": "खरीदे गए सामान",
+      "title": "संगठन द्वारा खरीदे गए माल से होने वाले GHG उत्सर्जन की सूची"
+    },
+    "Q9": {
+      "name": "अपशिष्ट निपटान",
+      "title": "परिचालन में उत्पन्न अपशिष्ट से होने वाले GHG उत्सर्जन की सूची"
+    }
+  }
+}

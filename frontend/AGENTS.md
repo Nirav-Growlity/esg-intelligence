@@ -31,7 +31,9 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 
 ## Messages
 
-- Texts live in `../messages/<locale>/<namespace>.json` (ADR 0004), shared with Django and imported through the `@messages` alias; `src/lib/messages.ts` loads them. `mail.json` belongs to the backend. Keys can't contain `.` (use-intl nests on it), so a dotted code such as a permission key is stored with `__`.
+- Texts live in `../messages/<locale>/<namespace>.json` (ADR 0004), shared with Django and imported through the `@messages` alias; `src/lib/messages.ts` loads them. `mail.json` belongs to the backend. English is in the bundle; another locale's files load on demand, and whatever they lack is filled from English (`withEnglish`).
+- The locale: `src/lib/locale.ts` (the 14 locales, today's picker names, the cookies), `src/lib/locale-store.ts` (the current locale and messages; `useChangeLocale` posts `/api/v1/accounts/locale`, loads the files and refetches every query), `src/components/locale-intl.tsx` (the app's `IntlProvider`). `main.tsx` loads the cookie's locale before the first render. Number and date formatting follows it through use-intl.
+- The language switch (`src/components/language-picker.tsx`) sits in the org panel's header before the bell, as today: hidden when the `translation` feature is hidden, a lock that only toasts when it is locked, and unless it is enabled the org pages go back to English. The admin panel and the sign-in pages have none, as today. Sign-out clears both cookies; leaving login as resets `app_locale` only. Keys can't contain `.` (use-intl nests on it), so a dotted code such as a permission key is stored with `__`.
 - No help text in the UI: titles, labels, buttons and empty/error messages only.
 
 ## Sign-in and access

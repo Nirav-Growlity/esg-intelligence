@@ -1,0 +1,131 @@
+{
+  "title": "Obiekty",
+  "measure": "Wskaźnik",
+  "period": {
+    "month": "Miesiąc",
+    "year": "Rok"
+  },
+  "search": "Szukaj obiektów według nazwy lub kodu...",
+  "searchLabel": "Szukaj obiektów",
+  "columns": {
+    "site": "Nazwa obiektu",
+    "expiryDate": "Data ważności",
+    "actions": "Akcje",
+    "completion": "Ukończenie",
+    "total": "Całkowita emisja GHG ( tCO₂e )"
+  },
+  "empty": "Nie znaleziono żadnych obiektów dla wybranego okresu.",
+  "emptySettings": "Nie znaleziono obiektów",
+  "locked": "Zamknięty",
+  "count": "Utworzono obiektów: {live} / {limit}",
+  "countUnlimited": "Utworzono obiektów: {live} · bez limitu",
+  "create": "Utwórz nowy obiekt",
+  "upgrade": "Zaktualizuj, aby dodać więcej.",
+  "contactToUnlock": "Skontaktuj się z Growlity, aby odblokować",
+  "created": "Obiekt utworzony pomyślnie",
+  "updated": "Obiekt został pomyślnie zaktualizowany",
+  "deleted": "Obiekt został pomyślnie usunięty",
+  "form": {
+    "createTitle": "Utwórz obiekt",
+    "editTitle": "Edytuj obiekt",
+    "create": "Utwórz obiekt",
+    "creating": "Tworzenie…",
+    "save": "Zapisz zmiany",
+    "siteCode": "Kod obiektu",
+    "siteName": "Nazwa obiektu",
+    "address": "Adres",
+    "landmark": "Punkt orientacyjny",
+    "country": "Kraj",
+    "state": "Państwo",
+    "city": "Miasto",
+    "zipCode": "Kod pocztowy",
+    "type": "Typ obiektu",
+    "about": "Krótki opis",
+    "selectCountry": "Wybierz kraj",
+    "selectState": "Wybierz stan",
+    "selectType": "Wybierz typ",
+    "noMatches": "Brak dopasowań"
+  },
+  "types": {
+    "headQuarter": "Siedziba główna",
+    "factory": "Fabryka",
+    "warehouse": "Magazyn",
+    "corporateOffice": "Biuro korporacyjne",
+    "salesOffice": "Biuro sprzedaży",
+    "rdLab": "Badania i rozwój / laboratorium analityczne",
+    "branchOffice": "Oddział"
+  },
+  "delete": {
+    "title": "Usuń obiekt",
+    "toBeDeleted": "Do usunięcia",
+    "warning": "Ostrzeżenie o trwałej utracie danych: usunięcie tego obiektu spowoduje trwałą utratę wszystkich powiązanych danych.",
+    "question": "Czy na pewno chcesz usunąć ten obiekt?",
+    "confirmTitle": "Potwierdź trwałe usunięcie",
+    "final": "Tej operacji nie można cofnąć. Zamierzasz trwale usunąć obiekt {name}.",
+    "phraseLabel": "Aby potwierdzić, wpisz poniżej DELETE:",
+    "phrasePlaceholder": "Wpisz DELETE",
+    "confirm": "Potwierdzać"
+  },
+  "lock": {
+    "lockTitle": "Zablokuj obiekt",
+    "unlockTitle": "Odblokuj obiekt",
+    "lockBody": "Obiekt i wszystkie jego dane zostaną ukryte przed organizacją, a użytkownicy przypisani tylko do tego obiektu utracą do niego dostęp. Nic nie zostanie usunięte i możesz go odblokować później.",
+    "unlockBody": "Obiekt i wszystkie jego dane będą ponownie widoczne dla organizacji i przypisanych do niej użytkowników. Organizacja musi korzystać z limitu obiektów.",
+    "lock": "Zablokuj",
+    "unlock": "Odblokować",
+    "locked": "{count, plural, one {Obiekt zablokowany} few {Obiekty zablokowane} many {Obiekty zablokowane} other {Obiekty zablokowane}}",
+    "unlocked": "Obiekt odblokowany"
+  },
+  "lockSites": {
+    "title": "Wybierz obiekty do zablokowania",
+    "body": "Organizacja {company} ma {live} aktywnych obiektów, ale Twój plan dopuszcza {limit}. Aby kontynuować, zablokuj {count, plural, one {# obiekt} few {# obiekty} many {# obiektów} other {# obiektu}}. Zablokowany obiekt i wszystkie jego dane zostaną ukryte. Odblokować go może tylko Growlity.",
+    "selected": "Wybrano {selected} z {count}",
+    "submit": "{count, plural, one {Zablokuj obiekt} few {Zablokuj # obiekty} many {Zablokuj # obiektów} other {Zablokuj # obiektu}}",
+    "confirmTitle": "Zablokować te obiekty?",
+    "confirmBody": "Zablokowane obiekty i ich dane zostaną ukryte, a użytkownicy przypisani tylko do nich stracą dostęp. Odblokować je może tylko Growlity.",
+    "confirm": "Zablokuj",
+    "locking": "Blokowanie…",
+    "failed": "Nie udało się zablokować obiektów. Spróbuj ponownie."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portal zablokowany",
+    "lockedTitle": "Obiekt zablokowany",
+    "pendingBody": "Twoja organizacja ma więcej obiektów, niż dopuszcza jej plan. Portal pozostaje zablokowany, dopóki administrator organizacji nie wybierze obiektów do zablokowania.",
+    "lockedBody": "Przypisany do Ciebie obiekt jest zablokowany, więc obecnie nie masz do niego dostępu. Skontaktuj się z administratorem organizacji, aby uzyskać pomoc.",
+    "pendingSubject": "Oczekuje blokada obiektów - Growlity ESG",
+    "lockedSubject": "Obiekt zablokowany - Growlity ESG",
+    "checkAgain": "Sprawdź ponownie"
+  },
+  "noAssign": {
+    "title": "Brak przypisanych obiektów",
+    "body": "Nie masz dostępu do żadnego obiektu w tej organizacji. Skontaktuj się z administratorem organizacji.",
+    "linkedTo": "Twoje konto jest powiązane z organizacją {company} ({code})",
+    "support": "Zespół wsparcia Growlity",
+    "subject": "Wniosek o dostęp do obiektu - Growlity ESG",
+    "copied": "{who, select, admin {Adres e-mail administratora} other {Adres e-mail wsparcia}} skopiowano do schowka!",
+    "copy": "Kopiuj adres e-mail",
+    "refresh": "Sprawdź dostęp / Odśwież",
+    "checking": "Sprawdzanie zaktualizowanych uprawnień do obiektów..."
+  },
+  "gate": {
+    "signedInAs": "Zalogowano jako {name}",
+    "signedInAt": "Zalogowano jako {name} w organizacji {company}",
+    "orgAdmin": "Administracja organizacji",
+    "emailAdmin": "Napisz do administratora",
+    "signOut": "Wyloguj się",
+    "signingOut": "Wylogowywanie…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Obliczać"
+  },
+  "pendingReview": "Oczekuje na przegląd ({count})",
+  "verify": "Zweryfikować"
+}

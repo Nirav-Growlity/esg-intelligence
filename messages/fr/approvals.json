@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "Approbations",
+    "accessRequests": "Demandes d'accès",
+    "waiting": "{count} en attente"
+  },
+  "ghg": {
+    "title": "Approbation des émissions GHG",
+    "year": "Année",
+    "month": "Mois",
+    "allMonths": "Tous les mois",
+    "disabled": "L'outil de vérification des créateurs n'est pas activé pour cette organisation. Veuillez demander à votre administrateur de plateforme de l'activer dans les paramètres de l'organisation.",
+    "loadFailed": "Échec du chargement de la file d'attente d'approbation GHG.",
+    "filters": {
+      "title": "Filtrer les entrées",
+      "reset": "Réinitialiser les filtres",
+      "scope": "Scope",
+      "approvalStatus": "État d'approbation",
+      "question": "Question",
+      "methodology": "Méthodologie",
+      "allMethodologies": "Toutes les méthodologies",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "Total des approbations",
+      "awaitingReview": "En attente d'évaluation",
+      "accepted": "Accepté",
+      "rejected": "Rejeté"
+    },
+    "statuses": {
+      "review": "En cours d'examen",
+      "approved": "Accepté",
+      "rejected": "Rejeté",
+      "mixed": "Statut mixte"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHG Protocol"
+    },
+    "totalEmissions": "Émissions totales",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "Entrées",
+      "range": "{start} – {end} sur {total} entrées",
+      "date": "Date",
+      "entryPeriod": "Période d'entrée",
+      "site": "Site",
+      "methodology": "Méthodologie",
+      "source": "Source",
+      "emissionFactor": "Facteur d'émission",
+      "ghgEmissions": "Émissions GHG (tCO₂e)",
+      "supportingDocs": "Document justificatif",
+      "attached": "Joint",
+      "remarks": "Remarques",
+      "status": "Statut",
+      "comment": "Commentaire",
+      "action": "Action",
+      "view": "Voir",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "caption": "Entrées d'approbation GES pour {question}, {scope}, {period}, {site}",
+      "selectAll": "Sélectionner les {count} entrées sélectionnables sur toutes les pages",
+      "selectRow": "Sélectionner l'entrée {row} : {context}",
+      "approveRow": "Approuver l'entrée {row} : {context}",
+      "rejectRow": "Rejeter l'entrée {row} : {context}"
+    },
+    "selection": {
+      "count": "{count, plural, one {# entrée sélectionnée} other {# entrées sélectionnées}}",
+      "approve": "Approuver la sélection",
+      "reject": "Rejeter la sélection"
+    },
+    "empty": {
+      "title": "Aucun résultat trouvé",
+      "body": "Aucune entrée GHG ne correspond aux filtres sélectionnés."
+    },
+    "noSite": "Aucun site",
+    "dialog": {
+      "approveTitle": "Approuver les entrées GHG",
+      "rejectTitle": "Rejeter les entrées GHG",
+      "commentLabel": "Commentaire d'approbation",
+      "reasonLabel": "Motif de rejet",
+      "confirmApprove": "Confirmer l'approbation ({count})",
+      "confirmReject": "Confirmer le rejet ({count})",
+      "saving": "Enregistrement..."
+    },
+    "toasts": {
+      "approved": "Sélection des entrées GHG approuvées.",
+      "rejected": "Les entrées GHG sélectionnées ont été rejetées.",
+      "unableToSave": "Impossible d'enregistrer cette décision."
+    }
+  },
+  "pendingReview": {
+    "title": "Émission GHG - En attente d'examen",
+    "showAll": "Tout afficher",
+    "badge": "{count, plural, =0 {0 entrée en cours d'examen} =1 {1 entrée en cours d'examen} other {# entrées en cours d'examen}}",
+    "off": "Le processus de vérification des fabricants est désactivé pour cette organisation, donc aucune donnée n'est en attente d'examen.",
+    "empty": "Aucune donnée en cours d'examen",
+    "columns": {
+      "site": "Site",
+      "monthYear": "Mois / Année",
+      "inReview": "En cours d'examen",
+      "actions": "Actions"
+    },
+    "verify": "Vérifier",
+    "verifyLabel": "Vérifier {site}, {period}",
+    "invalidMonth": "Mois invalide"
+  },
+  "changes": {
+    "tab": "Changements",
+    "views": {
+      "pending": "En attente",
+      "history": "Historique"
+    },
+    "columns": {
+      "change": "Variation",
+      "requestedBy": "Demandé par",
+      "sent": "Envoyé",
+      "status": "Statut"
+    },
+    "statuses": {
+      "pending": "En attente",
+      "applying": "Application en cours",
+      "approved": "Approuvé",
+      "rejected": "Rejeté",
+      "cancelled": "Annulé"
+    },
+    "empty": "Rien ici.",
+    "lastFailed": "Échec de la dernière approbation : {error}",
+    "deletes": "L'approbation supprime cet enregistrement.",
+    "decided": "{status} par {name} le {time}",
+    "decidedNoName": "{status} le {time}",
+    "field": "Champ",
+    "before": "Avant",
+    "after": "Après",
+    "note": "Note",
+    "approve": "Approuver",
+    "reject": "Rejeter",
+    "applying": "Application en cours...",
+    "approved": "Modification approuvée",
+    "rejected": "Modification rejetée. Rien n'a été modifié.",
+    "unableToSave": "Impossible d'enregistrer la décision",
+    "newLogo": "Nouveau logo",
+    "newLogoAlt": "Nouveau logo de l'entreprise",
+    "removesLogo": "Le logo de l'entreprise sera supprimé."
+  },
+  "access": {
+    "tab": "Demandes d'accès",
+    "title": "Demandes d'accès",
+    "views": {
+      "pending": "En attente",
+      "active": "Actif",
+      "history": "Historique"
+    },
+    "view": "Voir",
+    "columns": {
+      "organization": "Organisation",
+      "requestedBy": "Demandé par",
+      "reason": "Motif",
+      "duration": "Durée",
+      "ends": "Fin",
+      "sent": "Envoyé",
+      "status": "Statut",
+      "actions": "Actions"
+    },
+    "states": {
+      "pending": "En attente",
+      "approved": "Actif",
+      "expired": "Expiré",
+      "rejected": "Rejeté",
+      "revoked": "Révoqué",
+      "cancelled": "Annulé"
+    },
+    "activeUntil": "Actif jusqu'au {time}",
+    "hours": "{count, plural, one {# heure} other {# heures}}",
+    "actions": {
+      "review": "Examiner",
+      "manage": "Gérer",
+      "view": "Voir"
+    },
+    "asked": "{name} ({role}) a demandé {hours} le {time}",
+    "reason": "Motif",
+    "endsAt": "L'accès prend fin {time}",
+    "cancelledOn": "Annulée par le demandeur le {time}",
+    "decided": "Décidé par {name} le {time}",
+    "decidedNoName": "Décidé le {time}",
+    "giveAccessFor": "Accorder l'accès pour",
+    "note": "Note",
+    "reject": "Rejeter",
+    "approve": "Approuver",
+    "revoke": "Révoquer l'accès",
+    "empty": "Aucun enregistrement trouvé",
+    "approved": "Accès approuvé",
+    "rejected": "Demande rejetée",
+    "revoked": "Accès terminé",
+    "unableToSave": "Impossible d'enregistrer la décision",
+    "request": {
+      "title": "Demander l'accès en modification",
+      "organization": "Organisation",
+      "chooseOrganization": "Sélectionner une organisation",
+      "duration": "Durée",
+      "reason": "Motif",
+      "send": "Envoyer la demande",
+      "sending": "Envoi...",
+      "pendingExists": "Vous avez déjà une demande en attente pour cette organisation",
+      "activeExists": "Vous avez déjà accès à cette organisation",
+      "sent": "Envoyée au Super Admin pour approbation",
+      "unableToSend": "Impossible d'envoyer la demande"
+    },
+    "mine": {
+      "title": "Mes demandes",
+      "cancel": "Annuler la demande",
+      "cancelled": "Demande annulée",
+      "manageData": "Gérer les données"
+    }
+  },
+  "requestEditAccess": "Demander l'accès en modification",
+  "waitingForApproval": "En attente d'approbation"
+}

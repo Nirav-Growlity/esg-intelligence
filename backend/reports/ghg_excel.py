@@ -21,14 +21,15 @@ from xlsxwriter.worksheet import Worksheet
 
 from reports.columns import Column, columns, is_protocol_form, row, text
 from reports.ghg_report import (
-    TITLE,
     UNIT,
     GhgReport,
-    cards,
     excel_details,
     excel_header,
+    excel_scope_heading,
+    excel_scope_label,
+    excel_text,
+    label,
     question_name,
-    scope_heading,
 )
 from reports.numbers import DASH, format_report_number, parse
 from reports.summary import QuestionBlock, ReportEntry
@@ -36,7 +37,6 @@ from reports.sums import excel_question_total
 
 CONTENT_TYPE: Final = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 HEADER_COLUMNS: Final = 5
-SUMMARY_LABELS: Final = ("Total GHG Emissions (DEFRA)", "Total GHG Emissions (GHG Protocol)")
 
 BRAND_BLUE: Final = "#4186F3"
 BRAND_BLUE_DARK: Final = "#2F66C2"
@@ -96,8 +96,11 @@ def _number(value: Decimal) -> float:
 
 
 class _Writer:
-    def __init__(self, book: xlsxwriter.Workbook, sheet: Worksheet, width: int) -> None:
+    def __init__(
+        self, book: xlsxwriter.Workbook, sheet: Worksheet, width: int, report: GhgReport
+    ) -> None:
         self.book = book
+        self.report = report
         self.sheet = sheet
         self.width = width
         self.row = 0
@@ -137,7 +140,7 @@ class _Writer:
             border_color=BORDER_MEDIUM,
         )
         for index, column in enumerate(cols):
-            self.text(index, excel_header(column.header), fmt)
+            self.text(index, excel_header(self.report, column.header), fmt)
             self.widen(index, column_width(column.header))
         self.row += 1
 
@@ -196,9 +199,9 @@ def _question(w: _Writer, report: GhgReport, block: QuestionBlock) -> None:
         left_color=BRAND_BLUE,
     )
     total = excel_question_total(entries)
-    label = "Total Category Emissions" if protocol else "Total Emissions"
+    total_label = excel_text(report, "Total Category Emissions" if protocol else "Total Emissions")
     w.band(
-        f"{label}: {format_report_number(total)} TCO₂e",
+        f"{total_label}: {format_report_number(total)} TCO₂e",
         w.width,
         None,
         bold=True,
@@ -220,7 +223,7 @@ def _question(w: _Writer, report: GhgReport, block: QuestionBlock) -> None:
         groups.setdefault(entry.info.get("methodology") or "Unknown Methodology", []).append(entry)
     for methodology, group in groups.items():
         w.band(
-            f"Methodology: {methodology_label(methodology)}",
+            f"{excel_text(report, 'Methodology')}: {methodology_label(methodology)}",
             w.width,
             20,
             bold=True,
@@ -263,10 +266,10 @@ def workbook(report: GhgReport) -> bytes:
     )
     book.set_properties({"author": "ESGtech"})
     sheet = book.add_worksheet(sheet_name(report.site_label))
-    w = _Writer(book, sheet, _max_columns(report))
+    w = _Writer(book, sheet, _max_columns(report), report)
 
     w.band(
-        TITLE.upper(),
+        label(report, "title").upper(),
         HEADER_COLUMNS,
         32,
         bold=True,
@@ -292,7 +295,7 @@ def workbook(report: GhgReport) -> bytes:
     w.row += 1
 
     section = w.fmt(bold=True, font_size=10, font_color=BRAND_BLUE)
-    w.text(0, "ORGANIZATION DETAILS", section)
+    w.text(0, excel_text(report, "ORGANIZATION DETAILS"), section)
     w.row += 1
     for detail in excel_details(report):
         w.sheet.set_row(w.row, 18)
@@ -301,19 +304,26 @@ def workbook(report: GhgReport) -> bytes:
         w.row += 1
     w.row += 1
 
-    w.text(0, "EMISSIONS SUMMARY", section)
+    w.text(0, excel_text(report, "EMISSIONS SUMMARY"), section)
     w.row += 1
-    for card in cards(report):
-        strong = card.label in SUMMARY_LABELS
-        indented = card.label.startswith("Scope ")
-        _summary_row(w, f"  {card.label}" if indented else card.label, card.value, strong=strong)
+    data = report.summary
+    if data.show_defra_total:
+        name = excel_text(report, "Total GHG Emissions (DEFRA)")
+        _summary_row(w, name, data.totals.total_defra, strong=True)
+    if data.show_protocol_total:
+        name = excel_text(report, "Total GHG Emissions (GHG Protocol)")
+        _summary_row(w, name, data.totals.total_protocol, strong=True)
+    _summary_row(w, excel_text(report, "Avoided Emissions"), data.totals.avoided, strong=False)
+    for scope in data.scope_totals:
+        name = f"  {excel_scope_label(report, scope.scope)}"
+        _summary_row(w, name, scope.total, strong=False)
     w.row += 2
 
-    w.text(0, "DETAILED EMISSIONS DATA", section)
+    w.text(0, excel_text(report, "DETAILED EMISSIONS DATA"), section)
     w.row += 2
     for block in report.summary.scopes:
         w.band(
-            scope_heading(block.scope).upper(),
+            excel_scope_heading(report, block.scope),
             w.width,
             28,
             bold=True,
@@ -330,7 +340,7 @@ def workbook(report: GhgReport) -> bytes:
 
     w.row += 1
     w.band(
-        f"Generated by ESGtech  •  {report.generated_at}",
+        f"{excel_text(report, 'Generated by')} ESGtech  •  {report.generated_at}",
         HEADER_COLUMNS,
         24,
         italic=True,
