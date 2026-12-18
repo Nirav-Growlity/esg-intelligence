@@ -35,6 +35,7 @@ LOCAL_APPS = [
     "reports",
     "files",
     "notifications",
+    "agents",
 ]
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",
@@ -47,6 +48,7 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.headless",
+    "allauth.idp.oidc",
     "procrastinate.contrib.django",
     *LOCAL_APPS,
 ]
@@ -99,6 +101,10 @@ TENANCY_THIRD_PARTY = {
     "sessions.session": "global",
     "account.emailaddress": "identity",
     "account.emailconfirmation": "global",
+    # Agent sign-in (agents/AGENTS.md). A bearer token is looked up before anyone is known, so
+    # no scope could guard these; tokens and codes are stored only as hashes.
+    "allauth_idp_oidc.client": "global",
+    "allauth_idp_oidc.token": "global",
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -145,8 +151,14 @@ SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 7 * 24 * 60 * 60
 SESSION_SAVE_EVERY_REQUEST = True
 # Rate limits for sign-in, codes and resets are shared by every server process.
+# Agent call limits share it too; Django's default of 300 entries would cull sign-in counts
+# early.
 CACHES = {
-    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache",
+        "OPTIONS": {"MAX_ENTRIES": 10_000},
+    }
 }
 
 ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
@@ -179,6 +191,27 @@ HEADLESS_FRONTEND_URLS = {
     "account_signup": f"{env.app_url}/login",
 }
 APP_URL = env.app_url
+
+# --- Outside agents: OAuth sign-in on behalf of a person (agents/AGENTS.md, ADR 0025) ---
+IDP_OIDC_ADAPTER = "agents.idp.IdpAdapter"
+# Required in production (`check --deploy`); with DEBUG on, agents.idp makes one per process.
+IDP_OIDC_PRIVATE_KEY = env.agent_signing_key
+# Clients identify by the URL of their metadata document, on hosts Growlity trusts; nobody
+# registers clients through the API.
+IDP_OIDC_CIMD_ENABLED = True
+IDP_OIDC_CIMD_ALLOWED_HOSTS = env.agent_client_hosts
+IDP_OIDC_DCR_ENABLED = False
+IDP_OIDC_SCOPE_CHOICES = [
+    ("ghg:read", "Read GHG sites, forms and entries"),
+    ("ghg:propose", "Propose GHG entries for you to confirm"),
+]
+IDP_OIDC_DEFAULT_SCOPES = ["ghg:read"]
+IDP_OIDC_CIMD_DEFAULT_SCOPES = ["ghg:read"]
+IDP_OIDC_ACCESS_TOKEN_EXPIRES_IN = 60 * 60
+IDP_OIDC_REFRESH_TOKEN_EXPIRES_IN = 30 * 24 * 60 * 60
+IDP_OIDC_ROTATE_REFRESH_TOKEN = True
+# The authorize step needs a signed-in browser; the SPA signs in and comes back.
+LOGIN_URL = f"{env.app_url}/login"
 TRUSTED_PROXY_HOPS = env.trusted_proxy_hops
 # ICU message files shared with the frontend (ADR 0004, C1).
 MESSAGES_DIR = Path(env.messages_dir) if env.messages_dir else BASE_DIR.parent / "messages"

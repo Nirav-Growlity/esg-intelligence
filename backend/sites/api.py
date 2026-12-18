@@ -14,6 +14,7 @@ from ninja.errors import HttpError
 from accounts.http_auth import SessionAuth
 from accounts.models import ClientRole, User
 from accounts.principal import Principal
+from agents.auth import agent_or_session
 from core.problems import Problem
 from core.schema import Schema
 from ghg.site_summary import SCOPE_TOTALS, entry_page, site_summaries
@@ -86,7 +87,12 @@ def _rows(sites: QuerySet[Site]) -> list[SiteRow]:
     return [SiteRow.model_validate(s, from_attributes=True) for s in sites.order_by("created_at")]
 
 
-@router.get("/list", response={200: SitesOut, **ERRORS}, operation_id="sites_list")
+@router.get(
+    "/list",
+    response={200: SitesOut, **ERRORS},
+    operation_id="sites_list",
+    auth=agent_or_session(),
+)
 def site_list(
     request: HttpRequest,
     include_locked: bool = False,

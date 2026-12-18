@@ -1,4 +1,5 @@
 export * from './accounts/accounts'
+export * from './agents/agents'
 export * from './approvals/approvals'
 export * from './audit/audit'
 export * from './core/core'

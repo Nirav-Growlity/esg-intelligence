@@ -93,6 +93,11 @@ function DetailBody({
               {t('drawer.viaGrowlitySupport')}
             </span>
           )}
+          {log.agentName && (
+            <span className="block text-xs text-muted-foreground">
+              {t('drawer.viaAgent', { agent: log.agentName })}
+            </span>
+          )}
         </Meta>
         {log.actorRole && <Meta label={t('drawer.role')}>{labels.role(log.actorRole)}</Meta>}
         <Meta label={t('drawer.action')}>{labels.action(log.action)}</Meta>

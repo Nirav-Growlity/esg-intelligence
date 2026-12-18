@@ -20,25 +20,46 @@ import { loadSession } from '@/lib/session'
 
 const SUBSCRIPTION_EXPIRED = 'Your subscription has expired.'
 
+interface Search {
+  tab?: 'code'
+  next?: string
+}
+
+/** An outside agent's sign-in (ADR 0025) sends the browser here and back to the authorize
+ * step; nothing else may be a destination, so this can't redirect anywhere else. */
+export function agentReturn(next: unknown): string | null {
+  return typeof next === 'string' && next.startsWith('/identity/o/authorize?') ? next : null
+}
+
 export const Route = createFileRoute('/login')({
-  validateSearch: (search): { tab?: 'code' } => (search.tab === 'code' ? { tab: 'code' } : {}),
-  beforeLoad: async ({ context }) => {
+  validateSearch: (search): Search => ({
+    ...(search.tab === 'code' ? { tab: 'code' as const } : {}),
+    ...(agentReturn(search.next) ? { next: search.next as string } : {}),
+  }),
+  beforeLoad: async ({ context, search }) => {
     // Already signed in: go where the session leads, as today's login layout does.
-    if (await loadSession(context.queryClient)) throw redirect({ to: '/' })
+    if (await loadSession(context.queryClient)) {
+      const back = agentReturn(search.next)
+      if (back) window.location.assign(back)
+      else throw redirect({ to: '/' })
+    }
   },
   component: LoginPage,
 })
 
 function LoginPage() {
   const t = useTranslations('auth.login')
-  const { tab = 'password' } = Route.useSearch()
+  const { tab = 'password', next } = Route.useSearch()
   const navigate = useNavigate()
   return (
     <AuthLayout title={t('title')}>
       <Tabs
         value={tab}
         onValueChange={(value) =>
-          void navigate({ to: '/login', search: value === 'code' ? { tab: 'code' } : {} })
+          void navigate({
+            to: '/login',
+            search: { ...(value === 'code' ? { tab: 'code' as const } : {}), next },
+          })
         }
       >
         <TabsList aria-label={t('methods')} className="w-full">
@@ -61,10 +82,14 @@ function useSignedIn() {
   const t = useTranslations('auth.login.alerts')
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const { next } = Route.useSearch()
   return async () => {
     queryClient.clear()
     toast.success(t('loginSuccess'))
-    await navigate({ to: '/' })
+    const back = agentReturn(next)
+    // The authorize step is a server page, so leave the SPA for it.
+    if (back) window.location.assign(back)
+    else await navigate({ to: '/' })
   }
 }
 

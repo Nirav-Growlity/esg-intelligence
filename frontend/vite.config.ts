@@ -21,7 +21,13 @@ export default defineConfig({
   server: {
     port: 5173,
     fs: { allow: ['.', messagesDir] },
-    proxy: { '/api': { target: apiTarget, changeOrigin: false } },
+    // The agent sign-in (ADR 0025) and MCP endpoint are Django pages, not SPA routes.
+    proxy: Object.fromEntries(
+      ['/api', '/identity', '/.well-known', '/mcp'].map((path) => [
+        path,
+        { target: apiTarget, changeOrigin: false },
+      ]),
+    ),
     // Bind mounts from Windows don't deliver file events into Linux containers.
     watch: process.env.VITE_USE_POLLING ? { usePolling: true, interval: 300 } : undefined,
   },

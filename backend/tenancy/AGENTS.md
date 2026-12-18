@@ -4,7 +4,7 @@ Tenant isolation for every other app (ADR 0011). No models of its own.
 
 ## Owns
 
-- `scope.py`: `Scope` (who acts, in which org), `activate`, `scoped`, `current`, `reset`. A scope is a context variable plus transaction-local Postgres settings (`app.scope`, `app.org_id`, `app.user_id`, `app.actor_kind`, `app.impersonator_id`, `app.request_id`) that RLS policies and the audit trigger read.
+- `scope.py`: `Scope` (who acts, in which org), `activate`, `scoped`, `current`, `reset`. A scope is a context variable plus transaction-local Postgres settings (`app.scope`, `app.org_id`, `app.user_id`, `app.actor_kind`, `app.impersonator_id`, `app.request_id`, `app.agent_client_id`) that RLS policies and the audit trigger read.
 - `kinds.py`: every model's isolation kind (`org`, `tenant`, `identity`, `platform`, `global`), declared as `tenancy: ClassVar[Kind]` on the model or in `settings.TENANCY_THIRD_PARTY`.
 - `managers.py`: `OrgScopedManager` (org models), `TenantManager` (organizations), `identity_filter` (users).
 - `rls.py`: `org_policies(table)` and `policies(table, {...})` for RLS migrations.
@@ -26,6 +26,7 @@ Tenant isolation for every other app (ADR 0011). No models of its own.
 - A scope is transaction-local: `activate` and `scoped` refuse to run outside a transaction. Requests run under `ATOMIC_REQUESTS`.
 - Every new model declares a kind, and every `org` or `identity` table gets a row factory in `tests/factories.py` (`ROW_IN_ORG`). `tests/test_tenant_isolation.py` fails otherwise.
 - An `org` table has `org_id` NOT NULL and an RLS migration of its own (`org_policies`), separate from the schema migration so `just mig-redo` can collapse the rest (ADR 0008).
+- A bearer-token request runs with `actor_kind` `agent` and the token's client id; `operations.run_operation` refuses its saves from the scope alone (ADR 0025).
 - Settings go through `set_config(name, %s, true)` with parameters, never string formatting.
 - Platform scope never writes into an org; staff code names the org with `acting_in` after checking the staff permission.
 
