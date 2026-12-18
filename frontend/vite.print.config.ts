@@ -51,10 +51,15 @@ export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss(), inlineAssets()],
   resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, 'src'),
-      '@messages': messagesDir,
-    },
+    // In order: the print page loads ECharts statically (print/load-echarts.ts).
+    alias: [
+      {
+        find: '@/components/charts/load-echarts',
+        replacement: path.resolve(root, 'load-echarts.ts'),
+      },
+      { find: '@', replacement: path.resolve(import.meta.dirname, 'src') },
+      { find: '@messages', replacement: messagesDir },
+    ],
   },
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist-print'),

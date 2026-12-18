@@ -16,12 +16,14 @@ export function TableSkeleton({ columns, rows = 5 }: { columns: number; rows?: n
   ))
 }
 
-/** One full-width row for the empty and error states of a table. */
+/** One full-width row for the empty and error states of a table. A table wider than its box
+ * scrolls, so the message keeps to the visible part (its container, `index.css`), less the
+ * cell's padding. */
 export function TableMessage({ columns, children }: { columns: number; children: ReactNode }) {
   return (
     <TableRow className="hover:bg-transparent">
-      <TableCell colSpan={columns} className="py-6">
-        <Empty className="p-3">
+      <TableCell colSpan={columns} className="py-6 whitespace-normal">
+        <Empty data-table-message className="sticky left-0 w-[min(100%,calc(100cqw-1rem))] p-3">
           <EmptyDescription>{children}</EmptyDescription>
         </Empty>
       </TableCell>

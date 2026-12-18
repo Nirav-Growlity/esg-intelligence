@@ -27,11 +27,14 @@ function pastMonth() {
   return { month: String(date.getMonth() + 1), year: String(date.getFullYear()) }
 }
 
-/** Picks the first option of a select unless the form already picked its only one. */
+/** Picks the first option of a select or searchable list unless the form already picked its
+ * only one. By role: a required field's label text ends in a hidden asterisk. */
 async function pickFirst(page: Page, label: string) {
-  const select = page.getByLabel(label, { exact: true })
+  const select = page.getByRole('combobox', { name: label, exact: true })
   await expect(select).toBeEnabled()
-  if (/^Select|^$/.test((await select.innerText()).trim())) {
+  const searchable = (await select.getAttribute('aria-autocomplete')) !== null
+  const shown = searchable ? await select.inputValue() : await select.innerText()
+  if (/^Select|^$/.test(shown.trim())) {
     await select.click()
     await page.getByRole('option').first().click()
   }
@@ -70,7 +73,8 @@ test('a C1 average-data entry is saved, listed with its emission and deleted', a
 
   const row = page.getByRole('row').filter({ hasText: remark })
   await expect(row).toBeVisible()
-  await expect(row.getByRole('cell').nth(-3)).toHaveText(/^\d[\d,]*(\.\d+)?$/)
+  // The emission column, before Supporting Document, Remarks and Actions.
+  await expect(row.getByRole('cell').nth(-4)).toHaveText(/^\d[\d,]*(\.\d+)?$/)
   await expect(
     page.getByText(/^Emission From Category 1: Purchased Goods & Services$/),
   ).toBeVisible()

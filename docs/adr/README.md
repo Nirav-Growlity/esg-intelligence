@@ -52,12 +52,10 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
 - Calculated distances for every travel question worldwide (road, rail, sea, from start and end points) are wanted later; options in `docs/proposals/travel-distances.md`. New behaviour, so it needs an ADR and new form versions.
-- The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; `frontend/e2e/seed-org-admin.py` seeds one. It passes against the compose stack (M9), including a Supporting Document upload and download.
+- The GHG entry, GHG Protocol, approvals and phone-width Playwright specs pass against the compose stack (M9). They need `E2E_EMAIL`/`E2E_PASSWORD` for an org admin with a site, Scope 1 and the GHG Protocol (`frontend/e2e/seed-org-admin.py`, with `E2E_MAKER_CHECKER=1` for approvals) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` for a Super Admin (`frontend/e2e/seed-super-admin.py`).
 - M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
 - M11: re-run B1 on the environment going live and import that export.
 - Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.
-- The Playwright specs `frontend/e2e/approvals.spec.ts` and `frontend/e2e/ghg-protocol.spec.ts` have never run. They need the stack plus `E2E_EMAIL`/`E2E_PASSWORD` (org admin) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` (Super Admin).
-- The M5 to M7 screens have had no phone-width check.
-- The dashboard chunk is about 600 kB; split it when the dashboard next changes.
+- ECharts is its own lazy chunk (about 590 kB, 200 kB gzipped), fetched when the first chart draws; the dashboard route is 19 kB. Only Vite's 500 kB warning remains for it, the main chunk and SheetJS.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
 - The shared `DatabaseCache` (`config/settings.py`) keeps Django's default `MAX_ENTRIES` of 300. Past that, a cull can drop rate-limit counts (sign-in, codes, resets, audit export) early. Raise it once real traffic is known.
