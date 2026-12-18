@@ -18946,7 +18946,7 @@
     },
     "/api/v1/ghg/forms/{method}/{code}": {
       "get": {
-        "description": "`month` and `bulk` only change the India CEA factor of Q4 and Q19.",
+        "description": "`month` and `bulk` only change the India CEA factor of Q4 and Q19. Labels come in the\nrequest's locale (today's translateFormSchema); factors and values never change.",
         "operationId": "ghg_form_config",
         "parameters": [
           {
