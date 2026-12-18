@@ -74,6 +74,17 @@ def as_owner(django_db_setup: Any, django_db_blocker: Any) -> Iterator[None]:
             use_role(APP)
 
 
+@pytest.fixture
+def owner_transaction(as_owner: None) -> Iterator[None]:
+    """Runs a test as the schema owner inside one transaction that is rolled back. Not a
+    django_db test: its teardown would TRUNCATE audit_log, which the trigger refuses."""
+    from django.db import transaction
+
+    with transaction.atomic():
+        yield
+        transaction.set_rollback(True)
+
+
 @pytest.fixture(autouse=True)
 def memory_storage() -> Iterator[MemoryStorage]:
     """Every test gets its own empty object store; nothing reaches R2 or RustFS."""

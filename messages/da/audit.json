@@ -526,5 +526,13 @@
     "byDay": "Efter dag",
     "topSites": "Mest anvendte lokationer",
     "noActivity": "Ingen aktivitet i dette datointerval"
+  },
+  "archive": {
+    "pickOrg": "Ældre år er arkiveret. Vælg en organisation for at se dem.",
+    "oneYear": "Arkiverede år kan vises 1 år ad gangen. Vælg et:",
+    "showing": "Viser arkiverede data ({years}).",
+    "download": "Download råfil {year}",
+    "earlier": "Tidligere historik kan være arkiveret. Vis",
+    "downloadFailed": "Download mislykkedes"
   }
 }

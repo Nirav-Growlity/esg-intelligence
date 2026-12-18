@@ -148,3 +148,7 @@ These are wrong-message fixes (AGENTS.md exception 2). A machine translation of 
 - `questions.name`/`title` per locale are read with a real locale only by the menu and page fallbacks (`src/models/question-models/get.ts:69-72,125-128`, behind the message keys every locale has) and the admin emission-factors page (`src/app/admin/emission-factors/page.tsx:26`). Audit question labels pass no locale and read English (`src/models/log-models/queryAuditLogs.ts:517,536,595`). The rebuild's factor catalog now shows today's `questions.title` in the request's locale instead of the form's own title.
 - Sources of the 3,202 form texts per locale (`backend/ghg/labels/<locale>.json`): today's v2 cache, catalog, templates and legacy rows give de 3,171, fr 3,097, es 3,118, ja 3,184, zh 3,112, and it 754, nl 745, pt 780, pl 745, sv 770, da 745, fi 745, hi 770 (the cache has no nl, pl, da or fi rows and only 90 it rows). The rest, 19,890 texts, were translated once with Claude and reviewed for numbers, codes, units, formulas and refrigerant names (ADR 0024 decision 1). No locale has a gap.
 - Today's cached values are kept as they are, including some wrong ones (ja `toe` as つま先 and `Wh` as えっ). Correcting the cache is left for a later pass.
+
+## M11 build notes
+
+- The six `audit.archive` keys (archive notices on the audit screens, ADR 0026) are new texts with no source in today's message files. They were translated once with Claude for the 13 locales (ADR 0024) and checked for the `{years}` and `{year}` arguments. pt uses Brazilian forms; es uses usted.

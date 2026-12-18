@@ -1,6 +1,19 @@
 """Row-level security SQL for migrations. Each app keeps these in their own migration (ADR 0008)."""
 
-from django.db import migrations
+from django.db import connection, migrations
+
+
+def runs_as_owner() -> bool:
+    """The connection's role owns the schema. The import and archive scopes do anything only
+    for the owner (ADR 0025); as the app role their commands would fail or, for the import,
+    stamp every history row as the command."""
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT current_user = pg_get_userbyid(relowner)"
+            " FROM pg_class WHERE oid = 'audit_log'::regclass"
+        )
+        row = cursor.fetchone()
+    return bool(row and row[0])
 
 
 def _enable(table: str) -> str:

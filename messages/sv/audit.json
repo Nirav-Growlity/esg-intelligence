@@ -526,5 +526,13 @@
     "byDay": "Per dag",
     "topSites": "Mest använda anläggningar",
     "noActivity": "Ingen aktivitet i det här datumintervallet"
+  },
+  "archive": {
+    "pickOrg": "Äldre år är arkiverade. Välj en organisation för att se dem.",
+    "oneYear": "Arkiverade år kan visas 1 år i taget. Välj ett:",
+    "showing": "Visar arkiverade data ({years}).",
+    "download": "Ladda ned råfil {year}",
+    "earlier": "Tidigare historik kan vara arkiverad. Visa",
+    "downloadFailed": "Nedladdningen misslyckades"
   }
 }

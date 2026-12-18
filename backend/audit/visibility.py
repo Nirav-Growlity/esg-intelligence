@@ -13,7 +13,7 @@ from uuid import UUID
 from django.db.models import Q, QuerySet
 
 from accounts.models import PlatformRole, User
-from audit.models import AuditLog
+from audit.models import ArchivedAuditLog, AuditLog, AuditRecord
 
 ScreenKind = Literal["org", "growlity", "admin"]
 # Rows today's org log never had: bookkeeping the rebuild audits because every save is audited,
@@ -43,7 +43,15 @@ def _staff() -> QuerySet[User, UUID]:
 
 
 def visible(screen: Screen) -> QuerySet[AuditLog]:
-    rows = AuditLog.objects.all()
+    return _visible(AuditLog.objects.all(), screen)
+
+
+def visible_archived(screen: Screen) -> QuerySet[ArchivedAuditLog]:
+    """Archived rows follow the same rules (audit.md, "Archive cutoff and paging")."""
+    return _visible(ArchivedAuditLog.objects.all(), screen)
+
+
+def _visible[M: AuditRecord](rows: QuerySet[M], screen: Screen) -> QuerySet[M]:
     if screen.kind == "org":
         # The role check catches staff rows even where the staff account isn't readable from
         # the org's scope, or no longer exists.

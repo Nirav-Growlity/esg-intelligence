@@ -44,6 +44,13 @@ class Env(BaseSettings):
     storage_access_key: str = ""
     storage_secret_key: str = ""
     storage_region: str = "auto"
+    # Today's bucket, read once by `copy_legacy_objects` at cut-over (ADR 0025). No bucket means
+    # the objects are already in the app's bucket under the same keys, and the command only checks.
+    legacy_storage_endpoint_url: str = ""
+    legacy_storage_bucket: str = ""
+    legacy_storage_access_key: str = ""
+    legacy_storage_secret_key: str = ""
+    legacy_storage_region: str = "auto"
     # Report text and cover art (ADR 0021). No key means template text and no cover.
     claude_api_key: str = ""
     claude_model: str = "claude-haiku-5-5"

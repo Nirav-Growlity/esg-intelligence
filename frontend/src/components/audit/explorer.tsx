@@ -21,7 +21,8 @@ import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-import { hasPersonPanel, PAGE_SIZE, useLogs, useOptions, type Variant } from './api'
+import { hasPersonPanel, type OpenLog, PAGE_SIZE, useLogs, useOptions, type Variant } from './api'
+import { ArchiveNote } from './archive-note'
 import { DetailDrawer } from './detail-drawer'
 import { type Chip, useChips } from './chips'
 import { AuditFilters, FilterChips, QuickViews } from './filters'
@@ -59,7 +60,7 @@ function logParams(variant: Variant, search: AuditSearch): LogFilters {
 export function AuditExplorer({ variant, title, search, onSearch }: Props) {
   const t = useTranslations('audit')
   const tc = useTranslations('app.common')
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [openLog, setOpenLog] = useState<OpenLog | null>(null)
   const [personId, setPersonId] = useState<string | null>(null)
 
   const params = logParams(variant, search)
@@ -94,6 +95,12 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
       <QuickViews search={search} onChange={onSearch} />
       <AuditFilters variant={variant} search={search} options={options.data} onChange={onSearch} />
       <FilterChips chips={chips} onRemove={removeChip} onClear={() => onSearch({})} />
+      <ArchiveNote
+        variant={variant}
+        archive={logs.data?.archive}
+        search={search}
+        onPickYear={(patch) => onSearch({ ...search, ...patch })}
+      />
 
       <div className="rounded-[14px] border bg-card">
         <Table>
@@ -131,7 +138,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
                   variant={variant}
                   group={group}
                   fetchWhole={lastMayContinue && index === groups.length - 1}
-                  onOpen={setOpenId}
+                  onOpen={(row) => setOpenLog({ id: row.id, archiveId: row.archiveId ?? null })}
                   onPerson={onPerson}
                   onFilter={addFilter}
                 />
@@ -148,8 +155,8 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
 
       <DetailDrawer
         variant={variant}
-        logId={openId}
-        onClose={() => setOpenId(null)}
+        log={openLog}
+        onClose={() => setOpenLog(null)}
         onFilter={addFilter}
       />
       {hasPersonPanel(variant) && (
@@ -198,7 +205,7 @@ function EmptyState({
 }
 
 interface RowHandlers {
-  onOpen: (id: string) => void
+  onOpen: (row: LogRow) => void
   onPerson: (row: LogRow) => void
   onFilter: (patch: AuditSearch) => void
 }
@@ -279,7 +286,7 @@ function LogLine({
   return (
     <TableRow
       className={cn('cursor-pointer align-top', nested && 'bg-muted/40')}
-      onClick={() => onOpen(row.id)}
+      onClick={() => onOpen(row)}
     >
       <TableCell
         className="whitespace-nowrap text-muted-foreground tabular-nums"
@@ -304,7 +311,7 @@ function LogLine({
             aria-label={t('openDetails', { summary: row.summary })}
             onClick={(e) => {
               e.stopPropagation()
-              onOpen(row.id)
+              onOpen(row)
             }}
           >
             {row.summary}

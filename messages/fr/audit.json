@@ -526,5 +526,13 @@
     "byDay": "Par jour",
     "topSites": "Sites les plus actifs",
     "noActivity": "Aucune activité dans cette plage de dates"
+  },
+  "archive": {
+    "pickOrg": "Les années antérieures sont archivées. Choisissez une organisation pour les voir.",
+    "oneYear": "Les années archivées se consultent 1 année à la fois. Choisissez-en une :",
+    "showing": "Affichage des données archivées ({years}).",
+    "download": "Télécharger le fichier brut {year}",
+    "earlier": "L'historique antérieur est peut-être archivé. Voir",
+    "downloadFailed": "Échec du téléchargement"
   }
 }

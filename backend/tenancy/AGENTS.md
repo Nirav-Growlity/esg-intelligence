@@ -4,7 +4,7 @@ Tenant isolation for every other app (ADR 0011). No models of its own.
 
 ## Owns
 
-- `scope.py`: `Scope` (who acts, in which org), `activate`, `scoped`, `current`, `reset`. A scope is a context variable plus transaction-local Postgres settings (`app.scope`, `app.org_id`, `app.user_id`, `app.actor_kind`, `app.impersonator_id`, `app.request_id`) that RLS policies and the audit trigger read.
+- `scope.py`: `Scope` (who acts, in which org; kind `none`, `org`, `platform`, `auth`, `import` for the legacy import or `archive` for the audit archive command, both run as the schema owner, ADRs 0025 and 0026), `activate`, `scoped`, `current`, `reset`. A scope is a context variable plus transaction-local Postgres settings (`app.scope`, `app.org_id`, `app.user_id`, `app.actor_kind`, `app.impersonator_id`, `app.request_id`) that RLS policies and the audit trigger read.
 - `kinds.py`: every model's isolation kind (`org`, `tenant`, `identity`, `platform`, `global`), declared as `tenancy: ClassVar[Kind]` on the model or in `settings.TENANCY_THIRD_PARTY`.
 - `managers.py`: `OrgScopedManager` (org models), `TenantManager` (organizations), `identity_filter` (users).
 - `rls.py`: `org_policies(table)` and `policies(table, {...})` for RLS migrations.
@@ -20,6 +20,8 @@ Tenant isolation for every other app (ADR 0011). No models of its own.
 | org | one org's rows | that org's rows |
 | platform | every org's rows; staff only, after their permission check | users with no org only; for an org, switch with `current().acting_in(org_id)` |
 | auth | users and organizations (sign-in, session loading) | users |
+| import | as org, for the org it names | audit rows that keep their own actor, org and time; honoured only for the table's owner (the legacy import, ADR 0025) |
+| archive | the audit tables, for the owner only | moves a registered year of audit rows to `audit_log_archived` (`archive_audit_log`, ADR 0026) |
 
 ## Invariants
 

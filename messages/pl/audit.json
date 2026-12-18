@@ -526,5 +526,13 @@
     "byDay": "Według dnia",
     "topSites": "Najczęstsze obiekty",
     "noActivity": "Brak aktywności w tym zakresie dat"
+  },
+  "archive": {
+    "pickOrg": "Starsze lata są zarchiwizowane. Wybierz organizację, aby je zobaczyć.",
+    "oneYear": "Zarchiwizowane lata można przeglądać po 1 roku naraz. Wybierz jeden:",
+    "showing": "Wyświetlane są dane archiwalne ({years}).",
+    "download": "Pobierz surowy plik {year}",
+    "earlier": "Wcześniejsza historia może być zarchiwizowana. Wyświetl",
+    "downloadFailed": "Pobieranie nie powiodło się"
   }
 }

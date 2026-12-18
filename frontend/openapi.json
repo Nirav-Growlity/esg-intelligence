@@ -510,6 +510,88 @@
         "title": "ApproveDraftResult",
         "type": "object"
       },
+      "ArchiveDownload": {
+        "properties": {
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "sha256"
+        ],
+        "title": "ArchiveDownload",
+        "type": "object"
+      },
+      "ArchiveState": {
+        "properties": {
+          "notice": {
+            "anyOf": [
+              {
+                "enum": [
+                  "org",
+                  "range"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice"
+          },
+          "showing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Showing",
+            "type": "array"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/ArchiveYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "years",
+          "showing",
+          "notice"
+        ],
+        "title": "ArchiveState",
+        "type": "object"
+      },
+      "ArchiveYear": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "startYear": {
+            "title": "Startyear",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "startYear"
+        ],
+        "title": "ArchiveYear",
+        "type": "object"
+      },
       "AssignedSite": {
         "properties": {
           "id": {
@@ -5307,6 +5389,18 @@
             "title": "Actorrole",
             "type": "string"
           },
+          "archiveId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archiveid"
+          },
           "changedFields": {
             "anyOf": [
               {
@@ -5511,6 +5605,7 @@
           "quesCode",
           "quesLabel",
           "periodStart",
+          "archiveId",
           "ipAddress",
           "userAgent",
           "oldData",
@@ -5708,6 +5803,9 @@
       },
       "LogPage": {
         "properties": {
+          "archive": {
+            "$ref": "#/components/schemas/ArchiveState"
+          },
           "rows": {
             "items": {
               "$ref": "#/components/schemas/LogRow"
@@ -5722,7 +5820,8 @@
         },
         "required": [
           "rows",
-          "total"
+          "total",
+          "archive"
         ],
         "title": "LogPage",
         "type": "object"
@@ -5764,6 +5863,18 @@
           "actorRole": {
             "title": "Actorrole",
             "type": "string"
+          },
+          "archiveId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archiveid"
           },
           "changedFields": {
             "anyOf": [
@@ -5947,7 +6058,8 @@
           "requestId",
           "quesCode",
           "quesLabel",
-          "periodStart"
+          "periodStart",
+          "archiveId"
         ],
         "title": "LogRow",
         "type": "object"
@@ -14007,6 +14119,23 @@
               "title": "Log Id",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "archiveId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Archiveid"
+            }
           }
         ],
         "responses": {
@@ -14193,6 +14322,84 @@
           }
         ],
         "summary": "Summary",
+        "tags": [
+          "audit"
+        ]
+      }
+    },
+    "/api/v1/audit/growlity/archives/{archive_id}": {
+      "post": {
+        "operationId": "audit_growlity_archive_download",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "archive_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Archive Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveDownload"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Archive",
         "tags": [
           "audit"
         ]
@@ -15094,6 +15301,23 @@
               "format": "uuid",
               "title": "Log Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archiveId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Archiveid"
             }
           }
         ],
@@ -16182,6 +16406,23 @@
               "format": "uuid",
               "title": "Log Id",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archiveId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Archiveid"
             }
           }
         ],

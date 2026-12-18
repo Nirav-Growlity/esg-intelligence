@@ -526,5 +526,13 @@
     "byDay": "Per dag",
     "topSites": "Meest actieve locaties",
     "noActivity": "Geen activiteit in dit datumbereik"
+  },
+  "archive": {
+    "pickOrg": "Oudere jaren zijn gearchiveerd. Kies een organisatie om ze te bekijken.",
+    "oneYear": "Gearchiveerde jaren zijn per 1 jaar te bekijken. Kies er een:",
+    "showing": "Gearchiveerde gegevens worden getoond ({years}).",
+    "download": "Onbewerkt bestand {year} downloaden",
+    "earlier": "Eerdere geschiedenis is mogelijk gearchiveerd. Bekijken",
+    "downloadFailed": "Downloaden mislukt"
   }
 }

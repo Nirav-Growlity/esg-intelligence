@@ -526,5 +526,13 @@
     "byDay": "按日",
     "topSites": "热门站点",
     "noActivity": "此日期范围内无活动"
+  },
+  "archive": {
+    "pickOrg": "较早的年份已归档。请选择一个组织以查看。",
+    "oneYear": "归档年份每次只能查看 1 年。请选择一个：",
+    "showing": "正在显示归档数据（{years}）。",
+    "download": "下载原始文件 {year}",
+    "earlier": "较早的历史记录可能已归档。查看",
+    "downloadFailed": "下载失败"
   }
 }

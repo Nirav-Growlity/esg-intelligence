@@ -12,6 +12,7 @@ export interface LogDetail {
   actorId: string | null
   actorName: string | null
   actorRole: string
+  archiveId: string | null
   changedFields: string[] | null
   id: string
   impersonatedBy: string | null

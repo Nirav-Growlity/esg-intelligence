@@ -526,5 +526,13 @@
     "byDay": "By day",
     "topSites": "Top sites",
     "noActivity": "No activity in this date range"
+  },
+  "archive": {
+    "pickOrg": "Older years are archived. Pick an organization to see them.",
+    "oneYear": "Archived years can be viewed 1 year at a time. Pick one:",
+    "showing": "Showing archived data ({years}).",
+    "download": "Download raw file {year}",
+    "earlier": "Earlier history may be archived. View",
+    "downloadFailed": "Download failed"
   }
 }
