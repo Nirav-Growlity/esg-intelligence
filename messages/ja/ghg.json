@@ -1,0 +1,360 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "定置燃焼",
+      "title": "GHG定置燃焼による直接排出量の目録"
+    },
+    "Q2": {
+      "name": "移動燃焼",
+      "title": "GHG移動式燃焼による直接排出量の目録"
+    },
+    "Q3": {
+      "name": "漏洩排出",
+      "title": "GHG漏洩源からの直接排出量目録"
+    },
+    "Q4": {
+      "name": "購入した電気",
+      "title": "購入または取得した電力からの間接GHG量の目録"
+    },
+    "Q5": {
+      "name": "購入した熱と蒸気",
+      "title": "購入した熱と蒸気からの間接GHG量のインベントリ"
+    },
+    "Q6": {
+      "name": "給水",
+      "title": "淡水総消費量の目録"
+    },
+    "Q7": {
+      "name": "水処理",
+      "title": "処理水総量のインベントリ"
+    },
+    "Q8": {
+      "name": "購入した商品",
+      "title": "組織が購入した商品からの間接GHG量の目録"
+    },
+    "Q9": {
+      "name": "廃棄物処理",
+      "title": "操業で発生した廃棄物からの排出量の目録GHG"
+    },
+    "Q10": {
+      "name": "出張（航空券）",
+      "title": "航空輸送によるGHG排出量のインベントリ"
+    },
+    "Q11": {
+      "name": "出張（船旅）",
+      "title": "海上輸送による排出GHGの目録"
+    },
+    "Q12": {
+      "name": "出張（陸路）",
+      "title": "陸上輸送によるGHG排出量のインベントリ"
+    },
+    "Q13": {
+      "name": "上流工程",
+      "title": "上流の貨物輸送からのGHG量インベントリ"
+    },
+    "Q14": {
+      "name": "ホテル滞在",
+      "title": "業務目的でのホテル宿泊に伴う排出量の目録"
+    },
+    "Q15": {
+      "name": "食品消費",
+      "title": "会社の従業員向け食品の調理に関連する排出量の目録GHG"
+    },
+    "Q16": {
+      "name": "従業員の通勤",
+      "title": "従業員の自宅からオフィスへの通勤、およびその逆の通勤によるGHG排出量のインベントリ。"
+    },
+    "Q17": {
+      "name": "送配電損失",
+      "title": "輸入電力による送配電損失のインベントリ"
+    },
+    "Q18": {
+      "name": "下流工程",
+      "title": "商品の下流輸送からのGHG量インベントリ"
+    },
+    "Q19": {
+      "name": "再生可能エネルギー発電 - 排出削減",
+      "title": "再生可能エネルギー発電 - 排出削減"
+    },
+    "C1": {
+      "name": "カテゴリー1：購入した製品・サービス",
+      "title": "カテゴリー1：購入した製品・サービス"
+    },
+    "C2": {
+      "name": "カテゴリー2：資本財",
+      "title": "カテゴリー2：資本財"
+    },
+    "C3": {
+      "name": "カテゴリー3：燃料・エネルギー関連活動",
+      "title": "カテゴリー3：燃料・エネルギー関連活動"
+    },
+    "C4": {
+      "name": "カテゴリー4：上流輸送および流通",
+      "title": "カテゴリー4：上流輸送および流通"
+    },
+    "C5": {
+      "name": "カテゴリー5：操業で発生する廃棄物",
+      "title": "カテゴリー5：操業で発生する廃棄物"
+    },
+    "C6": {
+      "name": "カテゴリー6：出張",
+      "title": "カテゴリー6：出張"
+    },
+    "C7": {
+      "name": "カテゴリー7：従業員の通勤",
+      "title": "カテゴリー7：従業員の通勤"
+    },
+    "C8": {
+      "name": "カテゴリー8：上流リース資産",
+      "title": "カテゴリー8：上流リース資産"
+    },
+    "C9": {
+      "name": "カテゴリー9：下流輸送および流通",
+      "title": "カテゴリー9：下流輸送および流通"
+    },
+    "C10": {
+      "name": "カテゴリー10：販売済み製品の加工",
+      "title": "カテゴリー10：販売済み製品の加工"
+    },
+    "C11": {
+      "name": "カテゴリー11：販売製品の使用",
+      "title": "カテゴリー11：販売製品の使用"
+    },
+    "C12": {
+      "name": "カテゴリー12：販売済み製品のライフサイクル終了時の処理",
+      "title": "カテゴリー12：販売済み製品のライフサイクル終了時の処理"
+    },
+    "C13": {
+      "name": "カテゴリー13：下流リース資産",
+      "title": "カテゴリー13：下流リース資産"
+    },
+    "C14": {
+      "name": "カテゴリー14：フランチャイズ",
+      "title": "カテゴリー14：フランチャイズ"
+    },
+    "C15": {
+      "name": "カテゴリー15：投資",
+      "title": "カテゴリー15：投資"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (ダイレクト)",
+    "2": "Scope 2 （間接的）",
+    "3": "Scope 3 (DEFRA)",
+    "label": "スコープ",
+    "noQuestions": "この範囲に関する評価問題は用意されていません。",
+    "locked": "この機能を有効にするには、管理者にお問い合わせください。",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "方法論"
+  },
+  "methodologies": {
+    "average_data_method": "平均 - データ手法",
+    "spend_based_method": "支出ベースの方法",
+    "supplier_specific_method": "サプライヤー固有の方法",
+    "hybrid_method": "ハイブリッド法",
+    "average_product_based_method": "平均積に基づく方法",
+    "average_spend_based_method": "平均支出額に基づく方法",
+    "distance_based_method": "距離に基づく方法",
+    "fuel_based_method": "燃料ベースの方法",
+    "site_specific_method": "部位別方法",
+    "waste_type_specific_method": "廃棄物の種類 - 特定方法",
+    "asset_specific_method": "資産固有の方法",
+    "lesor_specific_method": "貸主固有の方法",
+    "direct_use_phase_emissions": "直接使用 - 段階的方法",
+    "indirect_use_phase_method": "間接使用 - 段階的方法",
+    "waste_specific_method": "廃棄物 - 特定方法",
+    "material_composition_method": "材料組成 - 方法",
+    "frenchises_specific_method": "フランチャイズ - 特定の方法",
+    "franchises_specific_method": "フランチャイズ - 特定の方法",
+    "investmentspecific_method": "投資 - 特定手法",
+    "investment_specific_method": "投資 - 特定手法"
+  },
+  "page": {
+    "sites": "拠点",
+    "progress": "{total}件中{answered}件",
+    "progressLabel": "回答済みの質問",
+    "bulkImport": "一括インポート",
+    "bulkImportLocked": "一括インポートを有効にするには、管理者にお問い合わせください。",
+    "viewHistory": "履歴を表示",
+    "skipNext": "スキップ＆次へ",
+    "skipped": "評価は正常にスキップされました",
+    "loadFailed": "質問{code}のGHGアセスメントを読み込めませんでした",
+    "protocolLoadFailed": "質問{code}のGHGプロトコルアセスメントを読み込めませんでした",
+    "siteMissing": "サイトの詳細を読み込めませんでした。もう一度お試しください。"
+  },
+  "form": {
+    "save": "保存",
+    "saveContinue": "保存して続行",
+    "reset": "リセット",
+    "saved": "正常に保存されました",
+    "future": "今後のエントリーは受け付けておりません",
+    "select": "{label}を選択してください",
+    "noOptions": "オプションが見つかりませんでした",
+    "preview": "排出量",
+    "editing": "エントリを編集中",
+    "editTitle": "承認済みデータを編集しますか？",
+    "editBody": "このデータは承認済みです。変更すると、審査段階に戻り、管理者が再度承認するまでレポートには表示されません。",
+    "editConfirm": "編集",
+    "file": {
+      "drop": "ファイルを選択",
+      "current": "現在",
+      "selected": "選ばれた",
+      "replace": "交換する",
+      "remove": "ファイルを削除",
+      "cancel": "アップロードをキャンセル",
+      "wrongType": "許可されていないファイル形式です",
+      "tooLarge": "ファイルサイズが{size}MBの上限を超えています",
+      "failed": "ファイルをアップロードできませんでした"
+    }
+  },
+  "airports": {
+    "search": "空港を検索",
+    "noResults": "空港が見つかりませんでした",
+    "origin": "出発空港",
+    "destination": "到着空港",
+    "distance": "{origin}から{destination}: {km, number} km（{miles, number} mi）",
+    "reset": "リセット"
+  },
+  "grid": {
+    "date": "日付",
+    "period": "応募期間",
+    "status": "承認状況",
+    "source": "ソース",
+    "factor": "排出係数",
+    "emissions": "排出量（ tCO₂e ）",
+    "avoided": "回避排出量（tCO₂e）",
+    "document": "補足資料",
+    "download": "{name}をダウンロード",
+    "remarks": "証拠／備考",
+    "actions": "操作",
+    "showing": "{count}件のレコードを表示中",
+    "bulkDelete": "一括削除",
+    "deleteCount": "削除（{count}）",
+    "empty": "該当するレコードが見つかりませんでした",
+    "waiting": "承認待ち",
+    "history": "履歴を表示",
+    "selectAll": "すべてのエントリを選択",
+    "selectRow": "エントリを選択",
+    "statuses": {
+      "review": "レビュー中",
+      "approved": "承認済み",
+      "rejected": "拒否されました"
+    },
+    "deleteTitle": "エントリを削除しますか？",
+    "deleteBody": "このエントリを削除してもよろしいですか？",
+    "deleteWarning": "この操作は取り消すことができません。",
+    "deleted": "評価は正常に削除されました",
+    "bulkTitle": "一括削除を確認する",
+    "bulkBody": "選択した{count}エントリを完全に削除してもよろしいですか？",
+    "bulkWarning": "警告：この操作は元に戻せません。選択したデータはすべて完全に削除されます。",
+    "bulkConfirm": "選択した項目をすべて削除",
+    "bulkDeleted": "評価は正常に削除されました",
+    "selectOne": "削除する項目を少なくとも1つ選択してください。"
+  },
+  "footer": {
+    "from": "{name}からの排出量",
+    "avoided": "{name}による回避排出量",
+    "unit": "tCO₂e",
+    "previousLabel": "前の質問",
+    "nextLabel": "次の質問"
+  },
+  "history": {
+    "questionTitle": "質問履歴全体",
+    "rowTitle": "改訂履歴 - エントリ番号{id}",
+    "total": "全エントリで合計{count}件のリビジョン",
+    "rowTotal": "{count}件のリビジョン",
+    "actions": {
+      "insert": "作成",
+      "update": "更新",
+      "delete": "削除",
+      "ghg_approval_approved": "承認済み",
+      "ghg_approval_rejected": "拒否されました",
+      "ghg_approval_self_override": "自己承認による上書き"
+    },
+    "entry": "エントリー番号{id}",
+    "unknownUser": "不明なユーザー",
+    "changedFields": "{count}個のフィールドを変更: {labels}",
+    "changed": "{count}個のフィールドを変更",
+    "created": "初回エントリが作成されました",
+    "deleted": "エントリが削除されました",
+    "hideChanges": "変更を非表示",
+    "viewEntry": "エントリー全体を表示",
+    "hideDetails": "詳細を非表示にする",
+    "added": "フィールドが追加されました",
+    "removed": "フィールドが削除されました",
+    "modified": "修正済み",
+    "before": "変更前",
+    "after": "変更後",
+    "empty": "空の",
+    "approvalStatus": "承認ステータス: {status}",
+    "reason": "理由: {reason}",
+    "none": "改訂履歴が見つかりませんでした",
+    "failed": "リビジョン履歴の読み込みに失敗しました",
+    "retry": "再試行",
+    "emissions": "GHG排出量 ( tCO2e )",
+    "factor": "排出係数",
+    "source": "排出源"
+  },
+  "bulk": {
+    "title": "一括データインポート",
+    "addRow": "+ 行を追加",
+    "clearIssues": "明確な問題点",
+    "clearAll": "すべてクリア",
+    "download": "テンプレートをダウンロード",
+    "downloading": "計算中...",
+    "upload": "ファイルをアップロード（Excel）",
+    "uploading": "アップロードされたレコードを検証しています...",
+    "save": "エントリを保存する",
+    "saveCount": "エントリを保存（{count}）",
+    "batch": "バッチ{batch}/{total}を処理しています...",
+    "total": "合計: {count}",
+    "valid": "{count}件準備完了",
+    "invalid": "{count}件に問題あり",
+    "columns": {
+      "index": "#",
+      "year": "年",
+      "month": "月",
+      "status": "状態",
+      "actions": "操作"
+    },
+    "status": {
+      "empty": "空の",
+      "ready": "準備ができて",
+      "server": "サーバーエラー",
+      "issues": "{count, plural, =1 {問題 1件} other {問題 #件}}"
+    },
+    "select": "クリックして選択...",
+    "fillPrevious": "まず前の項目を入力してください",
+    "duplicate": "この行を複製する",
+    "deleteRow": "この行を削除",
+    "empty": "表示する行がありません",
+    "issuesTitle": "修正すべき問題点：",
+    "rowIssue": "行{index} :",
+    "serverError": "サーバーエラー: {message}",
+    "fillOne": "送信する前に、少なくとも1行は記入してください。",
+    "fixErrors": "送信前に検証エラーを修正してください。",
+    "cleared": "検証エラーのある行をすべて削除しました",
+    "templateFailed": "テンプレートのダウンロードに失敗しました。",
+    "badFile": "有効なExcelファイル（.xlsx）を選択してください。",
+    "imported": "{count, plural, other {#行を正常にインポートしました}}",
+    "importFailed": "インポートに失敗しました。ファイル形式を確認してください。",
+    "noTemplateSheet": "Excelファイルには「Template」シートが必要です。ダウンロードしたテンプレートを使用してください。",
+    "noRows": "Excelファイルにはヘッダーと少なくとも1行のデータ行が必要です",
+    "batchFailed": "バッチ{batch}が失敗しました。インポートが停止しました。ハイライト表示されている行を修正して、再試行してください。",
+    "done": "{count}エントリが正常にインポートされました",
+    "travelCategory": "ダウンロードするカテゴリ",
+    "chooseCategory": "-- カテゴリを選択 --",
+    "travelCategories": {
+      "air": "出張 (航空)",
+      "land": "出張 (陸上)",
+      "sea": "出張 (海上)",
+      "hotel": "ホテル宿泊"
+    }
+  }
+}

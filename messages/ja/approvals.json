@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "承認",
+    "accessRequests": "アクセスリクエスト",
+    "waiting": "{count}待機中"
+  },
+  "ghg": {
+    "title": "GHG排出ガス承認",
+    "year": "年",
+    "month": "月",
+    "allMonths": "すべての月",
+    "disabled": "この組織ではMaker-Checkerが有効になっていません。プラットフォーム管理者に組織設定で有効にするよう依頼してください。",
+    "loadFailed": "GHG承認キューの読み込みに失敗しました。",
+    "filters": {
+      "title": "エントリをフィルタリング",
+      "reset": "フィルターをリセット",
+      "scope": "スコープ",
+      "approvalStatus": "承認状況",
+      "question": "質問",
+      "methodology": "方法論",
+      "allMethodologies": "すべての方法論",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "承認総数",
+      "awaitingReview": "審査待ち",
+      "accepted": "承認済み",
+      "rejected": "却下"
+    },
+    "statuses": {
+      "review": "審査中",
+      "approved": "承認",
+      "rejected": "却下",
+      "mixed": "混合ステータス"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHGプロトコル"
+    },
+    "totalEmissions": "総排出量",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "エントリー",
+      "range": "{start} – {end} / {total}エントリ",
+      "date": "日付",
+      "entryPeriod": "登録期間",
+      "site": "拠点",
+      "methodology": "方法論",
+      "source": "ソース",
+      "emissionFactor": "排出係数",
+      "ghgEmissions": "GHG排出量 ( tCO₂e )",
+      "supportingDocs": "補足資料",
+      "attached": "添付あり",
+      "remarks": "備考",
+      "status": "ステータス",
+      "comment": "コメント",
+      "action": "アクション",
+      "view": "ビュー",
+      "approve": "承認する",
+      "reject": "拒否する",
+      "caption": "{question}、{scope}、{period}、{site}のGHG承認エントリ",
+      "selectAll": "すべてのページから選択可能なエントリをすべて選択してください{count}",
+      "selectRow": "エントリ{row}を選択: {context}",
+      "approveRow": "エントリ{row}を承認: {context}",
+      "rejectRow": "エントリ{row}を却下: {context}"
+    },
+    "selection": {
+      "count": "{count, plural, other {#件のエントリを選択中}}",
+      "approve": "選択した項目を承認する",
+      "reject": "選択を拒否"
+    },
+    "empty": {
+      "title": "該当するエントリが見つかりませんでした",
+      "body": "選択したフィルターに一致するGHGエントリはありません。"
+    },
+    "noSite": "サイトがありません",
+    "dialog": {
+      "approveTitle": "GHGエントリを承認する",
+      "rejectTitle": "GHGエントリを拒否します",
+      "commentLabel": "承認コメント",
+      "reasonLabel": "不採用理由",
+      "confirmApprove": "承認を確認する（ {count} ）",
+      "confirmReject": "拒否を確認する（ {count} ）",
+      "saving": "保存中..."
+    },
+    "toasts": {
+      "approved": "選択されたGHGエントリーが承認されました。",
+      "rejected": "選択されたGHGエントリは拒否されました。",
+      "unableToSave": "この決定を保存できませんでした。"
+    }
+  },
+  "pendingReview": {
+    "title": "GHG排出ガス - 審査中",
+    "showAll": "すべて表示",
+    "badge": "{count, plural, =0 {レビュー対象 0 件} =1 {レビュー対象 1 件} other {レビュー対象 # 件}}",
+    "off": "この組織ではMaker-Checkerが無効になっているため、レビュー待ちのデータはありません。",
+    "empty": "審査中のデータはありません",
+    "columns": {
+      "site": "拠点",
+      "monthYear": "月/年",
+      "inReview": "レビュー中",
+      "actions": "操作"
+    },
+    "verify": "確認する",
+    "verifyLabel": "{site}、{period}を確認",
+    "invalidMonth": "無効な月"
+  },
+  "changes": {
+    "tab": "変更点",
+    "views": {
+      "pending": "保留中",
+      "history": "履歴"
+    },
+    "columns": {
+      "change": "増減",
+      "requestedBy": "リクエスト者",
+      "sent": "送信数",
+      "status": "ステータス"
+    },
+    "statuses": {
+      "pending": "待機中",
+      "applying": "適用中",
+      "approved": "承認済み",
+      "rejected": "却下",
+      "cancelled": "取り消し"
+    },
+    "empty": "項目はありません。",
+    "lastFailed": "前回の承認に失敗しました: {error}",
+    "deletes": "承認すると、このレコードは削除されます。",
+    "decided": "{name}が{time}に{status}",
+    "decidedNoName": "{time}に{status}",
+    "field": "項目",
+    "before": "変更前",
+    "after": "変更後",
+    "note": "メモ",
+    "approve": "承認する",
+    "reject": "拒否する",
+    "applying": "適用中...",
+    "approved": "変更を承認しました",
+    "rejected": "変更を却下しました。何も変更されていません。",
+    "unableToSave": "決定を保存できません",
+    "newLogo": "新しいロゴ",
+    "newLogoAlt": "新しい会社ロゴ",
+    "removesLogo": "会社ロゴが削除されます。"
+  },
+  "access": {
+    "tab": "アクセスリクエスト",
+    "title": "アクセスリクエスト",
+    "views": {
+      "pending": "保留中",
+      "active": "アクティブ",
+      "history": "履歴"
+    },
+    "view": "ビュー",
+    "columns": {
+      "organization": "組織",
+      "requestedBy": "リクエスト者",
+      "reason": "理由",
+      "duration": "期間",
+      "ends": "終了",
+      "sent": "送信数",
+      "status": "ステータス",
+      "actions": "操作"
+    },
+    "states": {
+      "pending": "保留中",
+      "approved": "アクティブ",
+      "expired": "期限切れ",
+      "rejected": "却下",
+      "revoked": "取り消し済み",
+      "cancelled": "取り消し"
+    },
+    "activeUntil": "{time}まで有効",
+    "hours": "{count, plural, other {#時間}}",
+    "actions": {
+      "review": "レビュー",
+      "manage": "管理",
+      "view": "ビュー"
+    },
+    "asked": "{name}（{role}）が{time}に{hours}のアクセスをリクエストしました",
+    "reason": "理由",
+    "endsAt": "アクセスは{time}に終了します",
+    "cancelledOn": "リクエスト者が{time}に取り消しました",
+    "decided": "{name}が{time}に決定しました",
+    "decidedNoName": "{time}に決定されました",
+    "giveAccessFor": "アクセスを付与する期間",
+    "note": "メモ",
+    "reject": "拒否する",
+    "approve": "承認する",
+    "revoke": "アクセスを取り消す",
+    "empty": "該当するレコードが見つかりませんでした",
+    "approved": "アクセスを承認しました",
+    "rejected": "リクエストを却下しました",
+    "revoked": "アクセスを終了しました",
+    "unableToSave": "決定を保存できません",
+    "request": {
+      "title": "編集アクセスをリクエスト",
+      "organization": "組織",
+      "chooseOrganization": "組織を選択",
+      "duration": "期間",
+      "reason": "理由",
+      "send": "リクエストを送信",
+      "sending": "送信しています...",
+      "pendingExists": "この組織に対する保留中のリクエストがすでにあります",
+      "activeExists": "この組織へのアクセス権がすでにあります",
+      "sent": "承認のためスーパー管理者に送信しました",
+      "unableToSend": "リクエストを送信できません"
+    },
+    "mine": {
+      "title": "自分のリクエスト",
+      "cancel": "リクエストをキャンセル",
+      "cancelled": "リクエストを取り消しました",
+      "manageData": "データ管理"
+    }
+  },
+  "requestEditAccess": "編集アクセスをリクエスト",
+  "waitingForApproval": "承認待ち"
+}

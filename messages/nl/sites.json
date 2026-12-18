@@ -1,0 +1,131 @@
+{
+  "title": "Locaties",
+  "measure": "Maatstaf",
+  "period": {
+    "month": "Maand",
+    "year": "Jaar"
+  },
+  "search": "Zoek naar locaties op naam of code...",
+  "searchLabel": "Locaties zoeken",
+  "columns": {
+    "site": "Locatienaam",
+    "expiryDate": "Vervaldatum",
+    "actions": "Acties",
+    "completion": "Voltooiing",
+    "total": "Totale GHG emissies (tCO₂e)"
+  },
+  "empty": "Geen locaties gevonden voor de geselecteerde periode.",
+  "emptySettings": "Geen locaties gevonden",
+  "locked": "Vergrendeld",
+  "count": "{live} / {limit} locaties aangemaakt",
+  "countUnlimited": "{live} locaties aangemaakt · Onbeperkt",
+  "create": "Een nieuwe locatie aanmaken",
+  "upgrade": "Upgrade uw abonnement om meer toe te voegen.",
+  "contactToUnlock": "Neem contact op met Growlity om te ontgrendelen",
+  "created": "Locatie succesvol aangemaakt",
+  "updated": "Locatie succesvol bijgewerkt",
+  "deleted": "Locatie succesvol verwijderd",
+  "form": {
+    "createTitle": "Een locatie maken",
+    "editTitle": "Locatie bewerken",
+    "create": "Een locatie maken",
+    "creating": "Aanmaken…",
+    "save": "Wijzigingen opslaan",
+    "siteCode": "Locatiecode",
+    "siteName": "Locatienaam",
+    "address": "Adres",
+    "landmark": "Oriëntatiepunt",
+    "country": "Land",
+    "state": "Staat",
+    "city": "Stad",
+    "zipCode": "Postcode",
+    "type": "Faciliteitstype",
+    "about": "Korte beschrijving",
+    "selectCountry": "Selecteer een land",
+    "selectState": "Selecteer een provincie/staat",
+    "selectType": "Selecteer een type",
+    "noMatches": "Geen overeenkomsten"
+  },
+  "types": {
+    "headQuarter": "Hoofdkantoor",
+    "factory": "Fabriek",
+    "warehouse": "Magazijn",
+    "corporateOffice": "hoofdkantoor",
+    "salesOffice": "Verkoopkantoor",
+    "rdLab": "Onderzoek en ontwikkeling / Analytisch laboratorium",
+    "branchOffice": "Bijkantoor"
+  },
+  "delete": {
+    "title": "Locatie verwijderen",
+    "toBeDeleted": "Wordt verwijderd",
+    "warning": "Waarschuwing permanent gegevensverlies: als u deze locatie verwijdert, gaan alle bijbehorende gegevens definitief verloren.",
+    "question": "Weet je zeker dat je deze locatie wilt verwijderen?",
+    "confirmTitle": "Bevestig permanente verwijdering",
+    "final": "Deze actie is definitief. U staat op het punt {name} permanent te verwijderen.",
+    "phraseLabel": "Typ ter bevestiging hieronder DELETE:",
+    "phrasePlaceholder": "Typ DELETE",
+    "confirm": "Bevestigen"
+  },
+  "lock": {
+    "lockTitle": "Locatie vergrendelen",
+    "unlockTitle": "Ontgrendel de locatie",
+    "lockBody": "De locatie en alle bijbehorende gegevens worden verborgen voor de organisatie en gebruikers die alleen toegang hebben tot deze locatie, verliezen hun toegang. Er wordt niets verwijderd en u kunt de locatie later weer deblokkeren.",
+    "unlockBody": "De locatie en alle bijbehorende gegevens zullen weer zichtbaar zijn voor de organisatie en de daaraan toegewezen gebruikers. De organisatie moet wel binnen de limieten van de locatie blijven.",
+    "lock": "Vergrendelen",
+    "unlock": "Ontgrendelen",
+    "locked": "{count, plural, one {Locatie vergrendeld} other {Locaties vergrendeld}}",
+    "unlocked": "Locatie ontgrendeld"
+  },
+  "lockSites": {
+    "title": "Selecteer de te vergrendelen locaties",
+    "body": "{company} heeft {live} actieve locaties, maar uw abonnement staat er {limit} toe. Vergrendel {count, plural, one {# locatie} other {# locaties}} om door te gaan. Een vergrendelde locatie en al haar gegevens worden verborgen. Alleen Growlity kan deze ontgrendelen.",
+    "selected": "{selected} van {count} geselecteerd",
+    "submit": "{count, plural, one {Locatie vergrendelen} other {# locaties vergrendelen}}",
+    "confirmTitle": "Deze locaties vergrendelen?",
+    "confirmBody": "Vergrendelde locaties en hun gegevens worden verborgen en gebruikers die alleen aan deze locaties zijn toegewezen, verliezen hun toegang. Alleen Growlity kan ze ontgrendelen.",
+    "confirm": "Vergrendelen",
+    "locking": "Vergrendelen…",
+    "failed": "Het lukte niet om de locaties te vergrendelen. Probeer het later opnieuw."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portaal vergrendeld",
+    "lockedTitle": "Locatie vergrendeld",
+    "pendingBody": "Uw organisatie heeft meer locaties dan uw abonnement toestaat. Het portaal blijft vergrendeld totdat uw organisatiebeheerder de te vergrendelen locaties kiest.",
+    "lockedBody": "Uw toegewezen locatie is vergrendeld, dus u hebt er op dit moment geen toegang toe. Neem contact op met uw organisatiebeheerder voor hulp.",
+    "pendingSubject": "Locatievergrendeling in behandeling - Growlity ESG",
+    "lockedSubject": "Locatie vergrendeld - Growlity ESG",
+    "checkAgain": "Opnieuw controleren"
+  },
+  "noAssign": {
+    "title": "Geen locaties toegewezen",
+    "body": "U hebt geen toegang tot locaties in deze organisatie. Neem contact op met uw organisatiebeheerder.",
+    "linkedTo": "Uw account is gekoppeld aan {company} ({code})",
+    "support": "Growlity-supportteam",
+    "subject": "Verzoek om toegang tot locatie - Growlity ESG",
+    "copied": "{who, select, admin {E-mailadres van de beheerder} other {E-mailadres van support}} gekopieerd naar het klembord!",
+    "copy": "E-mailadres kopiëren",
+    "refresh": "Toegang controleren / Vernieuwen",
+    "checking": "Controleren of de sitetoegang is bijgewerkt..."
+  },
+  "gate": {
+    "signedInAs": "Ingelogd als {name}",
+    "signedInAt": "Ingelogd als {name} bij {company}",
+    "orgAdmin": "Organisatiebeheerder",
+    "emailAdmin": "E-mail naar beheerder",
+    "signOut": "Uitloggen",
+    "signingOut": "Uitloggen…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Berekenen"
+  },
+  "pendingReview": "In afwachting van beoordeling ({count})",
+  "verify": "Verifiëren"
+}

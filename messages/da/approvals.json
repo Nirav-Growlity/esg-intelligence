@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "Godkendelser",
+    "accessRequests": "Adgangsanmodninger",
+    "waiting": "{count} venter"
+  },
+  "ghg": {
+    "title": "GHG Emissionsgodkendelse",
+    "year": "År",
+    "month": "Måned",
+    "allMonths": "Alle måneder",
+    "disabled": "Maker-Checker er ikke aktiveret for denne organisation. Bed din platformadministrator om at aktivere det i organisationsindstillingerne.",
+    "loadFailed": "Kunne ikke indlæse godkendelseskøen GHG .",
+    "filters": {
+      "title": "Filtrer poster",
+      "reset": "Nulstil filtre",
+      "scope": "Omfang",
+      "approvalStatus": "Godkendelsesstatus",
+      "question": "Spørgsmål",
+      "methodology": "Metodologi",
+      "allMethodologies": "Alle metoder",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "Godkendelsestotal",
+      "awaitingReview": "Venter på gennemgang",
+      "accepted": "Accepteret",
+      "rejected": "Afvist"
+    },
+    "statuses": {
+      "review": "Under gennemgang",
+      "approved": "Accepteret",
+      "rejected": "Afvist",
+      "mixed": "Blandet status"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHG Protocol"
+    },
+    "totalEmissions": "Samlede emissioner",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "Indlæg",
+      "range": "{start} – {end} af {total} poster",
+      "date": "Dato",
+      "entryPeriod": "Indtastningsperiode",
+      "site": "Lokation",
+      "methodology": "Metodologi",
+      "source": "Kilde",
+      "emissionFactor": "Emissionsfaktor",
+      "ghgEmissions": "GHG Emissioner ( tCO₂e )",
+      "supportingDocs": "Støttedokument",
+      "attached": "Vedhæftet",
+      "remarks": "Bemærkninger",
+      "status": "Status",
+      "comment": "Kommentar",
+      "action": "Handling",
+      "view": "Vis",
+      "approve": "Godkende",
+      "reject": "Afvise",
+      "caption": "GHG-indlæg til godkendelse for {question}, {scope}, {period}, {site}",
+      "selectAll": "Vælg alle {count} valgbare poster på tværs af alle sider",
+      "selectRow": "Vælg indlæg {row}: {context}",
+      "approveRow": "Godkend indlæg {row}: {context}",
+      "rejectRow": "Afvis indlæg {row}: {context}"
+    },
+    "selection": {
+      "count": "{count, plural, one {# indlæg valgt} other {# indlæg valgt}}",
+      "approve": "Godkend valgte",
+      "reject": "Afvis det valgte"
+    },
+    "empty": {
+      "title": "Ingen poster fundet",
+      "body": "Ingen GHG poster matcher de valgte filtre."
+    },
+    "noSite": "Ingen lokationer",
+    "dialog": {
+      "approveTitle": "Godkend GHG poster",
+      "rejectTitle": "Afvis GHG indtastninger",
+      "commentLabel": "Kommentar til godkendelse",
+      "reasonLabel": "Årsag til afvisning",
+      "confirmApprove": "Bekræft godkendelse ( {count} )",
+      "confirmReject": "Bekræft afvisning ( {count} )",
+      "saving": "Gemmer..."
+    },
+    "toasts": {
+      "approved": "Udvalgte GHG bidrag godkendt.",
+      "rejected": "Valgte GHG poster blev afvist.",
+      "unableToSave": "Denne beslutning kunne ikke gemmes."
+    }
+  },
+  "pendingReview": {
+    "title": "GHG Emission - Afventer gennemgang",
+    "showAll": "Vis alle",
+    "badge": "{count, plural, =0 {0 poster i gennemgang} =1 {1 post i gennemgang} other {# poster i gennemgang}}",
+    "off": "Maker-Checker er slået fra for denne organisation, så ingen data venter på gennemgang.",
+    "empty": "Ingen data under gennemgang",
+    "columns": {
+      "site": "Lokation",
+      "monthYear": "Måned / År",
+      "inReview": "Til gennemgang",
+      "actions": "Handlinger"
+    },
+    "verify": "Verificere",
+    "verifyLabel": "Verificer {site}, {period}",
+    "invalidMonth": "Ugyldig måned"
+  },
+  "changes": {
+    "tab": "Ændringer",
+    "views": {
+      "pending": "Afventer",
+      "history": "Historik"
+    },
+    "columns": {
+      "change": "Ændring",
+      "requestedBy": "Anmodet af",
+      "sent": "Sendt",
+      "status": "Status"
+    },
+    "statuses": {
+      "pending": "Afventer",
+      "applying": "Anvendes",
+      "approved": "Godkendt",
+      "rejected": "Afvist",
+      "cancelled": "Trukket tilbage"
+    },
+    "empty": "Intet her.",
+    "lastFailed": "Seneste godkendelse mislykkedes: {error}",
+    "deletes": "Godkendelsen sletter denne post.",
+    "decided": "{status} af {name} den {time}",
+    "decidedNoName": "{status} den {time}",
+    "field": "Felt",
+    "before": "Før",
+    "after": "Efter",
+    "note": "Note",
+    "approve": "Godkende",
+    "reject": "Afvise",
+    "applying": "Anvender...",
+    "approved": "Ændringen er godkendt",
+    "rejected": "Ændringen er afvist. Intet blev ændret.",
+    "unableToSave": "Beslutningen kunne ikke gemmes",
+    "newLogo": "Nyt logo",
+    "newLogoAlt": "Nyt virksomhedslogo",
+    "removesLogo": "Virksomhedens logo bliver fjernet."
+  },
+  "access": {
+    "tab": "Adgangsanmodninger",
+    "title": "Adgangsanmodninger",
+    "views": {
+      "pending": "Afventer",
+      "active": "Aktiv",
+      "history": "Historik"
+    },
+    "view": "Vis",
+    "columns": {
+      "organization": "Organisation",
+      "requestedBy": "Anmodet af",
+      "reason": "Årsag",
+      "duration": "Varighed",
+      "ends": "Slutter",
+      "sent": "Sendt",
+      "status": "Status",
+      "actions": "Handlinger"
+    },
+    "states": {
+      "pending": "Afventer",
+      "approved": "Aktiv",
+      "expired": "Udløbet",
+      "rejected": "Afvist",
+      "revoked": "Tilbagekaldt",
+      "cancelled": "Trukket tilbage"
+    },
+    "activeUntil": "Aktiv indtil {time}",
+    "hours": "{count, plural, one {# time} other {# timer}}",
+    "actions": {
+      "review": "Anmeldelse",
+      "manage": "Administrer",
+      "view": "Vis"
+    },
+    "asked": "{name} ({role}) anmodede om adgang i {hours} den {time}",
+    "reason": "Årsag",
+    "endsAt": "Adgangen slutter {time}",
+    "cancelledOn": "Annulleret af anmoderen {time}",
+    "decided": "Afgjort af {name} den {time}",
+    "decidedNoName": "Afgjort {time}",
+    "giveAccessFor": "Giv adgang i",
+    "note": "Note",
+    "reject": "Afvise",
+    "approve": "Godkende",
+    "revoke": "Tilbagekald adgang",
+    "empty": "Ingen registrering fundet",
+    "approved": "Adgangen er godkendt",
+    "rejected": "Anmodningen er afvist",
+    "revoked": "Adgangen er afsluttet",
+    "unableToSave": "Beslutningen kunne ikke gemmes",
+    "request": {
+      "title": "Anmod om redigeringsadgang",
+      "organization": "Organisation",
+      "chooseOrganization": "Vælg organisation",
+      "duration": "Varighed",
+      "reason": "Årsag",
+      "send": "Send anmodning",
+      "sending": "Sender...",
+      "pendingExists": "Du har allerede en afventende anmodning for denne organisation",
+      "activeExists": "Du har allerede adgang til denne organisation",
+      "sent": "Sendt til Super Admin til godkendelse",
+      "unableToSend": "Anmodningen kunne ikke sendes"
+    },
+    "mine": {
+      "title": "Mine anmodninger",
+      "cancel": "Annuller anmodning",
+      "cancelled": "Anmodningen er annulleret",
+      "manageData": "Administrer data"
+    }
+  },
+  "requestEditAccess": "Anmod om redigeringsadgang",
+  "waitingForApproval": "Venter på godkendelse"
+}

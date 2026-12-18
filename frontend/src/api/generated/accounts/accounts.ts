@@ -37,6 +37,8 @@ import type {
   ChangePasswordResult,
   InvitationIn,
   InvitationOut,
+  LocaleIn,
+  LocaleOut,
   LoginAsTargetOut,
   NameIn,
   OrgUsersOut,
@@ -492,6 +494,90 @@ export const useAccountsCheckInvitation = <TError = ErrorType<unknown>, TContext
   TContext
 > => {
   return useMutation(getAccountsCheckInvitationMutationOptions(options), queryClient)
+}
+export const getAccountsSetLocaleUrl = () => {
+  return `/api/v1/accounts/locale`
+}
+
+/**
+ * @summary Set Locale
+ */
+export const accountsSetLocale = async (
+  localeIn: LocaleIn,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LocaleOut> => {
+  return apiFetch<LocaleOut>(getAccountsSetLocaleUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(localeIn),
+  })
+}
+
+export const getAccountsSetLocaleMutationKey = () => ['accountsSetLocale'] as const
+
+export const getAccountsSetLocaleMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof accountsSetLocale>>,
+    TError,
+    AccountsSetLocaleMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof accountsSetLocale>>,
+  TError,
+  AccountsSetLocaleMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAccountsSetLocaleMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof accountsSetLocale>>,
+    AccountsSetLocaleMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return accountsSetLocale(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AccountsSetLocaleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof accountsSetLocale>>
+>
+export type AccountsSetLocaleMutationBody = LocaleIn
+export type AccountsSetLocaleMutationError = ErrorType<Problem>
+export type AccountsSetLocaleMutationVariables = { data: LocaleIn }
+
+/** @summary Set Locale */
+export const useAccountsSetLocale = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof accountsSetLocale>>,
+      TError,
+      AccountsSetLocaleMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof accountsSetLocale>>,
+  TError,
+  AccountsSetLocaleMutationVariables,
+  TContext
+> => {
+  return useMutation(getAccountsSetLocaleMutationOptions(options), queryClient)
 }
 export const getAccountsLoginAsTargetUrl = (params: AccountsLoginAsTargetParams) => {
   const normalizedParams = new URLSearchParams()

@@ -1,0 +1,72 @@
+{
+  "nav": "Instrumentpanel",
+  "title": "GHG Instrumentpanel",
+  "filters": {
+    "reportingYear": "Rapporteringsår",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Tidsram",
+    "year": "År",
+    "from": "Från",
+    "to": "Till",
+    "month": "Månad",
+    "locations": "Platser",
+    "allSite": "Alla anläggningar",
+    "baseline": "Baslinje",
+    "noComparison": "Ingen jämförelse"
+  },
+  "periods": {
+    "current": "Innevarande period",
+    "baseline": "Baslinje ({year})"
+  },
+  "kpis": {
+    "total": "Totala GHG utsläpp",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Andel av totalt",
+    "method": "Scope 3-metod",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Diagramvy",
+    "year": "Diagramår",
+    "total": "Total",
+    "breakdown": "Uppdelning (alla)",
+    "Q1": "Stationär förbränning",
+    "Q2": "Mobil förbränning",
+    "Q3": "Flyktiga utsläpp",
+    "Q4": "Importerad elektricitet",
+    "Q5": "Importerad energi",
+    "Q19": "Förnybar elproduktion",
+    "totalScope1": "Totalt Scope 1",
+    "totalScope2": "Totalt Scope 2",
+    "monthly": "{title}, månatliga utsläpp i TCO2Eq",
+    "share": "{title}, utsläpp per kategori",
+    "other": "Andra",
+    "noData": "Inga data",
+    "category": "Kategori",
+    "emissions": "TCO2Eq",
+    "percent": "Andel"
+  },
+  "empty": {
+    "title": "Välkommen till din ESG instrumentpanel",
+    "body": "Skapa en anläggning för att börja följa utsläppen.",
+    "action": "Skapa din första anläggning"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Åtkomst förbjuden",
+    "body": "Du har inte behörighet att visa instrumentpanelens data för den här anläggningen."
+  },
+  "error": {
+    "title": "Instrumentpanelen kunde inte läsas in",
+    "retry": "Försök igen"
+  }
+}

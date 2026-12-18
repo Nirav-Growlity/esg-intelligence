@@ -14,6 +14,7 @@ from ninja.errors import HttpError
 from accounts.http_auth import SessionAuth
 from accounts.models import User
 from accounts.principal import Principal
+from core.locale import request_locale
 from core.problems import Problem
 from core.schema import Schema
 from factors import publication
@@ -21,6 +22,7 @@ from factors.lookup import CEA_CONTEXT, CEA_ROWS_QUESTION
 from factors.models import ChoiceItem, ChoiceList, DatedFactor, FactorYearSet, Method, YearSetStatus
 from factors.publication import FIRST_YEAR
 from ghg.forms import FORMS_DIR, load_form
+from ghg.labels import question_text
 from tenancy.scope import current, scoped
 
 router = Router(tags=["factors"], by_alias=True, auth=SessionAuth())
@@ -54,13 +56,16 @@ class Catalog(Schema):
 @router.get("/catalog", response={200: Catalog, **ERRORS}, operation_id="factors_catalog")
 def catalog(request: HttpRequest, method: MethodName) -> Catalog:
     _principal(request)
+    locale = request_locale(request)
     now = timezone.now().year
     questions = []
     folder = FORMS_DIR / method
     for code in sorted((p.name for p in folder.iterdir() if p.is_dir()), key=_code_order):
         form = load_form(method, code, now)
         if form is not None:
-            questions.append(Question(code=code, title=form.get("title") or code))
+            # Today's page reads `questions.title` in the page's locale (jsonLocale), not the form.
+            title = question_text(code, "title", locale) or form.get("title") or code
+            questions.append(Question(code=code, title=title))
     # Today's year list: the current year down to 2015 (GetEmissionFactorValues.ts:103-110).
     return Catalog(questions=questions, years=list(range(now, FIRST_YEAR - 1, -1)))
 

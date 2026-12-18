@@ -5189,6 +5189,29 @@
         "title": "ListFilters",
         "type": "object"
       },
+      "LocaleIn": {
+        "properties": {
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          }
+        },
+        "title": "LocaleIn",
+        "type": "object"
+      },
+      "LocaleOut": {
+        "properties": {
+          "locale": {
+            "title": "Locale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locale"
+        ],
+        "title": "LocaleOut",
+        "type": "object"
+      },
       "LockIn": {
         "properties": {
           "orgId": {
@@ -11602,6 +11625,63 @@
           }
         ],
         "summary": "Check Invitation",
+        "tags": [
+          "accounts"
+        ]
+      }
+    },
+    "/api/v1/accounts/locale": {
+      "post": {
+        "operationId": "accounts_set_locale",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocaleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocaleOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "PublicAuth": []
+          }
+        ],
+        "summary": "Set Locale",
         "tags": [
           "accounts"
         ]

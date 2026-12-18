@@ -1,0 +1,18 @@
+{
+  "title": "Aviseringar",
+  "open": "Aviseringar, {count, plural, =0 {inga olästa} other {# olästa}}",
+  "unread": "{count} olästa",
+  "clearAll": "Rensa alla",
+  "viewAll": "Visa alla aviseringar",
+  "loadMore": "Ladda mer",
+  "loading": "Laddar aviseringar...",
+  "empty": "Inga aviseringar ännu",
+  "emptyFound": "Inga aviseringar hittades",
+  "adminLogs": "Administratörsloggar",
+  "adminEmpty": "Inga aviseringar ännu.",
+  "titles": {
+    "changeRequested": "Godkännande krävs",
+    "accessRequested": "Redigeringsåtkomst begärd",
+    "organizationChanged": "Organisationen ändrades"
+  }
+}

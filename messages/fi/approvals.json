@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "Hyväksynnät",
+    "accessRequests": "Käyttöoikeuspyynnöt",
+    "waiting": "{count} odottaa"
+  },
+  "ghg": {
+    "title": "GHG Päästöhyväksyntä",
+    "year": "Vuosi",
+    "month": "Kuukausi",
+    "allMonths": "Kaikki kuukaudet",
+    "disabled": "Maker-Checker ei ole käytössä tässä organisaatiossa. Pyydä alustasi ylläpitäjää ottamaan se käyttöön organisaation asetuksissa.",
+    "loadFailed": "GHG hyväksymisjonon lataaminen epäonnistui.",
+    "filters": {
+      "title": "Suodata merkinnät",
+      "reset": "Palauta suodattimet",
+      "scope": "Scope",
+      "approvalStatus": "Hyväksyntätila",
+      "question": "Kysymys",
+      "methodology": "Metodologia",
+      "allMethodologies": "Kaikki menetelmät",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "Hyväksyttyjen kokonaismäärä",
+      "awaitingReview": "Odotetaan tarkistusta",
+      "accepted": "Hyväksytty",
+      "rejected": "Hylätty"
+    },
+    "statuses": {
+      "review": "Tarkistuksen alla",
+      "approved": "Hyväksytty",
+      "rejected": "Hylätty",
+      "mixed": "Sekoitettu tila"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHG Protocol"
+    },
+    "totalEmissions": "Kokonaispäästöt",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "Merkinnät",
+      "range": "{start} – {end} {total} merkinnöistä",
+      "date": "Päivämäärä",
+      "entryPeriod": "Sisäänpääsyjakso",
+      "site": "Toimipaikka",
+      "methodology": "Metodologia",
+      "source": "Lähde",
+      "emissionFactor": "Päästökerroin",
+      "ghgEmissions": "GHG Päästöt ( tCO₂e )",
+      "supportingDocs": "Todisteasiakirja",
+      "attached": "Liitetty",
+      "remarks": "Huomautuksia",
+      "status": "Tila",
+      "comment": "Kommentti",
+      "action": "Toiminta",
+      "view": "Näytä",
+      "approve": "Hyväksy",
+      "reject": "Hylkää",
+      "caption": "GHG-hyväksyntäkirjaukset: {question}, {scope}, {period}, {site}",
+      "selectAll": "Valitse kaikki {count} valittavissa olevat merkinnät kaikilta sivuilta",
+      "selectRow": "Valitse kirjaus {row}: {context}",
+      "approveRow": "Hyväksy kirjaus {row}: {context}",
+      "rejectRow": "Hylkää kirjaus {row}: {context}"
+    },
+    "selection": {
+      "count": "{count, plural, one {# kirjaus valittu} other {# kirjausta valittu}}",
+      "approve": "Hyväksy valitut",
+      "reject": "Hylkää valitut"
+    },
+    "empty": {
+      "title": "Ei merkintöjä",
+      "body": "Yksikään GHG merkintä ei vastaa valittuja suodattimia."
+    },
+    "noSite": "Ei toimipaikkoja",
+    "dialog": {
+      "approveTitle": "Hyväksy GHG merkinnät",
+      "rejectTitle": "Hylkää GHG merkinnät",
+      "commentLabel": "Hyväksyntäkommentti",
+      "reasonLabel": "Hylkäyksen syy",
+      "confirmApprove": "Vahvista hyväksyntä ( {count} )",
+      "confirmReject": "Vahvista hylkäys ( {count} )",
+      "saving": "Tallennetaan..."
+    },
+    "toasts": {
+      "approved": "Valitut GHG merkinnät hyväksytty.",
+      "rejected": "Valitut GHG merkinnät hylättiin.",
+      "unableToSave": "Tämän päätöksen tallentaminen epäonnistui."
+    }
+  },
+  "pendingReview": {
+    "title": "GHG Päästö - Odottaa tarkistusta",
+    "showAll": "Näytä kaikki",
+    "badge": "{count, plural, =0 {0 merkintää arvioitavana} =1 {1 merkintä arvioitavana} other {# merkintää arvioitavana}}",
+    "off": "Maker-Checker on pois päältä tässä organisaatiossa, joten tarkistusta odottavia tietoja ei ole.",
+    "empty": "Ei tietoja tarkasteltavana",
+    "columns": {
+      "site": "Toimipaikka",
+      "monthYear": "Kuukausi / Vuosi",
+      "inReview": "Arvostelussa",
+      "actions": "Toiminnot"
+    },
+    "verify": "Vahvista",
+    "verifyLabel": "Vahvista {site}, {period}",
+    "invalidMonth": "Virheellinen kuukausi"
+  },
+  "changes": {
+    "tab": "Muutokset",
+    "views": {
+      "pending": "Odottaa",
+      "history": "Historia"
+    },
+    "columns": {
+      "change": "Muutos",
+      "requestedBy": "Pyytäjä",
+      "sent": "Lähetetty",
+      "status": "Tila"
+    },
+    "statuses": {
+      "pending": "Odottaa",
+      "applying": "Otetaan käyttöön",
+      "approved": "Hyväksytty",
+      "rejected": "Hylätty",
+      "cancelled": "Peruttu"
+    },
+    "empty": "Ei mitään täällä.",
+    "lastFailed": "Viimeisin hyväksyntä epäonnistui: {error}",
+    "deletes": "Hyväksyminen poistaa tämän tietueen.",
+    "decided": "{status}: {name}, {time}",
+    "decidedNoName": "{status}: {time}",
+    "field": "Kenttä",
+    "before": "Ennen",
+    "after": "Jälkeen",
+    "note": "Muistiinpano",
+    "approve": "Hyväksy",
+    "reject": "Hylkää",
+    "applying": "Otetaan käyttöön...",
+    "approved": "Muutos hyväksytty",
+    "rejected": "Muutos hylätty. Mitään ei muutettu.",
+    "unableToSave": "Päätöksen tallennus epäonnistui",
+    "newLogo": "Uusi logo",
+    "newLogoAlt": "Uusi yrityksen logo",
+    "removesLogo": "Yrityksen logo poistetaan."
+  },
+  "access": {
+    "tab": "Käyttöoikeuspyynnöt",
+    "title": "Käyttöoikeuspyynnöt",
+    "views": {
+      "pending": "Odottaa",
+      "active": "Aktiivinen",
+      "history": "Historia"
+    },
+    "view": "Näytä",
+    "columns": {
+      "organization": "Organisaatio",
+      "requestedBy": "Pyytäjä",
+      "reason": "Syy",
+      "duration": "Kesto",
+      "ends": "Päättyy",
+      "sent": "Lähetetty",
+      "status": "Tila",
+      "actions": "Toiminnot"
+    },
+    "states": {
+      "pending": "Odottaa",
+      "approved": "Aktiivinen",
+      "expired": "Vanhentunut",
+      "rejected": "Hylätty",
+      "revoked": "Peruutettu",
+      "cancelled": "Peruttu"
+    },
+    "activeUntil": "Voimassa {time} asti",
+    "hours": "{count, plural, one {# tunti} other {# tuntia}}",
+    "actions": {
+      "review": "Arvostelu",
+      "manage": "Hallinnoi",
+      "view": "Näytä"
+    },
+    "asked": "{name} ({role}) pyysi käyttöoikeutta kestoksi {hours} ({time})",
+    "reason": "Syy",
+    "endsAt": "Käyttöoikeus päättyy {time}",
+    "cancelledOn": "Pyytäjä peruutti pyynnön {time}",
+    "decided": "Päättäjä: {name}, {time}",
+    "decidedNoName": "Päätetty {time}",
+    "giveAccessFor": "Myönnä käyttöoikeus ajaksi",
+    "note": "Muistiinpano",
+    "reject": "Hylkää",
+    "approve": "Hyväksy",
+    "revoke": "Kumoa käyttöoikeus",
+    "empty": "Ei tietueita",
+    "approved": "Käyttöoikeus hyväksytty",
+    "rejected": "Pyyntö hylätty",
+    "revoked": "Käyttöoikeus päättyi",
+    "unableToSave": "Päätöksen tallennus epäonnistui",
+    "request": {
+      "title": "Pyydä muokkausoikeutta",
+      "organization": "Organisaatio",
+      "chooseOrganization": "Valitse organisaatio",
+      "duration": "Kesto",
+      "reason": "Syy",
+      "send": "Lähetä pyyntö",
+      "sending": "Lähetetään...",
+      "pendingExists": "Sinulla on jo avoin pyyntö tähän organisaatioon",
+      "activeExists": "Sinulla on jo käyttöoikeus tähän organisaatioon",
+      "sent": "Lähetetty pääkäyttäjälle hyväksyttäväksi",
+      "unableToSend": "Pyynnön lähetys epäonnistui"
+    },
+    "mine": {
+      "title": "Omat pyyntöni",
+      "cancel": "Peruuta pyyntö",
+      "cancelled": "Pyyntö peruttu",
+      "manageData": "Hallitse tietoja"
+    }
+  },
+  "requestEditAccess": "Pyydä muokkausoikeutta",
+  "waitingForApproval": "Odotetaan hyväksyntää"
+}

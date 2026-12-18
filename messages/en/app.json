@@ -35,6 +35,13 @@
     "light": "Light theme",
     "dark": "Dark theme"
   },
+  "language": {
+    "label": "Language",
+    "search": "Search languages...",
+    "empty": "No matching languages found",
+    "locked": "Contact your administrator or account manager to enable this feature.",
+    "changeFailed": "Failed to update locale preference."
+  },
   "impersonation": {
     "viewing": "Viewing: {name}",
     "exit": "Exit to Admin",

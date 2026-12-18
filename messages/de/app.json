@@ -1,0 +1,248 @@
+{
+  "nav": {
+    "label": "Hauptnavigation",
+    "skipToContent": "Zum Inhalt springen",
+    "settings": "Einstellungen",
+    "auditLogs": "Audit-Protokolle",
+    "dashboard": "Übersicht",
+    "organizations": "Organisationen",
+    "users": "Benutzer",
+    "roleManagement": "Rollenverwaltung",
+    "emissionFactors": "Emissionsfaktoren",
+    "growlityAuditLogs": "Audit-Protokolle",
+    "adminLogs": "Admin-Protokolle",
+    "more": "Mehr",
+    "accountSettings": "Kontoeinstellungen",
+    "toggleSidebar": "Seitenleiste ein- oder ausblenden",
+    "search": "Suchen",
+    "searchShortcut": "{mac, select, true {⌘K} other {Strg K}}",
+    "escape": "Esc",
+    "noResults": "Keine Ergebnisse",
+    "goTo": "Gehe zu",
+    "account": "Konto"
+  },
+  "userMenu": {
+    "open": "Kontomenü",
+    "profile": "Profil verwalten",
+    "signOut": "Abmelden",
+    "stopImpersonating": "Identitätswechsel beenden",
+    "loggedOut": "Erfolgreich abgemeldet",
+    "returned": "Zum Administratorkonto zurückgekehrt",
+    "impersonateFailed": "Identitätswechsel zum Benutzer fehlgeschlagen"
+  },
+  "theme": {
+    "system": "Systemdesign",
+    "light": "Helles Design",
+    "dark": "Dunkles Design"
+  },
+  "language": {
+    "label": "Sprache",
+    "search": "Sprachen suchen...",
+    "empty": "Keine passenden Sprachen gefunden",
+    "locked": "Wenden Sie sich an Ihren Administrator oder Account Manager, um diese Funktion zu aktivieren.",
+    "changeFailed": "Spracheinstellung konnte nicht aktualisiert werden."
+  },
+  "impersonation": {
+    "viewing": "Ansicht: {name}",
+    "exit": "Zurück zum Admin",
+    "collapse": "Ausblenden",
+    "expand": "Details zur Anmeldung als anderer Benutzer anzeigen"
+  },
+  "featureUnavailable": {
+    "label": "Arbeitsbereichszugriff",
+    "title": "Diese Funktion ist nicht verfügbar",
+    "body": "Wenden Sie sich an Ihren Administrator oder Ihren Kundenbetreuer, wenn Sie Zugriff benötigen.",
+    "home": "Zur Startseite"
+  },
+  "accessDenied": {
+    "title": "Zugriff verweigert",
+    "body": "Ihre Plattformrolle berechtigt nicht zum Zugriff auf diesen Admin-Bereich."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "home": "Zur Startseite"
+  },
+  "error": {
+    "title": "Etwas ist schiefgelaufen",
+    "retry": "Erneut versuchen"
+  },
+  "common": {
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "deleting": "Wird gelöscht…",
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "search": "Suchen",
+    "all": "Alle",
+    "actions": "Aktionen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {page} von {pages}",
+    "pagination": "Seitennavigation",
+    "noRecord": "Kein Datensatz gefunden",
+    "loadFailed": "Diese Daten konnten nicht geladen werden.",
+    "somethingWrong": "Etwas ist schiefgelaufen",
+    "unlimited": "∞",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "invited": "Eingeladen",
+    "yes": "Ja",
+    "no": "Nein"
+  },
+  "roles": {
+    "org_admin": "Organisations-Admin",
+    "owner": "Inhaber",
+    "manager": "Manager",
+    "user": "Benutzer",
+    "super_admin": "Super Admin",
+    "admin": "Administration",
+    "admin_user": "Admin-Benutzer"
+  },
+  "profile": {
+    "title": "Einstellungen",
+    "nameCard": "Name",
+    "nameLabel": "Name",
+    "nameUpdated": "Benutzername erfolgreich aktualisiert",
+    "passwordCard": "Passwort",
+    "currentPassword": "Aktuelles Passwort",
+    "newPassword": "Neues Passwort",
+    "confirmPassword": "Passwort bestätigen",
+    "passwordUpdated": "Passwort erfolgreich aktualisiert",
+    "validation": {
+      "nameRequired": "Name ist erforderlich",
+      "nameShort": "Name ist zu kurz!",
+      "nameLong": "Name ist zu lang!",
+      "currentRequired": "Das aktuelle Passwort ist erforderlich.",
+      "currentMax": "Das Passwort darf die maximal zulässige Länge nicht überschreiten.",
+      "mismatch": "Passwörter müssen übereinstimmen"
+    }
+  },
+  "orgSettings": {
+    "title": "Einstellungen",
+    "tabs": {
+      "organization": "Organisationseinstellungen",
+      "measurement-details": "Messdetails",
+      "sites-users": "Standorte & Benutzer",
+      "activity-logs": "Aktivitätsprotokolle"
+    },
+    "fieldsRequired": "Bitte füllen Sie alle erforderlichen Felder aus",
+    "updated": "Organisation erfolgreich aktualisiert",
+    "measurementYear": "Messjahr",
+    "calendarYear": "Kalenderjahr",
+    "financialYear": "Geschäftsjahr",
+    "measurementUpdated": "Messjahr aktualisiert",
+    "measurementUnchanged": "Das Messjahr ist unverändert",
+    "listOfSites": "Liste der Standorte"
+  },
+  "orgFields": {
+    "orgCode": "Organisationscode",
+    "companyName": "Unternehmensname",
+    "address": "Adresse",
+    "country": "Land",
+    "state": "Bundesland",
+    "city": "Stadt",
+    "zipCode": "Postleitzahl",
+    "website": "Webseite",
+    "sector": "Sektor",
+    "subSector": "Teilsektor",
+    "industry": "Branche",
+    "employee": "Mitarbeiter",
+    "about": "Über",
+    "expiryDate": "Ablaufdatum",
+    "subscription": "Tarif",
+    "siteLimit": "Standortlimit",
+    "userLimit": "Benutzerlimit",
+    "measurementYear": "Messjahr",
+    "scope3Selection": "Scope 3-Methode",
+    "makerChecker": "Maker-Checker",
+    "adminName": "Name des Administrators",
+    "adminEmail": "E-Mail des Administrators",
+    "adminMobile": "Mobiltelefon des Administrators",
+    "adminDesignation": "Funktionsbezeichnung des Administrators"
+  },
+  "plans": {
+    "basic": "Basis",
+    "pro": "Pro",
+    "premium": "Premium",
+    "enterprise": "Unternehmen",
+    "custom": "Benutzerdefiniert",
+    "none": "Nicht festgelegt"
+  },
+  "scope3": {
+    "both": "DEFRA und GHG Protocol",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHG Protocol"
+  },
+  "users": {
+    "title": "Benutzer",
+    "create": "Neuen Benutzer erstellen",
+    "created": "Benutzer erstellt. Eine Einladung zum Festlegen eines Passworts wurde gesendet.",
+    "createdMailFailed": "Benutzer erfolgreich erstellt, die Einladungs-E-Mail konnte jedoch nicht gesendet werden.",
+    "updated": "Benutzer erfolgreich aktualisiert",
+    "deleted": "Benutzer erfolgreich gelöscht",
+    "inviteSent": "Einladung gesendet",
+    "resendInvite": "Einladung erneut senden",
+    "editTitle": "Benutzer bearbeiten",
+    "createTitle": "Neuen Benutzer erstellen",
+    "deleteTitle": "Benutzer löschen?",
+    "deleteBody": "{name} verliert den Zugriff auf {org}.",
+    "upgrade": "Bitte upgraden Sie, um weitere hinzuzufügen.",
+    "count": "{total} / {limit} Benutzer erstellt",
+    "empty": "Keine Benutzer gefunden",
+    "searchLabel": "Benutzer suchen",
+    "viewOnly": "Ansehen",
+    "columns": {
+      "name": "Name",
+      "email": "E-Mail",
+      "role": "Rolle",
+      "status": "Status",
+      "organization": "Organisation",
+      "mobile": "Mobiltelefon",
+      "designation": "Funktionsbezeichnung",
+      "assignedSites": "Zugewiesene Standorte"
+    },
+    "fields": {
+      "organization": "Organisation",
+      "name": "Name",
+      "email": "E-Mail",
+      "mobile": "Mobiltelefon",
+      "designation": "Funktionsbezeichnung",
+      "role": "Rolle",
+      "active": "Aktiv",
+      "sites": "Standort zuweisen"
+    },
+    "validation": {
+      "organization": "Organisation auswählen"
+    },
+    "selectSites": "Standorte auswählen",
+    "allSites": "Alle Standorte",
+    "noSitesAssigned": "Keine Standorte zugewiesen",
+    "noMatches": "Keine Treffer"
+  },
+  "logo": {
+    "label": "Unternehmenslogo",
+    "optionalLabel": "Firmenlogo (optional)",
+    "choose": "Datei auswählen",
+    "replace": "Ersetzen",
+    "removeSelected": "Ausgewählte Datei entfernen",
+    "remove": "Bild entfernen",
+    "keep": "Aktuelles Logo beibehalten",
+    "checking": "Logo wird geprüft...",
+    "saved": "Logo aktualisiert",
+    "issues": {
+      "empty": "Dieses Bild ist leer. Exportieren Sie das Logo erneut und versuchen Sie es noch einmal.",
+      "unsupported_format": "Laden Sie ein statisches PNG-, JPG/JPEG-, WebP- oder einfaches SVG-Logo hoch, dessen Dateiendung zum Format passt. SVGs mit Skripten oder Verweisen auf andere Dateien werden nicht akzeptiert.",
+      "too_large": "Diese Datei ist größer als 10 MB. Laden Sie eine kleinere Logodatei hoch.",
+      "too_many_pixels": "Dieses Bild ist zu groß für eine sichere Verarbeitung. Exportieren Sie ein kleineres Logo, am besten 800-1600 px an der längsten Seite.",
+      "animated": "Animierte Bilder werden nicht unterstützt. Laden Sie ein statisches Logo hoch.",
+      "corrupt": "Dieses Bild konnte nicht gelesen werden. Exportieren Sie das Logo erneut und versuchen Sie es noch einmal.",
+      "invisible": "Dieses Bild ist vollständig transparent oder enthält kein sichtbares Logo. Laden Sie ein Logo mit sichtbarem Firmenzeichen hoch.",
+      "blank": "Dieses Bild scheint leer zu sein oder enthält nur einen Hintergrund. Laden Sie ein Logo mit sichtbarem Firmenzeichen hoch.",
+      "too_small": "Das sichtbare Logo ist zu klein. Die längste Seite muss mindestens {minLong} px und die kürzeste mindestens {minShort} px messen.",
+      "multiple": "Laden Sie genau eine Logodatei hoch.",
+      "checkFailed": "Das Logo konnte nicht geprüft werden. Bitte versuchen Sie es erneut."
+    }
+  }
+}

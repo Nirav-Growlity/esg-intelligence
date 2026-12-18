@@ -1,0 +1,131 @@
+{
+  "title": "Lokationer",
+  "measure": "Nøgletal",
+  "period": {
+    "month": "Måned",
+    "year": "År"
+  },
+  "search": "Søg på lokationer efter navn eller kode...",
+  "searchLabel": "Søg i lokationer",
+  "columns": {
+    "site": "Lokationsnavn",
+    "expiryDate": "Udløbsdato",
+    "actions": "Handlinger",
+    "completion": "Færdiggørelse",
+    "total": "Samlede GHG emissioner ( tCO₂e )"
+  },
+  "empty": "Ingen lokationer fundet for den valgte periode.",
+  "emptySettings": "Ingen lokationer fundet",
+  "locked": "Låst",
+  "count": "{live} / {limit} lokationer oprettet",
+  "countUnlimited": "{live} lokationer oprettet · Ubegrænset",
+  "create": "Opret ny lokation",
+  "upgrade": "Opgrader venligst for at tilføje mere.",
+  "contactToUnlock": "Kontakt Growlity for at låse op",
+  "created": "Lokationen er oprettet",
+  "updated": "Siden er blevet opdateret",
+  "deleted": "Lokationen er blevet slettet",
+  "form": {
+    "createTitle": "Opret en lokation",
+    "editTitle": "Rediger lokation",
+    "create": "Opret en lokation",
+    "creating": "Opretter…",
+    "save": "Gem ændringer",
+    "siteCode": "Lokationskode",
+    "siteName": "Lokationsnavn",
+    "address": "Adresse",
+    "landmark": "Milepæl",
+    "country": "Land",
+    "state": "Tilstand",
+    "city": "By",
+    "zipCode": "Postnummer",
+    "type": "Facilitetstype",
+    "about": "Kort beskrivelse",
+    "selectCountry": "Vælg et land",
+    "selectState": "Vælg en stat",
+    "selectType": "Vælg en type",
+    "noMatches": "Ingen match"
+  },
+  "types": {
+    "headQuarter": "Hovedkvarter",
+    "factory": "Fabrik",
+    "warehouse": "Lager",
+    "corporateOffice": "Virksomhedskontor",
+    "salesOffice": "Salgskontor",
+    "rdLab": "Forskning og udvikling / Analyselaboratorium",
+    "branchOffice": "Filialkontor"
+  },
+  "delete": {
+    "title": "Slet lokation",
+    "toBeDeleted": "Skal slettes",
+    "warning": "Advarsel om permanent datatab: Hvis du sletter denne lokation, mister du alle tilknyttede data permanent.",
+    "question": "Er du sikker på, at du vil slette denne lokation?",
+    "confirmTitle": "Bekræft permanent sletning",
+    "final": "Denne handling er endelig. Du er ved permanent at slette {name}.",
+    "phraseLabel": "For at bekræfte skal du skrive DELETE nedenfor:",
+    "phrasePlaceholder": "Skriv SLET",
+    "confirm": "Bekræfte"
+  },
+  "lock": {
+    "lockTitle": "Lås lokation",
+    "unlockTitle": "Lås lokationen op",
+    "lockBody": "Lokationen og alle dens data vil blive skjult for organisationen, og brugere, der kun er tildelt denne lokation, mister adgang. Intet slettes, og du kan låse den op senere.",
+    "unlockBody": "Lokationen og alle dens data vil igen være synlige for organisationen og dens tildelte brugere. Organisationen skal være under dens lokationsgrænse.",
+    "lock": "Låse",
+    "unlock": "Lås op",
+    "locked": "{count, plural, one {Lokationen er låst} other {Lokationerne er låst}}",
+    "unlocked": "Lokationen er låst op"
+  },
+  "lockSites": {
+    "title": "Vælg lokationer, der skal låses",
+    "body": "{company} har {live} aktive lokationer, men din plan tillader {limit}. Lås {count, plural, one {# lokation} other {# lokationer}} for at fortsætte. En låst lokation og alle dens data skjules. Kun Growlity kan låse den op.",
+    "selected": "{selected} af {count} valgt",
+    "submit": "{count, plural, one {Lås lokation} other {Lås # lokationer}}",
+    "confirmTitle": "Lås disse lokationer?",
+    "confirmBody": "Låste lokationer og deres data skjules, og brugere, der kun er tildelt dem, mister adgang. Kun Growlity kan låse dem op.",
+    "confirm": "Låse",
+    "locking": "Låser…",
+    "failed": "Kunne ikke låse siderne. Prøv igen."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portalen er låst",
+    "lockedTitle": "Lokationen er låst",
+    "pendingBody": "Din organisation har flere lokationer, end planen tillader. Portalen forbliver låst, indtil din organisationsadministrator vælger, hvilke lokationer der skal låses.",
+    "lockedBody": "Din tildelte lokation er låst, så du kan ikke få adgang til den lige nu. Kontakt din organisationsadministrator for at få hjælp.",
+    "pendingSubject": "Låsning af lokationer afventer - Growlity ESG",
+    "lockedSubject": "Lokation låst - Growlity ESG",
+    "checkAgain": "Tjek igen"
+  },
+  "noAssign": {
+    "title": "Ingen lokationer tildelt",
+    "body": "Du har ikke adgang til nogen lokationer i denne organisation. Kontakt din organisationsadministrator.",
+    "linkedTo": "Din konto er knyttet til {company} ({code})",
+    "support": "Growlitys supportteam",
+    "subject": "Anmodning om lokationsadgang - Growlity ESG",
+    "copied": "{who, select, admin {Administratorens} other {Supportens}} e-mailadresse er kopieret til udklipsholderen!",
+    "copy": "Kopiér e-mailadresse",
+    "refresh": "Tjek adgang / Opdater",
+    "checking": "Tjekker opdaterede lokationstilladelser..."
+  },
+  "gate": {
+    "signedInAs": "Logget ind som {name}",
+    "signedInAt": "Logget ind som {name} hos {company}",
+    "orgAdmin": "Organisationsadministrator",
+    "emailAdmin": "Send mail til administrator",
+    "signOut": "Log ud",
+    "signingOut": "Logger ud…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Beregne"
+  },
+  "pendingReview": "Afventer gennemgang ({count})",
+  "verify": "Verificere"
+}

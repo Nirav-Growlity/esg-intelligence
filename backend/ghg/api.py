@@ -12,6 +12,7 @@ from ninja.errors import HttpError
 from pydantic import Field
 
 from accounts.http_auth import SessionAuth
+from core.locale import request_locale
 from core.problems import Problem
 from core.schema import Schema
 from factors.lookup import Factors, Resolved, resolve
@@ -19,6 +20,7 @@ from factors.models import Method
 from ghg import calc
 from ghg.entries_api import router as entries_router
 from ghg.forms import load_form
+from ghg.labels import translate_form_schema
 from ghg.legacy_config import MissingFormData, join
 from ghg.questions import CATEGORIES
 from ghg.validation import (
@@ -160,8 +162,10 @@ def form_config(
     month: Annotated[int | None, Query(ge=1, le=12)] = None,
     bulk: bool = False,
 ) -> FormConfigOut:
-    """`month` and `bulk` only change the India CEA factor of Q4 and Q19."""
+    """`month` and `bulk` only change the India CEA factor of Q4 and Q19. Labels come in the
+    request's locale (today's translateFormSchema); factors and values never change."""
     form, resolved = _load(method, code, year, month, bulk)
+    form = translate_form_schema(form, request_locale(request))
     return FormConfigOut(
         method=method,
         code=code,
@@ -182,6 +186,8 @@ def form_validate(
 ) -> FormValidateOut:
     month = _entry_month(payload)
     form, resolved = _load(method, code, payload.year, month, payload.bulk)
+    # Today's engine validated the translated config, so its messages name translated labels.
+    form = translate_form_schema(form, request_locale(request))
     config = _config(form, resolved.factors, payload.year)
     errors = validate(config, payload.values, year=payload.year, bulk=payload.bulk)
     if errors:

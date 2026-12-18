@@ -1,0 +1,18 @@
+{
+  "title": "Notificaciones",
+  "open": "Notificaciones, {count, plural, =0 {ninguna sin leer} other {# sin leer}}",
+  "unread": "{count} sin leer",
+  "clearAll": "Borrar todo",
+  "viewAll": "Ver todas las notificaciones",
+  "loadMore": "Cargar más",
+  "loading": "Cargando notificaciones...",
+  "empty": "Aún no hay notificaciones",
+  "emptyFound": "No se encontraron notificaciones",
+  "adminLogs": "Registros de administración",
+  "adminEmpty": "Aún no hay notificaciones.",
+  "titles": {
+    "changeRequested": "Se requiere aprobación",
+    "accessRequested": "Acceso de edición solicitado",
+    "organizationChanged": "Organización modificada"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "nav": "Dashboard",
+  "title": "GHG Dashboard",
+  "filters": {
+    "reportingYear": "Rapporteringsår",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Tidsramme",
+    "year": "År",
+    "from": "Fra",
+    "to": "Til",
+    "month": "Måned",
+    "locations": "Lokationer",
+    "allSite": "Alle lokationer",
+    "baseline": "Basislinje",
+    "noComparison": "Ingen sammenligning"
+  },
+  "periods": {
+    "current": "Indeværende periode",
+    "baseline": "Basislinje ({year})"
+  },
+  "kpis": {
+    "total": "Samlede GHG emissioner",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Andel af total",
+    "method": "Scope 3-metode",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Diagramvisning",
+    "year": "Diagramår",
+    "total": "Total",
+    "breakdown": "Opdeling (alle)",
+    "Q1": "Stationær forbrænding",
+    "Q2": "Mobil forbrænding",
+    "Q3": "Flygtige emissioner",
+    "Q4": "Importeret elektricitet",
+    "Q5": "Importeret energi",
+    "Q19": "Vedvarende elproduktion",
+    "totalScope1": "I alt Scope 1",
+    "totalScope2": "I alt Scope 2",
+    "monthly": "{title}, månedlige emissioner i TCO2Eq",
+    "share": "{title}, emissioner pr. kategori",
+    "other": "Andre",
+    "noData": "Ingen data",
+    "category": "Kategori",
+    "emissions": "TCO2Eq",
+    "percent": "Andel"
+  },
+  "empty": {
+    "title": "Velkommen til dit ESG dashboard",
+    "body": "Opret en lokation for at begynde at følge emissionerne.",
+    "action": "Opret din første hjemmeside"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Adgang forbudt",
+    "body": "Du har ikke tilladelse til at se dashboarddata for denne lokation."
+  },
+  "error": {
+    "title": "Dashboardet kunne ikke indlæses",
+    "retry": "Prøv igen"
+  }
+}

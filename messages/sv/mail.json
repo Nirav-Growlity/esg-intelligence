@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Ange ditt lösenord",
+      "body": "Hej {name}!\n\nEtt konto har skapats åt dig på ESGtech.ai. Ange ditt lösenord för att logga in:\n\n{url}\n\nLänken fungerar en gång och upphör att gälla efter 72 timmar.",
+      "heading": "Välkommen till Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Ditt administratörskonto har skapats.} other {Ditt användarkonto har skapats.}} Ange ditt lösenord för att komma åt din instrumentpanel.",
+      "button": "Ange ditt lösenord",
+      "note": "Länken fungerar en gång och upphör att gälla efter 72 timmar."
+    },
+    "reset": {
+      "subject": "Återställ lösenord",
+      "body": "Använd den här länken för att återställa ditt lösenord:\n\n{url}\n\nLänken fungerar en gång och upphör att gälla efter 1 timme. Om du inte har begärt det kan du ignorera det här mejlet.",
+      "heading": "Återställ ditt lösenord",
+      "intro": "Vi har fått en begäran om att återställa lösenordet för ditt konto hos Growlity | ESG Intelligence. Om du inte har gjort den här begäran kan du lugnt ignorera det här mejlet.",
+      "button": "Återställ lösenord",
+      "note": "Länken fungerar en gång och upphör att gälla efter 1 timme."
+    },
+    "code": {
+      "subject": "Din inloggningskod",
+      "body": "Din inloggningskod är {code}.\n\nDen upphör att gälla efter 10 minuter.",
+      "heading": "Din inloggningskod",
+      "intro": "Använd den här koden för att logga in på Growlity | ESG Intelligence.",
+      "note": "Den upphör att gälla efter 10 minuter."
+    },
+    "admin_access": {
+      "subject": "Administratörsåtkomst beviljad",
+      "body": "Du har nu administratörsåtkomst hos Growlity\n\nDu kan nu öppna Growlitys adminpanel. Logga in med din befintliga e-postadress och ditt befintliga lösenord. Ditt lösenord har inte ändrats.\n\nLogga in: {url}",
+      "heading": "Du har nu administratörsåtkomst hos Growlity",
+      "intro": "Du kan nu öppna Growlitys adminpanel. Logga in med din befintliga e-postadress och ditt befintliga lösenord. Ditt lösenord har inte ändrats.",
+      "button": "Logga in"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Alla rättigheter förbehållna"
+  }
+}

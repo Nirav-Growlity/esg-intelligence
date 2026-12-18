@@ -13,6 +13,7 @@ problem+json; a failed render says so without the raw error (today returned the 
 import json
 import time
 import uuid
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from typing import Annotated, Any, Final
@@ -25,6 +26,7 @@ from ninja import Query, Router
 from ninja.errors import HttpError
 from pydantic import PlainSerializer
 
+from core.locale import request_locale
 from core.problems import Problem
 from core.schema import Schema
 from reports import access, ghg_excel, ghg_pdf, gotenberg, storage
@@ -132,16 +134,17 @@ def _report(request: HttpRequest, body: ReportRequest, feature: str) -> GhgRepor
     who = access.caller(request, feature)
     if feature == access.GHG_DOWNLOAD:
         access.refuse_read_only(who)
-    return build(who, body)
+    # Labels read the request's locale cookie, as today's next-intl config does.
+    return build(who, replace(body, ui_locale=request_locale(request)))
 
 
-def _table(table: Table) -> GhgReportTable:
+def _table(report: GhgReport, table: Table) -> GhgReportTable:
     return GhgReportTable(
         methodology=table.methodology,
         methodology_label=table.methodology_label,
         total=table.total,
         columns=[
-            GhgReportColumn(header=pdf_header(c.header), is_numeric=c.is_numeric)
+            GhgReportColumn(header=pdf_header(report, c.header), is_numeric=c.is_numeric)
             for c in table.columns
         ],
         rows=table.rows,
@@ -188,7 +191,7 @@ def preview(
             GhgReportScope(
                 scope=s.scope,
                 heading=s.heading,
-                label=scope_label(s.scope),
+                label=scope_label(report, s.scope),
                 total=s.total,
                 questions=[
                     GhgReportQuestion(
@@ -197,7 +200,7 @@ def preview(
                         total_label=q.total_label,
                         total=q.total,
                         is_protocol=q.code.startswith("C") and len(q.code) <= 3,
-                        tables=[_table(t) for t in q.tables],
+                        tables=[_table(report, t) for t in q.tables],
                     )
                     for q in s.questions
                 ],

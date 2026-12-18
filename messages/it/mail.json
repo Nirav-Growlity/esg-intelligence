@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Imposta la tua password",
+      "body": "Ciao {name},\n\nè stato creato un account per te su ESGtech.ai. Imposta la password per accedere:\n\n{url}\n\nQuesto link funziona una sola volta e scade tra 72 ore.",
+      "heading": "Benvenuto in Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Il tuo account amministratore è stato creato con successo.} other {Il tuo account utente è stato creato con successo.}} Imposta la password per accedere alla tua dashboard.",
+      "button": "Imposta la tua password",
+      "note": "Questo link funziona una sola volta e scade tra 72 ore."
+    },
+    "reset": {
+      "subject": "Reimposta password",
+      "body": "Usa questo link per reimpostare la password:\n\n{url}\n\nQuesto link funziona una sola volta e scade tra 1 ora. Se non l'hai richiesto, ignora questa e-mail.",
+      "heading": "Reimposta la tua password",
+      "intro": "Abbiamo ricevuto una richiesta di reimpostazione della password per il tuo account Growlity | ESG Intelligence. Se non hai effettuato questa richiesta, puoi ignorare questa e-mail in tutta sicurezza.",
+      "button": "Reimposta password",
+      "note": "Questo link funziona una sola volta e scade tra 1 ora."
+    },
+    "code": {
+      "subject": "Il tuo codice di accesso",
+      "body": "Il tuo codice di accesso è {code}.\n\nScade tra 10 minuti.",
+      "heading": "Il tuo codice di accesso",
+      "intro": "Usa questo codice per accedere a Growlity | ESG Intelligence.",
+      "note": "Scade tra 10 minuti."
+    },
+    "admin_access": {
+      "subject": "Accesso amministratore concesso",
+      "body": "Ora hai accesso amministratore a Growlity\n\nOra puoi aprire il pannello di amministrazione di Growlity. Accedi con la tua e-mail e password attuali. La tua password non è cambiata.\n\nAccedi: {url}",
+      "heading": "Ora hai accesso amministratore a Growlity",
+      "intro": "Ora puoi aprire il pannello di amministrazione di Growlity. Accedi con la tua e-mail e password attuali. La tua password non è cambiata.",
+      "button": "Accesso"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Tutti i diritti riservati"
+  }
+}
