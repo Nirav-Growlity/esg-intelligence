@@ -526,5 +526,13 @@
     "byDay": "Nach Tag",
     "topSites": "Häufigste Standorte",
     "noActivity": "Keine Aktivitäten in diesem Datumsbereich"
+  },
+  "archive": {
+    "pickOrg": "Ältere Jahre sind archiviert. Wählen Sie eine Organisation, um sie anzuzeigen.",
+    "oneYear": "Archivierte Jahre können jeweils für 1 Jahr angezeigt werden. Wählen Sie eines:",
+    "showing": "Archivierte Daten werden angezeigt ({years}).",
+    "download": "Rohdatei {year} herunterladen",
+    "earlier": "Frühere Verläufe sind möglicherweise archiviert. Anzeigen",
+    "downloadFailed": "Download fehlgeschlagen"
   }
 }

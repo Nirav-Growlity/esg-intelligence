@@ -19,22 +19,22 @@ import type { AuditSearch } from '@/lib/audit'
 import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
 
-import { useLog, type Variant } from './api'
+import { type OpenLog, useLog, type Variant } from './api'
 import { useAuditLabels } from './labels'
 
 interface Props {
   variant: Variant
-  logId: string | null
+  log: OpenLog | null
   onClose: () => void
   onFilter: (patch: AuditSearch) => void
 }
 
-export function DetailDrawer({ variant, logId, onClose, onFilter }: Props) {
+export function DetailDrawer({ variant, log, onClose, onFilter }: Props) {
   const t = useTranslations('audit.drawer')
   const tc = useTranslations('app.common')
-  const { data, error, isPending } = useLog(variant, logId)
+  const { data, error, isPending } = useLog(variant, log)
   return (
-    <Sheet open={logId !== null} onOpenChange={(open) => !open && onClose()}>
+    <Sheet open={log !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
         <SheetHeader className="border-b">
           <SheetTitle>{t('title')}</SheetTitle>

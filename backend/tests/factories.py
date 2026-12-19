@@ -302,6 +302,12 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
 }
 
 
+# Isolated tables only the schema owner writes, in the archive scope: no app-role scope can make
+# their rows, so `tests/test_audit_archiving.py` proves their isolation as the owner (RLS is
+# forced on the owner too) instead of the cross-org tests here.
+OWNER_WRITTEN: frozenset[str] = frozenset({"audit.auditarchive", "audit.archivedauditlog"})
+
+
 # Factor year sets and CEA rows: platform-wide tables, so no scope is needed.
 def _dataset() -> FactorDataset:
     return FactorDataset.objects.create(

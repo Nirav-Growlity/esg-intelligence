@@ -526,5 +526,13 @@
     "byDay": "Por dia",
     "topSites": "Principais sites",
     "noActivity": "Nenhuma atividade neste intervalo de datas"
+  },
+  "archive": {
+    "pickOrg": "Os anos anteriores estão arquivados. Escolha uma organização para vê-los.",
+    "oneYear": "Os anos arquivados podem ser vistos 1 ano por vez. Escolha um:",
+    "showing": "Mostrando dados arquivados ({years}).",
+    "download": "Baixar arquivo bruto {year}",
+    "earlier": "O histórico anterior pode estar arquivado. Ver",
+    "downloadFailed": "Falha no download"
   }
 }

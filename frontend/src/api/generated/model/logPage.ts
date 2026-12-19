@@ -4,9 +4,11 @@
  * Growlity ESG Intelligence API
  * OpenAPI spec version: 1
  */
+import type { ArchiveState } from './archiveState'
 import type { LogRow } from './logRow'
 
 export interface LogPage {
+  archive: ArchiveState
   rows: LogRow[]
   total: number
 }

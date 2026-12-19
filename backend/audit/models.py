@@ -7,12 +7,8 @@ from tenancy.kinds import Kind
 from tenancy.managers import OrgScopedManager
 
 
-class AuditLog(models.Model):
-    """Append-only activity evidence (audit.md). A trigger fills the actor, org and request
-    columns from the transaction's scope and refuses UPDATE, DELETE and TRUNCATE."""
-
-    tenancy: ClassVar[Kind] = "org"
-    append_only: ClassVar[bool] = True
+class AuditRecord(models.Model):
+    """The columns of an audit row, live or archived."""
 
     id = uuidv7_pk()
     action = models.CharField(max_length=60)
@@ -44,6 +40,18 @@ class AuditLog(models.Model):
     new_data = models.JSONField(null=True)
     source = models.CharField(max_length=20, default="web")
 
+    class Meta:
+        abstract = True
+
+
+class AuditLog(AuditRecord):
+    """Append-only activity evidence (audit.md). A trigger fills the actor, org and request
+    columns from the transaction's scope and refuses UPDATE, TRUNCATE and every DELETE but the
+    archive command's move of a registered year (`audit_log_archived`)."""
+
+    tenancy: ClassVar[Kind] = "org"
+    append_only: ClassVar[bool] = True
+
     objects: ClassVar[OrgScopedManager[AuditLog]] = OrgScopedManager()  # type: ignore[assignment]
 
     class Meta:
@@ -52,6 +60,63 @@ class AuditLog(models.Model):
             models.Index(fields=["org_id", "-action_at"], name="audit_org_time"),
             models.Index(fields=["object_type", "object_id"], name="audit_object"),
             models.Index(fields=["request_id"], name="audit_request"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.action} {self.object_type}"
+
+
+class AuditArchive(models.Model):
+    """One archived financial year of one org, or of the rows with no org (`platform`)
+    (audit.md, `audit_log_archives`). Written only by `archive_audit_log`, as the owner."""
+
+    tenancy: ClassVar[Kind] = "org"
+    append_only: ClassVar[bool] = True
+
+    id = uuidv7_pk()
+    org_id = models.UUIDField(null=True)
+    fy_start = models.PositiveSmallIntegerField()
+    label = models.CharField(max_length=12)
+    window_start = models.DateTimeField()
+    window_end = models.DateTimeField()
+    storage_key = models.CharField(max_length=200)
+    row_count = models.PositiveIntegerField()
+    size_bytes = models.PositiveBigIntegerField()
+    sha256 = models.CharField(max_length=64)
+    archived_at = models.DateTimeField(db_default=models.functions.Now())
+
+    objects: ClassVar[OrgScopedManager[AuditArchive]] = OrgScopedManager()  # type: ignore[assignment]
+
+    class Meta:
+        db_table = "audit_log_archive"
+        constraints = (
+            models.UniqueConstraint(
+                fields=["org_id", "fy_start"], name="audit_archive_year", nulls_distinct=False
+            ),
+        )
+
+    def __str__(self) -> str:
+        return f"{self.org_id or 'platform'} {self.label}"
+
+
+class ArchivedAuditLog(AuditRecord):
+    """An audit row moved out of `audit_log` with its year; read alongside it as today reads
+    archive files. Rows keep their id and every column."""
+
+    tenancy: ClassVar[Kind] = "org"
+    append_only: ClassVar[bool] = True
+
+    archive = models.ForeignKey(AuditArchive, on_delete=models.PROTECT, related_name="+")
+
+    objects: ClassVar[OrgScopedManager[ArchivedAuditLog]] = OrgScopedManager()  # type: ignore[assignment]
+
+    class Meta:
+        db_table = "audit_log_archived"
+        indexes = [
+            models.Index(fields=["org_id", "-action_at"], name="audit_archived_org_time"),
+            models.Index(fields=["archive", "-action_at"], name="audit_archived_year_time"),
+            models.Index(fields=["object_type", "object_id"], name="audit_archived_object"),
+            models.Index(fields=["request_id"], name="audit_archived_request"),
         ]
 
     def __str__(self) -> str:

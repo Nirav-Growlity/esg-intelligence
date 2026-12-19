@@ -8,7 +8,7 @@ from uuid import UUID
 from django.db.models import Q, QuerySet
 from pydantic import BeforeValidator, Field, StringConstraints, model_validator
 
-from audit.models import AuditLog
+from audit.models import AuditRecord
 from audit.visibility import Screen
 from core.schema import Schema
 
@@ -78,7 +78,7 @@ class LogFilters(OptionFilters):
     request_id: Annotated[str, StringConstraints(strip_whitespace=True, max_length=64)] = ""
 
 
-def in_scope(rows: QuerySet[AuditLog], screen: Screen, f: OptionFilters) -> QuerySet[AuditLog]:
+def in_scope[M: AuditRecord](rows: QuerySet[M], screen: Screen, f: OptionFilters) -> QuerySet[M]:
     if not screen.platform:
         return rows
     if f.platform_only:
@@ -86,7 +86,7 @@ def in_scope(rows: QuerySet[AuditLog], screen: Screen, f: OptionFilters) -> Quer
     return rows.filter(org_id=f.org_id) if f.org_id else rows
 
 
-def in_range(rows: QuerySet[AuditLog], f: TimeRange) -> QuerySet[AuditLog]:
+def in_range[M: AuditRecord](rows: QuerySet[M], f: TimeRange) -> QuerySet[M]:
     if f.from_:
         rows = rows.filter(action_at__gte=f.from_)
     if f.to:
@@ -94,18 +94,20 @@ def in_range(rows: QuerySet[AuditLog], f: TimeRange) -> QuerySet[AuditLog]:
     return rows
 
 
-def by_module(rows: QuerySet[AuditLog], f: TimeRange) -> QuerySet[AuditLog]:
+def by_module[M: AuditRecord](rows: QuerySet[M], f: TimeRange) -> QuerySet[M]:
     return rows.filter(module__in=f.module) if f.module else rows
 
 
-def by_actor(rows: QuerySet[AuditLog], screen: Screen, actor_ids: list[UUID]) -> QuerySet[AuditLog]:
+def by_actor[M: AuditRecord](
+    rows: QuerySet[M], screen: Screen, actor_ids: list[UUID]
+) -> QuerySet[M]:
     # On Admin Logs a staff member is also the one behind a login as.
     if screen.kind == "admin":
         return rows.filter(Q(actor_id__in=actor_ids) | Q(impersonated_by__in=actor_ids))
     return rows.filter(actor_id__in=actor_ids)
 
 
-def search(rows: QuerySet[AuditLog], q: str) -> QuerySet[AuditLog]:
+def search[M: AuditRecord](rows: QuerySet[M], q: str) -> QuerySet[M]:
     # A record id finds that record (ids are UUIDs here, where today they are digits).
     try:
         return rows.filter(object_id=UUID(q))
@@ -121,7 +123,7 @@ def search(rows: QuerySet[AuditLog], q: str) -> QuerySet[AuditLog]:
     return rows
 
 
-def apply(rows: QuerySet[AuditLog], screen: Screen, f: LogFilters) -> QuerySet[AuditLog]:
+def apply[M: AuditRecord](rows: QuerySet[M], screen: Screen, f: LogFilters) -> QuerySet[M]:
     rows = by_module(in_range(in_scope(rows, screen, f), f), f)
     exact: dict[str, Any] = {
         "action__in": f.action,

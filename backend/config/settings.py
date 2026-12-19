@@ -35,6 +35,7 @@ LOCAL_APPS = [
     "reports",
     "files",
     "notifications",
+    "legacy",
     "agents",
 ]
 INSTALLED_APPS = [
@@ -135,6 +136,15 @@ STORAGES = {
 SILENCED_SYSTEM_CHECKS = ["auth.W004"]
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = ["accounts.backends.Backend"]
+# Argon2id for every new hash (ADR 0026). The rest only verify, and Django re-hashes with the
+# first at the next sign-in: PBKDF2 from before the ADR, and the hashes imported from today's
+# app (accounts/hashers.py).
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "accounts.hashers.LegacyBcryptHasher",
+    "accounts.hashers.LegacySha256Hasher",
+]
 # The server rule is 8 to 128 characters (auth-and-permissions.md); the reset, invite and settings
 # forms add the capital, digit and special-character rule (accounts/passwords.py).
 AUTH_PASSWORD_VALIDATORS = [
@@ -294,6 +304,14 @@ STORAGE = {
     "access_key": env.storage_access_key,
     "secret_key": env.storage_secret_key,
     "region": env.storage_region,
+}
+LEGACY_STORAGE = {
+    "endpoint_url": env.legacy_storage_endpoint_url,
+    "public_endpoint_url": env.legacy_storage_endpoint_url,
+    "bucket": env.legacy_storage_bucket,
+    "access_key": env.legacy_storage_access_key,
+    "secret_key": env.legacy_storage_secret_key,
+    "region": env.legacy_storage_region,
 }
 REPORT_AI = {
     "claude_api_key": env.claude_api_key,

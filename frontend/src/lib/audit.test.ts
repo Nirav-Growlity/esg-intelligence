@@ -74,6 +74,7 @@ function row(id: string, requestId: string, source = 'web'): LogRow {
     source,
     action: 'update',
     actionAt: '2026-12-14T10:00:00Z',
+    archiveId: null,
     actorId: null,
     actorName: 'Asha',
     actorRole: 'org_admin',

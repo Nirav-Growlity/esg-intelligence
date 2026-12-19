@@ -15,12 +15,13 @@ from tenancy.scope import current
 
 
 class OrgScopedManager[M: models.Model](models.Manager[M]):
-    """For `org` models: rows of the active org; every org in platform scope."""
+    """For `org` models: rows of the active org; every org in platform scope, and in the
+    archive scope, where RLS shows only the audit tables and only to the owner."""
 
     def get_queryset(self) -> models.QuerySet[M]:
         queryset = super().get_queryset()
         scope = current()
-        if scope.kind == "platform":
+        if scope.kind in ("platform", "archive"):
             return queryset
         if scope.kind == "org" and scope.org_id is not None:
             return queryset.filter(org_id=scope.org_id)

@@ -526,5 +526,13 @@
     "byDay": "Päivän mukaan",
     "topSites": "Eniten käytetyt toimipaikat",
     "noActivity": "Ei toimintaa tällä aikavälillä"
+  },
+  "archive": {
+    "pickOrg": "Vanhemmat vuodet on arkistoitu. Valitse organisaatio nähdäksesi ne.",
+    "oneYear": "Arkistoituja vuosia voi tarkastella 1 vuosi kerrallaan. Valitse yksi:",
+    "showing": "Näytetään arkistoituja tietoja ({years}).",
+    "download": "Lataa raakatiedosto {year}",
+    "earlier": "Aiempi historia voi olla arkistoitu. Näytä",
+    "downloadFailed": "Lataus epäonnistui"
   }
 }

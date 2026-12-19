@@ -2,7 +2,7 @@
 summary (audit.md O3 step 7, O4, O6, O7)."""
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import date, datetime
 from typing import Any
 from uuid import UUID
@@ -13,7 +13,7 @@ from django.db.models.functions import TruncDate
 
 from accounts.models import User
 from audit.labels import fallback_summary, humanize
-from audit.models import AuditLog
+from audit.models import ArchivedAuditLog, AuditLog, AuditRecord
 from audit.writer import SNAPSHOT_LIMIT, redact
 from core.schema import Schema
 from orgs.models import Organization
@@ -51,6 +51,8 @@ class LogRow(Schema):
     ques_code: str
     ques_label: str | None
     period_start: date | None
+    # The archived year the row is read from; None for a live row.
+    archive_id: UUID | None
 
 
 class Snapshot(Schema):
@@ -104,7 +106,7 @@ def ques_label(code: str) -> str | None:
     return humanize(code) if code else None
 
 
-def rows_out(rows: list[AuditLog]) -> list[LogRow]:
+def rows_out(rows: Sequence[AuditRecord]) -> list[LogRow]:
     people = _people(
         [r.actor_id for r in rows if not r.actor_name] + [r.impersonated_by for r in rows]
     )
@@ -149,6 +151,7 @@ def rows_out(rows: list[AuditLog]) -> list[LogRow]:
                 ques_code=row.ques_code,
                 ques_label=label,
                 period_start=row.period_start,
+                archive_id=row.archive_id if isinstance(row, ArchivedAuditLog) else None,
             )
         )
     return out
@@ -166,7 +169,7 @@ def snapshot(value: Any) -> Snapshot:
     return Snapshot(data=masked, preview=text, truncated=False, size=size)
 
 
-def detail_out(row: AuditLog, *, show_ip: bool) -> LogDetail:
+def detail_out(row: AuditRecord, *, show_ip: bool) -> LogDetail:
     (listed,) = rows_out([row])
     return LogDetail(
         **listed.model_dump(),

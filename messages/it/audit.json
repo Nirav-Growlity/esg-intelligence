@@ -526,5 +526,13 @@
     "byDay": "Per giorno",
     "topSites": "Siti principali",
     "noActivity": "Nessuna attività in questo intervallo di date"
+  },
+  "archive": {
+    "pickOrg": "Gli anni precedenti sono archiviati. Scegli un'organizzazione per visualizzarli.",
+    "oneYear": "Gli anni archiviati si possono visualizzare 1 anno alla volta. Scegline uno:",
+    "showing": "Visualizzazione dei dati archiviati ({years}).",
+    "download": "Scarica il file grezzo {year}",
+    "earlier": "La cronologia precedente potrebbe essere archiviata. Visualizza",
+    "downloadFailed": "Download non riuscito"
   }
 }
