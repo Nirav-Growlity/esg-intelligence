@@ -47,7 +47,7 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
 - Reporting frameworks: with the modules that use them.
-- Imported logo keys must start with the export's environment prefix, one of `orgs.logo._ENVIRONMENTS`; another prefix refuses the org (ADR 0025).
+- Imported logo keys must start with the export's environment prefix, one of `orgs.logo._ENVIRONMENTS`; another prefix refuses the org, and a key with none is left out and listed (owner, 2026-12-19; ADR 0025).
 - Today's GHG PDF header and Excel export show Growlity's fixed logo (not the organization's); the rebuild has neither yet.
 - The dashboard PDF prints in English (`frontend/print/main.tsx`). Today's capture forwards the user's cookies (`export-dashboard-pdf/route.ts:211-220`), so it prints in the locale cookie's language: pass the locale into the job and the print bundle.
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
@@ -56,6 +56,9 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - The GHG entry, GHG Protocol, approvals and phone-width Playwright specs pass against the compose stack (M9). They need `E2E_EMAIL`/`E2E_PASSWORD` for an org admin with a site, Scope 1 and the GHG Protocol (`frontend/e2e/seed-org-admin.py`, with `E2E_MAKER_CHECKER=1` for approvals) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` for a Super Admin (`frontend/e2e/seed-super-admin.py`).
 - M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
 - M11: re-run B1 on the environment going live and import that export.
+- M11: the app serves stored files from today's bucket (ADR 0025 item 8), but `orgs/logo.py` and `orgs/AGENTS.md` assume a bucket per environment and write new logo keys with no prefix. Settle the key layout for a bucket shared with today's prefixed keys before go-live.
+- M11: users merged by email (ADR 0025 item 10) live only in the importer, not in `legacy_id_map`, whose new ids are unique. A later module's import (suppliers) that points at a merged user's old id must resolve it the same way.
+- M11: 7 entry attachments of org 165 (Q4, uploaded 2026-02-17) are missing from the development bucket; the cause is being traced in the old repository.
 - ECharts is its own lazy chunk (about 590 kB, 200 kB gzipped), fetched when the first chart draws; the dashboard route is 19 kB. Only Vite's 500 kB warning remains for it, the main chunk and SheetJS.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
 - Entry create, update and bulk still validate against the English form, where today's insert route checks the translated one (`src/app/api/assessment/v2/insert/route.ts:148-182`), so their validation messages and the audit `questionTitle` are English. The forms read and the validate preview are translated (ADR 0024 amendment).

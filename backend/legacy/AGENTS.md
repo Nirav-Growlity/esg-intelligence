@@ -10,7 +10,7 @@ The one-time move from today's app (MySQL, R2) into this one at cut-over (M11, A
 - `sql.py`: raw `INSERT … ON CONFLICT (id) DO NOTHING`, so `auto_now` fields keep today's times.
 - `importer.py` and `import_legacy`: staff and platform rows, then each org in its own transaction (refused whole when any of its rows is refused), then platform history. Writes a report: what came in, what was refused and why, and notes.
 - `reconcile.py` and `reconcile_legacy`: each imported row against the export, and the totals engine against today's totals files (ADR 0019 tolerance), with an exceptions file the owner signs off.
-- `objects.py` and `copy_legacy_objects`: entry files and logos copied from today's bucket (`LEGACY_STORAGE_*`) under the same keys, read back and compared.
+- `objects.py` and `copy_legacy_objects`: with `LEGACY_STORAGE_*` unset (the cut-over, ADR 0025 item 8), checks every entry file and logo key is in the app's bucket; set, copies them from that bucket under the same keys, read back and compared.
 
 ## Invariants
 

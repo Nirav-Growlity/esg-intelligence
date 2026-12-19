@@ -104,3 +104,9 @@ def test_a_logo_kept_as_a_full_url_is_not_copied(
     assert "acme.png" not in out
     assert "0 copied, 0 already here" in out
     assert "CommandError" not in out
+
+
+@pytest.mark.usefixtures("as_owner", "today")
+def test_the_command_runs_on_its_own_outside_any_transaction() -> None:
+    # As at cut-over: no test transaction around it. An empty database, so nothing to undo.
+    assert copy() == "0 copied, 0 already here\n"

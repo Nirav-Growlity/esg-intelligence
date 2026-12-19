@@ -16,7 +16,7 @@ import json
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from decimal import Decimal
+from decimal import Context, Decimal
 from pathlib import Path
 from typing import Any, Final
 from uuid import UUID
@@ -123,7 +123,13 @@ class Reconciler:
         result = Result()
         with scoped(PLATFORM):
             present = set(Organization.objects.values_list("id", flat=True))
-        exported = {_key(r.get("id")) for r in self.x.rows("organizations")}
+        org_rows = {_key(r.get("id")): r for r in self.x.rows("organizations")}
+        exported = set(org_rows)
+        # Today's totals cover live orgs only (legacy-export-format.md): no report runs for
+        # a deleted one, so only its rows are checked.
+        self.deleted_today = {
+            k for k, r in org_rows.items() if convert.flag(r.get("is_deleted") or 0)
+        }
         wanted = sorted(exported if only is None else {_key(k) for k in only}, key=_order)
         imported = [
             k for k in wanted if k in exported and self.new_ids.get(("organizations", k)) in present
@@ -173,7 +179,8 @@ class Reconciler:
             for table in ("entries", "ghg_protocol_entries"):
                 self._rows(table, rows[table].get(key, []), stored, out)
             detail = detail_rows(org)
-        self._totals(detail, totals, key, out)
+        if key not in self.deleted_today:
+            self._totals(detail, totals, key, out)
         return self._signed(out)
 
     # --- rows
@@ -183,6 +190,9 @@ class Reconciler:
             # The importer leaves C codes stored in `entries` out (golden README); so does today's
             # detail file, which gives them a null scope.
             if table == "entries" and str(r.get("ques_code") or "").startswith("C"):
+                continue
+            # Left out by the import too; today's totals never count them.
+            if convert.no_month(r.get("entry_month")):
                 continue
             out.rows_checked += 1
             label = f"{table} {r['id']}"
@@ -321,7 +331,7 @@ def _row_differences(table: str, r: Row, new: Entry) -> Iterable[str]:
     want_emission = (
         convert.number(r.get("emission")) if protocol else convert.emission(r.get("emission"))
     )
-    if str(new.emission) != str(want_emission):
+    if not _same_number(new.emission, want_emission):
         yield f"emission {new.emission} here, {r.get('emission')!r} today"
     if (new.month, new.year) != (convert.month(r["entry_month"]), convert.year(r["entry_year"])):
         yield f"period {new.month}/{new.year} here, {r['entry_month']}/{r['entry_year']} today"
@@ -333,8 +343,29 @@ def _row_differences(table: str, r: Row, new: Entry) -> Iterable[str]:
         yield "info differs"
 
 
+def _same_number(new: Decimal | None, old: Decimal | None) -> bool:
+    """Exact value, no tolerance. numeric keeps the value, not today's spelling (6.79e+147)."""
+    return new == old if new is None or old is None else Decimal(new) == Decimal(old)
+
+
+_NUMBER: Final = "\x00number"
+# normalize() rounds to its context's precision; this one keeps every digit an export holds.
+_EXACT: Final = Context(prec=1000)
+
+
+def _numbers_by_value(value: Any) -> Any:
+    """jsonb keeps a number's value, not its spelling: 6.79e+147 reads back as plain digits."""
+    if isinstance(value, dict):
+        return {k: _numbers_by_value(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_numbers_by_value(v) for v in value]
+    if isinstance(value, (int, float, Decimal)) and not isinstance(value, bool):
+        return [_NUMBER, str(Decimal(str(value)).normalize(_EXACT))]
+    return value
+
+
 def _canonical(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, default=str)
+    return json.dumps(_numbers_by_value(value), sort_keys=True, default=str)
 
 
 def read_exceptions(path: Path | None) -> dict[str, list[str]]:

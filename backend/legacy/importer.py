@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import IO, Any, Final
 from uuid import UUID
 
-from django.db import IntegrityError, transaction
+from django.db import DataError, IntegrityError, transaction
 
 from accounts.hashers import legacy_password
 from accounts.models import AccountStatus, PlatformRole, PlatformRoleSetting, User
@@ -64,6 +64,7 @@ WAITING_CHANGES: Final = (ChangeStatus.PENDING, ChangeStatus.APPLYING)
 FACTOR_WRITES: Final = ("emission_factors.manage", "emission_factors.approve")
 # Audit object types that name rows of another table than their own name.
 OBJECT_TABLES: Final = {"organization": "organizations", "user": "users", "site": "sites"}
+NOT_STAFF: Final = ("supplier", "user")
 
 
 @dataclass
@@ -156,7 +157,16 @@ class Importer:
         self.report = Report()
         self.ids = Ids()
         self.orgs = {str(r["id"]): r for r in export.rows("organizations")}
-        self.users = {str(r["id"]): r for r in export.rows("users")}
+        users = {str(r["id"]): r for r in export.rows("users")}
+        # Owner's decision 2026-12-18 (ADR 0025): supplier logins (supplier module, not in v1)
+        # and self sign-ups that never joined an org are not staff; they stay behind, listed.
+        self.left_out = sorted((k for k, u in users.items() if _outside(u)), key=int)
+        self.users = {k: u for k, u in users.items() if k not in self.left_out}
+        # Owner's decision 2026-12-18 (ADR 0025): one email in one org is one person here, the
+        # row today's sign-in finds (the first, auth.ts:39); the others' history points at it.
+        self.merged = _same_email(self.users)
+        for key in self.merged:
+            del self.users[key]
         self.sites = {str(r["id"]): r for r in export.rows("sites")}
         self.roles = {str(r["id"]): r for r in export.rows("growlity_admin_role")}
         self.grants = {str(r["user_id"]): r for r in export.rows("growlity_admin_user_permission")}
@@ -165,14 +175,7 @@ class Importer:
             for r in export.rows("account")
             if r.get("providerId") == "credential"
         }
-        # Every row others point at gets its id now, from its own creation time.
-        for table, rows in (
-            ("organizations", self.orgs),
-            ("users", self.users),
-            ("sites", self.sites),
-        ):
-            for key, row in rows.items():
-                self.ids.of(table, key, self._when(row.get("created_at") or row.get("createdAt")))
+        self._reseed()
 
     # --- helpers
 
@@ -219,7 +222,7 @@ class Importer:
                 # Staff are every org's actors and deciders; nothing goes on without them.
                 self.report.refused["platform staff"] = refused.reasons
                 return self.report
-            except IntegrityError as clash:
+            except (IntegrityError, DataError) as clash:
                 first = f"database refused a row: {clash}".splitlines()[0]
                 self.report.refused["platform staff"] = [first]
                 return self.report
@@ -265,22 +268,34 @@ class Importer:
 
     def _one_org(self, key: str, *parts: _Partition) -> None:
         label = f"org {key} {self.orgs[key].get('company_name', '')}".strip()
+        counted = self.report.counts.copy(), len(self.report.notes)
         try:
             with transaction.atomic():
                 self._org(key, *parts)
                 self.ids.save()
         except OrgRefused as refused:
             self.report.refused[label] = refused.reasons
-            self.ids = Ids()  # forget ids the rolled-back org made
-            self._reseed()
-        except IntegrityError as clash:
+            self._forget(counted)
+        except Refused as bad:
+            # A value checked outside a step's own guard still refuses only its org.
+            self.report.refused[label] = [str(bad)]
+            self._forget(counted)
+        # A row the database won't take refuses its org; a lost connection stops the run.
+        except (IntegrityError, DataError) as clash:
             self.report.refused[label] = [f"database refused a row: {clash}".splitlines()[0]]
-            self.ids = Ids()
-            self._reseed()
+            self._forget(counted)
         else:
             self.report.imported.append(label)
 
+    def _forget(self, counted: tuple[Counter[str], int]) -> None:
+        """A rolled-back org: its ids, its rows written and its notes are gone."""
+        self.report.counts, notes = counted
+        del self.report.notes[notes:]
+        self.ids = Ids()
+        self._reseed()
+
     def _reseed(self) -> None:
+        """Every row others point at gets its id now, from its own creation time."""
         for table, rows in (
             ("organizations", self.orgs),
             ("users", self.users),
@@ -288,6 +303,8 @@ class Importer:
         ):
             for key, row in rows.items():
                 self.ids.of(table, key, self._when(row.get("created_at") or row.get("createdAt")))
+        for key, kept in self.merged.items():
+            self.ids.alias("users", key, kept)
 
     # --- platform
 
@@ -312,6 +329,11 @@ class Importer:
             self.report.counts["users"] += insert(User, rows)
 
     def _orphans(self) -> None:
+        if self.left_out:
+            self.report.note(
+                "users with no organization who are not staff, left out:"
+                f" [{', '.join(self.left_out)}]"
+            )
         for table, rows in (("users", self.users), ("sites", self.sites)):
             stray = sorted(
                 (
@@ -367,12 +389,13 @@ class Importer:
     def _org_row(self, key: str) -> dict[str, Any]:
         r = self.orgs[key]
         country = convert.country_code(r.get("country"), self.names.countries)
-        logo = self._logo(r.get("company_image"), str(r.get("org_code") or ""))
+        logo = self._logo(key, r.get("company_image"))
         expiry = self._when(r.get("expiry_date"))
         if expiry is None:
             raise Refused("no expiry date")
         plan = str(r.get("subscription") or "").strip().lower()
-        if plan not in ("basic", "pro", "premium", "enterprise", "custom"):
+        # No plan is a state today ("Not Set" in the staff list, organizations.md).
+        if plan not in ("", "basic", "pro", "premium", "enterprise", "custom"):
             raise Refused(f"subscription {r.get('subscription')!r}")
         deleted = convert.flag(r.get("is_deleted") or 0)
         return {
@@ -406,17 +429,21 @@ class Importer:
             "updated_at": self._when(r.get("updated_at")),
         }
 
-    def _logo(self, value: Any, org_code: str) -> str | None:
+    def _logo(self, org: str, value: Any) -> str | None:
         """Imported keys keep today's environment prefix, and it must be exactly this export's
         environment: a key of another environment names an object in another bucket."""
         key = (value or "").strip() or None
         if key is None or key.lower().startswith("https://"):
             return key
+        if key.startswith("organizations/"):
+            # Owner, 2026-12-19: a logo never holds back an org; staff upload it again.
+            self.report.note(f"org {org}: logo key {key!r} has no environment prefix; left out")
+            return None
         prefix, _, rest = key.partition("/")
-        if rest.startswith("organizations/") and prefix != self.x.environment:
-            raise Refused(f"logo key prefix {prefix!r}, expected {self.x.environment!r}")
-        if not rest.startswith("organizations/") and not key.startswith("organizations/"):
+        if not rest.startswith("organizations/"):
             raise Refused(f"logo key {key!r} is outside every organization folder")
+        if prefix != self.x.environment:
+            raise Refused(f"logo key prefix {prefix!r}, expected {self.x.environment!r}")
         return key
 
     def _features(self, key: str, org_id: UUID) -> None:
@@ -449,6 +476,12 @@ class Importer:
     # --- users
 
     def _org_users(self, key: str, org_id: UUID, reasons: list[str]) -> None:
+        for merged, kept in self.merged.items():
+            if _org_key(self.users[kept].get("org_id")) == key:
+                self.report.note(
+                    f"org {key}: user {merged} has the email of user {kept};"
+                    f" merged into user {kept}"
+                )
         rows = []
         for u in self.users.values():
             if _org_key(u.get("org_id")) != key:
@@ -466,6 +499,11 @@ class Importer:
             raise Refused(f"client role {role} with no organization")
         if org_id is not None and not role and convert.legacy_id(u.get("admin_role_id")) is None:
             raise Refused("no client role")
+        spelled = str(u.get("role") or "").strip()
+        if spelled in convert.RESPELLED:
+            self.report.note(
+                f"org {_org_key(u.get('org_id'))}: user {key} role {spelled!r} imported as {role}"
+            )
         platform_role = self._platform_role(u)
         grants: list[str] = []
         if platform_role in (PlatformRole.ADMIN, PlatformRole.ADMIN_USER):
@@ -607,6 +645,9 @@ class Importer:
     ) -> None:
         rows: list[dict[str, Any]] = []
         parents: list[tuple[UUID, int]] = []
+        # A parent is looked up among this org's own rows: the export links some
+        # children to another org's entry, and the parent link can't cross orgs.
+        mine: dict[str, UUID] = {}
         for table, source in (("entries", defra), ("ghg_protocol_entries", protocol)):
             for r in source:
                 code = str(r.get("ques_code") or "")
@@ -614,6 +655,12 @@ class Importer:
                     self.report.note(
                         f"org {key}: entries row {r['id']} carries {code}; left out"
                         " (golden: emission 0, no scope)"
+                    )
+                    continue
+                if convert.no_month(r.get("entry_month")):
+                    self.report.note(
+                        f"org {key}: {table} {r['id']} has entry month"
+                        f" {r.get('entry_month')!r}; left out"
                     )
                     continue
                 made = self._guard(
@@ -624,17 +671,21 @@ class Importer:
                 if made is None:
                     continue
                 rows.append(made)
+                if table != "entries":
+                    continue
+                mine[str(r["id"])] = made["id"]
                 parent = convert.legacy_id(r.get("entries_parent_id"))
-                if table == "entries" and parent is not None:
+                if parent is not None:
                     parents.append((made["id"], parent))
         if reasons:
             return
         self.report.counts["entries"] += insert(Entry, rows)
         for child, parent in parents:
-            parent_id = self.ids.find("entries", parent)
+            parent_id = mine.get(str(parent))
             if parent_id is None:
                 self.report.note(
-                    f"org {key}: entry parent {parent} is not in this org; link dropped"
+                    f"org {key}: entry parent {parent} is not among this org's imported entries;"
+                    " link dropped"
                 )
                 continue
             Entry.objects.filter(pk=child).update(parent_id=parent_id)
@@ -1028,6 +1079,33 @@ class Importer:
             "new_data": convert.json_value(r.get("new_data")),
             "source": str(r.get("source") or "web")[:20],
         }
+
+
+def _same_email(users: dict[str, Row]) -> dict[str, str]:
+    """Each client user whose org already has a lower id with the same email, to that lower id.
+    Staff sharing an email still refuse the staff step."""
+    first: dict[tuple[str, str], str] = {}
+    merged: dict[str, str] = {}
+    for key in sorted(users, key=int):
+        org = _org_key(users[key].get("org_id"))
+        email = str(users[key].get("email") or "").strip().lower()
+        if not email or org == PLATFORM:
+            continue
+        owner = first.setdefault((org, email), key)
+        if owner != key:
+            merged[key] = owner
+    return merged
+
+
+def _outside(u: Row) -> bool:
+    """A login with no org, no staff role and a role that only reaches the supplier portal or
+    nothing at all (better-auth's default `user` from sign-up)."""
+    return (
+        _org_key(u.get("org_id")) == PLATFORM
+        and str(u.get("role") or "").strip() in NOT_STAFF
+        and str(u.get("is_super_admin") or 0) != "1"
+        and convert.legacy_id(u.get("admin_role_id")) is None
+    )
 
 
 def _text_or_none(info: Any, key: str) -> str | None:

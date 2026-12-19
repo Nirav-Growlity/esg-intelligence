@@ -18,12 +18,13 @@ from audit.models import AuditLog, LoginLog
 from ghg.models import Entry
 from intensity.models import OrgIntensityMetric
 from legacy.ids import make_id
+from legacy.models import IdMap
 from notifications.models import Notification
 from orgs.models import FeatureAccess, Organization
 from sites.models import Site, SiteAssignment, SiteFuelCvOverride
 from tenancy.scope import Scope, scoped
 from tests.conftest import post_json
-from tests.legacy_export import PASSWORD, _user, tables, write_export
+from tests.legacy_export import PASSWORD, _entry, _user, tables, write_export
 
 HASHERS = [
     "django.contrib.auth.hashers.Argon2PasswordHasher",
@@ -130,6 +131,121 @@ def test_unknown_feature_keys_are_left_out_and_listed(imported: str) -> None:
 
 
 @owner
+def test_supplier_and_self_signed_up_accounts_with_no_org_are_left_out_and_listed(
+    tmp_path: Path,
+) -> None:
+    data = tables()
+    data["users"] += [
+        _user(30, "", "supplier", "contact@supplier.example", is_super_admin=None),
+        _user(31, "", "user", "someone@signup.example"),
+    ]
+
+    report = run(write_export(tmp_path / "x", data))
+
+    emails = {u.email for u in everything(User)}
+    assert {"root@growlity.example", "admin@acme.example"} <= emails
+    assert not emails & {"contact@supplier.example", "someone@signup.example"}
+    assert "users with no organization who are not staff, left out: [30, 31]" in report
+    assert "platform staff" not in report
+
+
+@owner
+def test_a_capitalised_role_comes_over_as_user_the_reach_it_has_today(tmp_path: Path) -> None:
+    # Today's role checks are case-sensitive, so 'Manager' and 'Owner' pass none of the owner
+    # or manager checks and reach what `user` reaches.
+    data = tables()
+    data["users"] += [
+        _user(12, "7", "Manager", "cap.manager@acme.example"),
+        _user(13, "7", "Owner", "cap.owner@acme.example"),
+    ]
+
+    report = run(write_export(tmp_path / "x", data))
+
+    assert one(User, email="cap.manager@acme.example").role == "user"
+    assert one(User, email="cap.owner@acme.example").role == "user"
+    assert one(User, email="manager@acme.example").role == "manager"
+    assert "org 7: user 12 role 'Manager' imported as user" in report
+    assert "org 7: user 13 role 'Owner' imported as user" in report
+
+
+@owner
+@pytest.mark.parametrize("plan", [None, "", "  "])
+def test_an_org_with_no_plan_comes_over_as_not_set(tmp_path: Path, plan: str | None) -> None:
+    data = tables()
+    data["organizations"][0]["subscription"] = plan
+
+    report = run(write_export(tmp_path / "x", data))
+
+    assert one(Organization, org_code="ACME").subscription == ""
+    assert "subscription" not in report
+
+
+@owner
+def test_rows_of_an_org_refused_part_way_are_not_counted_as_written(tmp_path: Path) -> None:
+    data = tables()
+    data["sites"][0]["state"] = "Nowhere Province"
+    data["users"].append(_user(12, "7", "Manager", "ADMIN@acme.example"))  # a merge, a note
+
+    report = run(write_export(tmp_path / "x", data))
+
+    assert not everything(Organization)
+    assert "- organizations:" not in report
+    assert "- users: 2" in report  # the two staff, written before any org
+    assert "org 7:" not in report.split("## Notes")[1]  # nor its notes of what was done
+
+
+@owner
+def test_two_users_of_an_org_with_one_email_become_the_one_sign_in_finds_today(
+    tmp_path: Path,
+) -> None:
+    # Today's sign-in takes the first row with that email (auth.ts:39), the lowest id.
+    data = tables()
+    data["users"].append(_user(12, "7", "Manager", "ADMIN@acme.example"))
+    data["entries"][0]["created_by"] = 12
+    data["audit_logs"][0]["action_by"] = 12
+
+    report = run(write_export(tmp_path / "x", data))
+
+    admin = one(User, email="admin@acme.example")
+    assert admin.role == "org_admin"
+    assert len([u for u in everything(User) if u.org_id == admin.org_id]) == 2  # admin, manager
+    entry_id = one(IdMap, source_table="entries", legacy_id=str(data["entries"][0]["id"])).new_id
+    assert one(Entry, id=entry_id).created_by == admin.id
+    assert one(AuditLog, actor_email="admin@acme.example").actor_id == admin.id
+    assert "org 7: user 12 has the email of user 10; merged into user 10" in report
+
+
+@owner
+def test_an_entry_with_a_month_that_is_no_month_is_left_out_and_listed(tmp_path: Path) -> None:
+    # Owner's decision 2026-12-18: today's totals never count such a row.
+    data = tables()
+    data["entries"].append(_entry(130, "Q1", 21, scope="1", entry_month="13"))
+
+    report = run(write_export(tmp_path / "x", data))
+
+    assert one(Organization, org_code="ACME")
+    assert not [i for i in everything(IdMap) if (i.source_table, i.legacy_id) == ("entries", "130")]
+    assert "org 7: entries 130 has entry month '13'; left out" in report
+
+
+@owner
+def test_a_parent_in_an_org_imported_earlier_drops_the_link_not_the_org(tmp_path: Path) -> None:
+    data = tables()
+    data["organizations"][1]["country"] = "India"
+    data["entries"].append(
+        {**_entry(901, "Q17", 99, scope="3", entries_parent_id=100), "org_id": 8}
+    )
+
+    report = run(write_export(tmp_path / "x", data))
+
+    child = one(Entry, pk=one(IdMap, source_table="entries", legacy_id="901").new_id)
+    assert child.parent_id is None
+    dropped = "org 8: entry parent 100 is not among this org's imported entries; link dropped"
+    assert dropped in report
+    assert "## Refused (nothing of these was written)\n\n- none\n" in report
+
+
+@owner
 def test_a_logo_key_of_another_environment_refuses_the_org(tmp_path: Path) -> None:
     data = tables()
     data["organizations"][0]["company_image"] = "production/organizations/ACME/images/1_a.png"
@@ -138,6 +254,44 @@ def test_a_logo_key_of_another_environment_refuses_the_org(tmp_path: Path) -> No
 
     assert "logo key prefix 'production', expected 'development'" in report
     assert not everything(Organization)
+
+
+@owner
+def test_a_logo_key_with_no_environment_prefix_is_left_out_and_listed(tmp_path: Path) -> None:
+    # Owner's decision 2026-12-19: a logo never holds back an org; staff upload it again.
+    data = tables()
+    data["organizations"][0]["company_image"] = "organizations/ACME/images/1_a.png"
+
+    report = run(write_export(tmp_path / "x", data))
+
+    assert one(Organization, org_code="ACME").company_image is None
+    assert (
+        "org 7: logo key 'organizations/ACME/images/1_a.png' has no environment prefix;"
+        " left out" in report
+    )
+
+
+@owner
+@pytest.mark.parametrize(
+    ("table", "field", "value", "reason"),
+    [
+        ("site_fuel_cv_overrides", "net_cv_value", "abc", "number 'abc'"),
+        ("organizations", "site_limit", 10**12, "out of range"),
+    ],
+)
+def test_a_bad_value_past_the_checks_refuses_its_org_not_the_run(
+    tmp_path: Path, table: str, field: str, value: object, reason: str
+) -> None:
+    data = tables()
+    data["organizations"][1]["country"] = "India"
+    data[table][0][field] = value
+
+    report = run(write_export(tmp_path / "x", data))
+
+    refused = report[report.index("## Refused") : report.index("## Notes")]
+    assert "org 7" in refused
+    assert reason in refused
+    assert [o.org_code for o in everything(Organization)] == ["BETA"]
 
 
 # --- entries

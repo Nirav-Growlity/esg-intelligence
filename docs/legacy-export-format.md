@@ -19,7 +19,7 @@ An export holds client data. It is written outside every repository, to the fold
 | Field | Meaning |
 |---|---|
 | `format` | `esgtech-legacy-export/1` |
-| `environment` | `local`, `development`, `staging` or `production`: the prefix today's storage keys carry. Every imported logo key must start with it. |
+| `environment` | `local`, `development`, `staging` or `production`: the prefix today's storage keys carry. Every imported logo key must start with it; another prefix refuses the org, none leaves the logo out (ADR 0025). |
 | `oldAppCommit` | The old app's commit the export ran against |
 | `runStarted`, `runFinished` | ISO times of the run |
 | `timeZone` | The IANA zone today's `DATETIME` columns are written in (the old app's process zone) |
@@ -42,7 +42,7 @@ Before the freeze, every change request still `pending` or `applying` is decided
 
 ## totals/
 
-Today's report sums at the moment of the export, in the golden totals format (`D:\esgtech-rebuild-golden` README), keyed by today's org and site ids:
+Today's report sums at the moment of the export, in the golden totals format (`D:\esgtech-rebuild-golden` README), keyed by today's org and site ids. They cover live orgs only, since no report runs for a deleted one; `reconcile_legacy` checks a deleted org's rows but not its totals.
 
 | File | One row per | Fields |
 |---|---|---|
@@ -62,5 +62,5 @@ Each file is `{"rows": [...]}`. Numbers may be JSON numbers or strings; both are
 2. Run B1 (golden data) and B4 on the environment going live.
 3. `import_legacy <export> --dry-run`, read the report, fix names with `--names` if an org is refused for a country or state.
 4. `import_legacy <export> --report <file>` as the schema owner.
-5. `copy_legacy_objects`, then `archive_audit_log` for each year the import report lists.
+5. `copy_legacy_objects --dry-run` with `LEGACY_STORAGE_*` unset, to check every stored file is in today's bucket (ADR 0025 item 8), then `archive_audit_log` for each year the import report lists.
 6. `reconcile_legacy <export> --report <file>`; the owner signs off remaining differences in an exceptions file and the run is repeated with `--exceptions`.

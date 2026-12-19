@@ -9,7 +9,7 @@ import pytest
 from django.core.management import call_command
 from django.core.management.base import CommandError
 
-from tests.legacy_export import tables, write_export
+from tests.legacy_export import _entry, tables, write_export
 
 owner = pytest.mark.usefixtures("owner_transaction")
 
@@ -111,6 +111,52 @@ def test_an_imported_org_reconciles_with_todays_rows_and_totals(tmp_path: Path) 
 
     assert "1 of 1 orgs reconcile" in out, out
     assert "CommandError" not in out
+
+
+@owner
+def test_an_entry_the_import_left_out_for_its_month_is_not_a_difference(tmp_path: Path) -> None:
+    data = tables()
+    data["entries"].append(_entry(130, "Q1", 21, scope="1", entry_month="13"))
+
+    out = reconcile(imported(tmp_path / "x", data), "--org", "7")
+
+    assert "1 of 1 orgs reconcile" in out, out
+
+
+@owner
+def test_a_number_postgres_spells_without_its_exponent_still_matches(tmp_path: Path) -> None:
+    # numeric and jsonb keep the value, not the e+ spelling; deleted, so no total moves
+    data = tables()
+    huge = _entry(131, "Q1", 21, scope="1", emission="6.79445752627216e+147", is_deleted=1)
+    huge["info"] = {**huge["info"], "emissions": 6.79445752627216e147}
+    data["entries"].append(huge)
+
+    out = reconcile(imported(tmp_path / "x", data), "--org", "7")
+
+    assert "1 of 1 orgs reconcile" in out, out
+
+
+@owner
+def test_numbers_that_differ_past_the_28th_digit_are_a_difference(tmp_path: Path) -> None:
+    data = tables()
+    data["entries"][0]["info"]["consumption"] = 1234567890123456789012345678901
+    imported(tmp_path / "x", data)
+    data["entries"][0]["info"]["consumption"] = 1234567890123456789012345678902
+
+    out = reconcile(write_export(tmp_path / "y", data, totals=today_totals()), "--org", "7")
+
+    assert "entries 100: info differs" in out, out
+
+
+@owner
+def test_an_org_deleted_today_has_its_rows_checked_but_no_totals(tmp_path: Path) -> None:
+    # Today's totals cover live orgs only (legacy-export-format.md)
+    data = tables()
+    data["organizations"][0]["is_deleted"] = 1
+    data["organizations"][0]["deleted_at"] = "2025-01-01 00:00:00"
+    export = imported(tmp_path / "x", data, totals={name: [] for name in today_totals()})
+
+    assert "1 of 1 orgs reconcile" in reconcile(export, "--org", "7")
 
 
 @owner

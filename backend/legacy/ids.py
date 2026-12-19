@@ -51,6 +51,11 @@ class Ids:
             self._new.append(IdMap(source_table=table, legacy_id=key[1], new_id=found))
         return found
 
+    def alias(self, table: str, legacy_id: object, same_as: object) -> None:
+        """Another old row that becomes the same new row. Not saved: the map holds one old row
+        per new id, and each run derives the alias from the export again."""
+        self._known[(table, str(legacy_id))] = self.of(table, same_as)
+
     def find(self, table: str, legacy_id: object) -> UUID | None:
         """The id of a row already seen, else None (an id that names nothing)."""
         if legacy_id is None:

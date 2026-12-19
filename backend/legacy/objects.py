@@ -1,11 +1,14 @@
-"""Stored files keep their keys across the cut-over (ADR 0025): entry files and logos are copied
-from today's bucket into the app's, byte for byte, and each copy is read back and compared."""
+"""Stored files keep their keys across the cut-over (ADR 0025 item 8). The app serves them from
+today's bucket, so with no `LEGACY_STORAGE_*` this only checks every key the database names is
+there. With it set, entry files and logos are copied from that bucket into the app's, byte for
+byte, and each copy is read back and compared."""
 
 import hashlib
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from django.conf import settings
+from django.db import transaction
 
 from files.storage import S3Storage, Storage, store
 from ghg.models import Entry
@@ -27,7 +30,8 @@ def source() -> Storage | None:
 
 
 def keys() -> Iterator[str]:
-    with scoped(Scope(kind="platform", actor_kind="system")):
+    # A scope lives in a transaction; the command runs outside one.
+    with transaction.atomic(), scoped(Scope(kind="platform", actor_kind="system")):
         files = Entry.objects.exclude(file_key__isnull=True).exclude(file_key="")
         logos = Organization.objects.exclude(company_image__isnull=True).exclude(company_image="")
         found = set(files.values_list("file_key", flat=True))

@@ -82,6 +82,12 @@ def json_value(value: Any) -> Any:
     return value
 
 
+def no_month(value: Any) -> bool:
+    """A GHG row whose month is no month (13, 0, 1.5): today's totals never count it, and the
+    owner decided (2026-12-18, ADR 0025) it stays behind, listed."""
+    return month_number(value) is None
+
+
 def month(value: Any) -> int:
     found = month_number(value)
     if found is None:
@@ -128,7 +134,12 @@ CLIENT_ROLES: Final = {
     "owner": "owner",
     "manager": "manager",
     "user": "user",
+    # Today's role checks are case-sensitive, so these spellings pass no owner or manager check
+    # and reach what `user` reaches (featureAccess.test.ts:449, permissions.md).
+    "Manager": "user",
+    "Owner": "user",
 }
+RESPELLED: Final = ("Manager", "Owner")
 # Staff are created with role `admin` and no org (permissions.md, users table).
 STAFF_ROLE: Final = "admin"
 
