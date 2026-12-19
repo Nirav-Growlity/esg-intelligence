@@ -9,10 +9,11 @@ from accounts.principal import Principal
 from audit.models import AuditLog
 from operations.core import Actor, Context, Held, OperationError, run_operation
 from orgs.models import FeatureAccess
-from tenancy.scope import scoped
+from tenancy.scope import Scope, scoped
 from tests.factories import make_org, make_user, org_scope
 from tests.ops import (
     AFTER_COMMIT,
+    AgentSaves,
     FeatureIn,
     NoRule,
     SetFeature,
@@ -164,6 +165,43 @@ def test_after_commit_effects_run_only_for_a_save(
 def test_agent_cannot_save(member: Principal) -> None:
     with pytest.raises(PermissionDenied, match="Agents can only preview"):
         run(SetFeature(), member, kind="agent")
+
+
+def agent_scope(principal: Principal) -> Scope:
+    return Scope(
+        kind="org",
+        org_id=principal.user.org_id,
+        user_id=principal.user.pk,
+        actor_kind="agent",
+        agent_client_id="https://agent.example/client.json",
+    )
+
+
+def test_an_agent_scope_cannot_save_even_if_the_context_says_user(member: Principal) -> None:
+    # The scope is what Postgres and the audit trigger see; a caller that built a user actor
+    # by mistake must still be refused.
+    with scoped(agent_scope(member)), pytest.raises(PermissionDenied, match="only preview"):
+        run_operation(SetFeature(), ctx_for(member), FeatureIn(feature_key="ghg"))
+
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert not saved("ghg")
+
+
+def test_an_operation_that_allows_agent_saves_saves_for_an_agent(member: Principal) -> None:
+    with scoped(agent_scope(member)):
+        run_operation(AgentSaves(), ctx_for(member, kind="agent"), FeatureIn(feature_key="ghg"))
+
+    with scoped(org_scope(member.user.org)):  # type: ignore[arg-type]
+        assert saved("ghg")
+        entry = AuditLog.objects.get(module="tests")
+    assert entry.actor_kind == "agent"
+    assert entry.agent_client_id == "https://agent.example/client.json"
+
+
+def test_the_agent_client_reaches_postgres(member: Principal) -> None:
+    with scoped(agent_scope(member)), connection.cursor() as cursor:
+        cursor.execute("SELECT current_setting('app.agent_client_id', true)")
+        assert cursor.fetchone() == ("https://agent.example/client.json",)
 
 
 def test_agent_can_preview(member: Principal) -> None:

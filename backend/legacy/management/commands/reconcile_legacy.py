@@ -9,7 +9,7 @@ from legacy.reconcile import Reconciler, read_exceptions
 
 
 class Command(BaseCommand):
-    help = "Check each imported org's rows and totals against today's app (ADR 0025)."
+    help = "Check each imported org's rows and totals against today's app (ADR 0026)."
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("export", type=Path)

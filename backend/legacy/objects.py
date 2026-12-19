@@ -1,4 +1,4 @@
-"""Stored files keep their keys across the cut-over (ADR 0025 item 8). The app serves them from
+"""Stored files keep their keys across the cut-over (ADR 0026 item 8). The app serves them from
 today's bucket, so with no `LEGACY_STORAGE_*` this only checks every key the database names is
 there. With it set, entry files and logos are copied from that bucket into the app's, byte for
 byte, and each copy is read back and compared."""

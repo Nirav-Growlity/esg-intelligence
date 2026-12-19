@@ -7,7 +7,7 @@ from tenancy.kinds import Kind
 
 
 class IdMap(models.Model):
-    """Which new row an old row became (ADR 0025). Keyed by the old table as well, because
+    """Which new row an old row became (ADR 0026). Keyed by the old table as well, because
     `entries` and `ghg_protocol_entries` reuse the same ids. Holds ids only, no client data.
 
     Rows of tables a later module imports (an audit row pointing at an ESG submission) are

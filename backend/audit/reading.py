@@ -43,6 +43,9 @@ class LogRow(Schema):
     impersonated_by: UUID | None
     impersonator_name: str | None
     impersonator_role: str | None
+    # The outside agent that proposed the change, when a person confirmed an agent's proposal
+    # (or the agent's own proposal row).
+    agent_name: str | None
     source: str
     request_id: str
     ques_code: str
@@ -86,6 +89,18 @@ def _site_names(ids: Iterable[UUID | None]) -> dict[UUID, str]:
     return dict(Site.objects.filter(pk__in=wanted).values_list("pk", "name"))
 
 
+def _agent_names(ids: Iterable[str | None]) -> dict[str, str]:
+    from allauth.idp.oidc.models import Client
+
+    wanted = {i for i in ids if i}
+    if not wanted:
+        return {}
+    return {
+        pk: name or pk
+        for pk, name in Client.objects.filter(pk__in=wanted).values_list("pk", "name")
+    }
+
+
 def ques_label(code: str) -> str | None:
     # The question banks arrive with the GHG and ESG milestones; until then the code reads.
     return humanize(code) if code else None
@@ -97,6 +112,7 @@ def rows_out(rows: Sequence[AuditRecord]) -> list[LogRow]:
     )
     orgs = _org_names(r.org_id for r in rows)
     sites = _site_names(r.site_id for r in rows)
+    agents = _agent_names(r.agent_client_id for r in rows)
     out = []
     for row in rows:
         actor = people.get(row.actor_id) if row.actor_id else None
@@ -125,6 +141,11 @@ def rows_out(rows: Sequence[AuditRecord]) -> list[LogRow]:
                 impersonated_by=row.impersonated_by,
                 impersonator_name=staff.name if staff else None,
                 impersonator_role=staff.platform_role if staff else None,
+                agent_name=(
+                    agents.get(row.agent_client_id, row.agent_client_id)
+                    if row.agent_client_id
+                    else None
+                ),
                 source=row.source,
                 request_id=row.request_id,
                 ques_code=row.ques_code,

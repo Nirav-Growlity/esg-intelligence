@@ -1,4 +1,4 @@
-"""copy_legacy_objects: entry files and logos keep their keys and bytes (ADR 0025)."""
+"""copy_legacy_objects: entry files and logos keep their keys and bytes (ADR 0026)."""
 
 from io import StringIO
 from pathlib import Path

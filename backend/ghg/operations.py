@@ -765,6 +765,9 @@ def _insert(rows: list[_Row], site: Site) -> None:
 
 # Files on entries
 
+# An agent can't upload, so it must not hand on a file the person uploaded (agents/AGENTS.md).
+AGENT_FILE = OperationError(422, "agent_file", "Agents can't attach Supporting Documents.")
+
 
 def _take_upload(
     config: Mapping[str, Any], payload: dict[str, Any]
@@ -830,6 +833,7 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
     air travel). A C row has no Q17 and no parent."""
 
     name = "ghg.create_entry"
+    agent_proposable = True
     input = CreateEntryIn
     output = SavedEntries
 
@@ -853,6 +857,8 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
         if not isinstance(payload, dict):
             raise _validation_failed({"formPayload": "Form payload must be an object"})
         payload, upload = _take_upload(config, payload)
+        if upload is not None and ctx.actor.kind == "agent":
+            raise AGENT_FILE
         errors = validate(config, payload, year=year)
         if errors:
             raise _validation_failed(errors)
@@ -1121,6 +1127,7 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
     again). A C row compares `info.emissions`, the JavaScript text, in the unchanged check."""
 
     name = "ghg.update_entry"
+    agent_proposable = True
     input = UpdateEntryIn
     output = EntryUpdate
 
@@ -1153,6 +1160,8 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
         if not isinstance(payload, dict):
             raise _validation_failed({"formPayload": "Form payload must be an object"})
         payload, upload = _take_upload(config, payload)
+        if upload is not None and ctx.actor.kind == "agent":
+            raise AGENT_FILE
         errors = validate(config, payload, year=year)
         if errors:
             raise _validation_failed(errors)
@@ -1422,6 +1431,7 @@ class DeleteEntry(Operation[DeleteEntryIn, DeletedEntries]):
     reaches only C rows, another code only Q rows, and no code either."""
 
     name = "ghg.delete_entry"
+    agent_proposable = True
     input = DeleteEntryIn
     output = DeletedEntries
 
@@ -1520,6 +1530,7 @@ class SkipEntry(Operation[SkipEntryIn, EntryChange]):
     under its own action, which the revision history does not list."""
 
     name = "ghg.skip_entry"
+    agent_proposable = True
     input = SkipEntryIn
     output = EntryChange
 

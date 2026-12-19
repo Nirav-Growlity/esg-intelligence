@@ -1,5 +1,5 @@
 """Imported audit rows keep their actor, org and time only when the table's owner inserts them in
-the import scope (ADR 0025). The app role gets today's rule: the trigger fills those columns from
+the import scope (ADR 0026). The app role gets today's rule: the trigger fills those columns from
 the scope, whatever the writer sends."""
 
 import uuid

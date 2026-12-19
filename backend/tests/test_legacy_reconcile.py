@@ -1,4 +1,4 @@
-"""reconcile_legacy: an imported org against today's rows and totals (ADR 0025)."""
+"""reconcile_legacy: an imported org against today's rows and totals (ADR 0026)."""
 
 import json
 from io import StringIO

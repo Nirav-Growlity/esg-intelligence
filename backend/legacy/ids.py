@@ -1,4 +1,4 @@
-"""New ids for old rows (ADR 0025).
+"""New ids for old rows (ADR 0026).
 
 Every imported row gets a UUIDv7 made from the old row itself: the time part from its
 `created_at` (a fixed time when it has none), the rest from SHA-256 of the old table and id. The

@@ -61,6 +61,14 @@ class Principal:
     # An approved edit-access request for this org that had not expired when the request came
     # in (approvals.md, "Admin access requests").
     impersonator_has_grant: bool = False
+    # Set when an outside agent calls with an OAuth token for this person (agents.auth): the
+    # client it acts through and the scopes the person granted it.
+    agent_client_id: str | None = None
+    agent_scopes: frozenset[str] = frozenset()
+
+    @property
+    def is_agent(self) -> bool:
+        return self.agent_client_id is not None
 
     @property
     def is_impersonating(self) -> bool:
@@ -114,18 +122,9 @@ def resolve(request: HttpRequest) -> Principal:
     impersonating = impersonator_raw is not None
     # Login as exempts inactive users, deleted orgs and expired subscriptions; a deleted user
     # or a missing org still ends it.
-    if user.is_deleted:
-        raise _end(request, "user_deleted")
-    if not impersonating and (not user.is_active or user.status != AccountStatus.ACTIVE):
-        raise _end(request, "user_deleted")
-    if user.org_id is not None:
-        org = Organization.objects.filter(pk=user.org_id).first()
-        if org is None:
-            raise _end(request, "org_deleted")
-        if not impersonating and org.is_deleted:
-            raise _end(request, "org_deleted")
-        if not impersonating and timezone.now() > org.expiry_date:
-            raise _end(request, "expired")
+    ended = live_check(user, impersonating=impersonating)
+    if ended is not None:
+        raise _end(request, ended)
 
     if not impersonating:
         return Principal(user=user, staff=staff_context(user))
@@ -142,6 +141,23 @@ def resolve(request: HttpRequest) -> Principal:
         impersonator_has_grant=not staff.is_super_admin
         and _has_edit_grant(impersonator_id, user.org_id),
     )
+
+
+def live_check(user: User, *, impersonating: bool = False) -> EndReason | None:
+    """Why this person may no longer act, or None. Runs in the auth scope."""
+    if user.is_deleted:
+        return "user_deleted"
+    if not impersonating and (not user.is_active or user.status != AccountStatus.ACTIVE):
+        return "user_deleted"
+    if user.org_id is not None:
+        org = Organization.objects.filter(pk=user.org_id).first()
+        if org is None:
+            return "org_deleted"
+        if not impersonating and org.is_deleted:
+            return "org_deleted"
+        if not impersonating and timezone.now() > org.expiry_date:
+            return "expired"
+    return None
 
 
 def _has_edit_grant(staff_id: UUID, org_id: UUID | None) -> bool:
@@ -168,8 +184,9 @@ def scope_for(principal: Principal, request: HttpRequest) -> Scope:
         kind="org" if user.org_id else "none",
         org_id=user.org_id,
         user_id=user.pk,
-        actor_kind="user",
+        actor_kind="agent" if principal.is_agent else "user",
         impersonator_id=principal.impersonator_id,
+        agent_client_id=principal.agent_client_id,
         request_id=request_id(),
         actor_role=role or "unknown",
         actor_name=user.name or None,

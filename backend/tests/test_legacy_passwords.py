@@ -1,5 +1,5 @@
 """Passwords migrated from today's app keep working and move to Argon2id at the next sign-in
-(ADR 0025). Today's verify: a 64-hex value is SHA-256 of the password, anything else bcrypt
+(ADR 0026). Today's verify: a 64-hex value is SHA-256 of the password, anything else bcrypt
 (`src/lib/auth.ts:114-149`)."""
 
 import hashlib

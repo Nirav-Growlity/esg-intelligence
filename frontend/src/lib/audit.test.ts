@@ -81,6 +81,7 @@ function row(id: string, requestId: string, source = 'web'): LogRow {
     changedFields: null,
     impersonatedBy: null,
     impersonatorName: null,
+    agentName: null,
     impersonatorRole: null,
     module: 'org_users',
     objectId: null,

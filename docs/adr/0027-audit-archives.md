@@ -1,4 +1,4 @@
-# 0026 Audit archives: archived rows in their own table
+# 0027 Audit archives: archived rows in their own table
 
 - Status: accepted
 - Date: 2026-12-18

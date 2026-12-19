@@ -375,6 +375,11 @@ function Who({
           {labels.role(row.actorRole)}
         </span>
       )}
+      {row.agentName && (
+        <span className="block truncate text-xs text-muted-foreground">
+          {t('drawer.viaAgent', { agent: row.agentName })}
+        </span>
+      )}
     </div>
   )
 }

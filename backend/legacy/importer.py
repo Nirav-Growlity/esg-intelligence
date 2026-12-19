@@ -1,4 +1,4 @@
-"""Today's data into the new tables, one organization at a time (build plan M11, ADR 0025).
+"""Today's data into the new tables, one organization at a time (build plan M11, ADR 0026).
 
 Three phases, each in its own transaction:
 
@@ -60,7 +60,7 @@ PLATFORM: Final = "platform"
 SYSTEM: Final = {"actor_kind": "system", "actor_role": "system", "actor_name": "import_legacy"}
 SITE_STATUS: Final = {0: SiteStatus.LIVE, 2: SiteStatus.LOCKED, 1: SiteStatus.DELETED}
 WAITING_CHANGES: Final = (ChangeStatus.PENDING, ChangeStatus.APPLYING)
-# ADR 0025: staff who could change factors with `.view` keep that ability.
+# ADR 0026: staff who could change factors with `.view` keep that ability.
 FACTOR_WRITES: Final = ("emission_factors.manage", "emission_factors.approve")
 # Audit object types that name rows of another table than their own name.
 OBJECT_TABLES: Final = {"organization": "organizations", "user": "users", "site": "sites"}
@@ -158,11 +158,11 @@ class Importer:
         self.ids = Ids()
         self.orgs = {str(r["id"]): r for r in export.rows("organizations")}
         users = {str(r["id"]): r for r in export.rows("users")}
-        # Owner's decision 2026-12-18 (ADR 0025): supplier logins (supplier module, not in v1)
+        # Owner's decision 2026-12-18 (ADR 0026): supplier logins (supplier module, not in v1)
         # and self sign-ups that never joined an org are not staff; they stay behind, listed.
         self.left_out = sorted((k for k, u in users.items() if _outside(u)), key=int)
         self.users = {k: u for k, u in users.items() if k not in self.left_out}
-        # Owner's decision 2026-12-18 (ADR 0025): one email in one org is one person here, the
+        # Owner's decision 2026-12-18 (ADR 0026): one email in one org is one person here, the
         # row today's sign-in finds (the first, auth.ts:39); the others' history points at it.
         self.merged = _same_email(self.users)
         for key in self.merged:

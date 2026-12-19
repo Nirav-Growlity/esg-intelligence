@@ -1,4 +1,4 @@
-"""Does each imported org add up the way today's app does (build plan M11, ADR 0025)?
+"""Does each imported org add up the way today's app does (build plan M11, ADR 0026)?
 
 Two checks per org:
 

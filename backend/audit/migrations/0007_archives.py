@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('audit', '0004_import_scope'),
+        ('audit', '0006_import_scope'),
     ]
 
     operations = [

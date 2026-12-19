@@ -31,7 +31,7 @@ def at(year: int, days: int = 10) -> datetime:
 
 
 def history(org: uuid.UUID | None, when: datetime, summary: str = "") -> uuid.UUID:
-    """A row as the import writes it: its own org and time (ADR 0025)."""
+    """A row as the import writes it: its own org and time (ADR 0026)."""
     row_id = uuid.uuid7()
     with scoped(Scope(kind="import", org_id=org)), connection.cursor() as cursor:
         cursor.execute(

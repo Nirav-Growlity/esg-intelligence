@@ -151,4 +151,4 @@ These are wrong-message fixes (AGENTS.md exception 2). A machine translation of 
 
 ## M11 build notes
 
-- The six `audit.archive` keys (archive notices on the audit screens, ADR 0026) are new texts with no source in today's message files. They were translated once with Claude for the 13 locales (ADR 0024) and checked for the `{years}` and `{year}` arguments. pt uses Brazilian forms; es uses usted.
+- The six `audit.archive` keys (archive notices on the audit screens, ADR 0027) are new texts with no source in today's message files. They were translated once with Claude for the 13 locales (ADR 0024) and checked for the `{years}` and `{year}` arguments. pt uses Brazilian forms; es uses usted.

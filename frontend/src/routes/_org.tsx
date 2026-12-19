@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { Factory, FileText, Gauge, LayoutDashboard, Lock, Settings } from 'lucide-react'
+import { Bot, Factory, FileText, Gauge, LayoutDashboard, Lock, Settings } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
 import { AppShell, type NavItem } from '@/components/app-shell'
@@ -29,6 +29,7 @@ function OrgLayout() {
   const ti = useTranslations('intensity')
   const tr = useTranslations('reports')
   const tn = useTranslations('app.nav')
+  const ta = useTranslations('agents')
   const reports = effectiveState(features, 'reports')
   // Dashboard opens the GHG dashboard when the org has it; Measure opens the site list;
   // org admins also get Intensity Metrics, as today's top bar (UserLayout.tsx:470). Reports
@@ -51,6 +52,9 @@ function OrgLayout() {
             activeFor: ['/ghg-emission/report'],
           },
         ]
+      : []),
+    ...(session.org?.agentsEnabled
+      ? [{ to: '/agent-proposals', label: ta('nav'), icon: Bot }]
       : []),
   ]
   return (

@@ -70,7 +70,7 @@ ARCHIVED = {
 
 
 class Migration(migrations.Migration):
-    dependencies = [("audit", "0005_archives")]
+    dependencies = [("audit", "0007_archives")]
     operations = [
         migrations.RunSQL(FUNCTIONS, reverse_sql=PREVIOUS),
         policies("audit_log_archived", ARCHIVED),

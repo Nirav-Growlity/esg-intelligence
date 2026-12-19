@@ -6,7 +6,7 @@ from legacy.objects import copy
 
 
 class Command(BaseCommand):
-    help = "Copy entry files and logos from today's bucket under the same keys (ADR 0025)."
+    help = "Copy entry files and logos from today's bucket under the same keys (ADR 0026)."
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("--dry-run", action="store_true", help="count, copy nothing")

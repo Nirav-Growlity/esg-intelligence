@@ -1,4 +1,4 @@
-"""`import_legacy` on a made-up export (ADR 0025): what comes over, what stays exactly as stored,
+"""`import_legacy` on a made-up export (ADR 0026): what comes over, what stays exactly as stored,
 and what refuses an org whole."""
 
 import json

@@ -84,7 +84,7 @@ def json_value(value: Any) -> Any:
 
 def no_month(value: Any) -> bool:
     """A GHG row whose month is no month (13, 0, 1.5): today's totals never count it, and the
-    owner decided (2026-12-18, ADR 0025) it stays behind, listed."""
+    owner decided (2026-12-18, ADR 0026) it stays behind, listed."""
     return month_number(value) is None
 
 

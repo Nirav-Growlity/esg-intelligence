@@ -1,4 +1,4 @@
-"""Password hashes migrated from today's app (ADR 0025).
+"""Password hashes migrated from today's app (ADR 0026).
 
 Today's verify (`src/lib/auth.ts:114-149`): a stored value of 64 hex characters is SHA-256 of
 the password, compared as lower-case hex; anything else is bcryptjs, which reads the first 72

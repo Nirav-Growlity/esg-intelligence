@@ -5,7 +5,7 @@ from django.db import connection, migrations
 
 def runs_as_owner() -> bool:
     """The connection's role owns the schema. The import and archive scopes do anything only
-    for the owner (ADR 0025); as the app role their commands would fail or, for the import,
+    for the owner (ADR 0026); as the app role their commands would fail or, for the import,
     stamp every history row as the command."""
     with connection.cursor() as cursor:
         cursor.execute(

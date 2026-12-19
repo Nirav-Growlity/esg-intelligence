@@ -80,7 +80,11 @@ def _context(request: HttpRequest, dry_run: bool) -> Context:
     principal = request.auth if isinstance(request.auth, Principal) else None  # type: ignore[attr-defined]
     request_id = structlog.contextvars.get_contextvars().get("request_id")
     return Context(
-        actor=Actor(kind="user", user_id=principal.user.pk) if principal else ANONYMOUS,
+        actor=(
+            Actor(kind="agent" if principal.is_agent else "user", user_id=principal.user.pk)
+            if principal
+            else ANONYMOUS
+        ),
         dry_run=dry_run,
         principal=principal,
         request_id=str(request_id) if request_id else None,

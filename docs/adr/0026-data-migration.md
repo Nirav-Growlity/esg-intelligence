@@ -1,4 +1,4 @@
-# 0025 Data migration: export route, ids, the import scope, passwords, staff grants
+# 0026 Data migration: export route, ids, the import scope, passwords, staff grants
 
 - Status: accepted
 - Date: 2026-12-18
@@ -49,6 +49,6 @@
 
 - `argon2-cffi` and `bcrypt` join the stack table in `AGENTS.md`.
 - Imported logo keys must start with the export's environment prefix; another prefix refuses the org. A key with no prefix (today serves it) is left out and listed, so a logo never holds back an org (owner, 2026-12-19); staff upload it again.
-- Audit archives, and today's archived years in the export, are settled in ADR 0026.
+- Audit archives, and today's archived years in the export, are settled in ADR 0027.
 - Rehearsal on the development export (2026-12-19): every org imports, a second import adds nothing, and every org reconciles, apart from two GHG Protocol detail lines in one org the owner signed off. 7 entry attachments are missing from today's bucket and are being traced. Migrate, import, the stored-file check and reconcile take about 50 minutes.
 - An imported entry's factor snapshot is today's `info`, copied exactly with `emission`. The separate factor columns (`factor_unit`, `factor_context_key` and the factor-set references) stay empty, because today's rows don't record them. Edits and totals read `info`, so no stored value changes.

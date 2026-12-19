@@ -10,7 +10,7 @@ from tenancy.rls import runs_as_owner
 
 
 class Command(BaseCommand):
-    help = "Import a B4 legacy export, platform first, then one org at a time (ADR 0025)."
+    help = "Import a B4 legacy export, platform first, then one org at a time (ADR 0026)."
 
     def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("export", type=Path)
