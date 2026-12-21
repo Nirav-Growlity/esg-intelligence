@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { type ComponentProps, type ReactNode, useState } from 'react'
 import { toast } from 'sonner'
 import { useFormatter, useTranslations } from 'use-intl'
 
@@ -14,7 +14,7 @@ import type { ActionRow, ConfirmOut } from '@/api/generated/model'
 import { StatusBadge, type Tone } from '@/components/approvals/status'
 import { PageHeader } from '@/components/page-header'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
-import { Button } from '@/components/ui-sdk/button'
+import { Button as SdkButton } from '@/components/ui-sdk/button'
 import { Checkbox } from '@/components/ui-sdk/checkbox'
 import {
   Dialog,
@@ -25,6 +25,7 @@ import {
 } from '@/components/ui-sdk/dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Spinner } from '@/components/ui/spinner'
 import {
   Table,
   TableBody,
@@ -64,6 +65,25 @@ function previewEmission(row: ActionRow): number | null {
   return entries.reduce((sum, e) => sum + (e.emission ? Number(e.emission) : 0), 0)
 }
 
+/** The UI SDK button (ADR 0025) with the app's working state: a spinner in place, at full
+ * strength (DESIGN.md, "Button to progress"). */
+function Button({
+  pending = false,
+  disabled,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof SdkButton>, 'children'> & {
+  pending?: boolean
+  children?: ReactNode
+}) {
+  return (
+    <SdkButton {...props} disabled={disabled || pending} aria-busy={pending || undefined}>
+      {pending && <Spinner data-icon="inline-start" aria-hidden />}
+      {children}
+    </SdkButton>
+  )
+}
+
 /** What outside agents proposed for this person (or, for an org admin, for anyone in the
  * org): confirm, edit or reject, one at a time or the selected ones together. */
 export function AgentQueue({
@@ -81,6 +101,8 @@ export function AgentQueue({
   const list = useAgentsActions({ status })
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [editing, setEditing] = useState<ActionRow | null>(null)
+  // Which control started the running confirm or reject: the bulk actions or one row's id.
+  const [acting, setActing] = useState('')
   const refresh = () => {
     setSelected(new Set())
     return queryClient.invalidateQueries({ queryKey: getAgentsActionsQueryKey() })
@@ -107,6 +129,8 @@ export function AgentQueue({
     },
   })
   const busy = confirm.isPending || reject.isPending
+  const working = (mutation: typeof confirm | typeof reject, by: string) =>
+    mutation.isPending && acting === by
 
   const rows = list.data?.items ?? []
   const pending = status === 'pending'
@@ -143,14 +167,22 @@ export function AgentQueue({
                 variant="outline"
                 size="sm"
                 disabled={busy}
-                onClick={() => reject.mutate({ data: { ids: chosen } })}
+                pending={working(reject, 'bulk')}
+                onClick={() => {
+                  setActing('bulk')
+                  reject.mutate({ data: { ids: chosen } })
+                }}
               >
                 {t('rejectSelected', { count: selected.size })}
               </Button>
               <Button
                 size="sm"
                 disabled={busy || chosenMine.length === 0}
-                onClick={() => confirm.mutate({ data: { ids: chosenMine } })}
+                pending={working(confirm, 'bulk')}
+                onClick={() => {
+                  setActing('bulk')
+                  confirm.mutate({ data: { ids: chosenMine } })
+                }}
               >
                 {t('confirmSelected', { count: chosenMine.length })}
               </Button>
@@ -174,7 +206,7 @@ export function AgentQueue({
           ))}
         </TabsList>
       </Tabs>
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -270,7 +302,11 @@ export function AgentQueue({
                             variant="outline"
                             size="sm"
                             disabled={busy}
-                            onClick={() => reject.mutate({ data: { ids: [row.id] } })}
+                            pending={working(reject, row.id)}
+                            onClick={() => {
+                              setActing(row.id)
+                              reject.mutate({ data: { ids: [row.id] } })
+                            }}
                           >
                             {t('reject')}
                           </Button>
@@ -278,7 +314,11 @@ export function AgentQueue({
                             <Button
                               size="sm"
                               disabled={busy}
-                              onClick={() => confirm.mutate({ data: { ids: [row.id] } })}
+                              pending={working(confirm, row.id)}
+                              onClick={() => {
+                                setActing(row.id)
+                                confirm.mutate({ data: { ids: [row.id] } })
+                              }}
                             >
                               {t('confirm')}
                             </Button>
@@ -381,7 +421,7 @@ function EditDialog({
           <Button variant="outline" onClick={onClose}>
             {t('cancel')}
           </Button>
-          <Button type="submit" form="agent-edit" disabled={edit.isPending}>
+          <Button type="submit" form="agent-edit" pending={edit.isPending}>
             {t('save')}
           </Button>
         </DialogFooter>

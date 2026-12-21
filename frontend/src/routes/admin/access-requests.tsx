@@ -157,9 +157,8 @@ function RequestForm({
         </Field>
         <div className="flex justify-end">
           <Button
-            disabled={
-              send.isPending || !orgId || reason.trim().length < MIN_REASON || open !== null
-            }
+            disabled={!orgId || reason.trim().length < MIN_REASON || open !== null}
+            pending={send.isPending}
             onClick={() => void submit()}
           >
             {send.isPending ? t('sending') : t('send')}
@@ -247,6 +246,7 @@ function MyRequests({
                       <RowAction
                         label={t('mine.cancel')}
                         disabled={cancel.isPending}
+                        pending={cancel.isPending && cancel.variables.data.id === row.id}
                         onClick={() => void cancelRequest(row.id)}
                       >
                         <X />
@@ -275,11 +275,13 @@ function RowAction({
   label,
   onClick,
   disabled,
+  pending,
   children,
 }: {
   label: string
   onClick: () => void
   disabled?: boolean
+  pending?: boolean
   children: ReactNode
 }) {
   return (
@@ -291,6 +293,7 @@ function RowAction({
             size="icon-sm"
             aria-label={label}
             disabled={disabled}
+            pending={pending}
             onClick={onClick}
           />
         }

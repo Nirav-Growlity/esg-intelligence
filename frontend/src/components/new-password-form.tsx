@@ -56,7 +56,7 @@ export function NewPasswordForm({
         />
         <FieldError errors={[errors.confirm]} />
       </Field>
-      <Button type="submit" size="lg" disabled={isSubmitting} className="mt-2 w-full">
+      <Button type="submit" size="lg" pending={isSubmitting} className="mt-2 w-full">
         {isSubmitting ? t('resetPassword.saving') : t('resetPassword.submitButton')}
       </Button>
     </form>

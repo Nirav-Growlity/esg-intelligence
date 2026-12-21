@@ -16,7 +16,6 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
 import {
   Table,
   TableBody,
@@ -534,19 +533,21 @@ function BulkGrid({
         <Button
           size="sm"
           variant="outline"
-          disabled={!grid || downloading || busy}
+          disabled={!grid || busy}
+          pending={downloading}
           onClick={() => void downloadTemplate()}
         >
-          {downloading ? <Spinner /> : <FileDown />}
+          {!downloading && <FileDown />}
           {downloading ? t('downloading') : t('download')}
         </Button>
         <Button
           size="sm"
           variant="outline"
-          disabled={!grid || importing || busy}
+          disabled={!grid || busy}
+          pending={importing}
           onClick={() => fileRef.current?.click()}
         >
-          {importing ? <Spinner /> : <FileUp />}
+          {!importing && <FileUp />}
           {importing ? t('uploading') : t('upload')}
         </Button>
         <input
@@ -627,10 +628,10 @@ function BulkGrid({
       <div className="grid gap-2">
         <Button
           className="w-full"
-          disabled={!grid || invalid.length > 0 || busy}
+          disabled={!grid || invalid.length > 0}
+          pending={busy}
           onClick={() => void submit()}
         >
-          {submitting && <Spinner />}
           {submitting
             ? t('batch', { batch: submitting.batch, total: submitting.total })
             : active.length

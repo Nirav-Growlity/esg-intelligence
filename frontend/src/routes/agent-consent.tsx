@@ -66,7 +66,24 @@ function Consent({ request }: { request: string }) {
   if (!details.data) {
     return (
       <AuthLayout title={t('loading')} footer={false}>
-        <Skeleton className="h-40" />
+        <div className="-mt-3 flex items-center gap-3">
+          <Skeleton className="size-9 shrink-0 rounded-full" />
+          <Skeleton className="h-5 w-48" />
+        </div>
+        <div className="grid gap-6">
+          <div className="grid gap-3">
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="flex items-start gap-3">
+                <Skeleton className="mt-0.5 size-4 shrink-0" />
+                <Skeleton className="h-6 w-3/4" />
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Skeleton className="h-8" />
+            <Skeleton className="h-8" />
+          </div>
+        </div>
       </AuthLayout>
     )
   }
@@ -74,7 +91,7 @@ function Consent({ request }: { request: string }) {
   const { client, clientId, scopes } = details.data
   return (
     <AuthLayout title={t('title', { client })} footer={false}>
-      <div className="-mt-3 flex items-center gap-3 text-sm text-muted-foreground">
+      <div className="-mt-3 flex animate-reveal items-center gap-3 text-sm text-muted-foreground">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
           <Bot className="size-4" aria-hidden />
         </span>
@@ -82,7 +99,7 @@ function Consent({ request }: { request: string }) {
           {clientId}
         </span>
       </div>
-      <form method="post" action="/identity/o/authorize" className="grid gap-6">
+      <form method="post" action="/identity/o/authorize" className="grid animate-reveal gap-6">
         <input type="hidden" name="csrfmiddlewaretoken" value={csrf} />
         <input type="hidden" name="request" value={request} />
         <ul className="grid gap-3">

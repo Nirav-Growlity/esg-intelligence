@@ -10,7 +10,7 @@ import {
 import type { SessionOutSiteGate } from '@/api/generated/model'
 import { getOrgsFeaturesQueryKey, orgsFeatures } from '@/api/generated/orgs/orgs'
 
-import type { Destination } from './access'
+import { type Destination, landingFor } from './access'
 
 export const sessionQuery = queryOptions({
   queryKey: getAccountsSessionQueryKey(),
@@ -38,6 +38,14 @@ export async function loadSession(queryClient: QueryClient, { fresh = false } = 
 
 /** Follows a guard's answer. Login as reaching a place it may not be ends, as today's
  * exit route does: errors are ignored and the staff member lands in the admin panel. */
+/** Where `/` sends the visitor (accounts.md, "Landing for a signed-in user"). */
+export async function landing(queryClient: QueryClient, panel?: string): Promise<Destination> {
+  const session = await loadSession(queryClient)
+  const features =
+    session?.org && !session.impersonation ? await queryClient.query(featuresQuery) : null
+  return landingFor(session, features, panel)
+}
+
 export async function goTo(destination: Destination, queryClient: QueryClient): Promise<never> {
   if (destination === 'stop-login-as') {
     await accountsStopLoginAs({}).catch(() => undefined)

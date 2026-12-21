@@ -72,6 +72,7 @@
     "cancel": "キャンセル",
     "delete": "削除",
     "deleting": "削除しています…",
+    "holdTo": "長押しで{label}",
     "edit": "編集",
     "close": "閉じる",
     "search": "検索",

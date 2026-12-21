@@ -22,7 +22,7 @@ export function FeatureMatrix({
   onChange: (key: string, state: string) => void
 }) {
   return (
-    <div className="divide-y rounded-[14px] border">
+    <div className="divide-y rounded-xl border">
       {catalog.map((node) => (
         <Collapsible key={node.key} className="group/feature">
           {/* The picker sits beside the trigger, not inside it: no controls nested in a button. */}

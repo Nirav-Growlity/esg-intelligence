@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound, useNavigate } from '@tanstack/react-router'
-import { Lock, Plus, Search } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { Lock, Plus } from 'lucide-react'
+import { type BaseSyntheticEvent, useCallback, useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -17,6 +17,7 @@ import {
   useOrgsUpdate,
 } from '@/api/generated/orgs/orgs'
 import { AuditExplorer } from '@/components/audit/explorer'
+import { ExpandingSearch } from '@/components/expanding-search'
 import { CountryStateFields } from '@/components/geo-fields'
 import { LogoField } from '@/components/logo-field'
 import { PageHeader } from '@/components/page-header'
@@ -28,6 +29,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SwapIcon } from '@/components/swap-icon'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { OperationalDataTab } from '@/components/intensity/operational-data'
@@ -38,8 +40,10 @@ import { canReadOrgAudit } from '@/lib/access'
 import { parseAuditSearch } from '@/lib/audit'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 import { NO_LOGO_CHANGE } from '@/lib/logo'
+import { pulse } from '@/lib/motion'
 import { useFormatDate } from '@/lib/format'
 import { useSession } from '@/lib/session'
+import { cn } from '@/lib/utils'
 import { useDebounced } from '@/lib/use-debounced'
 
 // The old app's tab paths, so its links keep working.
@@ -162,53 +166,57 @@ function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }
   })
   const { errors, isSubmitting, isDirty } = form.formState
   const [country, state] = useWatch({ control: form.control, name: ['country', 'state'] })
+  const saveButton = useRef<HTMLButtonElement>(null)
   const [logo, setLogo] = useState(NO_LOGO_CHANGE)
   const [checkingLogo, setCheckingLogo] = useState(false)
   const onCheckingLogo = useCallback((on: boolean) => setCheckingLogo(on), [])
 
-  const submit = form.handleSubmit(async (values) => {
-    const refresh = async () => {
-      await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(org.id) })
-      await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
-    }
-    // The logo saves first, through its own route; the details only when one changed
-    // (UpdateOrganization.tsx:237-247).
-    if (logo.file) {
-      try {
-        await replaceLogo.mutateAsync({ data: { file: logo.file } })
-        setLogo(NO_LOGO_CHANGE)
-        toast.success(t('logo.saved'))
-      } catch (error) {
-        toast.error(errorMessage(error, t('common.somethingWrong')))
-        return
-      }
-      if (!isDirty) {
-        await refresh()
-        return
-      }
-    }
-    try {
-      const payload = {
-        ...values,
-        id: org.id,
-        measurementYear: org.measurementYear,
-        scope3Selection: org.scope3Selection,
-        expiryDate: org.expiryDate,
-      }
-      await update.mutateAsync({ data: { payload: JSON.stringify(payload) } })
-      await refresh()
-      toast.success(t('orgSettings.updated'))
-    } catch (error) {
-      // A logo saved just before still shows when the details are refused.
-      if (logo.file)
+  const submit = (event: BaseSyntheticEvent) =>
+    form.handleSubmit(async (values) => {
+      const refresh = async () => {
         await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(org.id) })
-      if (showFieldErrors(error, form.setError, PROFILE_FIELDS)) {
-        toast.error(t('orgSettings.fieldsRequired'))
-      } else {
-        toast.error(errorMessage(error, t('common.somethingWrong')))
+        await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
       }
-    }
-  })
+      // The logo saves first, through its own route; the details only when one changed
+      // (UpdateOrganization.tsx:237-247).
+      if (logo.file) {
+        try {
+          await replaceLogo.mutateAsync({ data: { file: logo.file } })
+          setLogo(NO_LOGO_CHANGE)
+          toast.success(t('logo.saved'))
+        } catch (error) {
+          toast.error(errorMessage(error, t('common.somethingWrong')))
+          return
+        }
+        if (!isDirty) {
+          pulse(saveButton.current)
+          await refresh()
+          return
+        }
+      }
+      try {
+        const payload = {
+          ...values,
+          id: org.id,
+          measurementYear: org.measurementYear,
+          scope3Selection: org.scope3Selection,
+          expiryDate: org.expiryDate,
+        }
+        await update.mutateAsync({ data: { payload: JSON.stringify(payload) } })
+        await refresh()
+        toast.success(t('orgSettings.updated'))
+        pulse(saveButton.current)
+      } catch (error) {
+        // A logo saved just before still shows when the details are refused.
+        if (logo.file)
+          await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(org.id) })
+        if (showFieldErrors(error, form.setError, PROFILE_FIELDS)) {
+          toast.error(t('orgSettings.fieldsRequired'))
+        } else {
+          toast.error(errorMessage(error, t('common.somethingWrong')))
+        }
+      }
+    })(event)
 
   const field = (name: (typeof PROFILE_FIELDS)[number], wide = false) => (
     <Field key={name} data-invalid={!!errors[name]} className={wide ? 'sm:col-span-2' : ''}>
@@ -228,7 +236,7 @@ function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }
   )
 
   return (
-    <Card className="max-w-4xl">
+    <Card className="max-w-4xl animate-reveal">
       <CardContent>
         <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void submit(e)} noValidate>
           <ReadOnly label={t('orgFields.orgCode')} value={org.orgCode} />
@@ -278,8 +286,10 @@ function OrganizationForm({ org, canEdit }: { org: OrgDetail; canEdit: boolean }
           {(canEdit || org.canReplaceLogo) && (
             <div className="sm:col-span-2">
               <Button
+                ref={saveButton}
                 type="submit"
-                disabled={isSubmitting || checkingLogo || (!isDirty && !logo.file)}
+                disabled={checkingLogo || (!isDirty && !logo.file)}
+                pending={isSubmitting}
               >
                 {isSubmitting ? t('common.saving') : t('common.save')}
               </Button>
@@ -302,16 +312,40 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
   )
 }
 
+function FieldSkeleton({ className, tall = false }: { className?: string; tall?: boolean }) {
+  return (
+    <div className={cn('grid gap-2', className)}>
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className={tall ? 'h-18 w-full' : 'h-8 w-full'} />
+    </div>
+  )
+}
+
+/** The organization form's grid: read-only pair, fields, the wide address and about, save. */
 function FormSkeleton() {
   return (
     <Card className="max-w-4xl">
       <CardContent className="grid gap-4 sm:grid-cols-2">
-        {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="grid gap-2">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-8 w-full" />
-          </div>
+        {Array.from({ length: 4 }, (_, i) => (
+          <FieldSkeleton key={i} />
         ))}
+        <FieldSkeleton className="sm:col-span-2" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <FieldSkeleton key={`b${i}`} />
+        ))}
+        <FieldSkeleton className="sm:col-span-2" tall />
+        <Skeleton className="h-8 w-16" />
+      </CardContent>
+    </Card>
+  )
+}
+
+function MeasurementSkeleton() {
+  return (
+    <Card className="max-w-md">
+      <CardContent className="grid gap-4">
+        <FieldSkeleton />
+        <Skeleton className="h-8 w-16" />
       </CardContent>
     </Card>
   )
@@ -330,32 +364,35 @@ function MeasurementTab() {
     values: { measurementYear: detail.data?.measurementYear ?? '' },
   })
   const { errors, isSubmitting } = form.formState
-  if (!detail.data) return <FormSkeleton />
+  const saveButton = useRef<HTMLButtonElement>(null)
+  if (!detail.data) return <MeasurementSkeleton />
 
   const options = [
     { value: MEASUREMENT_YEARS[0], label: t('orgSettings.calendarYear') },
     { value: MEASUREMENT_YEARS[1], label: t('orgSettings.financialYear') },
   ]
 
-  const submit = form.handleSubmit(async (values) => {
-    try {
-      const { result } = await change.mutateAsync({ data: values })
-      toast.success(
-        result.changed
-          ? t('orgSettings.measurementUpdated')
-          : t('orgSettings.measurementUnchanged'),
-      )
-      await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(orgId) })
-      await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
-    } catch (error) {
-      if (!showFieldErrors(error, form.setError, ['measurementYear'])) {
-        toast.error(errorMessage(error, t('common.somethingWrong')))
+  const submit = (event: BaseSyntheticEvent) =>
+    form.handleSubmit(async (values) => {
+      try {
+        const { result } = await change.mutateAsync({ data: values })
+        toast.success(
+          result.changed
+            ? t('orgSettings.measurementUpdated')
+            : t('orgSettings.measurementUnchanged'),
+        )
+        pulse(saveButton.current)
+        await queryClient.invalidateQueries({ queryKey: getOrgsDetailQueryKey(orgId) })
+        await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
+      } catch (error) {
+        if (!showFieldErrors(error, form.setError, ['measurementYear'])) {
+          toast.error(errorMessage(error, t('common.somethingWrong')))
+        }
       }
-    }
-  })
+    })(event)
 
   return (
-    <Card className="max-w-md">
+    <Card className="max-w-md animate-reveal">
       <CardContent>
         <form className="grid gap-4" onSubmit={(e) => void submit(e)} noValidate>
           <Field data-invalid={!!errors.measurementYear}>
@@ -377,7 +414,7 @@ function MeasurementTab() {
             <FieldError errors={[errors.measurementYear]} />
           </Field>
           {canEdit && (
-            <Button type="submit" disabled={isSubmitting} className="w-fit">
+            <Button ref={saveButton} type="submit" pending={isSubmitting} className="w-fit">
               {isSubmitting ? t('common.saving') : t('common.save')}
             </Button>
           )}
@@ -433,20 +470,15 @@ function UsersSection({ sites }: { sites: Option[] }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            aria-label={t('users.searchLabel')}
-            placeholder={t('common.search')}
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value)
-              setPage(1)
-            }}
-            className="pl-9"
-          />
-        </div>
+        <ExpandingSearch
+          label={t('users.searchLabel')}
+          placeholder={t('common.search')}
+          value={search}
+          onChange={(value) => {
+            setSearch(value)
+            setPage(1)
+          }}
+        />
         <Badge
           variant={atLimit ? 'destructive' : 'secondary'}
           className="h-7 px-3 text-sm font-normal tabular-nums"
@@ -456,7 +488,11 @@ function UsersSection({ sites }: { sites: Option[] }) {
         <div className="flex-1" />
         {canManage && (
           <Button onClick={() => (atLimit ? toast.error(t('users.upgrade')) : setCreating(true))}>
-            {atLimit ? <Lock data-icon="inline-start" /> : <Plus data-icon="inline-start" />}
+            <SwapIcon
+              showOn={atLimit}
+              on={<Lock data-icon="inline-start" />}
+              off={<Plus data-icon="inline-start" />}
+            />
             {t('users.create')}
           </Button>
         )}

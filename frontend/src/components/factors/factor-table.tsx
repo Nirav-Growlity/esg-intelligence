@@ -1,8 +1,8 @@
-import { Search } from 'lucide-react'
-import { type KeyboardEvent, type ReactNode, useId, useMemo, useState } from 'react'
+import { type KeyboardEvent, type ReactNode, useId, useMemo, useRef, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { Column, Row } from '@/api/generated/model'
+import { ExpandingSearch } from '@/components/expanding-search'
 import { useFactorText } from '@/components/factors/hooks'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Input } from '@/components/ui/input'
@@ -15,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { filterFactorRows, isDecimalText, markContextStarts, sameDecimal } from '@/lib/factors'
+import { pulse } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 export type FactorEdit = { factor: string } | { name: string }
@@ -30,17 +31,12 @@ export function FactorSearch({
 }) {
   const t = useTranslations('factors')
   return (
-    <div className="relative w-full sm:w-72">
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input
-        type="search"
-        aria-label={label ?? t('searchLabel')}
-        placeholder={label ?? t('searchPlaceholder')}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="pl-9"
-      />
-    </div>
+    <ExpandingSearch
+      value={value}
+      onChange={onChange}
+      label={label ?? t('searchLabel')}
+      placeholder={label ?? t('searchPlaceholder')}
+    />
   )
 }
 
@@ -79,7 +75,7 @@ export function FactorTable({
         )}
         {toolbar && <div className="ml-auto flex flex-wrap items-center gap-2">{toolbar}</div>}
       </div>
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -93,7 +89,7 @@ export function FactorTable({
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableSkeleton columns={span} />
+              <TableSkeleton columns={span} plain />
             ) : error ? (
               <TableMessage columns={span}>{error}</TableMessage>
             ) : !marked.length ? (
@@ -175,6 +171,7 @@ function EditableCell({
   const [text, setText] = useState(value)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const field = useRef<HTMLInputElement>(null)
   const errorId = useId()
 
   const open = () => {
@@ -197,8 +194,13 @@ function EditableCell({
       return
     }
     setSaving(true)
+    // The cell outlasts the field, so it takes the success pulse.
+    const cell = field.current?.closest('td')
     try {
-      if (await onSave(text)) close()
+      if (await onSave(text)) {
+        close()
+        pulse(cell)
+      }
     } finally {
       setSaving(false)
     }
@@ -221,7 +223,7 @@ function EditableCell({
         onClick={open}
         className={cn(
           '-mx-2 -my-1 block min-h-7 w-[calc(100%+1rem)] rounded-md px-2 py-1 outline-none',
-          'transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50',
+          'transition-colors hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
           numeric ? 'text-right tabular-nums' : 'text-left',
         )}
       >
@@ -235,6 +237,7 @@ function EditableCell({
       <Input
         // The field opens on a click meant for it, so focus follows.
         autoFocus
+        ref={field}
         aria-label={label}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}

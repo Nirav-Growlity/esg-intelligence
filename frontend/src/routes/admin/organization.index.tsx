@@ -7,7 +7,6 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
-  Search,
   Trash2,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -17,6 +16,7 @@ import { useTranslations } from 'use-intl'
 import type { OrgRow } from '@/api/generated/model'
 import { useOrgsDelete, useOrgsList } from '@/api/generated/orgs/orgs'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { ExpandingSearch } from '@/components/expanding-search'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
 import { SearchSelect } from '@/components/search-select'
@@ -29,7 +29,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
@@ -115,17 +114,12 @@ function OrganizationsPage() {
         }
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            aria-label={t('searchLabel')}
-            placeholder={tc('search')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
-          />
-        </div>
+        <ExpandingSearch
+          label={t('searchLabel')}
+          placeholder={tc('search')}
+          value={search}
+          onChange={setSearch}
+        />
         <SimpleSelect
           aria-label={t('planLabel')}
           className="w-40"
@@ -158,7 +152,7 @@ function OrganizationsPage() {
           ]}
         />
       </div>
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -329,6 +323,7 @@ function OrgActions({ org, grants, label }: { org: OrgRow; grants: string[]; lab
         title={t('deleteTitle')}
         body={t('deleteBody', { name: org.companyName, code: org.orgCode })}
         confirmLabel={tc('delete')}
+        hold
         onConfirm={confirmDelete}
       />
     </>

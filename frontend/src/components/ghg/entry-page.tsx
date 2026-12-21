@@ -29,7 +29,6 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
 import { effectiveState } from '@/lib/access'
 import { errorMessage } from '@/lib/errors'
 import { useEntryRows, useFormConfig, useScopeQuestions } from '@/lib/ghg/api'
@@ -181,18 +180,28 @@ export function EntryPage({
                   <History />
                   {t('page.viewHistory')}
                 </Button>
-                <Button variant="outline" size="sm" disabled={skipping} onClick={() => void skip()}>
-                  {skipping ? <Spinner /> : <SkipForward />}
+                <Button variant="outline" size="sm" pending={skipping} onClick={() => void skip()}>
+                  {!skipping && <SkipForward />}
                   {t('page.skipNext')}
                 </Button>
               </CardAction>
             </CardHeader>
             <CardContent>
               {config.isPending ? (
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {Array.from({ length: 4 }, (_, i) => (
-                    <Skeleton key={i} className="h-9 w-full" />
-                  ))}
+                <div className="grid gap-5">
+                  <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {Array.from({ length: 6 }, (_, i) => (
+                      <div key={i} className="flex flex-col gap-2">
+                        <Skeleton className="h-5 w-1/3" />
+                        <Skeleton className="h-8 w-full" />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+                    <Skeleton className="mr-auto h-8 w-20" />
+                    <Skeleton className="h-8 w-32" />
+                    <Skeleton className="h-8 w-16" />
+                  </div>
                 </div>
               ) : config.isError ? (
                 <Empty className="p-3">
@@ -206,16 +215,18 @@ export function EntryPage({
                   </Button>
                 </Empty>
               ) : (
-                <EntryForm
-                  key={editing?.id ?? 'new'}
-                  config={config.data}
-                  step={step}
-                  siteId={siteId}
-                  month={month}
-                  year={year}
-                  editing={editing}
-                  onDone={() => setEditing(null)}
-                />
+                <div className="animate-reveal">
+                  <EntryForm
+                    key={editing?.id ?? 'new'}
+                    config={config.data}
+                    step={step}
+                    siteId={siteId}
+                    month={month}
+                    year={year}
+                    editing={editing}
+                    onDone={() => setEditing(null)}
+                  />
+                </div>
               )}
             </CardContent>
           </Card>

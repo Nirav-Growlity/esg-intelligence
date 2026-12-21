@@ -45,7 +45,7 @@ function BellButton({ unread, tone }: { unread: number; tone: 'brand' | 'alert' 
         <span
           aria-hidden
           className={cn(
-            'absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-medium tabular-nums',
+            'absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs leading-none font-medium tabular-nums',
             tone === 'alert' ? 'bg-destructive text-white' : 'bg-primary text-primary-foreground',
           )}
         >
@@ -121,7 +121,7 @@ export function NotificationBell() {
             <Button
               variant="ghost"
               size="xs"
-              disabled={clear.isPending}
+              pending={clear.isPending}
               onClick={() => clear.mutate({ data: {} })}
             >
               {t('clearAll')}
@@ -199,7 +199,7 @@ export function AdminNotificationBell() {
               <Button
                 variant="ghost"
                 size="xs"
-                disabled={clear.isPending}
+                pending={clear.isPending}
                 onClick={() => clear.mutate({ data: {} })}
               >
                 {t('clearAll')}

@@ -72,6 +72,7 @@
     "cancel": "Abbrechen",
     "delete": "Löschen",
     "deleting": "Wird gelöscht…",
+    "holdTo": "Gedrückt halten: {label}",
     "edit": "Bearbeiten",
     "close": "Schließen",
     "search": "Suchen",

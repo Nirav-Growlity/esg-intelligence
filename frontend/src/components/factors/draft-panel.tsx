@@ -1,5 +1,5 @@
 import { Check, Send, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { errorMessage } from '@/lib/errors'
+import { pulse } from '@/lib/motion'
 
 /** The open draft of (method, question, year): edit, review the changes, approve, publish. */
 export function DraftPanel({
@@ -42,6 +43,7 @@ export function DraftPanel({
   const discard = useFactorsDiscard()
   const [publishing, setPublishing] = useState(false)
   const [discarding, setDiscarding] = useState(false)
+  const statusBadge = useRef<HTMLSpanElement>(null)
   const approved = draft.status === 'approved'
   // The server refuses the maker too (ADR 0013); this only keeps the button honest.
   const blocked = draft.youWorkedOnIt
@@ -70,11 +72,13 @@ export function DraftPanel({
     }
   }
 
-  const run = async (action: () => Promise<unknown>, done: string) => {
+  // `settled` takes the success pulse once the refresh has drawn the new state.
+  const run = async (action: () => Promise<unknown>, done: string, settled?: Element | null) => {
     try {
       await action()
       toast.success(done)
       await refresh()
+      pulse(settled)
       return true
     } catch (error) {
       toast.error(errorMessage(error, tc('somethingWrong')))
@@ -86,9 +90,14 @@ export function DraftPanel({
   const approveButton = (
     <Button
       variant="outline"
-      disabled={blocked || approve.isPending}
+      disabled={blocked}
+      pending={approve.isPending}
       onClick={() =>
-        void run(() => approve.mutateAsync({ data: { draftId: draft.id } }), t('draft.approved'))
+        void run(
+          () => approve.mutateAsync({ data: { draftId: draft.id } }),
+          t('draft.approved'),
+          statusBadge.current,
+        )
       }
     >
       <Check data-icon="inline-start" />
@@ -105,7 +114,7 @@ export function DraftPanel({
   return (
     <section
       aria-labelledby="draft-title"
-      className="grid gap-4 rounded-[14px] border border-primary/30 bg-primary/[0.03] p-4 sm:p-5"
+      className="grid gap-4 rounded-xl border border-primary/30 bg-primary/[0.03] p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="grid gap-1">
@@ -113,7 +122,7 @@ export function DraftPanel({
             <h2 id="draft-title" className="text-base font-medium">
               {t('draft.title')}
             </h2>
-            <Badge variant={approved ? 'default' : 'outline'}>
+            <Badge ref={statusBadge} variant={approved ? 'default' : 'outline'}>
               {t(approved ? 'draft.status.approved' : 'draft.status.draft')}
             </Badge>
             <Badge variant="secondary" className="tabular-nums">

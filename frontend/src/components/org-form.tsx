@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useCallback, useState } from 'react'
+import { type BaseSyntheticEvent, useCallback, useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -22,6 +22,7 @@ import { useRefreshUsers } from '@/lib/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 import { NO_LOGO_CHANGE } from '@/lib/logo'
 import { mailFailed } from '@/lib/mail'
+import { pulse } from '@/lib/motion'
 
 const PLANS = ['basic', 'pro', 'premium', 'enterprise', 'custom'] as const
 const SCOPE3 = ['both', 'defra', 'ghg_protocol'] as const
@@ -123,6 +124,7 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
   const update = useOrgsUpdate()
   const form = useForm<Values>({ defaultValues: initialValues(org) })
   const { errors, isSubmitting } = form.formState
+  const saveButton = useRef<HTMLButtonElement>(null)
   const [logo, setLogo] = useState(NO_LOGO_CHANGE)
   const [checkingLogo, setCheckingLogo] = useState(false)
   const [logoError, setLogoError] = useState<string | null>(null)
@@ -145,50 +147,62 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
     if (preset.data) setMatrix(preset.data.states)
   }
 
-  const submit = form.handleSubmit(async (values) => {
-    const { siteLimit, userLimit, adminName, adminEmail, adminMobile, adminDesignation, ...rest } =
-      values
-    const common = {
-      ...rest,
-      siteLimit: limit(siteLimit),
-      userLimit: limit(userLimit),
-      // Only a custom plan keeps its own matrix; every other plan takes its preset.
-      ...(values.subscription === 'custom' ? { featureAccess: matrix } : {}),
-    }
-    const file = logo.file ?? undefined
-    setLogoError(null)
-    try {
-      if (org) {
-        const payload = {
-          ...common,
-          id: org.id,
-          orgCode: org.orgCode,
-          ...(logo.remove ? { removeCompanyImage: true } : {}),
+  const submit = (event: BaseSyntheticEvent) =>
+    form.handleSubmit(async (values) => {
+      const {
+        siteLimit,
+        userLimit,
+        adminName,
+        adminEmail,
+        adminMobile,
+        adminDesignation,
+        ...rest
+      } = values
+      const common = {
+        ...rest,
+        siteLimit: limit(siteLimit),
+        userLimit: limit(userLimit),
+        // Only a custom plan keeps its own matrix; every other plan takes its preset.
+        ...(values.subscription === 'custom' ? { featureAccess: matrix } : {}),
+      }
+      const file = logo.file ?? undefined
+      setLogoError(null)
+      try {
+        if (org) {
+          const payload = {
+            ...common,
+            id: org.id,
+            orgCode: org.orgCode,
+            ...(logo.remove ? { removeCompanyImage: true } : {}),
+          }
+          const saved = await update.mutateAsync({
+            data: { payload: JSON.stringify(payload), file },
+          })
+          // Admin and Admin User changes wait for a Super Admin (202).
+          toast.success(savedText(saved, ta('updated')))
+          pulse(saveButton.current)
+          await refreshApprovals()
+        } else {
+          const payload = { ...common, adminName, adminEmail, adminMobile, adminDesignation }
+          const saved = await create.mutateAsync({
+            data: { payload: JSON.stringify(payload), file },
+          })
+          if (mailFailed(saved)) toast.warning(ta('createdMailFailed'))
+          else toast.success(ta('created'))
+          pulse(saveButton.current)
         }
-        const saved = await update.mutateAsync({
-          data: { payload: JSON.stringify(payload), file },
-        })
-        // Admin and Admin User changes wait for a Super Admin (202).
-        toast.success(savedText(saved, ta('updated')))
-        await refreshApprovals()
-      } else {
-        const payload = { ...common, adminName, adminEmail, adminMobile, adminDesignation }
-        const saved = await create.mutateAsync({ data: { payload: JSON.stringify(payload), file } })
-        if (mailFailed(saved)) toast.warning(ta('createdMailFailed'))
-        else toast.success(ta('created'))
+        await refresh()
+        await navigate({ to: '/admin/organization' })
+      } catch (error) {
+        const logoProblem = error instanceof ApiError ? error.fieldErrors.logo : undefined
+        if (logoProblem) setLogoError(logoProblem)
+        if (showFieldErrors(error, form.setError, FIELDS)) {
+          toast.error(t('orgSettings.fieldsRequired'))
+        } else {
+          toast.error(errorMessage(error, t('common.somethingWrong')))
+        }
       }
-      await refresh()
-      await navigate({ to: '/admin/organization' })
-    } catch (error) {
-      const logoProblem = error instanceof ApiError ? error.fieldErrors.logo : undefined
-      if (logoProblem) setLogoError(logoProblem)
-      if (showFieldErrors(error, form.setError, FIELDS)) {
-        toast.error(t('orgSettings.fieldsRequired'))
-      } else {
-        toast.error(errorMessage(error, t('common.somethingWrong')))
-      }
-    }
-  })
+    })(event)
 
   const text = (name: keyof Values, options: { type?: string; wide?: boolean } = {}) => (
     <Field data-invalid={!!errors[name]} className={options.wide ? 'sm:col-span-2' : ''}>
@@ -225,7 +239,11 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
   )
 
   return (
-    <form className="grid max-w-4xl gap-6" onSubmit={(e) => void submit(e)} noValidate>
+    <form
+      className="grid max-w-4xl animate-reveal gap-6"
+      onSubmit={(e) => void submit(e)}
+      noValidate
+    >
       <Section title={ta('sections.profile')}>
         {text('orgCode')}
         {text('companyName')}
@@ -321,7 +339,7 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
         </CardContent>
       </Card>
       <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting || checkingLogo}>
+        <Button ref={saveButton} type="submit" disabled={checkingLogo} pending={isSubmitting}>
           {isSubmitting ? t('common.saving') : t('common.save')}
         </Button>
         <Button variant="outline" render={<Link to="/admin/organization" />} nativeButton={false}>

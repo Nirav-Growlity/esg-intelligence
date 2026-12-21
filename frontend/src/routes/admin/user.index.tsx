@@ -1,15 +1,15 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Plus, Search } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { useAccountsUsers } from '@/api/generated/accounts/accounts'
 import { useOrgsList } from '@/api/generated/orgs/orgs'
+import { ExpandingSearch } from '@/components/expanding-search'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
 import { SimpleSelect } from '@/components/simple-select'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { CreateUserDialog, UserActions, UsersTable } from '@/components/users'
 import { requireGrant, useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
@@ -73,17 +73,12 @@ function UsersPage() {
         }
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            aria-label={t('users.searchLabel')}
-            placeholder={t('common.search')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
-          />
-        </div>
+        <ExpandingSearch
+          label={t('users.searchLabel')}
+          placeholder={t('common.search')}
+          value={search}
+          onChange={setSearch}
+        />
         <SimpleSelect
           aria-label={ta('organizationFilter')}
           className="w-64"

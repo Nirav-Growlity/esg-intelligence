@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react'
 import { type ComponentProps, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
+import { SwapIcon } from '@/components/swap-icon'
 import {
   InputGroup,
   InputGroupAddon,
@@ -12,7 +13,6 @@ import {
 export function PasswordInput(props: Omit<ComponentProps<typeof InputGroupInput>, 'type'>) {
   const t = useTranslations('auth')
   const [visible, setVisible] = useState(false)
-  const Icon = visible ? EyeOff : Eye
   return (
     <InputGroup>
       <InputGroupInput {...props} type={visible ? 'text' : 'password'} />
@@ -23,7 +23,7 @@ export function PasswordInput(props: Omit<ComponentProps<typeof InputGroupInput>
           aria-label={visible ? t('hidePassword') : t('showPassword')}
           aria-pressed={visible}
         >
-          <Icon />
+          <SwapIcon showOn={visible} on={<EyeOff />} off={<Eye />} />
         </InputGroupButton>
       </InputGroupAddon>
     </InputGroup>

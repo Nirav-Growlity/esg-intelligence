@@ -224,7 +224,7 @@ function ClientReadyForm({
         <Button type="button" variant="outline" onClick={onDone}>
           {t('cancel')}
         </Button>
-        <Button type="submit" disabled={running}>
+        <Button type="submit" pending={running}>
           {t('generate')}
         </Button>
       </DialogFooter>
@@ -248,7 +248,7 @@ function YearList({
   onChange: (next: number[]) => void
 }) {
   const t = useTranslations('reports.clientReady')
-  const box = 'max-h-60 overflow-y-auto rounded-[10px] border'
+  const box = 'max-h-60 overflow-y-auto rounded-lg border'
   if (loading) {
     return (
       <div className={cn(box, 'grid gap-3 p-3')} aria-hidden>

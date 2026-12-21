@@ -71,7 +71,7 @@ function NotificationsPage() {
         <div className="mt-4 flex justify-center">
           <Button
             variant="outline"
-            disabled={pages.isFetchingNextPage}
+            pending={pages.isFetchingNextPage}
             onClick={() => void pages.fetchNextPage()}
           >
             {t('loadMore')}

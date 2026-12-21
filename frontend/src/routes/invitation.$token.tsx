@@ -47,7 +47,7 @@ function InvitationPage() {
         <NewPasswordForm onSave={save} />
       ) : (
         <div className="grid gap-4">
-          <Alert className="rounded-[14px] border-transparent bg-warning/10 p-4 *:[svg]:text-warning">
+          <Alert className="rounded-xl border-transparent bg-warning/10 p-4 *:[svg]:text-warning">
             <TriangleAlert aria-hidden />
             <AlertTitle>{t('expiredTitle')}</AlertTitle>
             <AlertDescription>{t('expiredDesc')}</AlertDescription>

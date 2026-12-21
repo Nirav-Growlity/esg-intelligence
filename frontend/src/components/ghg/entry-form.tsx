@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { RotateCcw } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Control, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -20,8 +20,8 @@ import { SimpleSelect } from '@/components/simple-select'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Spinner } from '@/components/ui/spinner'
 import { errorMessage } from '@/lib/errors'
+import { pulse } from '@/lib/motion'
 import { loadAirports, roundedDistance } from '@/lib/ghg/airports'
 import { useRefreshEntries, useReportNumber } from '@/lib/ghg/api'
 import {
@@ -105,6 +105,7 @@ export function EntryForm({
     year: editing?.year ?? year,
   }
   const [uploading, setUploading] = useState(false)
+  const saveButton = useRef<HTMLButtonElement>(null)
   const schema = useMemo(
     () =>
       z.record(z.string(), z.unknown()).superRefine((values, ctx) => {
@@ -170,6 +171,7 @@ export function EntryForm({
         )
       }
       toast.success(t('saved'))
+      pulse(saveButton.current)
       form.reset(valuesAfterSave(code, fresh, payload))
       onDone()
       await refresh()
@@ -288,8 +290,7 @@ export function EntryForm({
         >
           {t('saveContinue')}
         </Button>
-        <Button type="submit" disabled={isSubmitting || uploading}>
-          {isSubmitting && <Spinner data-icon="inline-start" />}
+        <Button ref={saveButton} type="submit" disabled={uploading} pending={isSubmitting}>
           {t('save')}
         </Button>
       </div>
