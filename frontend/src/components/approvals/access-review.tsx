@@ -52,7 +52,7 @@ export function AccessReview() {
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">{t('title')}</h2>
+        <h2 className="text-base font-medium">{t('title')}</h2>
         <SimpleSelect
           aria-label={t('view')}
           className="w-44"

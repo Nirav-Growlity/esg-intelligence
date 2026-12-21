@@ -82,7 +82,7 @@ function Figures({ report }: { report: GhgReportPreview }) {
             >
               <dt className="text-xs text-muted-foreground">{card.label}</dt>
               <dd className="flex flex-wrap items-baseline gap-x-1.5">
-                <span className="text-xl leading-tight font-semibold tracking-[-0.02em] tabular-nums">
+                <span className="text-xl leading-tight font-medium tracking-[-0.02em] tabular-nums">
                   {amount(toNumber(card.value))}
                 </span>
                 <span className="text-xs text-muted-foreground">{t('unit')}</span>
@@ -102,11 +102,11 @@ function ScopeSection({ scope }: { scope: GhgReportScope }) {
   return (
     <section aria-labelledby={headingId} className="grid gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={headingId} className="text-base font-semibold tracking-[-0.01em]">
+        <h2 id={headingId} className="text-base font-medium tracking-[-0.01em]">
           {scope.label}
         </h2>
         <p className="text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground tabular-nums">
+          <span className="font-medium text-foreground tabular-nums">
             {amount(toNumber(scope.total))}
           </span>{' '}
           {t('unit')}
@@ -132,7 +132,7 @@ function QuestionBlock({ question }: { question: GhgReportQuestion }) {
   const total = (
     <span className="text-xs text-muted-foreground sm:text-sm">
       {question.totalLabel}:{' '}
-      <span className="font-semibold text-foreground tabular-nums">
+      <span className="font-medium text-foreground tabular-nums">
         {amount(toNumber(question.total))}
       </span>{' '}
       {t('unit')}
@@ -187,7 +187,7 @@ function EntryTable({
           <span className="font-medium">{t('methodology', { label: table.methodologyLabel })}</span>
           {table.total !== null && (
             <span className="text-muted-foreground">
-              <span className="font-semibold text-foreground tabular-nums">
+              <span className="font-medium text-foreground tabular-nums">
                 {amount(toNumber(table.total))}
               </span>{' '}
               {t('unit')}

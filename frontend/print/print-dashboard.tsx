@@ -22,7 +22,11 @@ import {
   donutData,
   donutOption,
   monthIndexes,
+  type ChartSeries,
+  donutColors,
+  isEmpty,
   monthlyOption,
+  rankedColors,
   scopeSeries,
   sharedMax,
   slotYear,
@@ -72,6 +76,8 @@ export function PrintDashboard({ data }: { data: ReportData }) {
           {baseline && <PeriodHeading>{t('periods.current')}</PeriodHeading>}
           <KpiCards
             period={dashboard.current}
+            baseline={baseline}
+            baselineTitle={baselineTitle}
             emissionType={emissionType}
             selection={dashboard.scope3Selection}
           />
@@ -134,7 +140,7 @@ function PeriodSummary({ data }: { data: ReportData }) {
           {index > 0 && <span aria-hidden className="h-4 w-px bg-border" />}
           <div className="flex items-baseline gap-1.5">
             <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-            <dd className="font-semibold">{value}</dd>
+            <dd className="font-medium">{value}</dd>
           </div>
         </div>
       ))}
@@ -190,8 +196,6 @@ function MonthlyPrint({
     const baselineSeries = baseline
       ? scopeSeries(scope, baseline.monthly, mode, filters.yearType)
       : null
-    const build = (series: ReturnType<typeof scopeSeries>, list: string[], yMax?: number) =>
-      monthlyOption({ kind, series, names, months, titles: list, theme, format, yMax })
     const drawn = years.flatMap((year) => {
       const cells = current.years.find((y) => y.year === year)?.monthly ?? current.monthly
       // Today's print test: any month with any of the scope's questions above 0 (:1134-1142).
@@ -201,6 +205,21 @@ function MonthlyPrint({
       ].some((s) => s.values.some((v) => v > 0))
       return any ? [{ year, series: scopeSeries(scope, cells, mode, filters.yearType) }] : []
     })
+    // One ranking over the whole window, so a series keeps its colour on every chart (ADR 0028).
+    const summed = new Map<string, ChartSeries>()
+    for (const { series } of drawn)
+      for (const s of series) {
+        const total = s.values.reduce((sum, v) => sum + v, 0)
+        const seen = summed.get(s.key)
+        summed.set(s.key, { ...s, values: [(seen?.values[0] ?? 0) + total] })
+      }
+    const windowSeries = [...summed.values()]
+    const colors = rankedColors(
+      isEmpty(windowSeries) && baselineSeries ? baselineSeries : windowSeries,
+      theme,
+    )
+    const build = (series: ReturnType<typeof scopeSeries>, list: string[], yMax?: number) =>
+      monthlyOption({ kind, series, names, months, titles: list, theme, format, yMax, colors })
     // The current charts and the baseline share one scale, as on the screen.
     const yMax = baselineSeries
       ? sharedMax(baselineSeries, ...drawn.map((d) => d.series))
@@ -279,6 +298,13 @@ function Scope3Print({
     const categories = pick(current.years.find((y) => y.year === year) ?? current)
     return categories.some((c) => Number(c.emission) > 0) ? [{ year, categories }] : []
   })
+  const theme = useChartTheme()
+  // Every donut of the card colours a category alike (ADR 0028).
+  const colors = donutColors(
+    perYear.map((p) => p.categories),
+    baseline ? pick(baseline) : null,
+    theme,
+  )
 
   return (
     <ChartCard
@@ -294,7 +320,12 @@ function Scope3Print({
                 {years.length > 1 && (
                   <YearHeading>{r('yearChart', { title, year: String(year) })}</YearHeading>
                 )}
-                <Donut categories={categories} label={`${label}, ${year}`} wide={!baseline} />
+                <Donut
+                  categories={categories}
+                  colors={colors}
+                  label={`${label}, ${year}`}
+                  wide={!baseline}
+                />
               </section>
             ))}
           </div>
@@ -302,7 +333,7 @@ function Scope3Print({
       }
       baseline={
         baseline ? (
-          <Donut categories={pick(baseline)} label={`${label}, ${baselineTitle}`} />
+          <Donut categories={pick(baseline)} colors={colors} label={`${label}, ${baselineTitle}`} />
         ) : undefined
       }
     />
@@ -312,10 +343,12 @@ function Scope3Print({
 /** The Scope 3 card's donut and category list (scope3-card.tsx), drawn once per year. */
 function Donut({
   categories,
+  colors,
   label,
   wide,
 }: {
   categories: Category[]
+  colors: Record<string, string>
   label: string
   wide?: boolean
 }) {
@@ -326,8 +359,8 @@ function Donut({
   const data = useMemo(() => {
     const name = (code: string) =>
       questions.has(`${code}.name`) ? questions(`${code}.name`) : code
-    return donutData(categories, name, t('charts.other'), theme)
-  }, [categories, theme, t, questions])
+    return donutData(categories, name, t('charts.other'), theme, colors)
+  }, [categories, theme, t, questions, colors])
   const option = useMemo(
     () =>
       donutOption({
@@ -392,11 +425,11 @@ function CategoryTable({ rows, total }: { rows: DonutRow[]; total: number }) {
 }
 
 function PeriodHeading({ children }: { children: string }) {
-  return <h2 className="text-sm font-semibold text-muted-foreground">{children}</h2>
+  return <h2 className="text-sm font-medium text-muted-foreground">{children}</h2>
 }
 
 function YearHeading({ children }: { children: string }) {
-  return <h4 className="text-center text-xs font-semibold text-muted-foreground">{children}</h4>
+  return <h4 className="text-center text-xs font-medium text-muted-foreground">{children}</h4>
 }
 
 function NoData({ children }: { children: string }) {

@@ -124,7 +124,7 @@ function PendingReviewPage() {
                     <TableCell className="whitespace-nowrap tabular-nums">
                       {period(row.year, row.month)}
                     </TableCell>
-                    <TableCell className="text-right font-semibold tabular-nums">
+                    <TableCell className="text-right font-medium tabular-nums">
                       {row.total}
                     </TableCell>
                     <TableCell className="text-right">

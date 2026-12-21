@@ -371,7 +371,7 @@ function ChangeValue({ label, value }: { label: string; value: string }) {
     <div className="grid gap-0.5 rounded-md bg-muted px-2.5 py-1.5">
       <span className="text-xs text-muted-foreground">{label}</span>
       {value === '-' ? (
-        <span className="text-muted-foreground italic">{t('empty')}</span>
+        <span className="text-muted-foreground">{t('empty')}</span>
       ) : (
         <span className="break-words">{value}</span>
       )}

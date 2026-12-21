@@ -51,6 +51,12 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* One strong ease-out for the whole app (unslop pass): Tailwind's `ease-out` and every
+     transition without its own curve use it, so feedback starts at once and settles softly. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-duration: 160ms;
 }
 
 :root {
@@ -72,7 +78,7 @@
   --accent: #eef4fe;
   --accent-foreground: #1d4f9e;
   --destructive: #c4302b;
-  --success: #2f9450;
+  --success: #23793f;
   --warning: #b7650c;
   --border: #e7e8ec;
   --input: #f3f4f6;

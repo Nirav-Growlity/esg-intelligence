@@ -27,6 +27,7 @@
     "scope3Defra": "Scope 3 (DEFRA)",
     "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
     "shareOfTotal": "全体のシェア",
+    "versus": "{period}比",
     "method": "スコープ3の算定方法",
     "defra": "DEFRA",
     "ghgProtocol": "GHG Protocol",

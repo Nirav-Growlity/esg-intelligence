@@ -154,7 +154,7 @@ function Section({
 }) {
   return (
     <section className="grid gap-3">
-      <h3 className="flex items-baseline gap-2 text-sm font-semibold">
+      <h3 className="flex items-baseline gap-2 text-sm font-medium">
         {title}
         <span className="font-normal text-muted-foreground tabular-nums">{count}</span>
       </h3>

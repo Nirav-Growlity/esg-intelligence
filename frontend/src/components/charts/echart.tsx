@@ -6,14 +6,25 @@ import { cn } from '@/lib/utils'
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-const apply = (instance: EChartsType, option: EChartsCoreOption) =>
+const motion = () => ({
+  animation: !reducedMotion(),
+  animationDuration: 400,
+  animationEasing: 'cubicOut' as const,
+  animationDurationUpdate: 450,
+  animationEasingUpdate: 'quinticOut' as const,
+})
+
+/** The first draw replaces everything. Later ones merge, replacing the series list and the legend
+ * (so a series the reader hid shows again in a new view), so a series that keeps its id morphs
+ * from its old values to its new ones (ADR 0028). */
+const apply = (instance: EChartsType, option: EChartsCoreOption, first: boolean) =>
   instance.setOption(
-    { animation: !reducedMotion(), animationDuration: 400, ...option },
-    { notMerge: true },
+    { ...motion(), ...option },
+    first ? { notMerge: true } : { replaceMerge: ['series', 'legend'] },
   )
 
-/** One ECharts instance, sized by its box. The option is replaced whole on every change; the
- * builders in `lib/dashboard/charts.ts` carry the theme. */
+/** One ECharts instance, sized by its box. The builders in `lib/dashboard/charts.ts` carry the
+ * theme and set every key they use, so a merge leaves nothing of the previous option behind. */
 export function EChart({
   option,
   label,
@@ -39,7 +50,7 @@ export function EChart({
         if (disposed) return
         const instance = echarts.init(element, null, { renderer: 'svg' })
         chart.current = instance
-        apply(instance, latest.current)
+        apply(instance, latest.current, true)
         observer = new ResizeObserver(() => instance.resize())
         observer.observe(element)
       },
@@ -56,7 +67,7 @@ export function EChart({
 
   useEffect(() => {
     latest.current = option
-    if (chart.current) apply(chart.current, option)
+    if (chart.current) apply(chart.current, option, false)
   }, [option])
 
   return <div ref={ref} role="img" aria-label={label} className={cn('w-full', className)} />

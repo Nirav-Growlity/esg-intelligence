@@ -32,7 +32,7 @@ export function DeadEnd({
         </EmptyMedia>
         {label && <p className="text-sm font-medium text-muted-foreground">{label}</p>}
         <EmptyTitle>
-          <h1 className="text-xl font-semibold tracking-[-0.015em]">{title}</h1>
+          <h1 className="text-xl font-medium tracking-[-0.015em]">{title}</h1>
         </EmptyTitle>
         {body && <EmptyDescription>{body}</EmptyDescription>}
       </EmptyHeader>

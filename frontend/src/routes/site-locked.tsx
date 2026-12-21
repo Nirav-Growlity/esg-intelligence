@@ -35,7 +35,7 @@ function SiteLockedPage() {
             <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <Lock className="size-5" aria-hidden />
             </span>
-            <h1 className="text-2xl font-semibold tracking-[-0.02em]">
+            <h1 className="text-2xl font-medium tracking-[-0.02em]">
               {pending ? t('pendingTitle') : t('lockedTitle')}
             </h1>
             <p className="text-muted-foreground">{pending ? t('pendingBody') : t('lockedBody')}</p>

@@ -9,6 +9,7 @@ import {
   windowYears,
   withEmissionType,
 } from '@/lib/dashboard/filters'
+import { isEmpty, scopeSeries } from '@/lib/dashboard/charts'
 import { ALL_SITES } from '@/lib/dashboard/sites'
 import { cn } from '@/lib/utils'
 import { SiteIntensityPanel } from '@/components/intensity'
@@ -52,6 +53,8 @@ export function DashboardContent({
         {baseline && <PeriodHeading>{t('current')}</PeriodHeading>}
         <KpiCards
           period={data.current}
+          baseline={baseline}
+          baselineTitle={baselineTitle}
           emissionType={emissionType}
           selection={data.scope3Selection}
           onEmissionType={(type) =>
@@ -104,12 +107,24 @@ function Charts({
   const [scope2Year, setScope2Year] = useState(filters.fromYear)
   const [scope3Year, setScope3Year] = useState(filters.fromYear)
   const shared = { current: data.current, baseline, baselineTitle, filters, years }
+  // ADR 0028: a chart with nothing to draw folds to a line, and the other takes the width.
+  const empty = (scope: 1 | 2, year: number) => {
+    const mode = scope === 1 ? filters.scope1 : filters.scope2
+    const cells = data.current.years.find((y) => y.year === year)?.monthly ?? data.current.monthly
+    return (
+      isEmpty(scopeSeries(scope, cells, mode, filters.yearType)) &&
+      (!baseline || isEmpty(scopeSeries(scope, baseline.monthly, mode, filters.yearType)))
+    )
+  }
+  const folded1 = empty(1, scope1Year)
+  const folded2 = empty(2, scope2Year)
   return (
     <>
-      <div className={cn('grid gap-4', !baseline && 'xl:grid-cols-2')}>
+      <div className={cn('grid gap-4', !baseline && !folded1 && !folded2 && 'xl:grid-cols-2')}>
         <MonthlyCard
           scope={1}
           {...shared}
+          folded={folded1}
           year={scope1Year}
           onYear={setScope1Year}
           onMode={(mode) => onFilters({ ...filters, scope1: mode as Filters['scope1'] })}
@@ -117,6 +132,7 @@ function Charts({
         <MonthlyCard
           scope={2}
           {...shared}
+          folded={folded2}
           year={scope2Year}
           onYear={setScope2Year}
           onMode={(mode) => onFilters({ ...filters, scope2: mode as Filters['scope2'] })}
@@ -137,5 +153,5 @@ function Charts({
 }
 
 function PeriodHeading({ children }: { children: string }) {
-  return <h2 className="text-sm font-semibold text-muted-foreground">{children}</h2>
+  return <h2 className="text-sm font-medium text-muted-foreground">{children}</h2>
 }

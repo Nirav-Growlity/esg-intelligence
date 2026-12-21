@@ -13,25 +13,28 @@ export interface ChartTheme {
   grid: string
   axis: string
   tooltip: { background: string; border: string; ink: string }
-  /** Categorical slots, assigned in this order and never cycled. */
-  series: readonly string[]
-  /** The "Other" slice. */
+  /** The largest series or slice: brand blue (ADR 0028). */
+  lead: string
+  /** The rest, by size: neutral steps from strong to faint, never cycled. */
+  steps: readonly string[]
+  /** The "Other" slice, fainter than every step. */
   other: string
   /** The ring drawn when there is nothing to show. */
   empty: string
 }
 
-// Brand blue, orange and green first (index.css `--chart-1`, `--chart-5`, `--chart-2`), then
-// five more hues. Each order clears the dataviz validator's adjacent-pair checks (CVD ΔE ≥ 8,
-// normal-vision ≥ 15) on its own surface; the dark steps are lowered into the dark band, which
-// the light tokens' orange, green and yellow fall outside.
-const SERIES: Record<ChartMode, readonly string[]> = {
-  light: ['#4186f3', '#ff6633', '#3eac5c', '#7c5ce0', '#d9a000', '#df1a83', '#1a96c8', '#a0522d'],
-  dark: ['#4186f3', '#ef6a2a', '#1fa070', '#9887ef', '#c99400', '#e24d8b', '#1e9fd0', '#b8703f'],
+// ADR 0028: one accent per chart. The largest series takes brand blue; the others step down a
+// neutral ramp tinted like the page, so the eye lands on what drives the footprint. Adjacent
+// steps sit about 8 % apart in lightness, slices are split by the surface colour and the table
+// beside each donut names them, so they stay apart without hue.
+const STEPS: Record<ChartMode, readonly string[]> = {
+  light: ['#41454f', '#575b66', '#6d717c', '#838792', '#989ca6', '#abaeb7', '#bcbfc7'],
+  dark: ['#c3c6cf', '#a9acb7', '#90939f', '#7a7d89', '#666975', '#575a65', '#4b4e58'],
 }
 
 const FALLBACK: Record<ChartMode, Record<string, string>> = {
   light: {
+    '--primary': '#4186f3',
     '--card': '#ffffff',
     '--foreground': '#18181b',
     '--muted-foreground': '#63636e',
@@ -41,6 +44,7 @@ const FALLBACK: Record<ChartMode, Record<string, string>> = {
     '--muted': '#f1f2f4',
   },
   dark: {
+    '--primary': '#4186f3',
     '--card': '#15171c',
     '--foreground': '#ececef',
     '--muted-foreground': '#9a9aa5',
@@ -69,8 +73,9 @@ export function readChartTheme(root: HTMLElement = document.documentElement): Ch
       border,
       ink: token('--popover-foreground'),
     },
-    series: SERIES[mode],
-    other: mode === 'dark' ? '#6b6e7a' : '#9c9ea8',
+    lead: token('--primary'),
+    steps: STEPS[mode],
+    other: mode === 'dark' ? '#40424b' : '#cbcdd3',
     empty: token('--muted'),
   }
 }

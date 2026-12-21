@@ -93,7 +93,7 @@ export function QuestionMenu({ siteId, step, scope, month, year }: Place & { ste
     (protocol && metadata.data?.find((c) => c.code === code)?.methodologies) || []
   return (
     <nav aria-label={t(`scopeNav.${scope}`)} className="grid content-start gap-2">
-      <h2 className="px-2 text-sm font-semibold">{t(`scopeNav.${scope}`)}</h2>
+      <h2 className="px-2 text-sm font-medium">{t(`scopeNav.${scope}`)}</h2>
       {!items.length ? (
         <p className="px-2 text-sm text-muted-foreground">{t('scopeNav.noQuestions')}</p>
       ) : (

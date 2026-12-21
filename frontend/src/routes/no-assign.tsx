@@ -48,7 +48,7 @@ function NoAssignPage() {
           <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <MapPinOff className="size-5" aria-hidden />
           </span>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t('title')}</h1>
+          <h1 className="text-2xl font-medium tracking-[-0.02em]">{t('title')}</h1>
           <p className="text-muted-foreground">{t('body')}</p>
           {session.org && (
             <p className="text-sm text-muted-foreground">

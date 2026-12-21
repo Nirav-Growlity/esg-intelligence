@@ -101,9 +101,7 @@ export function LanguagePicker({ locked }: { locked: boolean }) {
                       {language.nativeName}
                     </span>
                   </span>
-                  <span className="font-mono text-[10px] text-muted-foreground uppercase">
-                    {language.code}
-                  </span>
+                  <span className="font-mono text-xs text-muted-foreground">{language.code}</span>
                   <Check
                     className={active ? 'size-3.5 text-primary' : 'invisible size-3.5'}
                     aria-hidden

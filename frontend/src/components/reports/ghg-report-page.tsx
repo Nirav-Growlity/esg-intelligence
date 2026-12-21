@@ -99,7 +99,7 @@ export function GhgReportPage({ siteIds, search }: { siteIds: string[]; search: 
           >
             <ArrowLeft />
           </Link>
-          <h1 className="min-w-0 text-xl font-semibold tracking-[-0.015em] text-balance">
+          <h1 className="min-w-0 text-xl font-medium tracking-[-0.015em] text-balance">
             {data?.title ?? t('title')}
           </h1>
         </div>

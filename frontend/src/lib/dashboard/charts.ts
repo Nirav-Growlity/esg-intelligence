@@ -74,6 +74,27 @@ export function slotYear(
   return String(window.fromYear)
 }
 
+/** Nothing to draw: every value of every series is 0. A negative value is data (A9). */
+export function isEmpty(series: ChartSeries[]): boolean {
+  return series.every((s) => s.values.every((v) => v === 0))
+}
+
+/** ADR 0028: the series with the largest total leads in the accent, the rest take the neutral
+ * steps by size; equal totals keep their order. Nothing above 0 never leads. */
+export function rankedColors(series: ChartSeries[], theme: ChartTheme): Record<string, string> {
+  const total = (s: ChartSeries) => s.values.reduce((sum, v) => sum + v, 0)
+  const ranked = series
+    .map((s, index) => ({ key: s.key, total: total(s), index }))
+    .sort((a, b) => b.total - a.total || a.index - b.index)
+  const lead = ranked[0]?.total > 0
+  return Object.fromEntries(
+    ranked.map((s, rank) => {
+      const step = lead ? rank - 1 : rank
+      return [s.key, step < 0 ? theme.lead : (theme.steps[step] ?? theme.other)]
+    }),
+  )
+}
+
 /** A clean upper bound, so a current chart and its baseline share one scale. */
 export function niceCeil(value: number): number | undefined {
   if (!(value > 0)) return undefined
@@ -127,17 +148,22 @@ export interface MonthlyChartInput {
   theme: ChartTheme
   format: DashboardFormat
   yMax?: number
+  /** Colours by series key; ranked from these series when not given. A baseline chart takes its
+   * current chart's colours, so one series keeps one colour across both. */
+  colors?: Record<string, string>
 }
 
 /** Scope 1 (bars) and Scope 2 (areas) by month. */
 export function monthlyOption(input: MonthlyChartInput): EChartsCoreOption {
   const { kind, series, names, months, titles, theme, format, yMax } = input
+  const colors = input.colors ?? rankedColors(series, theme)
   const legend = series.length > 1
   return {
     textStyle: { fontFamily: theme.font, color: theme.mutedInk },
     grid: { left: 4, right: 8, top: legend ? 32 : 12, bottom: 4 },
     legend: legend
       ? {
+          show: true,
           top: 0,
           left: 0,
           icon: 'roundRect',
@@ -160,7 +186,7 @@ export function monthlyOption(input: MonthlyChartInput): EChartsCoreOption {
             (p) =>
               `<div style="display:flex;align-items:center;gap:12px;justify-content:space-between">` +
               `<span>${swatch(p.color)}${escape(p.seriesName)}</span>` +
-              `<span style="font-variant-numeric:tabular-nums;font-weight:600">${escape(format.chart(p.value))}</span></div>`,
+              `<span style="font-variant-numeric:tabular-nums;font-weight:500">${escape(format.chart(p.value))}</span></div>`,
           )
           .join('')
         const title = titles[params[0]?.dataIndex ?? 0] ?? ''
@@ -177,7 +203,8 @@ export function monthlyOption(input: MonthlyChartInput): EChartsCoreOption {
     },
     yAxis: {
       type: 'value',
-      max: yMax,
+      // null, not undefined: the chart merges updates, and only null clears a previous bound.
+      max: yMax ?? null,
       splitNumber: 4,
       splitLine: { lineStyle: { color: theme.grid } },
       axisLabel: {
@@ -187,9 +214,11 @@ export function monthlyOption(input: MonthlyChartInput): EChartsCoreOption {
       },
     },
     series: series.map((s) => {
-      const color = theme.series[s.slot] ?? theme.series[0]
+      const color = colors[s.key] ?? theme.other
+      // The id lets ECharts morph a series in place when the filters change (ADR 0028).
       return kind === 'bar'
         ? {
+            id: s.key,
             type: 'bar',
             name: names[s.key] ?? s.key,
             data: s.values,
@@ -199,6 +228,7 @@ export function monthlyOption(input: MonthlyChartInput): EChartsCoreOption {
             emphasis: { disabled: true },
           }
         : {
+            id: s.key,
             type: 'line',
             name: names[s.key] ?? s.key,
             data: s.values,
@@ -239,17 +269,29 @@ export function donutData(
   name: (code: string) => string,
   otherName: string,
   theme: ChartTheme,
+  /** Colours by code from the current period, so a baseline donut matches it (ADR 0028). */
+  given?: Record<string, string>,
 ): { rows: DonutRow[]; slices: DonutRow[]; total: number } {
   const positive = categories
     .map((c) => ({ code: c.code, value: toNumber(c.emission) }))
     .filter((c) => c.value > 0)
     .sort((a, b) => b.value - a.value)
   const kept = positive.length > MAX_SLICES ? MAX_SLICES - 1 : positive.length
+  const own = (i: number) =>
+    i === 0 ? theme.lead : i < kept ? (theme.steps[i - 1] ?? theme.other) : theme.other
+  // A category the current period lacks, or folded into "Other", takes the next step nobody uses.
+  const spare = theme.steps.filter((c) => !Object.values(given ?? {}).includes(c))
   const rows: DonutRow[] = positive.map((c, i) => ({
     code: c.code,
     name: name(c.code),
     value: c.value,
-    color: i < kept ? theme.series[i] : theme.other,
+    color: !given
+      ? own(i)
+      : i >= kept
+        ? theme.other
+        : c.code in given && given[c.code] !== theme.other
+          ? given[c.code]
+          : (spare.shift() ?? theme.other),
   }))
   const slices = rows.slice(0, kept)
   if (rows.length > kept) {
@@ -261,6 +303,22 @@ export function donutData(
     })
   }
   return { rows, slices, total: rows.reduce((sum, r) => sum + r.value, 0) }
+}
+
+/** One colour per category for every donut of a card (ADR 0028), ranked over the current
+ * period's lists summed, or over the baseline when the current period has nothing above 0. */
+export function donutColors(
+  current: Category[][],
+  baseline: Category[] | null,
+  theme: ChartTheme,
+): Record<string, string> {
+  const summed = new Map<string, number>()
+  for (const list of current)
+    for (const c of list) summed.set(c.code, (summed.get(c.code) ?? 0) + toNumber(c.emission))
+  const merged = [...summed].map(([code, value]) => ({ code, emission: String(value) }))
+  const source = merged.some((c) => toNumber(c.emission) > 0) ? merged : (baseline ?? [])
+  const { rows } = donutData(source, (code) => code, '', theme)
+  return Object.fromEntries(rows.map((r) => [r.code ?? '', r.color]))
 }
 
 interface ItemParam {
@@ -289,22 +347,24 @@ export function donutOption(input: {
       left: 'center',
       top: 'middle',
       itemGap: 2,
-      textStyle: { color: theme.ink, fontSize: empty ? 13 : 20, fontWeight: 600 },
+      textStyle: { color: theme.ink, fontSize: empty ? 13 : 20, fontWeight: 500 },
       subtextStyle: { color: theme.mutedInk, fontSize: 12 },
     },
     tooltip: empty
       ? { show: false }
       : {
           ...tooltipBase(theme),
+          show: true,
           trigger: 'item',
           formatter: (p: ItemParam) =>
             `<div style="margin-bottom:4px">${swatch(p.color)}${escape(p.name)}</div>` +
             `<div style="display:flex;gap:12px;justify-content:space-between;font-variant-numeric:tabular-nums">` +
-            `<span style="font-weight:600">${escape(format.pie(p.value))}</span>` +
+            `<span style="font-weight:500">${escape(format.pie(p.value))}</span>` +
             `<span style="color:${theme.mutedInk}">${escape(format.pieShare(p.value, total))}</span></div>`,
         },
     series: [
       {
+        id: 'share',
         type: 'pie',
         radius: ['66%', '88%'],
         center: ['50%', '50%'],

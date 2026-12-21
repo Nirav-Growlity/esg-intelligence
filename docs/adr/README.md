@@ -31,6 +31,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0025](0025-agent-layer.md) | Agent layer | allauth IdP replaces django-oauth-toolkit; CIMD only, 1 h / 30 d tokens; own stateless MCP endpoint; pending actions confirmed by the person; per-org switch; UI SDK for M10 screens only, never the Bridge (amends 0001, 0002 A2) |
 | [0026](0026-data-migration.md) | Data migration | B4 export, deterministic ids, an `import` scope for audit history, Argon2id with today's hashes accepted, staff factor `view` also gets `.manage` and `.approve`, reconcile with signed-off exceptions (amends ADR 0011, overrides ADR 0013 for migrated staff) |
 | [0027](0027-audit-archives.md) | Audit archives | Archived rows in `audit_log_archived`, moved by an owner-only command in an `archive` scope; the raw file kept for the download (amends ADR 0011) |
+| [0028](0028-data-led-dashboard-and-polish.md) | Data-led dashboard and interface polish | The largest scope or series takes the accent, KPI change vs baseline, empty charts fold, figures move on change, 8px controls, one ease-out (amends 0002 A1 and A3, `dashboard.md` C8, C9 and S1) |
 
 ## Open for later milestones
 

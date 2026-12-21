@@ -27,6 +27,7 @@
     "scope3Defra": "Scope 3 (DEFRA)",
     "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
     "shareOfTotal": "总份额",
+    "versus": "较{period}",
     "method": "范围 3 核算方法",
     "defra": "DEFRA",
     "ghgProtocol": "GHG Protocol",

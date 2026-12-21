@@ -464,7 +464,7 @@ function EmissionPreview({
       className="mr-2 flex items-baseline gap-1.5 text-sm text-muted-foreground"
     >
       <span>{t('form.preview')}</span>
-      <span className="text-base font-semibold text-foreground tabular-nums">
+      <span className="text-base font-medium text-foreground tabular-nums">
         {preview.isPending ? '…' : number(preview.data)}
       </span>
       <span>{t('footer.unit')}</span>
