@@ -15,7 +15,7 @@ from audit.models import AuditLog
 from orgs import features
 from orgs.models import FeatureAccess, Organization
 from tenancy.scope import Scope, scoped
-from tests.conftest import post_json
+from tests.conftest import post_form, post_json
 from tests.factories import make_org as factory_org
 from tests.factories import make_user, org_scope
 
@@ -123,7 +123,7 @@ def test_super_admin_creates_org_with_invited_admin(signed_in: SignIn, sending: 
     client = signed_in(super_admin())
 
     with sending():
-        response = post_json(client, CREATE, create_body())
+        response = post_form(client, CREATE, create_body())
 
     assert response.status_code == 200, response.json()
     org_id = response.json()["result"]["id"]
@@ -158,7 +158,7 @@ def test_super_admin_creates_org_with_invited_admin(signed_in: SignIn, sending: 
 def test_default_limits_follow_the_plan(signed_in: SignIn, plan: str, limit: int | None) -> None:
     client = signed_in(super_admin())
 
-    response = post_json(client, CREATE, create_body(subscription=plan))
+    response = post_form(client, CREATE, create_body(subscription=plan))
 
     org = reload(Organization(pk=response.json()["result"]["id"]))
     assert (org.site_limit, org.user_limit) == (limit, limit)
@@ -167,7 +167,7 @@ def test_default_limits_follow_the_plan(signed_in: SignIn, plan: str, limit: int
 def test_given_limits_are_kept(signed_in: SignIn) -> None:
     client = signed_in(super_admin())
 
-    response = post_json(client, CREATE, create_body(siteLimit=3, userLimit=7))
+    response = post_form(client, CREATE, create_body(siteLimit=3, userLimit=7))
 
     org = reload(Organization(pk=response.json()["result"]["id"]))
     assert (org.site_limit, org.user_limit) == (3, 7)
@@ -176,7 +176,7 @@ def test_given_limits_are_kept(signed_in: SignIn) -> None:
 def test_admin_with_create_grant_creates_directly(signed_in: SignIn) -> None:
     client = signed_in(staff(*ADMIN_GRANTS))
 
-    response = post_json(client, CREATE, create_body())
+    response = post_form(client, CREATE, create_body())
 
     assert response.status_code == 200
     with platform():
@@ -187,7 +187,7 @@ def test_custom_plan_takes_the_submitted_matrix(signed_in: SignIn) -> None:
     matrix = {**dict.fromkeys(features.KEYS, "enabled"), "ghg.scope3.protocol": "hidden"}
     client = signed_in(super_admin())
 
-    response = post_json(client, CREATE, create_body(subscription="custom", featureAccess=matrix))
+    response = post_form(client, CREATE, create_body(subscription="custom", featureAccess=matrix))
 
     assert response.status_code == 200, response.json()
     org = reload(Organization(pk=response.json()["result"]["id"]))
@@ -203,7 +203,7 @@ def test_other_plans_ignore_a_submitted_matrix(signed_in: SignIn) -> None:
     matrix = dict.fromkeys(features.KEYS, "hidden")
     client = signed_in(super_admin())
 
-    response = post_json(client, CREATE, create_body(subscription="pro", featureAccess=matrix))
+    response = post_form(client, CREATE, create_body(subscription="pro", featureAccess=matrix))
 
     org = reload(Organization(pk=response.json()["result"]["id"]))
     with platform():
@@ -225,7 +225,7 @@ def test_custom_plan_needs_a_valid_matrix(signed_in: SignIn, matrix: Any, messag
     if matrix is not None:
         body["featureAccess"] = matrix
 
-    response = post_json(client, CREATE, body)
+    response = post_form(client, CREATE, body)
 
     assert response.status_code == 422
     assert response.json()["detail"] == message
@@ -237,7 +237,7 @@ def test_admin_email_used_by_any_user_is_refused(signed_in: SignIn) -> None:
     make_user(make_org(), email="asha@green.example")
     client = signed_in(super_admin())
 
-    response = post_json(client, CREATE, create_body(adminEmail="ASHA@green.example"))
+    response = post_form(client, CREATE, create_body(adminEmail="ASHA@green.example"))
 
     assert response.status_code == 409
     assert response.json()["detail"] == "A user with this email address already exists."
@@ -295,7 +295,7 @@ def test_admin_email_used_by_any_user_is_refused(signed_in: SignIn) -> None:
 def test_create_field_rules(signed_in: SignIn, field: str, value: Any, message: str) -> None:
     client = signed_in(super_admin())
 
-    response = post_json(client, CREATE, create_body(**{field: value}))
+    response = post_form(client, CREATE, create_body(**{field: value}))
 
     assert response.status_code == 422
     assert errors(response)[field] == message
@@ -304,7 +304,7 @@ def test_create_field_rules(signed_in: SignIn, field: str, value: Any, message: 
 def test_empty_limits_mean_the_plan_default(signed_in: SignIn) -> None:
     client = signed_in(super_admin())
 
-    response = post_json(client, CREATE, create_body(subscription="pro", siteLimit=""))
+    response = post_form(client, CREATE, create_body(subscription="pro", siteLimit=""))
 
     org = reload(Organization(pk=response.json()["result"]["id"]))
     assert org.site_limit == 10
@@ -313,10 +313,10 @@ def test_empty_limits_mean_the_plan_default(signed_in: SignIn) -> None:
 def test_create_dry_run_saves_nothing(signed_in: SignIn) -> None:
     client = signed_in(super_admin())
 
-    response = post_json(client, f"{CREATE}?dryRun=true", create_body())
+    response = post_form(client, f"{CREATE}?dryRun=true", create_body())
 
     assert response.status_code == 200
-    assert response.json()["result"] == {"id": None}
+    assert response.json()["result"] == {"id": None, "mailSent": None}
     with platform():
         assert not Organization.objects.exists()
         assert not User.objects.filter(email="asha@green.example").exists()
@@ -329,7 +329,7 @@ def test_super_admin_updates_profile_and_plan(signed_in: SignIn) -> None:
     org = make_org(company_name="Old Name", subscription="enterprise")
     client = signed_in(super_admin())
 
-    response = post_json(
+    response = post_form(
         client,
         UPDATE,
         update_body(org, companyName="New Name", subscription="basic", siteLimit=4, userLimit=""),
@@ -357,7 +357,7 @@ def test_staff_custom_update_saves_the_matrix_and_derives_scope3(signed_in: Sign
     matrix = {**dict.fromkeys(features.KEYS, "enabled"), "ghg.scope3.defra": "hidden"}
     client = signed_in(super_admin())
 
-    response = post_json(
+    response = post_form(
         client, UPDATE, update_body(org, subscription="custom", featureAccess=matrix)
     )
 
@@ -371,10 +371,10 @@ def test_a_feature_access_only_change_is_audited(signed_in: SignIn) -> None:
     org = make_org(subscription="custom")
     matrix = dict.fromkeys(features.KEYS, "enabled")
     client = signed_in(super_admin())
-    post_json(client, UPDATE, update_body(org, subscription="custom", featureAccess=matrix))
+    post_form(client, UPDATE, update_body(org, subscription="custom", featureAccess=matrix))
 
     locked = {**matrix, "ghg.intensity": "locked"}
-    response = post_json(
+    response = post_form(
         client, UPDATE, update_body(org, subscription="custom", featureAccess=locked)
     )
 
@@ -394,11 +394,11 @@ def test_an_unchanged_feature_matrix_writes_no_feature_access_row(signed_in: Sig
     org = make_org(subscription="custom")
     matrix = dict.fromkeys(features.KEYS, "enabled")
     client = signed_in(super_admin())
-    post_json(client, UPDATE, update_body(org, subscription="custom", featureAccess=matrix))
+    post_form(client, UPDATE, update_body(org, subscription="custom", featureAccess=matrix))
     with platform():
         first = AuditLog.objects.filter(object_type="feature_access").count()
 
-    post_json(client, UPDATE, update_body(org, subscription="custom", featureAccess=matrix))
+    post_form(client, UPDATE, update_body(org, subscription="custom", featureAccess=matrix))
 
     with platform():
         assert AuditLog.objects.filter(object_type="feature_access").count() == first
@@ -419,7 +419,7 @@ def test_staff_custom_update_needs_a_matrix(signed_in: SignIn, matrix: Any, mess
     if matrix is not None:
         body["featureAccess"] = matrix
 
-    response = post_json(client, UPDATE, body)
+    response = post_form(client, UPDATE, body)
 
     assert response.status_code == 422
     assert response.json()["detail"] == message
@@ -432,7 +432,7 @@ def test_matrix_given_as_json_text_is_accepted(signed_in: SignIn) -> None:
     matrix = dict.fromkeys(features.KEYS, "enabled")
     client = signed_in(super_admin())
 
-    response = post_json(
+    response = post_form(
         client, UPDATE, update_body(org, subscription="custom", featureAccess=json.dumps(matrix))
     )
 
@@ -443,7 +443,7 @@ def test_org_admin_updates_own_profile(signed_in: SignIn) -> None:
     org = make_org(company_name="Old Name")
     client = signed_in(make_user(org, role="org_admin"))
 
-    response = post_json(client, UPDATE, update_body(org, companyName="Renamed Co"))
+    response = post_form(client, UPDATE, update_body(org, companyName="Renamed Co"))
 
     assert response.status_code == 200, response.json()
     assert reload(org).company_name == "Renamed Co"
@@ -457,12 +457,12 @@ def test_org_admin_updates_own_profile(signed_in: SignIn) -> None:
 def test_owner_or_manager_updates_only_without_an_org_admin(signed_in: SignIn, role: str) -> None:
     alone = make_org()
     client = signed_in(make_user(alone, role=role))
-    assert post_json(client, UPDATE, update_body(alone, about="Steel")).status_code == 200
+    assert post_form(client, UPDATE, update_body(alone, about="Steel")).status_code == 200
 
     guarded = make_org()
     make_user(guarded, role="org_admin")
     client = signed_in(make_user(guarded, role=role))
-    response = post_json(client, UPDATE, update_body(guarded, about="Steel"))
+    response = post_form(client, UPDATE, update_body(guarded, about="Steel"))
     assert response.status_code == 403
     assert response.json()["detail"] == "You are not authorized to update this organization."
 
@@ -472,14 +472,14 @@ def test_deleted_org_admin_does_not_count(signed_in: SignIn) -> None:
     make_user(org, role="org_admin", is_deleted=True)
     client = signed_in(make_user(org, role="owner"))
 
-    assert post_json(client, UPDATE, update_body(org, about="Steel")).status_code == 200
+    assert post_form(client, UPDATE, update_body(org, about="Steel")).status_code == 200
 
 
 def test_plain_user_cannot_update(signed_in: SignIn) -> None:
     org = make_org()
     client = signed_in(make_user(org, role="user"))
 
-    response = post_json(client, UPDATE, update_body(org))
+    response = post_form(client, UPDATE, update_body(org))
 
     assert response.status_code == 403
     assert response.json()["detail"] == "You are not authorized to update this organization."
@@ -521,7 +521,7 @@ def test_org_users_cannot_change_staff_fields(
     org = make_org()
     client = signed_in(make_user(org, role="org_admin"))
 
-    response = post_json(client, UPDATE, update_body(org, **extra))
+    response = post_form(client, UPDATE, update_body(org, **extra))
 
     assert response.status_code == 403
     assert response.json()["detail"] == message
@@ -539,7 +539,7 @@ def test_org_user_admin_fields_are_staff_only(signed_in: SignIn) -> None:
         subscription="pro",
     )
 
-    response = post_json(client, UPDATE, body)
+    response = post_form(client, UPDATE, body)
 
     assert response.json()["detail"] == (
         "You are not authorized to update organization administration settings."
@@ -550,7 +550,7 @@ def test_org_user_cannot_target_another_org(signed_in: SignIn) -> None:
     org, other = make_org(), make_org()
     client = signed_in(make_user(org, role="org_admin"))
 
-    response = post_json(client, UPDATE, update_body(org, id=str(other.id)))
+    response = post_form(client, UPDATE, update_body(org, id=str(other.id)))
 
     assert response.status_code == 403
     assert response.json()["detail"] == "You are not authorized to update this organization."
@@ -563,7 +563,7 @@ def test_staff_need_an_org_id(signed_in: SignIn) -> None:
     body = update_body(org)
     del body["id"]
 
-    response = post_json(client, UPDATE, body)
+    response = post_form(client, UPDATE, body)
 
     assert response.status_code == 422
     assert response.json()["detail"] == "A valid organization ID is required."
@@ -573,7 +573,7 @@ def test_staff_org_id_must_match_the_target(signed_in: SignIn) -> None:
     org, other = make_org(), make_org()
     client = signed_in(super_admin())
 
-    response = post_json(client, UPDATE, update_body(org, orgId=str(other.id)))
+    response = post_form(client, UPDATE, update_body(org, orgId=str(other.id)))
 
     assert response.status_code == 403
     assert response.json()["detail"] == (
@@ -585,7 +585,7 @@ def test_org_code_cannot_change(signed_in: SignIn) -> None:
     org = make_org()
     client = signed_in(super_admin())
 
-    response = post_json(client, UPDATE, update_body(org, orgCode="OTHER1"))
+    response = post_form(client, UPDATE, update_body(org, orgCode="OTHER1"))
 
     assert response.status_code == 403
     assert response.json()["detail"] == (
@@ -597,7 +597,7 @@ def test_update_of_deleted_org_is_not_found(signed_in: SignIn) -> None:
     org = make_org(is_deleted=True)
     client = signed_in(super_admin())
 
-    response = post_json(client, UPDATE, update_body(org))
+    response = post_form(client, UPDATE, update_body(org))
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Organization not found."
@@ -607,7 +607,7 @@ def test_impersonated_session_cannot_update_even_for_super_admin(signed_in: Sign
     org = make_org()
     client = signed_in(make_user(org, role="org_admin"), as_staff=super_admin())
 
-    response = post_json(client, UPDATE, update_body(org, about="Changed"))
+    response = post_form(client, UPDATE, update_body(org, about="Changed"))
 
     assert response.status_code == 403
     assert response.json()["detail"] == "You are not authorized to update this organization."
@@ -617,7 +617,7 @@ def test_maker_checker_needs_an_org_admin(signed_in: SignIn) -> None:
     org = make_org()
     client = signed_in(super_admin())
 
-    response = post_json(client, UPDATE, update_body(org, makerCheckerEnabled=True))
+    response = post_form(client, UPDATE, update_body(org, makerCheckerEnabled=True))
 
     assert response.status_code == 400
     assert response.json()["detail"] == (
@@ -625,7 +625,7 @@ def test_maker_checker_needs_an_org_admin(signed_in: SignIn) -> None:
     )
 
     make_user(org, role="org_admin")
-    response = post_json(client, UPDATE, update_body(org, makerCheckerEnabled=True))
+    response = post_form(client, UPDATE, update_body(org, makerCheckerEnabled=True))
     assert response.status_code == 200
     assert reload(org).maker_checker_enabled is True
 
@@ -644,7 +644,7 @@ def test_admin_details_create_an_invited_org_admin(signed_in: SignIn, sending: A
     )
 
     with sending():
-        response = post_json(client, UPDATE, body)
+        response = post_form(client, UPDATE, body)
 
     assert response.status_code == 200, response.json()
     with platform():
@@ -666,7 +666,7 @@ def test_admin_details_update_the_existing_org_admin(signed_in: SignIn) -> None:
         subscription="enterprise",
     )
 
-    assert post_json(client, UPDATE, body).status_code == 200
+    assert post_form(client, UPDATE, body).status_code == 200
 
     with platform():
         admin = User.objects.get(pk=existing.pk)
@@ -687,7 +687,7 @@ def test_admin_details_with_a_taken_email_are_refused(signed_in: SignIn) -> None
         subscription="enterprise",
     )
 
-    response = post_json(client, UPDATE, body)
+    response = post_form(client, UPDATE, body)
 
     assert response.status_code == 409
     assert response.json()["detail"] == "A user with this email address already exists."
@@ -697,7 +697,7 @@ def test_admin_details_need_every_admin_field(signed_in: SignIn) -> None:
     org = make_org()
     client = signed_in(super_admin())
 
-    response = post_json(client, UPDATE, update_body(org, adminName="Asha Rao"))
+    response = post_form(client, UPDATE, update_body(org, adminName="Asha Rao"))
 
     assert response.status_code == 422
     assert errors(response) == {
@@ -712,7 +712,7 @@ def test_non_super_admin_staff_update_is_held_for_approval(signed_in: SignIn) ->
     org = make_org(company_name="Old Name")
     client = signed_in(staff(*ADMIN_GRANTS))
 
-    response = post_json(client, UPDATE, update_body(org, companyName="New Name"))
+    response = post_form(client, UPDATE, update_body(org, companyName="New Name"))
 
     assert response.status_code == 202
     assert response.json()["pending"] is True
@@ -723,7 +723,7 @@ def test_unchanged_update_writes_no_audit_row(signed_in: SignIn) -> None:
     org = make_org()
     client = signed_in(make_user(org, role="org_admin"))
 
-    response = post_json(client, UPDATE, update_body(org))
+    response = post_form(client, UPDATE, update_body(org))
 
     assert response.status_code == 200
     with scoped(org_scope(org)):

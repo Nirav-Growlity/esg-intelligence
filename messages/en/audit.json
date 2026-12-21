@@ -25,9 +25,10 @@
   "removeFilter": "Remove",
   "removeSpecificFilter": "Remove {filter}",
   "export": "Export",
-  "exportDescription": "Exports the current filters, up to 1 year and 100,000 rows.",
   "csvFile": "CSV file",
   "excelFile": "Excel file",
+  "exportNeedsRange": "Pick a date range of up to 1 year to export",
+  "exportFailed": "Failed to export audit logs",
   "nothingToPickInRange": "Nothing to pick in this date range",
   "question": "Question",
   "reportingPeriod": "Reporting period",
@@ -111,6 +112,7 @@
     "growlitySupportAsPerson": "Growlity Support logged in as this person",
     "as": "as",
     "viaGrowlitySupport": "via Growlity Support",
+    "viaAgent": "via {agent}",
     "newSnapshot": "New Snapshot",
     "oldSnapshot": "Old Snapshot",
     "copyJson": "Copy JSON",
@@ -525,5 +527,13 @@
     "byDay": "By day",
     "topSites": "Top sites",
     "noActivity": "No activity in this date range"
+  },
+  "archive": {
+    "pickOrg": "Older years are archived. Pick an organization to see them.",
+    "oneYear": "Archived years can be viewed 1 year at a time. Pick one:",
+    "showing": "Showing archived data ({years}).",
+    "download": "Download raw file {year}",
+    "earlier": "Earlier history may be archived. View",
+    "downloadFailed": "Download failed"
   }
 }

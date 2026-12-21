@@ -181,9 +181,26 @@ function Body({
   if (query.isPending) {
     return (
       <div className="grid gap-3">
-        <Skeleton className="h-4 w-1/3" />
-        <Skeleton className="h-24 w-full" />
-        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-5 w-1/3" />
+        <div className="grid gap-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="grid gap-3 rounded-xl border bg-card p-3">
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="ml-auto h-4 w-20" />
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Skeleton className="size-8 rounded-full" />
+                <div className="grid gap-0.5">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-4 w-44" />
+                </div>
+                <Skeleton className="ml-auto h-4 w-28" />
+              </div>
+              <Skeleton className="h-5 w-3/4" />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
@@ -204,7 +221,7 @@ function Body({
       </Empty>
     )
   }
-  return children
+  return <div className="grid animate-reveal gap-3">{children}</div>
 }
 
 function initials(name: string): string {
@@ -259,7 +276,7 @@ function RevisionItem({
   const name = revision.actorName || t('unknownUser')
 
   return (
-    <li className="grid gap-3 rounded-[14px] border bg-card p-3">
+    <li className="grid gap-3 rounded-xl border bg-card p-3">
       <div className="flex flex-wrap items-center gap-2">
         <Badge
           variant="outline"
@@ -371,7 +388,7 @@ function ChangeValue({ label, value }: { label: string; value: string }) {
     <div className="grid gap-0.5 rounded-md bg-muted px-2.5 py-1.5">
       <span className="text-xs text-muted-foreground">{label}</span>
       {value === '-' ? (
-        <span className="text-muted-foreground italic">{t('empty')}</span>
+        <span className="text-muted-foreground">{t('empty')}</span>
       ) : (
         <span className="break-words">{value}</span>
       )}

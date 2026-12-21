@@ -5,11 +5,13 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import timedelta
+from smtplib import SMTPException
 from typing import Any
 
 import pytest
 from django.contrib.sessions.models import Session
 from django.core import mail
+from django.core.mail import EmailMessage
 from django.test import Client, override_settings
 from django.utils import timezone
 from pytest_django import DjangoCaptureOnCommitCallbacks
@@ -314,6 +316,23 @@ def test_reset_link_sets_a_new_password_once_and_ends_other_sessions(
     assert [a.summary for a in platform_audit(action="password_reset")] == [
         "Reset password from the emailed link"
     ]
+
+
+def test_a_failed_reset_mail_gives_the_usual_reply(
+    browser: Client, sent: Callable[[], Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    user = make_user(make_org())
+
+    def refuse(self: EmailMessage, fail_silently: bool = False) -> int:
+        raise SMTPException("421 Service not available")
+
+    monkeypatch.setattr(EmailMessage, "send", refuse)
+    with sent():
+        known = request_reset(browser, user.email)
+    unknown = request_reset(browser, "nobody@acme.example")
+
+    # Today an unsent mail errors only for a known address, telling who has an account.
+    assert known.status_code == unknown.status_code == 200
 
 
 def test_reset_link_lasts_one_hour(browser: Client, sent: Callable[[], Any]) -> None:

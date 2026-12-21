@@ -32,6 +32,11 @@ LOCAL_APPS = [
     "approvals",
     "dashboard",
     "intensity",
+    "reports",
+    "files",
+    "notifications",
+    "legacy",
+    "agents",
 ]
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",
@@ -44,6 +49,8 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "allauth.headless",
+    "allauth.idp.oidc",
+    "procrastinate.contrib.django",
     *LOCAL_APPS,
 ]
 # Migration tooling is a dev dependency, absent from the production image.
@@ -95,6 +102,10 @@ TENANCY_THIRD_PARTY = {
     "sessions.session": "global",
     "account.emailaddress": "identity",
     "account.emailconfirmation": "global",
+    # Agent sign-in (agents/AGENTS.md). A bearer token is looked up before anyone is known, so
+    # no scope could guard these; tokens and codes are stored only as hashes.
+    "allauth_idp_oidc.client": "global",
+    "allauth_idp_oidc.token": "global",
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -125,6 +136,15 @@ STORAGES = {
 SILENCED_SYSTEM_CHECKS = ["auth.W004"]
 AUTH_USER_MODEL = "accounts.User"
 AUTHENTICATION_BACKENDS = ["accounts.backends.Backend"]
+# Argon2id for every new hash (ADR 0026). The rest only verify, and Django re-hashes with the
+# first at the next sign-in: PBKDF2 from before the ADR, and the hashes imported from today's
+# app (accounts/hashers.py).
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "accounts.hashers.LegacyBcryptHasher",
+    "accounts.hashers.LegacySha256Hasher",
+]
 # The server rule is 8 to 128 characters (auth-and-permissions.md); the reset, invite and settings
 # forms add the capital, digit and special-character rule (accounts/passwords.py).
 AUTH_PASSWORD_VALIDATORS = [
@@ -141,8 +161,14 @@ SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = 7 * 24 * 60 * 60
 SESSION_SAVE_EVERY_REQUEST = True
 # Rate limits for sign-in, codes and resets are shared by every server process.
+# Agent call limits share it too; Django's default of 300 entries would cull sign-in counts
+# early.
 CACHES = {
-    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "cache",
+        "OPTIONS": {"MAX_ENTRIES": 10_000},
+    }
 }
 
 ACCOUNT_ADAPTER = "accounts.adapter.AccountAdapter"
@@ -175,6 +201,27 @@ HEADLESS_FRONTEND_URLS = {
     "account_signup": f"{env.app_url}/login",
 }
 APP_URL = env.app_url
+
+# --- Outside agents: OAuth sign-in on behalf of a person (agents/AGENTS.md, ADR 0025) ---
+IDP_OIDC_ADAPTER = "agents.idp.IdpAdapter"
+# Required in production (`check --deploy`); with DEBUG on, agents.idp makes one per process.
+IDP_OIDC_PRIVATE_KEY = env.agent_signing_key
+# Clients identify by the URL of their metadata document, on hosts Growlity trusts; nobody
+# registers clients through the API.
+IDP_OIDC_CIMD_ENABLED = True
+IDP_OIDC_CIMD_ALLOWED_HOSTS = env.agent_client_hosts
+IDP_OIDC_DCR_ENABLED = False
+IDP_OIDC_SCOPE_CHOICES = [
+    ("ghg:read", "Read GHG sites, forms and entries"),
+    ("ghg:propose", "Propose GHG entries for you to confirm"),
+]
+IDP_OIDC_DEFAULT_SCOPES = ["ghg:read"]
+IDP_OIDC_CIMD_DEFAULT_SCOPES = ["ghg:read"]
+IDP_OIDC_ACCESS_TOKEN_EXPIRES_IN = 60 * 60
+IDP_OIDC_REFRESH_TOKEN_EXPIRES_IN = 30 * 24 * 60 * 60
+IDP_OIDC_ROTATE_REFRESH_TOKEN = True
+# The authorize step needs a signed-in browser; the SPA signs in and comes back.
+LOGIN_URL = f"{env.app_url}/login"
 TRUSTED_PROXY_HOPS = env.trusted_proxy_hops
 # ICU message files shared with the frontend (ADR 0004, C1).
 MESSAGES_DIR = Path(env.messages_dir) if env.messages_dir else BASE_DIR.parent / "messages"
@@ -188,6 +235,9 @@ MAILERS = {
             "username": env.email_host_user,
             "password": env.email_host_password,
             "use_tls": env.email_use_tls,
+            # Operations send inside their transaction (accounts.mail.send_now); a stalled
+            # server must not hold its row locks for long.
+            "timeout": 10,
         },
     }
 }
@@ -243,3 +293,30 @@ LOGGING = {
 }
 # Reading request.user outside the request's transaction would skip the tenancy scope.
 DJANGO_STRUCTLOG_USER_ID_FIELD = None
+
+# Reports (ADRs 0020 to 0022).
+GOTENBERG_URL = env.gotenberg_url
+REPORT_PRINT_DIR = env.report_print_dir or None
+STORAGE = {
+    "endpoint_url": env.storage_endpoint_url,
+    "public_endpoint_url": env.storage_public_endpoint_url or env.storage_endpoint_url,
+    "bucket": env.storage_bucket,
+    "access_key": env.storage_access_key,
+    "secret_key": env.storage_secret_key,
+    "region": env.storage_region,
+}
+LEGACY_STORAGE = {
+    "endpoint_url": env.legacy_storage_endpoint_url,
+    "public_endpoint_url": env.legacy_storage_endpoint_url,
+    "bucket": env.legacy_storage_bucket,
+    "access_key": env.legacy_storage_access_key,
+    "secret_key": env.legacy_storage_secret_key,
+    "region": env.legacy_storage_region,
+}
+REPORT_AI = {
+    "claude_api_key": env.claude_api_key,
+    "claude_model": env.claude_model,
+    "openai_api_key": env.openai_api_key,
+    "cover_planner_model": env.openai_cover_planner_model,
+    "cover_image_model": env.openai_cover_image_model,
+}

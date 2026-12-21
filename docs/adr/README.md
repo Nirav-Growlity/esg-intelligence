@@ -23,12 +23,23 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0017](0017-spreadsheets-in-the-browser.md) | Spreadsheets in the browser | SheetJS CE 0.20.3 from its CDN tarball parses bulk uploads and writes templates in the browser |
 | [0018](0018-airport-distances.md) | Airport distances | `airport-data-js` pinned to 2.0.0 in the browser for flight search and distance, as today |
 | [0019](0019-combined-ghg-milestones.md) | Combined GHG milestones M5 to M7 | Built together before B2; C rows in `ghg_entry`; B2 terms; site intensity screen; totals tolerance; resend invite applies directly |
+| [0020](0020-report-files.md) | Report files on the server | XlsxWriter, python-pptx, python-docx (native Word chart), httpx for Gotenberg, boto3 for R2; signed links, report jobs and cleanup as today |
+| [0021](0021-report-ai-providers.md) | AI providers for reports | Anthropic SDK (`claude-haiku-5-5`) writes the Word narratives, OpenAI SDK draws the cover, as today |
+| [0022](0022-report-rendering.md) | Report rendering, page sizes and report sums | Today's page sizes; dashboard PDF from a print bundle fed by server data (A5, A40); Gotenberg without network; the three entry sums of today's reports kept |
+| [0023](0023-modernized-shell.md) | Modernized shell and surfaces | Inter font, collapsible sidebar, breadcrumb header, Ctrl/⌘K palette, layered surfaces, skeletons and one Empty style (overrides ADR 0002 A3 font and A8 navigation) |
+| [0024](0024-m9-platform-choices.md) | M9 platform choices | Translations from a B3 export plus Claude; Pillow with SVG drawn by Gotenberg; audit archives in M11; inbox writes and upload bookkeeping audited, off the org log; an edit keeps the file it shows |
+| [0025](0025-agent-layer.md) | Agent layer | allauth IdP replaces django-oauth-toolkit; CIMD only, 1 h / 30 d tokens; own stateless MCP endpoint; pending actions confirmed by the person; per-org switch; UI SDK for M10 screens only, never the Bridge (amends 0001, 0002 A2) |
+| [0026](0026-data-migration.md) | Data migration | B4 export, deterministic ids, an `import` scope for audit history, Argon2id with today's hashes accepted, staff factor `view` also gets `.manage` and `.approve`, reconcile with signed-off exceptions (amends ADR 0011, overrides ADR 0013 for migrated staff) |
+| [0027](0027-audit-archives.md) | Audit archives | Archived rows in `audit_log_archived`, moved by an owner-only command in an `archive` scope; the raw file kept for the download (amends ADR 0011) |
+| [0028](0028-data-led-dashboard-and-polish.md) | Data-led dashboard and interface polish | The largest scope or series takes the accent, KPI change vs baseline, empty charts fold, figures move on change, 8px controls, one ease-out (amends 0002 A1 and A3, `dashboard.md` C8, C9 and S1) |
+| [0029](0029-sign-in-pages.md) | Sign-in pages and the colour logo | Full-page rotating landscapes behind one sign-in card, the colour logo everywhere, a shake on a refused sign-in, a view transition into the app (amends 0002 on the logo and on fields in the sign-in card) |
+| [0030](0030-design-rules.md) | Design rules and the motion pass | `frontend/DESIGN.md` is the UI rulebook; overlays, controls, lists, feedback and search brought up to it; hold to confirm on the most destructive actions |
 
 ## Open for later milestones
 
 - C4 rich-text editor: M8.
-- UI SDK as a shadcn base, and whether allauth's OAuth provider replaces django-oauth-toolkit: M10.
-- Staging host, container registry, secrets tooling, domains, AI provider, MCP auth details: at the milestone that needs them.
+- UI SDK for the whole app (ADR 0025 uses it on the M10 screens only): a later milestone.
+- Staging host, container registry, secrets tooling, domains: at the milestone that needs them. The AI provider for reports is settled in ADR 0021; the product agents (M10) choose their own.
 
 ## Settled in M1
 
@@ -38,17 +49,24 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 
 - Playwright runs locally (`just e2e`), not in CI. Add a CI job against compose when the e2e suite grows.
 - When Sentry lands (D10), the catch-all 500 handler in `operations/http.py` must report to it explicitly.
-- M8 or M9: a held organization logo change (today's `file_json` on a change request) arrives with the logo.
-- M9: audit log export (CSV, XLSX) and archives. XLSX needs a library outside the stack, so ask then. Super Admin notifications about staff changes also arrive with notifications.
 - The organization members list (`GET /api/user/organization-members`, `permissions.md`) arrives with the first screen that uses it. Today's frontend has no caller, so nothing in the first release needs it.
-- Organization logo and reporting frameworks: with the modules that use them (reports, M8 or M9).
+- Reporting frameworks: with the modules that use them.
+- Imported logo keys must start with the export's environment prefix, one of `orgs.logo._ENVIRONMENTS`; another prefix refuses the org, and a key with none is left out and listed (owner, 2026-12-19; ADR 0026).
+- Today's GHG PDF header and Excel export show Growlity's fixed logo (not the organization's); the rebuild has neither yet.
+- The dashboard PDF prints in English (`frontend/print/main.tsx`). Today's capture forwards the user's cookies (`export-dashboard-pdf/route.ts:211-220`), so it prints in the locale cookie's language: pass the locale into the job and the print bundle.
 - The `ip_check` column of the sign-in log stays empty until an IP lookup service is chosen.
-- Store uploaded DESNZ workbooks in object storage (`FactorDataset.source_file_key`) when storage lands; M3b keeps only the SHA-256.
-- M11: decide whether migrated staff who hold `emission_factors.view` also get `emission_factors.manage` and `.approve` (today `view` alone writes; ADR 0013).
 - The DESNZ profile leaves 462 DEFRA factors unmapped (Q5 district cooling, Q17 India T&D and a few Q16 and Q18 values) and 5 ambiguous (Q8 carbon dioxide, four Q9 wastes): staff edit those by hand in drafts until the owner reviews the report (ADR 0015).
 - Calculated distances for every travel question worldwide (road, rail, sea, from start and end points) are wanted later; options in `docs/proposals/travel-distances.md`. New behaviour, so it needs an ADR and new form versions.
-- M9: entry file fields (Supporting Document) and the files a site delete removes.
-- The GHG entry Playwright spec (`frontend/e2e/ghg-entries.spec.ts`) needs `E2E_EMAIL` and `E2E_PASSWORD` for an org admin with a site and Scope 1; it has not run yet.
-- M10: agent tokens on the forms API (it takes session auth only). The agent write block keys on the operation registry, never on the HTTP method (`ghg` validate is a POST that only reads).
+- The GHG entry, GHG Protocol, approvals and phone-width Playwright specs pass against the compose stack (M9). They need `E2E_EMAIL`/`E2E_PASSWORD` for an org admin with a site, Scope 1 and the GHG Protocol (`frontend/e2e/seed-org-admin.py`, with `E2E_MAKER_CHECKER=1` for approvals) and `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD` for a Super Admin (`frontend/e2e/seed-super-admin.py`).
+- The agent proposals Playwright spec (`frontend/e2e/agent-proposals.spec.ts`) has never run. It needs `E2E_EMAIL`/`E2E_PASSWORD` plus `E2E_PROPOSAL` from `frontend/e2e/seed-agent-proposal.py`.
+- Agents (ADR 0025): proposals cover single GHG entries; bulk upload stays a person's job. The audit export's columns don't name the agent yet (the screens do).
+- The M10 strings (`messages/en/agents.json`, `audit.json` `drawer.viaAgent`) are English only; the other 13 locales fall back to English until they are translated as ADR 0024 describes.
+- Agents: a proposal the person edited still names the agent on its confirmed audit rows. Approve and reject of an entry don't move its `updated_at`, so the changed-since check doesn't see them (the operation rechecks its own rules at confirm). The MCP rate limit is approximate under parallel calls (`DatabaseCache.incr` reads, then writes). `prompt=login` from a signed-in person doesn't ask for the password again.
 - M11: re-run B1 on the environment going live and import that export.
-- Legacy password hashes (bcrypt and 64-hex SHA-256) are accepted when the old users are imported (M11), which needs a bcrypt library; ask then.
+- M11: the app serves stored files from today's bucket (ADR 0026 item 8), but `orgs/logo.py` and `orgs/AGENTS.md` assume a bucket per environment and write new logo keys with no prefix. Settle the key layout for a bucket shared with today's prefixed keys before go-live.
+- M11: users merged by email (ADR 0026 item 10) live only in the importer, not in `legacy_id_map`, whose new ids are unique. A later module's import (suppliers) that points at a merged user's old id must resolve it the same way.
+- M11: 7 entry attachments of org 165 (Q4, uploaded 2026-02-17) are missing from the development bucket; the cause is being traced in the old repository.
+- ECharts is its own lazy chunk (about 590 kB, 200 kB gzipped), fetched when the first chart draws; the dashboard route is 19 kB. Only Vite's 500 kB warning remains for it, the main chunk and SheetJS.
+- The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
+- Entry create, update and bulk still validate against the English form, where today's insert route checks the translated one (`src/app/api/assessment/v2/insert/route.ts:148-182`), so their validation messages and the audit `questionTitle` are English. The forms read and the validate preview are translated (ADR 0024 amendment).
+- The shared `DatabaseCache` (`config/settings.py`) holds `MAX_ENTRIES` of 10,000 since M10 (sign-in, codes, resets, audit export and MCP rate limits). Past that, a cull can drop counts early. Revisit once real traffic is known.

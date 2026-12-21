@@ -40,11 +40,20 @@ export function useLogs(variant: Variant, params: LogFilters, enabled = true) {
   })
 }
 
-export function useLog(variant: Variant, id: string | null) {
+/** A row to open: an archived one is read from its archived year. */
+export interface OpenLog {
+  id: string
+  archiveId: string | null
+}
+
+export function useLog(variant: Variant, log: OpenLog | null) {
   return useQuery({
-    queryKey: ['audit', variant, 'log', id],
-    queryFn: ({ signal }) => API[variant].log(id ?? '', { signal }),
-    enabled: id !== null,
+    queryKey: ['audit', variant, 'log', log],
+    queryFn: ({ signal }) =>
+      API[variant].log(log?.id ?? '', log?.archiveId ? { archiveId: log.archiveId } : undefined, {
+        signal,
+      }),
+    enabled: log !== null,
   })
 }
 

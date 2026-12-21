@@ -6,6 +6,8 @@ import { useTranslations } from 'use-intl'
 import { signOut } from '@/api/auth'
 import { accountsStartLoginAs, accountsStopLoginAs } from '@/api/generated/accounts/accounts'
 import { errorMessage } from '@/lib/errors'
+import { clearLocaleCookies, resetAppLocaleCookie } from '@/lib/locale'
+import { showCookieLocale, showEnglish } from '@/lib/locale-store'
 
 import { ORG_HOME } from './access'
 
@@ -17,6 +19,9 @@ export function useSignOut() {
   return async () => {
     await signOut().catch(() => undefined)
     queryClient.clear()
+    // Today's sign-out drops the language cookies (DropdownList.tsx:79-86).
+    clearLocaleCookies()
+    showEnglish()
     toast.success(t('loggedOut'))
     await navigate({ to: '/login' })
   }
@@ -31,6 +36,9 @@ export function useStopLoginAs() {
     try {
       await accountsStopLoginAs({})
       queryClient.clear()
+      // Today resets app_locale only; NEXT_LOCALE, read first, stays (DropdownList.tsx:79).
+      resetAppLocaleCookie()
+      await showCookieLocale()
       toast.success(t('returned'))
       await navigate({ to })
     } catch (error) {

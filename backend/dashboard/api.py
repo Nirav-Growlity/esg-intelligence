@@ -17,6 +17,7 @@ from accounts.http_auth import SessionAuth
 from accounts.models import User
 from accounts.principal import Principal
 from core.problems import Problem
+from dashboard import staff
 from dashboard.schemas import (
     DashboardDefraCategory,
     DashboardPeriod,
@@ -36,6 +37,7 @@ from sites.access import reachable_sites, reaches_all_sites
 from sites.models import Site, SiteStatus
 
 router = Router(tags=["dashboard"], by_alias=True, auth=SessionAuth())
+router.add_router("/staff", staff.router)
 
 ERRORS: dict[int, Any] = {401: Problem, 403: Problem, 404: Problem, 422: Problem}
 FEATURES: Final = ("ghg", "dashboards.ghg")
@@ -53,7 +55,7 @@ def _caller(request: HttpRequest) -> tuple[User, Organization]:
     return user, org
 
 
-def _site(user: User, org: Organization, site: str) -> Site:
+def resolve_site(user: User, org: Organization, site: str) -> Site:
     """site-token-resolver.ts:37-63: unknown in the org is 404, outside the caller's
     assignment 403. A locked site is hidden, as today's site-lock plugin hides it."""
     pk = rules.as_uuid(site)
@@ -81,8 +83,25 @@ def ghg_dashboard(
     window defaults to this calendar year; a start after the end collapses to the end month,
     as the page's Custom rule does (O1 rule 8)."""
     user, org = _caller(request)
+    return build(user, org, site, from_year, from_month, to_year, to_month, baseline_year)
+
+
+def build(
+    user: User,
+    org: Organization,
+    site: str,
+    from_year: int | None,
+    from_month: int,
+    to_year: int | None,
+    to_month: int,
+    baseline_year: int | None,
+) -> GhgDashboard:
+    """The dashboard for this user, also printed by the dashboard PDF (reports/dashboard_pdf.py).
+    Run in the user's org scope."""
     reachable = list(reachable_sites(user).order_by("created_at"))
-    site_ids = [_site(user, org, site).pk] if site != ALL_SITES else [s.pk for s in reachable]
+    site_ids = (
+        [resolve_site(user, org, site).pk] if site != ALL_SITES else [s.pk for s in reachable]
+    )
     start = from_year or timezone.localdate().year
     window = Window(start, from_month, to_year or start, to_month)
     if (window.from_year, window.from_month) > (window.to_year, window.to_month):

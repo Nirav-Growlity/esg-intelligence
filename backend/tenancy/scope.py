@@ -17,7 +17,12 @@ from django.db import DatabaseError, connection
 # none: sees nothing. org: one org's rows. platform: every org's rows, read-only (staff, after
 # their permission check). auth: the sign-in path, which must find a user by email before any
 # org is known; it may read and update users and read organizations, nothing else.
-ScopeKind = Literal["none", "org", "platform", "auth"]
+# import: the legacy import (ADR 0026), run as the schema owner. Policies see only the org it
+# names; the audit trigger keeps an imported row's own actor and time only in this scope and
+# only for the table's owner, so the app role gains nothing from it.
+# archive: `archive_audit_log`, run as the schema owner. Only there, and only for the owner, may
+# rows of a registered year move from `audit_log` to `audit_log_archived`.
+ScopeKind = Literal["none", "org", "platform", "auth", "import", "archive"]
 ActorKind = Literal["user", "agent", "system", "anonymous"]
 
 
@@ -29,6 +34,9 @@ class Scope:
     actor_kind: ActorKind = "anonymous"
     impersonator_id: UUID | None = None
     request_id: str | None = None
+    # The OAuth client an agent acts through; kept when a person confirms that agent's
+    # pending action, so its audit rows name both (agents/AGENTS.md).
+    agent_client_id: str | None = None
     # Copied into audit rows; not read by policies.
     actor_role: str | None = None
     actor_name: str | None = None
@@ -63,7 +71,8 @@ def _apply(scope: Scope) -> None:
         cursor.execute(
             "SELECT set_config('app.scope', %s, true), set_config('app.org_id', %s, true),"
             " set_config('app.user_id', %s, true), set_config('app.actor_kind', %s, true),"
-            " set_config('app.impersonator_id', %s, true), set_config('app.request_id', %s, true)",
+            " set_config('app.impersonator_id', %s, true), set_config('app.request_id', %s, true),"
+            " set_config('app.agent_client_id', %s, true)",
             [
                 scope.kind,
                 _text(scope.org_id),
@@ -71,6 +80,7 @@ def _apply(scope: Scope) -> None:
                 scope.actor_kind,
                 _text(scope.impersonator_id),
                 _text(scope.request_id),
+                _text(scope.agent_client_id),
             ],
         )
 

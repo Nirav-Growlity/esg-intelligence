@@ -79,6 +79,9 @@ class Created(Schema):
     # None for a dry run of a create: the row it would create was rolled back.
     user_id: UUID | None
     role_key: str
+    # False when the invitation or access mail could not be sent (the change stays saved);
+    # None for a dry run.
+    mail_sent: bool | None
 
 
 class PlatformUserIn(Schema):
@@ -128,24 +131,24 @@ class CreatePlatformUser(Operation[PlatformUserIn, Created]):
             )
             user.set_unusable_password()
             user.save()
-            invite(user)
+            invitation = invite(user)
         platform_audit(
             "insert",
             user,
             "Added",
             after={**snapshot(user, PlatformRole.ADMIN_USER), "permissions": permissions},
         )
-        return Created(user_id=None if ctx.dry_run else user.pk, role_key=PlatformRole.ADMIN_USER)
+        return Created(
+            user_id=None if ctx.dry_run else user.pk,
+            role_key=PlatformRole.ADMIN_USER,
+            mail_sent=mail.send_now(ctx, invitation),
+        )
 
 
 class AddStaffIn(Schema):
     user_id: UUID
     role_key: str = ""
     permissions: list[str] = Field(default_factory=list)
-
-
-def _mail_admin_access(to: str) -> None:
-    mail.send("admin_access", to, url=f"{settings.APP_URL}/login")
 
 
 @register
@@ -196,8 +199,12 @@ class AddStaff(Operation[AddStaffIn, Created]):
             "Added",
             after={**snapshot(user, PlatformRole.ADMIN_USER), "permissions": permissions},
         )
-        _mail_admin_access(user.email)
-        return Created(user_id=user.pk, role_key=PlatformRole.ADMIN_USER)
+        access_mail = mail.compose("admin_access", user.email, url=f"{settings.APP_URL}/login")
+        return Created(
+            user_id=user.pk,
+            role_key=PlatformRole.ADMIN_USER,
+            mail_sent=mail.send_now(ctx, access_mail),
+        )
 
 
 class RenameIn(Schema):

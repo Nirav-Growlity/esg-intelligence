@@ -41,6 +41,7 @@ import {
 } from '@/components/ui/table'
 import { StatusBadge } from '@/components/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { mailFailed } from '@/lib/mail'
 import { useRefreshUsers } from '@/lib/users'
 
 // An org admin adds Managers and Owners only (permissions.md, "Org users insert").
@@ -71,7 +72,7 @@ export function OrgUsersTable({
   const t = useTranslations('app')
   const columns = 6
   return (
-    <div className="overflow-x-auto rounded-[14px] border bg-card">
+    <div className="overflow-x-auto rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -169,6 +170,7 @@ function OrgUserActions({ row, sites }: { row: OrgUserRow; sites: Option[] }) {
         title={t('users.deleteTitle')}
         body={t('users.deleteBody', { name: row.name, org: row.companyName })}
         confirmLabel={t('common.delete')}
+        hold
         onConfirm={confirmDelete}
       />
     </>
@@ -276,7 +278,7 @@ function EditOrgUserDialog({
           <Button variant="outline" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" form="edit-org-user" disabled={isSubmitting}>
+          <Button type="submit" form="edit-org-user" pending={isSubmitting}>
             {isSubmitting ? t('common.saving') : t('common.save')}
           </Button>
         </DialogFooter>
@@ -329,8 +331,9 @@ export function CreateOrgUserDialog({
 
   const submit = form.handleSubmit(async (values) => {
     try {
-      await create.mutateAsync({ data: values })
-      toast.success(t('users.created'))
+      const saved = await create.mutateAsync({ data: values })
+      if (mailFailed(saved)) toast.warning(t('users.createdMailFailed'))
+      else toast.success(t('users.created'))
       await refresh()
       close(false)
     } catch (error) {
@@ -404,7 +407,7 @@ export function CreateOrgUserDialog({
           <Button variant="outline" onClick={() => close(false)}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" form="create-org-user" disabled={isSubmitting}>
+          <Button type="submit" form="create-org-user" pending={isSubmitting}>
             {isSubmitting ? t('common.saving') : t('users.create')}
           </Button>
         </DialogFooter>

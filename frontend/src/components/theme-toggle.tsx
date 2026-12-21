@@ -1,16 +1,15 @@
 import { Monitor, Moon, Sun } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
+import { SwapIcon } from '@/components/swap-icon'
 import { Button } from '@/components/ui/button'
 import { type ThemeChoice, useTheme } from '@/lib/theme'
 
 const NEXT: Record<ThemeChoice, ThemeChoice> = { system: 'light', light: 'dark', dark: 'system' }
-const ICON = { system: Monitor, light: Sun, dark: Moon }
 
 export function ThemeToggle() {
   const t = useTranslations('app.theme')
   const { choice, setChoice } = useTheme()
-  const Icon = ICON[choice]
   return (
     <Button
       variant="ghost"
@@ -19,7 +18,12 @@ export function ThemeToggle() {
       title={t(choice)}
       onClick={() => setChoice(NEXT[choice])}
     >
-      <Icon />
+      {/* Three icons as two nested crossfades: dark over the rest, then light over system. */}
+      <SwapIcon
+        showOn={choice === 'dark'}
+        on={<Moon />}
+        off={<SwapIcon showOn={choice === 'light'} on={<Sun />} off={<Monitor />} />}
+      />
     </Button>
   )
 }

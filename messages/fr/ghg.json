@@ -1,0 +1,360 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "Combustion stationnaire",
+      "title": "Inventaire GHG des émissions directes issues de la combustion stationnaire"
+    },
+    "Q2": {
+      "name": "Combustion mobile",
+      "title": "Inventaire GHG des émissions directes issues de la combustion mobile"
+    },
+    "Q3": {
+      "name": "Émissions fugitives",
+      "title": "Inventaire GHG des émissions directes provenant de sources fugitives"
+    },
+    "Q4": {
+      "name": "Électricité achetée",
+      "title": "Inventaire des émissions indirectes GHG provenant de l'électricité achetée ou acquise"
+    },
+    "Q5": {
+      "name": "Chauffage et vapeur achetés",
+      "title": "Inventaire des émissions indirectes GHG provenant de la chaleur et de la vapeur achetées"
+    },
+    "Q6": {
+      "name": "Approvisionnement en eau",
+      "title": "Inventaire de la consommation totale d'eau douce"
+    },
+    "Q7": {
+      "name": "Traitement de l'eau",
+      "title": "Inventaire total des eaux traitées"
+    },
+    "Q8": {
+      "name": "Marchandises achetées",
+      "title": "Inventaire des émissions indirectes GHG provenant des biens achetés par l'organisation"
+    },
+    "Q9": {
+      "name": "Élimination des déchets",
+      "title": "Inventaire des émissions de GHG provenant des déchets générés lors des opérations"
+    },
+    "Q10": {
+      "name": "Voyages d'affaires (avion)",
+      "title": "Inventaire des émissions de GHG liées au transport aérien"
+    },
+    "Q11": {
+      "name": "Voyages d'affaires (maritimes)",
+      "title": "Inventaire des émissions GHG liées au transport maritime"
+    },
+    "Q12": {
+      "name": "Voyages d'affaires (terrestres)",
+      "title": "Inventaire des émissions de GHG liées aux transports terrestres"
+    },
+    "Q13": {
+      "name": "Activités en amont",
+      "title": "Inventaire des émissions GHG liées au transport en amont de marchandises"
+    },
+    "Q14": {
+      "name": "Séjour à l'hôtel",
+      "title": "Inventaire des émissions liées aux nuitées d'hôtel pour raisons professionnelles"
+    },
+    "Q15": {
+      "name": "Consommation alimentaire",
+      "title": "Inventaire des émissions GHG liées à la préparation des repas pour le personnel de l'entreprise"
+    },
+    "Q16": {
+      "name": "Trajet domicile-travail des employés",
+      "title": "Inventaire des émissions de GHG dues aux déplacements domicile-travail des employés et vice versa."
+    },
+    "Q17": {
+      "name": "Pertes de transmission et de distribution",
+      "title": "Inventaire des pertes de transport et de distribution dues à l'électricité importée"
+    },
+    "Q18": {
+      "name": "Activités en aval",
+      "title": "Inventaire des émissions GHG liées au transport de marchandises en aval"
+    },
+    "Q19": {
+      "name": "Production d'électricité renouvelable - Émissions évitées",
+      "title": "Production d'électricité renouvelable - Émissions évitées"
+    },
+    "C1": {
+      "name": "Catégorie 1 : Biens et services achetés",
+      "title": "Catégorie 1 : Biens et services achetés"
+    },
+    "C2": {
+      "name": "Catégorie 2 : Biens d'équipement",
+      "title": "Catégorie 2 : Biens d'équipement"
+    },
+    "C3": {
+      "name": "Catégorie 3 : Activités liées aux combustibles et à l'énergie",
+      "title": "Catégorie 3 : Activités liées aux combustibles et à l'énergie"
+    },
+    "C4": {
+      "name": "Catégorie 4 : Transport et distribution en amont",
+      "title": "Catégorie 4 : Transport et distribution en amont"
+    },
+    "C5": {
+      "name": "Catégorie 5 : Déchets générés par les opérations",
+      "title": "Catégorie 5 : Déchets générés par les opérations"
+    },
+    "C6": {
+      "name": "Catégorie 6 : Voyages d'affaires",
+      "title": "Catégorie 6 : Voyages d'affaires"
+    },
+    "C7": {
+      "name": "Catégorie 7 : Déplacements domicile-travail des employés",
+      "title": "Catégorie 7 : Déplacements domicile-travail des employés"
+    },
+    "C8": {
+      "name": "Catégorie 8 : Actifs loués en amont",
+      "title": "Catégorie 8 : Actifs loués en amont"
+    },
+    "C9": {
+      "name": "Catégorie 9 : Transport et distribution en aval",
+      "title": "Catégorie 9 : Transport et distribution en aval"
+    },
+    "C10": {
+      "name": "Catégorie 10 : Transformation des produits vendus",
+      "title": "Catégorie 10 : Transformation des produits vendus"
+    },
+    "C11": {
+      "name": "Catégorie 11 : Utilisation des produits vendus",
+      "title": "Catégorie 11 : Utilisation des produits vendus"
+    },
+    "C12": {
+      "name": "Catégorie 12 : Traitement en fin de vie des produits vendus",
+      "title": "Catégorie 12 : Traitement en fin de vie des produits vendus"
+    },
+    "C13": {
+      "name": "Catégorie 13 : Actifs loués en aval",
+      "title": "Catégorie 13 : Actifs loués en aval"
+    },
+    "C14": {
+      "name": "Catégorie 14 : Franchises",
+      "title": "Catégorie 14 : Franchises"
+    },
+    "C15": {
+      "name": "Catégorie 15 : Investissements",
+      "title": "Catégorie 15 : Investissements"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (Direct)",
+    "2": "Scope 2 (Indirect)",
+    "3": "Scope 3 (DEFRA)",
+    "label": "Scopes",
+    "noQuestions": "Aucune question d'évaluation n'est disponible pour ce domaine.",
+    "locked": "Contactez votre administrateur pour activer cette fonctionnalité.",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "Méthodologies"
+  },
+  "methodologies": {
+    "average_data_method": "Moyenne - Méthode de données",
+    "spend_based_method": "Méthode basée sur les dépenses",
+    "supplier_specific_method": "Méthode spécifique au fournisseur",
+    "hybrid_method": "Méthode hybride",
+    "average_product_based_method": "Méthode basée sur le produit moyen",
+    "average_spend_based_method": "Méthode basée sur les dépenses moyennes",
+    "distance_based_method": "Méthode basée sur la distance",
+    "fuel_based_method": "Méthode basée sur le carburant",
+    "site_specific_method": "Méthode spécifique au site",
+    "waste_type_specific_method": "Type de déchet - Méthode spécifique",
+    "asset_specific_method": "Méthode spécifique à l'actif",
+    "lesor_specific_method": "Méthode spécifique au bailleur",
+    "direct_use_phase_emissions": "Utilisation directe - Méthode par phases",
+    "indirect_use_phase_method": "Utilisation indirecte - Méthode par phases",
+    "waste_specific_method": "Déchets - Méthode spécifique",
+    "material_composition_method": "Composition du matériau - Méthode",
+    "frenchises_specific_method": "Franchises - Méthode spécifique",
+    "franchises_specific_method": "Franchises - Méthode spécifique",
+    "investmentspecific_method": "Investissement - Méthode spécifique",
+    "investment_specific_method": "Investissement - Méthode spécifique"
+  },
+  "page": {
+    "sites": "Sites",
+    "progress": "{answered} sur {total}",
+    "progressLabel": "Questions traitées",
+    "bulkImport": "Importation en masse",
+    "bulkImportLocked": "Contactez votre administrateur pour activer l'importation en masse",
+    "viewHistory": "Consulter l'historique",
+    "skipNext": "Passer à la suite",
+    "skipped": "Évaluation ignorée avec succès",
+    "loadFailed": "Échec du chargement de l'évaluation GES pour la question {code}",
+    "protocolLoadFailed": "Échec du chargement de l'évaluation GHG Protocol pour la question {code}",
+    "siteMissing": "Impossible de charger les détails du site. Veuillez réessayer."
+  },
+  "form": {
+    "save": "Enregistrer",
+    "saveContinue": "Enregistrer et continuer",
+    "reset": "Réinitialiser",
+    "saved": "Enregistré avec succès",
+    "future": "Les entrées futures ne peuvent pas être saisies.",
+    "select": "Sélectionnez {label}",
+    "noOptions": "Aucune option trouvée",
+    "preview": "Émission",
+    "editing": "Modification de l'entrée",
+    "editTitle": "Modifier les données acceptées ?",
+    "editBody": "Ces données sont acceptées. Si vous les modifiez, elles seront remises en attente de vérification et n'apparaîtront pas dans les rapports tant qu'un administrateur ne les aura pas approuvées à nouveau.",
+    "editConfirm": "Modifier",
+    "file": {
+      "drop": "Choisir un fichier",
+      "current": "Actuel",
+      "selected": "Sélectionné",
+      "replace": "Remplacer",
+      "remove": "Supprimer le fichier",
+      "cancel": "Annuler le téléversement",
+      "wrongType": "Type de fichier non autorisé",
+      "tooLarge": "La taille du fichier dépasse la limite de {size} Mo",
+      "failed": "Impossible de téléverser le fichier"
+    }
+  },
+  "airports": {
+    "search": "Rechercher un aéroport",
+    "noResults": "Aucun aéroport trouvé",
+    "origin": "Aéroport de départ",
+    "destination": "Aéroport de destination",
+    "distance": "{origin} vers {destination} : {km, number} km ({miles, number} mi)",
+    "reset": "Réinitialiser"
+  },
+  "grid": {
+    "date": "Date",
+    "period": "Période d'entrée",
+    "status": "État d'approbation",
+    "source": "Source",
+    "factor": "Facteur d'émission",
+    "emissions": "Émissions (tCO₂e)",
+    "avoided": "Émissions évitées (tCO₂e)",
+    "document": "Document justificatif",
+    "download": "Télécharger {name}",
+    "remarks": "Preuves / Remarques",
+    "actions": "Actions",
+    "showing": "Affichage de {count} enregistrements",
+    "bulkDelete": "Suppression en masse",
+    "deleteCount": "Supprimer ({count})",
+    "empty": "Aucun enregistrement trouvé",
+    "waiting": "En attente d'approbation",
+    "history": "Consulter l'historique",
+    "selectAll": "Sélectionner toutes les entrées",
+    "selectRow": "Sélectionner l'entrée",
+    "statuses": {
+      "review": "En cours d'examen",
+      "approved": "Approuvé",
+      "rejected": "Rejeté"
+    },
+    "deleteTitle": "Supprimer l'entrée ?",
+    "deleteBody": "Êtes-vous sûr de vouloir supprimer cette entrée ?",
+    "deleteWarning": "Cette action est irréversible.",
+    "deleted": "Évaluation supprimée avec succès",
+    "bulkTitle": "Confirmer la suppression en masse",
+    "bulkBody": "Êtes-vous sûr de vouloir supprimer définitivement les entrées {count} sélectionnées ?",
+    "bulkWarning": "Avertissement : Cette action est irréversible. Toutes les données sélectionnées seront définitivement supprimées.",
+    "bulkConfirm": "Supprimer tout ce qui est sélectionné",
+    "bulkDeleted": "Évaluations supprimées avec succès",
+    "selectOne": "Veuillez sélectionner au moins une entrée à supprimer."
+  },
+  "footer": {
+    "from": "Émissions de {name}",
+    "avoided": "Émissions évitées grâce à {name}",
+    "unit": "tCO₂e",
+    "previousLabel": "Question précédente",
+    "nextLabel": "Question suivante"
+  },
+  "history": {
+    "questionTitle": "Historique complet des questions",
+    "rowTitle": "Historique des révisions - Entrée n° {id}",
+    "total": "{count} révision(s) au total pour toutes les entrées",
+    "rowTotal": "{count} révision(s)",
+    "actions": {
+      "insert": "Créé",
+      "update": "Mis à jour",
+      "delete": "Supprimé",
+      "ghg_approval_approved": "Approuvé",
+      "ghg_approval_rejected": "Rejeté",
+      "ghg_approval_self_override": "Dérogation auto-approuvée"
+    },
+    "entry": "Entrée n° {id}",
+    "unknownUser": "Utilisateur inconnu",
+    "changedFields": "{count} champ(s) modifié(s) : {labels}",
+    "changed": "{count} champ(s) modifié(s)",
+    "created": "Entrée initiale créée",
+    "deleted": "Entrée supprimée",
+    "hideChanges": "Masquer les modifications",
+    "viewEntry": "Voir l'entrée complète",
+    "hideDetails": "Masquer les détails",
+    "added": "Champ ajouté",
+    "removed": "Champ supprimé",
+    "modified": "Modifié",
+    "before": "Avant",
+    "after": "Après",
+    "empty": "Vide",
+    "approvalStatus": "Statut d'approbation : {status}",
+    "reason": "Motif : {reason}",
+    "none": "Aucun historique des révisions trouvé",
+    "failed": "Impossible de charger l'historique des révisions",
+    "retry": "Réessayer",
+    "emissions": "Émissions GHG (tCO2e)",
+    "factor": "Facteur d'émission",
+    "source": "Source d'émission"
+  },
+  "bulk": {
+    "title": "Importation de données en masse",
+    "addRow": "Ajouter une ligne",
+    "clearIssues": "Effacer les problèmes",
+    "clearAll": "Effacer tout",
+    "download": "Télécharger le modèle",
+    "downloading": "Calcul en cours...",
+    "upload": "Téléverser un fichier (Excel)",
+    "uploading": "Validation des enregistrements téléchargés...",
+    "save": "Enregistrer les entrées",
+    "saveCount": "Enregistrer les entrées ({count})",
+    "batch": "Traitement du lot {batch} sur {total}...",
+    "total": "Total : {count}",
+    "valid": "{count, plural, one {# prête} other {# prêtes}}",
+    "invalid": "{count} avec des problèmes",
+    "columns": {
+      "index": "#",
+      "year": "Année",
+      "month": "Mois",
+      "status": "Statut",
+      "actions": "Actions"
+    },
+    "status": {
+      "empty": "Vide",
+      "ready": "Prêt",
+      "server": "Erreur serveur",
+      "issues": "{count, plural, =1 {1 problème} other {# problèmes}}"
+    },
+    "select": "Cliquez pour sélectionner...",
+    "fillPrevious": "Remplissez d'abord les champs précédents.",
+    "duplicate": "Dupliquez cette ligne",
+    "deleteRow": "Supprimer cette ligne",
+    "empty": "Aucune ligne à afficher",
+    "issuesTitle": "Problèmes à résoudre :",
+    "rowIssue": "Ligne {index} :",
+    "serverError": "Erreur serveur : {message}",
+    "fillOne": "Veuillez remplir au moins une ligne avant de soumettre.",
+    "fixErrors": "Veuillez corriger les erreurs de validation avant de soumettre.",
+    "cleared": "Suppression de toutes les lignes présentant des problèmes de validation",
+    "templateFailed": "Échec du téléchargement du modèle.",
+    "badFile": "Veuillez sélectionner un fichier Excel valide (.xlsx).",
+    "imported": "{count, plural, =1 {1 ligne importée avec succès} other {# lignes importées avec succès}}",
+    "importFailed": "Échec de l'importation. Veuillez vérifier le format du fichier.",
+    "noTemplateSheet": "Le fichier Excel doit contenir une feuille « Template ». Veuillez utiliser le modèle téléchargé.",
+    "noRows": "Le fichier Excel doit contenir des en-têtes et au moins une ligne de données",
+    "batchFailed": "Le lot {batch} a échoué — l’importation a été interrompue. Corrigez les lignes en surbrillance et réessayez.",
+    "done": "{count} entrées importées avec succès",
+    "travelCategory": "Télécharger pour la catégorie",
+    "chooseCategory": "-- Choisir une catégorie --",
+    "travelCategories": {
+      "air": "Voyages d affaires (avion)",
+      "land": "Voyages d affaires (terrestre)",
+      "sea": "Voyages d affaires (mer)",
+      "hotel": "Séjour à l hôtel"
+    }
+  }
+}

@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from accounts.links import issue
 from accounts.models import AccountStatus, OneTimeLink, OneTimeLinkPurpose, User
+from agents.models import AgentAccess, PendingAction
 from audit.models import LoginLog
 from audit.writer import record
 from factors.models import (
@@ -26,8 +27,10 @@ from factors.models import (
     ValidityKind,
     YearSetStatus,
 )
+from files.models import Upload
 from ghg.models import Entry
 from intensity.models import OrgIntensityMetric, SiteOperationalMetric
+from notifications.models import Notification
 from orgs.models import FeatureAccess, Organization
 from sites.models import Site, SiteAssignment, SiteFuelCvOverride
 from tenancy.scope import Scope, scoped
@@ -235,6 +238,48 @@ def _cv_override(org: Organization) -> models.Model:
     return make_cv_override(make_site(org))
 
 
+def _upload(org: Organization) -> models.Model:
+    user = make_user(org)
+    with scoped(org_scope(org)):
+        return Upload.objects.create(
+            org=org,
+            user=user,
+            key=f"attachments/{org.org_code}/S/assessment_2025_1/1_{uuid.uuid4().hex}.pdf",
+            file_name="a.pdf",
+            size=1,
+            content_type="application/pdf",
+        )
+
+
+def _notification(org: Organization) -> models.Model:
+    user = make_user(org)
+    return Notification.objects.create(
+        user=user, org=org, type="report.ready", title="Ready", message="Ready."
+    )
+
+
+def _agent_access(org: Organization) -> models.Model:
+    return AgentAccess.objects.create(org=org, enabled=True)
+
+
+def make_pending_action(
+    org: Organization, user: User | None = None, **fields: Any
+) -> PendingAction:
+    values: dict[str, Any] = {
+        "org": org,
+        "operation": "ghg.create_entry",
+        "input": {},
+        "on_behalf_of": user or make_user(org),
+        "agent_client_id": "https://agent.example/client.json",
+        "agent_name": "Agent",
+        "idempotency_key": uuid.uuid4().hex,
+        "input_hash": "0" * 64,
+        "expires_at": timezone.now() + timedelta(days=7),
+        **fields,
+    }
+    return PendingAction.objects.create(**values)
+
+
 # One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
 # any isolated model missing here, so a new table can't skip the check.
 ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
@@ -250,7 +295,17 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "intensity.orgintensitymetric": _org_metric,
     "intensity.siteoperationalmetric": _site_metric,
     "sites.sitefuelcvoverride": _cv_override,
+    "files.upload": _upload,
+    "notifications.notification": _notification,
+    "agents.agentaccess": _agent_access,
+    "agents.pendingaction": make_pending_action,
 }
+
+
+# Isolated tables only the schema owner writes, in the archive scope: no app-role scope can make
+# their rows, so `tests/test_audit_archiving.py` proves their isolation as the owner (RLS is
+# forced on the owner too) instead of the cross-org tests here.
+OWNER_WRITTEN: frozenset[str] = frozenset({"audit.auditarchive", "audit.archivedauditlog"})
 
 
 # Factor year sets and CEA rows: platform-wide tables, so no scope is needed.

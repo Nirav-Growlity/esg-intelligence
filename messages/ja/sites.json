@@ -1,0 +1,131 @@
+{
+  "title": "拠点",
+  "measure": "測定",
+  "period": {
+    "month": "月",
+    "year": "年"
+  },
+  "search": "サイト名またはコードで検索...",
+  "searchLabel": "サイトを検索",
+  "columns": {
+    "site": "サイト名",
+    "expiryDate": "有効期限",
+    "actions": "操作",
+    "completion": "完了",
+    "total": "総排出量GHG ( tCO₂e )"
+  },
+  "empty": "選択された期間に該当するサイトは見つかりませんでした。",
+  "emptySettings": "サイトが見つかりません",
+  "locked": "ロック済み",
+  "count": "{limit}サイト中{live}サイトを作成済み",
+  "countUnlimited": "{live}サイトを作成済み · 無制限",
+  "create": "新しいサイトを作成する",
+  "upgrade": "追加するにはアップグレードしてください。",
+  "contactToUnlock": "ロック解除はGrowlityにお問い合わせください",
+  "created": "サイトが正常に作成されました",
+  "updated": "サイトの更新に成功しました",
+  "deleted": "サイトは正常に削除されました",
+  "form": {
+    "createTitle": "サイトを作成する",
+    "editTitle": "サイトを編集する",
+    "create": "サイトを作成する",
+    "creating": "作成しています…",
+    "save": "変更を保存",
+    "siteCode": "サイトコード",
+    "siteName": "サイト名",
+    "address": "住所",
+    "landmark": "ランドマーク",
+    "country": "国",
+    "state": "州",
+    "city": "市",
+    "zipCode": "郵便番号",
+    "type": "施設タイプ",
+    "about": "簡単な説明",
+    "selectCountry": "国を選択してください",
+    "selectState": "州を選択してください",
+    "selectType": "タイプを選択してください",
+    "noMatches": "一致するものはありません"
+  },
+  "types": {
+    "headQuarter": "本社",
+    "factory": "工場",
+    "warehouse": "倉庫",
+    "corporateOffice": "コーポレートオフィス",
+    "salesOffice": "営業所",
+    "rdLab": "研究開発／分析ラボ",
+    "branchOffice": "支局"
+  },
+  "delete": {
+    "title": "サイトを削除",
+    "toBeDeleted": "削除予定",
+    "warning": "データ完全消失の警告: このサイトを削除すると、関連するすべてのデータが完全に失われます。",
+    "question": "本当にこのサイトを削除しますか？",
+    "confirmTitle": "完全削除の確認",
+    "final": "この操作は取り消せません。{name}を完全に削除しようとしています。",
+    "phraseLabel": "確認のため、下に DELETE と入力してください:",
+    "phrasePlaceholder": "「DELETE」と入力してください",
+    "confirm": "確認する"
+  },
+  "lock": {
+    "lockTitle": "ロックサイト",
+    "unlockTitle": "ロック解除サイト",
+    "lockBody": "サイトとそのすべてのデータは組織から非表示になり、このサイトのみに割り当てられていたユーザーもアクセス権を失います。データは削除されず、後でロックを解除できます。",
+    "unlockBody": "サイトとそのすべてのデータは、組織および割り当てられたユーザーに再び表示されるようになります。組織は、サイトの利用制限を超えないようにする必要があります。",
+    "lock": "ロック",
+    "unlock": "ロック解除",
+    "locked": "{count, plural, other {サイトをロックしました}}",
+    "unlocked": "サイトのロックを解除しました"
+  },
+  "lockSites": {
+    "title": "ロックするサイトを選択",
+    "body": "{company}には{live}件のアクティブなサイトがありますが、お客様のプランで許可されているのは{limit}件です。続行するには、{count, plural, other {#サイト}}をロックしてください。ロックされたサイトとそのすべてのデータは非表示になります。ロックを解除できるのはGrowlityのみです。",
+    "selected": "{count}件中{selected}件を選択",
+    "submit": "{count, plural, other {#サイトをロック}}",
+    "confirmTitle": "これらのサイトをロックしますか?",
+    "confirmBody": "ロックされたサイトとそのデータは非表示になり、それらのサイトにのみ割り当てられているユーザーはアクセス権を失います。ロックを解除できるのはGrowlityのみです。",
+    "confirm": "ロック",
+    "locking": "ロックしています…",
+    "failed": "サイトをロックできませんでした。もう一度お試しください。"
+  },
+  "siteLocked": {
+    "pendingTitle": "ポータルがロックされています",
+    "lockedTitle": "サイトがロックされています",
+    "pendingBody": "お客様の組織のサイト数がプランの上限を超えています。組織管理者がロックするサイトを選択するまで、ポータルはロックされたままです。",
+    "lockedBody": "割り当てられているサイトがロックされているため、現在アクセスできません。組織管理者にお問い合わせください。",
+    "pendingSubject": "サイトのロック待ち - Growlity ESG",
+    "lockedSubject": "サイトがロックされています - Growlity ESG",
+    "checkAgain": "再確認"
+  },
+  "noAssign": {
+    "title": "割り当てられたサイトがありません",
+    "body": "この組織のどのサイトにもアクセスできません。組織管理者にお問い合わせください。",
+    "linkedTo": "お客様のアカウントは{company}（{code}）にリンクされています",
+    "support": "Growlityサポートチーム",
+    "subject": "サイトアクセスのリクエスト - Growlity ESG",
+    "copied": "{who, select, admin {管理者} other {サポート}}のメールアドレスをクリップボードにコピーしました！",
+    "copy": "メールアドレスをコピー",
+    "refresh": "アクセスを確認 / 更新",
+    "checking": "更新されたサイト権限を確認しています..."
+  },
+  "gate": {
+    "signedInAs": "{name}としてサインイン中",
+    "signedInAt": "{company}の{name}としてサインイン中",
+    "orgAdmin": "組織管理者",
+    "emailAdmin": "管理者にメールを送る",
+    "signOut": "サインアウト",
+    "signingOut": "サインアウトしています…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "計算する"
+  },
+  "pendingReview": "レビュー待ち（{count}）",
+  "verify": "確認する"
+}

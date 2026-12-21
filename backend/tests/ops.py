@@ -93,6 +93,13 @@ class SwitchesSession(SetFeature):
         ctx.http_request().session["switched"] = True
 
 
+class AgentSaves(SetFeature):
+    """Stands in for agents.propose: the one kind of save an agent may make."""
+
+    name = "tests.agent_saves"
+    agent_may_save = True
+
+
 class PublicEcho(Operation[FeatureIn, FeatureOut]):
     name = "tests.public_echo"
     input = FeatureIn

@@ -7,6 +7,7 @@ const expect = baseExpect.configure({ timeout: 45_000 })
 // approved on save, so the row can be deleted again (a reviewer's would wait for approval).
 const email = process.env.E2E_EMAIL ?? ''
 const password = process.env.E2E_PASSWORD ?? ''
+const PDF = Buffer.from('%PDF-1.7\n%e2e evidence\n')
 
 test.skip(!email || !password, 'E2E_EMAIL and E2E_PASSWORD name a seeded org admin')
 
@@ -37,7 +38,8 @@ test('a Q1 entry is saved, listed with its emission and deleted', async ({ page 
   await expect(calculate.or(page.getByText('Stationary Combustion').first())).toBeVisible()
   if (await calculate.isVisible()) await calculate.click()
   await expect(page).toHaveURL(/\/ghg-emission\/[^/]+\/scope-1\/stationary-combustion/)
-  await expect(page).toHaveURL(new RegExp(`month=${month}&year=${year}`))
+  // The router writes string search values JSON-quoted (%22).
+  await expect(page).toHaveURL(new RegExp(`month=(%22)?${month}(%22)?&year=(%22)?${year}(%22)?`))
   await expect(
     page.getByText('GHG Inventory of Direct Emissions from Stationary Combustion'),
   ).toBeVisible()
@@ -55,6 +57,11 @@ test('a Q1 entry is saved, listed with its emission and deleted', async ({ page 
   }
   await page.getByLabel('Consumption').fill('100')
   await page.getByLabel('Remarks').fill(remark)
+  // The Supporting Document goes straight to storage on a signed link, then rides with the save.
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'Fuel bill.pdf', mimeType: 'application/pdf', buffer: PDF })
+  await expect(page.getByText('Selected:')).toBeVisible()
   // The dry-run preview shows the emission before anything is saved.
   await expect(page.locator('output', { hasText: 'Emission' })).toContainText(/\d/)
   await page.getByRole('button', { name: 'Save', exact: true }).click()
@@ -63,9 +70,14 @@ test('a Q1 entry is saved, listed with its emission and deleted', async ({ page 
   const row = page.getByRole('row').filter({ hasText: remark })
   await expect(row).toBeVisible()
   // The emission column holds a number once the server has calculated it.
-  const emission = row.getByRole('cell').nth(-3)
+  const emission = row.getByRole('cell').nth(-4)
   await expect(emission).toHaveText(/^\d[\d,]*(\.\d+)?$/)
   await expect(page.getByText(/^Emission From Stationary Combustion$/)).toBeVisible()
+
+  // The row downloads the stored file under the name it was picked with.
+  const download = page.waitForEvent('download')
+  await row.getByRole('link', { name: 'Download Fuel bill.pdf' }).click()
+  expect((await download).suggestedFilename()).toBe('Fuel bill.pdf')
 
   await row.getByRole('button', { name: 'Delete' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()

@@ -9,6 +9,7 @@ export interface OrgDetail {
   about: string
   address: string
   canEdit: boolean
+  canReplaceLogo: boolean
   city: string
   companyName: string
   country: string
@@ -16,6 +17,7 @@ export interface OrgDetail {
   expiryDate: string
   id: string
   industry: string
+  logoUrl: string | null
   makerCheckerEnabled: boolean
   measurementYear: string
   orgCode: string

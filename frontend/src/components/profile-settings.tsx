@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
+import { type BaseSyntheticEvent, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -17,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { pulse } from '@/lib/motion'
 import { newPasswordRule } from '@/lib/password'
 import { useSession } from '@/lib/session'
 
@@ -51,18 +53,21 @@ function NameCard({ name }: { name: string }) {
     values: { name },
   })
   const { errors, isSubmitting, isDirty } = form.formState
+  const saveButton = useRef<HTMLButtonElement>(null)
 
-  const submit = form.handleSubmit(async (values) => {
-    try {
-      await changeName.mutateAsync({ data: values })
-      await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
-      toast.success(t('profile.nameUpdated'))
-    } catch (error) {
-      if (!showFieldErrors(error, form.setError, ['name'])) {
-        toast.error(errorMessage(error, t('common.somethingWrong')))
+  const submit = (event: BaseSyntheticEvent) =>
+    form.handleSubmit(async (values) => {
+      try {
+        await changeName.mutateAsync({ data: values })
+        await queryClient.invalidateQueries({ queryKey: getAccountsSessionQueryKey() })
+        toast.success(t('profile.nameUpdated'))
+        pulse(saveButton.current)
+      } catch (error) {
+        if (!showFieldErrors(error, form.setError, ['name'])) {
+          toast.error(errorMessage(error, t('common.somethingWrong')))
+        }
       }
-    }
-  })
+    })(event)
 
   return (
     <Card>
@@ -81,7 +86,13 @@ function NameCard({ name }: { name: string }) {
             />
             <FieldError errors={[errors.name]} />
           </Field>
-          <Button type="submit" disabled={isSubmitting || !isDirty} className="w-fit">
+          <Button
+            ref={saveButton}
+            type="submit"
+            disabled={!isDirty}
+            pending={isSubmitting}
+            className="w-fit"
+          >
             {isSubmitting ? t('common.saving') : t('common.save')}
           </Button>
         </form>
@@ -112,19 +123,22 @@ function PasswordCard() {
     defaultValues: { currentPassword: '', newPassword: '', confirm: '' },
   })
   const { errors, isSubmitting } = form.formState
+  const saveButton = useRef<HTMLButtonElement>(null)
 
-  const submit = form.handleSubmit(async ({ currentPassword, newPassword }) => {
-    try {
-      await changePassword.mutateAsync({ data: { currentPassword, newPassword } })
-      toast.success(t('profile.passwordUpdated'))
-      form.reset()
-    } catch (error) {
-      if (!showFieldErrors(error, form.setError, ['currentPassword', 'newPassword'])) {
-        toast.error(errorMessage(error, t('common.somethingWrong')))
+  const submit = (event: BaseSyntheticEvent) =>
+    form.handleSubmit(async ({ currentPassword, newPassword }) => {
+      try {
+        await changePassword.mutateAsync({ data: { currentPassword, newPassword } })
+        toast.success(t('profile.passwordUpdated'))
+        pulse(saveButton.current)
         form.reset()
+      } catch (error) {
+        if (!showFieldErrors(error, form.setError, ['currentPassword', 'newPassword'])) {
+          toast.error(errorMessage(error, t('common.somethingWrong')))
+          form.reset()
+        }
       }
-    }
-  })
+    })(event)
 
   const fields = [
     { name: 'currentPassword', label: t('profile.currentPassword'), auto: 'current-password' },
@@ -151,7 +165,7 @@ function PasswordCard() {
               <FieldError errors={[errors[name]]} />
             </Field>
           ))}
-          <Button type="submit" disabled={isSubmitting} className="w-fit">
+          <Button ref={saveButton} type="submit" pending={isSubmitting} className="w-fit">
             {isSubmitting ? t('common.saving') : t('common.save')}
           </Button>
         </form>

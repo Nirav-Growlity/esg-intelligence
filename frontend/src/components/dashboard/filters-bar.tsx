@@ -19,6 +19,8 @@ import {
 } from '@/lib/dashboard/filters'
 import { ALL_SITES } from '@/lib/dashboard/sites'
 
+import { ExportPdfButton } from './export-pdf-button'
+
 const TYPES: { value: YearType; key: 'cy' | 'fy' | 'timeframe' }[] = [
   { value: 'CY', key: 'cy' },
   { value: 'FY', key: 'fy' },
@@ -138,6 +140,10 @@ export function FiltersBar({
           />
         </Labelled>
       )}
+
+      <div className="ml-auto">
+        <ExportPdfButton filters={filters} site={site} />
+      </div>
     </div>
   )
 }
@@ -153,7 +159,7 @@ function withValue(
   return [...options, { value: String(year), label }]
 }
 
-function Labelled({ label, children }: { label: string; children: ReactNode }) {
+export function Labelled({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1.5">
       <span aria-hidden className="text-xs font-medium text-muted-foreground">
@@ -164,7 +170,7 @@ function Labelled({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-function MonthYear({
+export function MonthYear({
   label,
   value,
   min,

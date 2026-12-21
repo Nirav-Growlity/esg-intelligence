@@ -1,0 +1,73 @@
+{
+  "nav": "Dashboard",
+  "title": "GHG Dashboard",
+  "filters": {
+    "reportingYear": "Rapportagejaar",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Tijdsbestek",
+    "year": "Jaar",
+    "from": "Van",
+    "to": "Naar",
+    "month": "Maand",
+    "locations": "Locaties",
+    "allSite": "Alle locaties",
+    "baseline": "Nulmeting",
+    "noComparison": "Geen vergelijking mogelijk"
+  },
+  "periods": {
+    "current": "Huidige periode",
+    "baseline": "Nulmeting ({year})"
+  },
+  "kpis": {
+    "total": "Totale GHG emissies",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Aandeel van het totaal",
+    "versus": "t.o.v. {period}",
+    "method": "Scope 3-methode",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Grafiekweergave",
+    "year": "Grafiekjaar",
+    "total": "Totaal",
+    "breakdown": "Uitsplitsing (Alles)",
+    "Q1": "Stationaire verbranding",
+    "Q2": "Mobiele verbranding",
+    "Q3": "Diffuse emissies",
+    "Q4": "Geïmporteerde elektriciteit",
+    "Q5": "Geïmporteerde energie",
+    "Q19": "Hernieuwbare elektriciteitsopwekking",
+    "totalScope1": "Totaal Scope 1",
+    "totalScope2": "Totaal Scope 2",
+    "monthly": "{title}, maandelijkse emissies in TCO2Eq",
+    "share": "{title}, emissies per categorie",
+    "other": "Overig",
+    "noData": "Geen gegevens",
+    "category": "Categorie",
+    "emissions": "TCO2Eq",
+    "percent": "Aandeel"
+  },
+  "empty": {
+    "title": "Welkom bij uw ESG dashboard",
+    "body": "Maak een locatie aan om emissies bij te houden.",
+    "action": "Maak uw eerste locatie aan"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Toegang verboden",
+    "body": "U hebt geen toestemming om de dashboardgegevens van deze locatie te bekijken."
+  },
+  "error": {
+    "title": "Het dashboard kan niet worden geladen",
+    "retry": "Probeer het opnieuw"
+  }
+}

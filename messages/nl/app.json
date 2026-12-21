@@ -1,0 +1,249 @@
+{
+  "nav": {
+    "label": "Hoofdmenu",
+    "skipToContent": "Naar inhoud gaan",
+    "settings": "Instellingen",
+    "auditLogs": "Auditlogboeken",
+    "dashboard": "Dashboard",
+    "organizations": "Organisaties",
+    "users": "Gebruikers",
+    "roleManagement": "Rolbeheer",
+    "emissionFactors": "Emissiefactoren",
+    "growlityAuditLogs": "Auditlogboeken",
+    "adminLogs": "Beheerlogboeken",
+    "more": "Meer",
+    "accountSettings": "Accountinstellingen",
+    "toggleSidebar": "Zijbalk in-/uitklappen",
+    "search": "Zoeken",
+    "searchShortcut": "{mac, select, true {⌘K} other {Ctrl K}}",
+    "escape": "Esc",
+    "noResults": "Geen resultaten",
+    "goTo": "Ga naar",
+    "account": "Account"
+  },
+  "userMenu": {
+    "open": "Accountmenu",
+    "profile": "Profiel beheren",
+    "signOut": "Uitloggen",
+    "stopImpersonating": "Stop met je voordoen als iemand anders",
+    "loggedOut": "Succesvol uitgelogd",
+    "returned": "Teruggekeerd naar beheerdersaccount",
+    "impersonateFailed": "Inloggen als gebruiker is mislukt"
+  },
+  "theme": {
+    "system": "Systeemthema",
+    "light": "Licht thema",
+    "dark": "Donker thema"
+  },
+  "language": {
+    "label": "Taal",
+    "search": "Talen zoeken...",
+    "empty": "Geen overeenkomende talen gevonden",
+    "locked": "Neem contact op met uw beheerder of accountmanager om deze functie in te schakelen.",
+    "changeFailed": "Taalvoorkeur kon niet worden bijgewerkt."
+  },
+  "impersonation": {
+    "viewing": "Weergave als: {name}",
+    "exit": "Terug naar beheer",
+    "collapse": "Verbergen",
+    "expand": "Details van inloggen als tonen"
+  },
+  "featureUnavailable": {
+    "label": "Toegang tot werkruimte",
+    "title": "Deze functie is niet beschikbaar",
+    "body": "Neem contact op met uw beheerder of accountmanager als u toegang nodig hebt.",
+    "home": "Terug naar start"
+  },
+  "accessDenied": {
+    "title": "Toegang geweigerd",
+    "body": "Uw platformrol geeft geen toegang tot dit beheergedeelte."
+  },
+  "notFound": {
+    "title": "Pagina niet gevonden",
+    "home": "Naar start"
+  },
+  "error": {
+    "title": "Er is iets misgegaan.",
+    "retry": "Probeer het opnieuw"
+  },
+  "common": {
+    "save": "Opslaan",
+    "saving": "Opslaan…",
+    "cancel": "Annuleren",
+    "delete": "Verwijderen",
+    "deleting": "Verwijderen…",
+    "holdTo": "Ingedrukt houden: {label}",
+    "edit": "Bewerken",
+    "close": "Sluiten",
+    "search": "Zoeken",
+    "all": "Alle",
+    "actions": "Acties",
+    "previous": "Vorig",
+    "next": "Volgende",
+    "pageOf": "Pagina {page} van {pages}",
+    "pagination": "Paginering",
+    "noRecord": "Geen record gevonden",
+    "loadFailed": "Deze gegevens konden niet worden geladen.",
+    "somethingWrong": "Er is iets misgegaan.",
+    "unlimited": "∞",
+    "active": "Actief",
+    "inactive": "Inactief",
+    "invited": "Uitgenodigd",
+    "yes": "Ja",
+    "no": "Nee"
+  },
+  "roles": {
+    "org_admin": "Organisatiebeheerder",
+    "owner": "Eigenaar",
+    "manager": "Manager",
+    "user": "Gebruiker",
+    "super_admin": "Super Admin",
+    "admin": "Beheerder",
+    "admin_user": "Beheerdersgebruiker"
+  },
+  "profile": {
+    "title": "Instellingen",
+    "nameCard": "Naam",
+    "nameLabel": "Naam",
+    "nameUpdated": "Gebruikersnaam succesvol bijgewerkt",
+    "passwordCard": "Wachtwoord",
+    "currentPassword": "Huidig wachtwoord",
+    "newPassword": "Nieuw wachtwoord",
+    "confirmPassword": "Bevestig wachtwoord",
+    "passwordUpdated": "Gebruikerswachtwoord succesvol bijgewerkt",
+    "validation": {
+      "nameRequired": "Naam is verplicht",
+      "nameShort": "De naam is te kort!",
+      "nameLong": "De naam is te lang!",
+      "currentRequired": "Het huidige wachtwoord is verplicht.",
+      "currentMax": "Het wachtwoord mag de maximaal toegestane lengte niet overschrijden.",
+      "mismatch": "Wachtwoorden moeten overeenkomen."
+    }
+  },
+  "orgSettings": {
+    "title": "Instellingen",
+    "tabs": {
+      "organization": "Organisatie-instellingen",
+      "measurement-details": "Meetgegevens",
+      "sites-users": "Locaties en gebruikers",
+      "activity-logs": "Activiteitenlogboeken"
+    },
+    "fieldsRequired": "Vul alle verplichte velden in.",
+    "updated": "Organisatie succesvol bijgewerkt",
+    "measurementYear": "Meetjaar",
+    "calendarYear": "Kalenderjaar",
+    "financialYear": "Financieel jaar",
+    "measurementUpdated": "Meetjaar bijgewerkt",
+    "measurementUnchanged": "Het meetjaar is ongewijzigd",
+    "listOfSites": "Lijst met locaties"
+  },
+  "orgFields": {
+    "orgCode": "Organisatiecode",
+    "companyName": "Bedrijfsnaam",
+    "address": "Adres",
+    "country": "Land",
+    "state": "Staat",
+    "city": "Stad",
+    "zipCode": "Postcode",
+    "website": "Website",
+    "sector": "Sector",
+    "subSector": "Subsector",
+    "industry": "Industrie",
+    "employee": "Medewerkers",
+    "about": "Over",
+    "expiryDate": "Vervaldatum",
+    "subscription": "Abonnement",
+    "siteLimit": "Locatielimiet",
+    "userLimit": "Gebruikerslimiet",
+    "measurementYear": "Meetjaar",
+    "scope3Selection": "Scope 3-methode",
+    "makerChecker": "Maker-Checker",
+    "adminName": "Naam beheerder",
+    "adminEmail": "E-mailadres beheerder",
+    "adminMobile": "Mobiel nummer beheerder",
+    "adminDesignation": "Functie beheerder"
+  },
+  "plans": {
+    "basic": "Basis",
+    "pro": "Pro",
+    "premium": "Premium",
+    "enterprise": "Enterprise",
+    "custom": "Aangepast",
+    "none": "Niet ingesteld"
+  },
+  "scope3": {
+    "both": "DEFRA en GHG Protocol",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHG Protocol"
+  },
+  "users": {
+    "title": "Gebruikers",
+    "create": "Nieuwe gebruiker aanmaken",
+    "created": "Gebruiker aangemaakt. Er is een uitnodiging verzonden om een wachtwoord in te stellen.",
+    "createdMailFailed": "Gebruiker succesvol aangemaakt, maar het verzenden van de uitnodigings-e-mail is mislukt.",
+    "updated": "Gebruiker succesvol bijgewerkt",
+    "deleted": "Gebruiker succesvol verwijderd",
+    "inviteSent": "Uitnodiging verzonden",
+    "resendInvite": "Uitnodiging opnieuw verzenden",
+    "editTitle": "Gebruiker bewerken",
+    "createTitle": "Nieuwe gebruiker aanmaken",
+    "deleteTitle": "Gebruiker verwijderen?",
+    "deleteBody": "{name} verliest de toegang tot {org}.",
+    "upgrade": "Upgrade uw abonnement om meer toe te voegen.",
+    "count": "{total} / {limit} gebruikers aangemaakt",
+    "empty": "Geen gebruikers gevonden",
+    "searchLabel": "Gebruikers zoeken",
+    "viewOnly": "Weergave",
+    "columns": {
+      "name": "Naam",
+      "email": "E-mail",
+      "role": "Rol",
+      "status": "Status",
+      "organization": "Organisatie",
+      "mobile": "Mobiel",
+      "designation": "Aanduiding",
+      "assignedSites": "Toegewezen locaties"
+    },
+    "fields": {
+      "organization": "Organisatie",
+      "name": "Naam",
+      "email": "E-mail",
+      "mobile": "Mobiel",
+      "designation": "Aanduiding",
+      "role": "Rol",
+      "active": "Actief",
+      "sites": "Wijs een locatie toe"
+    },
+    "validation": {
+      "organization": "Selecteer een organisatie"
+    },
+    "selectSites": "Selecteer locaties",
+    "allSites": "Alle locaties",
+    "noSitesAssigned": "Geen locaties toegewezen",
+    "noMatches": "Geen overeenkomsten"
+  },
+  "logo": {
+    "label": "Bedrijfslogo",
+    "optionalLabel": "Bedrijfslogo (optioneel)",
+    "choose": "Bestand kiezen",
+    "replace": "Vervangen",
+    "removeSelected": "Verwijder het geselecteerde bestand",
+    "remove": "Afbeelding verwijderen",
+    "keep": "Behoud het huidige logo",
+    "checking": "Het logo wordt gecontroleerd...",
+    "saved": "Logo bijgewerkt",
+    "issues": {
+      "empty": "Deze afbeelding is leeg. Exporteer het logo opnieuw en probeer het nog eens.",
+      "unsupported_format": "Upload een statisch PNG-, JPG/JPEG-, WebP- of eenvoudig SVG-logo waarvan de extensie bij het formaat past. SVG's met scripts of koppelingen naar andere bestanden worden niet geaccepteerd.",
+      "too_large": "Dit bestand is groter dan 10 MB. Upload een kleiner logobestand.",
+      "too_many_pixels": "Deze afbeelding is te groot om veilig te verwerken. Exporteer een kleiner logo, bij voorkeur 800-1600 px aan de langste zijde.",
+      "animated": "Geanimeerde afbeeldingen worden niet ondersteund. Upload een statisch logo.",
+      "corrupt": "We konden deze afbeelding niet lezen. Exporteer het logo opnieuw en probeer het nog eens.",
+      "invisible": "Deze afbeelding is volledig transparant of bevat geen zichtbaar logo. Upload een logo met een zichtbaar bedrijfsteken.",
+      "blank": "Deze afbeelding lijkt leeg of bevat alleen een achtergrond. Upload een logo met een zichtbaar bedrijfsteken.",
+      "too_small": "Het zichtbare logo is te klein. De langste zijde moet minstens {minLong} px zijn en de kortste minstens {minShort} px.",
+      "multiple": "Upload precies één logobestand.",
+      "checkFailed": "We konden dit logo niet controleren. Probeer het opnieuw."
+    }
+  }
+}

@@ -115,7 +115,7 @@ class AccountAdapter(DefaultAccountAdapter):
 
     def send_mail(self, template_prefix: str, email: str, context: dict[str, Any]) -> None:
         if template_prefix == "account/email/password_reset_key":
-            mail.send("reset", email, url=context["password_reset_url"])
+            mail.send_after_commit("reset", email, url=context["password_reset_url"])
         elif template_prefix == "account/email/login_code":
             user = User.objects.filter(email__iexact=email).first()
             # Codes are for active accounts only; the reply is the same either way.
@@ -123,7 +123,7 @@ class AccountAdapter(DefaultAccountAdapter):
                 return
             if subscription_expired(user):
                 return
-            mail.send("code", email, code=context["code"])
+            mail.send_after_commit("code", email, code=context["code"])
         # allauth's other notices are not part of the product.
 
     def send_password_reset_mail(self, user: Any, email: str, context: dict[str, Any]) -> None:

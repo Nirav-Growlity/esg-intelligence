@@ -1,5 +1,5 @@
 import { Check, Paperclip, X } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useFormatter, useTranslations } from 'use-intl'
 
@@ -7,7 +7,7 @@ import { useApprovalsDecideGhg, useApprovalsGhgQueue } from '@/api/generated/app
 import type { QueueItem } from '@/api/generated/model'
 import { Pager } from '@/components/pager'
 import { SimpleSelect } from '@/components/simple-select'
-import { TableMessage } from '@/components/table-states'
+import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -54,6 +54,7 @@ import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
 import { useReportNumber } from '@/lib/ghg/api'
 import { useStepNames } from '@/lib/ghg/use-step-names'
+import { pulse } from '@/lib/motion'
 import { useFeatures } from '@/lib/session'
 import { cn } from '@/lib/utils'
 
@@ -99,6 +100,7 @@ export function GhgQueue({
   const names = useStepNames(period.year, protocolOn)
   const refresh = useRefreshQueue()
   const decide = useApprovalsDecideGhg()
+  const totalsRef = useRef<HTMLElement>(null)
 
   const [scopeChoice, setScopeChoice] = useState<ScopeFilter>('Scope 1')
   const [status, setStatus] = useState<StatusFilter>('review')
@@ -177,6 +179,7 @@ export function GhgQueue({
         data: { decision: dialog.decision, entries: decisionEntries(dialog.targets), reason },
       })
       toast.success(dialog.decision === 'approve' ? t('toasts.approved') : t('toasts.rejected'))
+      pulse(totalsRef.current)
       setDialog(null)
       await refresh()
       return true
@@ -273,8 +276,9 @@ export function GhgQueue({
       </div>
 
       <section
+        ref={totalsRef}
         aria-label={t('totals.title')}
-        className="grid grid-cols-3 divide-x rounded-[14px] border bg-card"
+        className="grid grid-cols-3 divide-x rounded-xl border bg-card"
       >
         {(
           [
@@ -285,7 +289,7 @@ export function GhgQueue({
         ).map(([key, value, color]) => (
           <div key={key} className="flex items-baseline justify-between gap-3 px-4 py-3">
             <span className="text-xs text-muted-foreground">{t(`totals.${key}`)}</span>
-            <span className={cn('text-lg font-semibold tabular-nums', color)}>
+            <span className={cn('text-lg font-medium tabular-nums', color)}>
               {format.number(value)}
             </span>
           </div>
@@ -293,7 +297,7 @@ export function GhgQueue({
       </section>
 
       {picked.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-primary/30 bg-primary/5 px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3 py-2">
           <span role="status" aria-live="polite" className="text-sm font-medium">
             {t('selection.count', { count: picked.length })}
           </span>
@@ -319,18 +323,29 @@ export function GhgQueue({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-[14px] border bg-card">
+      <div className="overflow-hidden rounded-xl border bg-card">
         {queue.isError ? (
           <p role="alert" className="p-4 text-sm text-destructive">
             {errorMessage(queue.error, t('loadFailed'))}
           </p>
         ) : siteId !== null && queue.isPending ? (
-          <div className="grid gap-3 p-4">
-            <Skeleton className="h-5 w-1/3" />
-            <Skeleton className="h-32 w-full" />
+          <div aria-hidden>
+            <div className="grid gap-1 border-b p-4">
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-6 w-72 max-w-full" />
+            </div>
+            <div className="flex items-center justify-between gap-2 border-b bg-muted/40 px-4 py-2">
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+            <Table>
+              <TableBody>
+                <TableSkeleton columns={8} rows={6} />
+              </TableBody>
+            </Table>
           </div>
         ) : !group ? (
-          <Empty className="py-10">
+          <Empty className="animate-reveal py-10">
             <EmptyHeader>
               <EmptyMedia variant="icon" className="text-success">
                 <Check aria-hidden />
@@ -340,14 +355,14 @@ export function GhgQueue({
             </EmptyHeader>
           </Empty>
         ) : (
-          <>
+          <div className="animate-reveal">
             <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="grid min-w-0 gap-1">
                 <p className="text-xs text-muted-foreground">
                   {period.year} / {periodText} / {siteName} / {group.scope}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold">
+                  <h2 className="text-base font-medium">
                     <span className="text-muted-foreground tabular-nums">{group.code}</span>{' '}
                     {questionName(group.code)}
                   </h2>
@@ -365,7 +380,7 @@ export function GhgQueue({
               </div>
               <div className="flex shrink-0 items-baseline justify-between gap-6 border-t pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
                 <span className="text-xs text-muted-foreground">{t('totalEmissions')}</span>
-                <span className="text-sm font-semibold tabular-nums">
+                <span className="text-sm font-medium tabular-nums">
                   {total === null
                     ? EMPTY
                     : `${format.number(total, { maximumFractionDigits: 3 })} ${t('unit')}`}
@@ -533,7 +548,7 @@ export function GhgQueue({
             <div className="px-4 pb-3">
               <Pager page={current} pages={pages} onPage={setPage} />
             </div>
-          </>
+          </div>
         )}
       </div>
 

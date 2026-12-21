@@ -32,7 +32,7 @@ function MetricList({ metrics, dense }: { metrics: IntensityMetricOut[]; dense?:
             <p className="text-xs text-muted-foreground">{metric.calculation}</p>
           </div>
           <p className="text-right">
-            <span className="text-sm font-semibold tabular-nums">
+            <span className="text-sm font-medium tabular-nums">
               {formatValue(metric.value, locale)}
             </span>
             <span className="block text-xs text-muted-foreground">{metric.unit}</span>

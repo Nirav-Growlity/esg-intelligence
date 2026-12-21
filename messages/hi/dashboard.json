@@ -1,0 +1,73 @@
+{
+  "nav": "डैशबोर्ड",
+  "title": "GHG डैशबोर्ड",
+  "filters": {
+    "reportingYear": "रिपोर्टिंग वर्ष",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "निर्धारित समय - सीमा",
+    "year": "वर्ष",
+    "from": "से",
+    "to": "को",
+    "month": "महीना",
+    "locations": "स्थानों",
+    "allSite": "सभी साइट",
+    "baseline": "बेसलाइन",
+    "noComparison": "कोई तुलना नहीं"
+  },
+  "periods": {
+    "current": "वर्तमान अवधि",
+    "baseline": "बेसलाइन ({year})"
+  },
+  "kpis": {
+    "total": "कुल GHG उत्सर्जन",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "कुल का हिस्सा",
+    "versus": "{period} की तुलना में",
+    "method": "स्कोप 3 पद्धति",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "चार्ट व्यू",
+    "year": "चार्ट वर्ष",
+    "total": "कुल",
+    "breakdown": "विवरण (सभी)",
+    "Q1": "स्थिर दहन",
+    "Q2": "मोबाइल दहन",
+    "Q3": "रिसाव उत्सर्जन",
+    "Q4": "आयातित बिजली",
+    "Q5": "आयातित ऊर्जा",
+    "Q19": "नवीकरणीय विद्युत उत्पादन",
+    "totalScope1": "कुल Scope 1",
+    "totalScope2": "कुल Scope 2",
+    "monthly": "{title}, मासिक उत्सर्जन (TCO2Eq में)",
+    "share": "{title}, श्रेणी के अनुसार उत्सर्जन",
+    "other": "अन्य",
+    "noData": "कोई डेटा नहीं",
+    "category": "श्रेणी",
+    "emissions": "TCO2Eq",
+    "percent": "शेयर करना"
+  },
+  "empty": {
+    "title": "आपके ESG डैशबोर्ड में आपका स्वागत है",
+    "body": "उत्सर्जन ट्रैक करना शुरू करने के लिए एक साइट बनाएँ।",
+    "action": "अपनी पहली वेबसाइट बनाएं"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "पहुंच वर्जित",
+    "body": "आपके पास इस साइट का डैशबोर्ड डेटा देखने की अनुमति नहीं है।"
+  },
+  "error": {
+    "title": "डैशबोर्ड लोड नहीं हो सका",
+    "retry": "फिर से प्रयास करें"
+  }
+}

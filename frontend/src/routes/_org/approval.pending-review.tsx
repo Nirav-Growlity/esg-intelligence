@@ -90,7 +90,7 @@ function PendingReviewPage() {
           )
         }
       />
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -124,7 +124,7 @@ function PendingReviewPage() {
                     <TableCell className="whitespace-nowrap tabular-nums">
                       {period(row.year, row.month)}
                     </TableCell>
-                    <TableCell className="text-right font-semibold tabular-nums">
+                    <TableCell className="text-right font-medium tabular-nums">
                       {row.total}
                     </TableCell>
                     <TableCell className="text-right">

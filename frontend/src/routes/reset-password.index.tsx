@@ -50,7 +50,7 @@ function ForgotPasswordPage() {
   return (
     <AuthLayout title={t('title')}>
       {error && (
-        <Alert className="rounded-[14px] border-transparent bg-warning/10 p-4 *:[svg]:text-warning">
+        <Alert className="rounded-xl border-transparent bg-warning/10 p-4 *:[svg]:text-warning">
           <TriangleAlert aria-hidden />
           <AlertTitle>{t('linkExpiredTitle')}</AlertTitle>
           <AlertDescription>{t('linkExpiredDesc')}</AlertDescription>
@@ -68,7 +68,7 @@ function ForgotPasswordPage() {
           />
           <FieldError errors={[errors.email]} />
         </Field>
-        <Button type="submit" size="lg" disabled={isSubmitting} className="mt-2 w-full">
+        <Button type="submit" size="lg" pending={isSubmitting} className="mt-2 w-full">
           {isSubmitting ? t('sending') : t('submitButton')}
         </Button>
       </form>

@@ -1,0 +1,131 @@
+{
+  "title": "Siti",
+  "measure": "Misura",
+  "period": {
+    "month": "Mese",
+    "year": "Anno"
+  },
+  "search": "Cerca i siti per nome o codice...",
+  "searchLabel": "Cerca siti",
+  "columns": {
+    "site": "Nome del sito",
+    "expiryDate": "Data di scadenza",
+    "actions": "Azioni",
+    "completion": "Completamento",
+    "total": "Emissioni totali GHG (tCO₂e)"
+  },
+  "empty": "Nessun sito trovato per il periodo selezionato.",
+  "emptySettings": "Nessun sito trovato",
+  "locked": "Bloccato",
+  "count": "{live} / {limit} siti creati",
+  "countUnlimited": "{live} siti creati · Illimitati",
+  "create": "Crea un nuovo sito",
+  "upgrade": "Effettua l'upgrade per aggiungere ulteriori funzionalità.",
+  "contactToUnlock": "Contatta Growlity per sbloccare",
+  "created": "Sito creato con successo",
+  "updated": "Sito aggiornato correttamente",
+  "deleted": "Sito eliminato con successo",
+  "form": {
+    "createTitle": "Crea un sito",
+    "editTitle": "Modifica sito",
+    "create": "Crea un sito",
+    "creating": "Creazione in corso…",
+    "save": "Salva le modifiche",
+    "siteCode": "Codice del sito",
+    "siteName": "Nome del sito",
+    "address": "Indirizzo",
+    "landmark": "Punto di riferimento",
+    "country": "Paese",
+    "state": "Stato",
+    "city": "Città",
+    "zipCode": "CAP",
+    "type": "Tipo di struttura",
+    "about": "Breve descrizione",
+    "selectCountry": "Seleziona un paese",
+    "selectState": "Seleziona uno stato/provincia",
+    "selectType": "Seleziona un tipo",
+    "noMatches": "Nessuna corrispondenza"
+  },
+  "types": {
+    "headQuarter": "Sede centrale",
+    "factory": "Fabbrica",
+    "warehouse": "Magazzino",
+    "corporateOffice": "Ufficio aziendale",
+    "salesOffice": "Ufficio vendite",
+    "rdLab": "Laboratorio di Ricerca e Sviluppo/Analisi",
+    "branchOffice": "Ufficio di filiale"
+  },
+  "delete": {
+    "title": "Elimina sito",
+    "toBeDeleted": "Da eliminare",
+    "warning": "Avviso di perdita permanente dei dati: se elimini questo sito, perderai definitivamente tutti i dati associati.",
+    "question": "Sei sicuro di voler eliminare questo sito?",
+    "confirmTitle": "Conferma la cancellazione definitiva",
+    "final": "Questa azione è definitiva. Stai per eliminare definitivamente {name}.",
+    "phraseLabel": "Per confermare, scrivi DELETE qui sotto:",
+    "phrasePlaceholder": "Digita CANCELLA",
+    "confirm": "Confermare"
+  },
+  "lock": {
+    "lockTitle": "Sito della chiusa",
+    "unlockTitle": "Sblocca il sito",
+    "lockBody": "Il sito e tutti i suoi dati saranno nascosti all'organizzazione e gli utenti autorizzati esclusivamente a questo sito perderanno l'accesso. Nulla verrà eliminato e potrai sbloccarlo in seguito.",
+    "unlockBody": "Il sito e tutti i suoi dati saranno nuovamente visibili all'organizzazione e agli utenti a essa assegnati. L'organizzazione deve rimanere entro il limite di siti consentito.",
+    "lock": "Blocca",
+    "unlock": "Sbloccare",
+    "locked": "{count, plural, one {Sito bloccato} other {Siti bloccati}}",
+    "unlocked": "Sito sbloccato"
+  },
+  "lockSites": {
+    "title": "Seleziona i siti da bloccare",
+    "body": "{company} ha {live} siti attivi, ma il tuo piano ne consente {limit}. Blocca {count, plural, one {# sito} other {# siti}} per continuare. Un sito bloccato e tutti i suoi dati saranno nascosti. Solo Growlity può sbloccarlo.",
+    "selected": "{selected} di {count} selezionati",
+    "submit": "{count, plural, one {Blocca sito} other {Blocca # siti}}",
+    "confirmTitle": "Bloccare questi siti?",
+    "confirmBody": "I siti bloccati e i relativi dati saranno nascosti e gli utenti assegnati solo a questi siti perderanno l'accesso. Solo Growlity può sbloccarli.",
+    "confirm": "Blocca",
+    "locking": "Blocco in corso…",
+    "failed": "Impossibile bloccare i siti. Riprova."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portale bloccato",
+    "lockedTitle": "Sito bloccato",
+    "pendingBody": "La tua organizzazione ha più siti di quanti ne consenta il piano. Il portale resta bloccato finché l'amministratore dell'organizzazione non sceglie i siti da bloccare.",
+    "lockedBody": "Il sito che ti è stato assegnato è bloccato, quindi al momento non puoi accedervi. Contatta l'amministratore della tua organizzazione per assistenza.",
+    "pendingSubject": "Blocco del sito in sospeso - Growlity ESG",
+    "lockedSubject": "Sito bloccato - Growlity ESG",
+    "checkAgain": "Ricontrolla"
+  },
+  "noAssign": {
+    "title": "Nessun sito assegnato",
+    "body": "Non hai accesso ad alcun sito di questa organizzazione. Contatta l'amministratore della tua organizzazione.",
+    "linkedTo": "Il tuo account è collegato a {company} ({code})",
+    "support": "Team di supporto Growlity",
+    "subject": "Richiesta di accesso al sito - Growlity ESG",
+    "copied": "{who, select, admin {E-mail dell'amministratore copiata} other {E-mail del supporto copiata}} negli appunti!",
+    "copy": "Copia e-mail",
+    "refresh": "Verifica accesso / Aggiorna",
+    "checking": "Verifica degli aggiornamenti delle autorizzazioni del sito in corso..."
+  },
+  "gate": {
+    "signedInAs": "Accesso effettuato come {name}",
+    "signedInAt": "Accesso effettuato come {name} presso {company}",
+    "orgAdmin": "Amministrazione dell'organizzazione",
+    "emailAdmin": "Scrivi all'amministratore",
+    "signOut": "Disconnessione",
+    "signingOut": "Disconnessione in corso…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Calcolare"
+  },
+  "pendingReview": "In attesa di revisione ({count})",
+  "verify": "Verificare"
+}

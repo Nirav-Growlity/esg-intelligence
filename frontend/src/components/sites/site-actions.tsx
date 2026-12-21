@@ -1,4 +1,4 @@
-import { Loader2, Lock, LockOpen, TriangleAlert } from 'lucide-react'
+import { Lock, LockOpen, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { Alert, AlertDescription } from '@/components/ui/alert'
+import { HoldButton } from '@/components/hold-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -123,14 +124,13 @@ export function DeleteSiteDialog({
               >
                 {tc('cancel')}
               </Button>
-              <Button
-                variant="destructive"
-                disabled={busy || phrase.trim() !== PHRASE}
-                onClick={() => void confirm()}
+              <HoldButton
+                disabled={phrase.trim() !== PHRASE}
+                pending={busy}
+                onConfirm={() => void confirm()}
               >
-                {busy && <Loader2 className="animate-spin" data-icon="inline-start" />}
-                {t('delete.confirm')}
-              </Button>
+                {busy ? t('delete.confirm') : tc('holdTo', { label: t('delete.confirm') })}
+              </HoldButton>
             </AlertDialogFooter>
           </>
         )}
@@ -191,14 +191,9 @@ export function LockSiteDialog({
           <Button variant="outline" disabled={busy} onClick={onClose}>
             {tc('cancel')}
           </Button>
-          <Button disabled={busy} onClick={() => void confirm()}>
-            {busy ? (
-              <Loader2 className="animate-spin" data-icon="inline-start" />
-            ) : locking ? (
-              <Lock data-icon="inline-start" />
-            ) : (
-              <LockOpen data-icon="inline-start" />
-            )}
+          <Button pending={busy} onClick={() => void confirm()}>
+            {!busy &&
+              (locking ? <Lock data-icon="inline-start" /> : <LockOpen data-icon="inline-start" />)}
             {locking ? t('lock') : t('unlock')}
           </Button>
         </AlertDialogFooter>

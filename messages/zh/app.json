@@ -1,0 +1,249 @@
+{
+  "nav": {
+    "label": "主菜单",
+    "skipToContent": "跳到内容",
+    "settings": "设置",
+    "auditLogs": "审计日志",
+    "dashboard": "仪表板",
+    "organizations": "组织",
+    "users": "用户",
+    "roleManagement": "角色管理",
+    "emissionFactors": "排放因子",
+    "growlityAuditLogs": "审计日志",
+    "adminLogs": "管理日志",
+    "more": "更多",
+    "accountSettings": "账户设置",
+    "toggleSidebar": "切换侧边栏",
+    "search": "搜索",
+    "searchShortcut": "{mac, select, true {⌘K} other {Ctrl K}}",
+    "escape": "Esc",
+    "noResults": "未找到结果",
+    "goTo": "前往",
+    "account": "账户"
+  },
+  "userMenu": {
+    "open": "账户菜单",
+    "profile": "管理个人资料",
+    "signOut": "登出",
+    "stopImpersonating": "停止冒充他人",
+    "loggedOut": "已成功登出",
+    "returned": "返回管理员帐户",
+    "impersonateFailed": "模拟用户失败"
+  },
+  "theme": {
+    "system": "系统主题",
+    "light": "浅色主题",
+    "dark": "深色主题"
+  },
+  "language": {
+    "label": "语言",
+    "search": "搜索语言……",
+    "empty": "未找到匹配的语言",
+    "locked": "请联系您的管理员或客户经理以启用此功能。",
+    "changeFailed": "更新语言偏好失败。"
+  },
+  "impersonation": {
+    "viewing": "正在查看：{name}",
+    "exit": "退出到管理端",
+    "collapse": "隐藏",
+    "expand": "显示代理登录详情"
+  },
+  "featureUnavailable": {
+    "label": "工作区访问权限",
+    "title": "此功能不可用",
+    "body": "如需访问权限，请联系您的管理员或客户经理。",
+    "home": "返回首页"
+  },
+  "accessDenied": {
+    "title": "访问被拒绝",
+    "body": "您的平台角色无权访问此管理区域。"
+  },
+  "notFound": {
+    "title": "页面未找到",
+    "home": "前往首页"
+  },
+  "error": {
+    "title": "出问题了",
+    "retry": "重试"
+  },
+  "common": {
+    "save": "保存",
+    "saving": "正在保存…",
+    "cancel": "取消",
+    "delete": "删除",
+    "deleting": "正在删除…",
+    "holdTo": "长按以{label}",
+    "edit": "编辑",
+    "close": "关闭",
+    "search": "搜索",
+    "all": "全部",
+    "actions": "操作",
+    "previous": "以前的",
+    "next": "下一个",
+    "pageOf": "第 {page} 页，共 {pages} 页",
+    "pagination": "分页",
+    "noRecord": "未找到记录",
+    "loadFailed": "无法加载此数据。",
+    "somethingWrong": "出问题了",
+    "unlimited": "∞",
+    "active": "积极的",
+    "inactive": "非活跃状态",
+    "invited": "受邀",
+    "yes": "是",
+    "no": "否"
+  },
+  "roles": {
+    "org_admin": "组织管理员",
+    "owner": "所有者",
+    "manager": "经理",
+    "user": "用户",
+    "super_admin": "超级管理员",
+    "admin": "行政",
+    "admin_user": "管理员用户"
+  },
+  "profile": {
+    "title": "设置",
+    "nameCard": "名称",
+    "nameLabel": "名称",
+    "nameUpdated": "用户名已成功更新",
+    "passwordCard": "密码",
+    "currentPassword": "当前密码",
+    "newPassword": "新密码",
+    "confirmPassword": "确认密码",
+    "passwordUpdated": "用户密码已成功更新",
+    "validation": {
+      "nameRequired": "姓名（必填）",
+      "nameShort": "名字太短了！",
+      "nameLong": "名字太长了！",
+      "currentRequired": "必须输入当前密码。",
+      "currentMax": "密码不能超过允许的最大长度。",
+      "mismatch": "密码必须匹配"
+    }
+  },
+  "orgSettings": {
+    "title": "设置",
+    "tabs": {
+      "organization": "组织设置",
+      "measurement-details": "计量详情",
+      "sites-users": "站点与用户",
+      "activity-logs": "活动日志"
+    },
+    "fieldsRequired": "请填写所有必填字段",
+    "updated": "组织结构已成功更新",
+    "measurementYear": "计量年度",
+    "calendarYear": "日历年度",
+    "financialYear": "财政年度",
+    "measurementUpdated": "计量年度已更新",
+    "measurementUnchanged": "计量年度未更改",
+    "listOfSites": "网站列表"
+  },
+  "orgFields": {
+    "orgCode": "组织代码",
+    "companyName": "公司名称",
+    "address": "地址",
+    "country": "国家",
+    "state": "省/州",
+    "city": "城市",
+    "zipCode": "邮政编码",
+    "website": "网站",
+    "sector": "部门/行业板块",
+    "subSector": "子行业",
+    "industry": "行业",
+    "employee": "员工数",
+    "about": "简介",
+    "expiryDate": "到期日",
+    "subscription": "套餐",
+    "siteLimit": "站点数量上限",
+    "userLimit": "用户数量上限",
+    "measurementYear": "计量年度",
+    "scope3Selection": "范围 3 核算方法",
+    "makerChecker": "Maker-Checker",
+    "adminName": "管理员姓名",
+    "adminEmail": "管理员邮箱",
+    "adminMobile": "管理员手机",
+    "adminDesignation": "管理员职位"
+  },
+  "plans": {
+    "basic": "基础版",
+    "pro": "专业版",
+    "premium": "Premium",
+    "enterprise": "企业版",
+    "custom": "自定义",
+    "none": "未设置"
+  },
+  "scope3": {
+    "both": "DEFRA 和 GHG Protocol",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHG Protocol"
+  },
+  "users": {
+    "title": "用户",
+    "create": "创建新用户",
+    "created": "用户已创建，已发送设置密码的邀请。",
+    "createdMailFailed": "用户创建成功，但邀请邮件发送失败。",
+    "updated": "用户已成功更新",
+    "deleted": "用户已成功删除",
+    "inviteSent": "邀请已发送",
+    "resendInvite": "重新发送邀请",
+    "editTitle": "编辑用户",
+    "createTitle": "创建新用户",
+    "deleteTitle": "删除用户？",
+    "deleteBody": "{name}将失去对{org}的访问权限。",
+    "upgrade": "请升级以添加更多功能。",
+    "count": "已创建 {total}/{limit} 个用户",
+    "empty": "未找到用户",
+    "searchLabel": "搜索用户",
+    "viewOnly": "查看",
+    "columns": {
+      "name": "名称",
+      "email": "电子邮件",
+      "role": "角色",
+      "status": "状态",
+      "organization": "组织",
+      "mobile": "手机",
+      "designation": "指定",
+      "assignedSites": "指定地点"
+    },
+    "fields": {
+      "organization": "组织",
+      "name": "名称",
+      "email": "电子邮件",
+      "mobile": "手机",
+      "designation": "指定",
+      "role": "角色",
+      "active": "积极的",
+      "sites": "分配站点"
+    },
+    "validation": {
+      "organization": "请选择组织"
+    },
+    "selectSites": "选择站点",
+    "allSites": "所有站点",
+    "noSitesAssigned": "未分配站点",
+    "noMatches": "无匹配项"
+  },
+  "logo": {
+    "label": "公司标志",
+    "optionalLabel": "公司标志（可选）",
+    "choose": "选择文件",
+    "replace": "代替",
+    "removeSelected": "删除选定文件",
+    "remove": "移除图片",
+    "keep": "保留当前徽标",
+    "checking": "正在检查徽标……",
+    "saved": "徽标已更新",
+    "issues": {
+      "empty": "此图片为空。请重新导出徽标后重试。",
+      "unsupported_format": "请上传扩展名与格式一致的静态 PNG、JPG/JPEG、WebP 或简单 SVG 徽标。不接受包含脚本或链接到其他文件的 SVG。",
+      "too_large": "此文件超过 10 MB。请上传更小的徽标文件。",
+      "too_many_pixels": "此图片过大，无法安全处理。请导出更小的徽标，最好长边为 800-1600 px。",
+      "animated": "不支持动图。请上传静态徽标。",
+      "corrupt": "无法读取此图片。请重新导出徽标后重试。",
+      "invisible": "此图片完全透明或没有可见的徽标。请上传带有可见公司标志的徽标。",
+      "blank": "此图片似乎为空白或只有背景。请上传带有可见公司标志的徽标。",
+      "too_small": "可见徽标太小。长边至少需要 {minLong} px，短边至少需要 {minShort} px。",
+      "multiple": "请只上传一个徽标文件。",
+      "checkFailed": "无法检查此徽标。请重试。"
+    }
+  }
+}

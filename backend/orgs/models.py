@@ -46,7 +46,10 @@ class Organization(models.Model):
     industry = models.CharField(max_length=100, blank=True)
     employee = models.CharField(max_length=50)
     about = models.TextField(blank=True)
-    subscription = models.CharField(max_length=20, choices=Plan.choices)
+    # Storage key of the logo, or None as today (orgs.logo); today's column name.
+    company_image = models.CharField(max_length=500, null=True, blank=True)  # noqa: DJ001
+    # Empty is "Not Set": orgs today may have no plan (organizations.md, admin list).
+    subscription = models.CharField(max_length=20, choices=Plan.choices, blank=True)
     # None means no limit.
     site_limit = models.PositiveIntegerField(null=True, blank=True)
     user_limit = models.PositiveIntegerField(null=True, blank=True)

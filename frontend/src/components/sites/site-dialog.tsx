@@ -50,17 +50,20 @@ const fromSite = (site: SiteRow): Values => ({
   about: site.about,
 })
 
-/** Create a site, or edit one when `site` is given. Staff name the org with `orgId`. */
+/** Create a site, or edit one when `site` is given. Staff name the org with `orgId`.
+ * `onDone` runs once a save succeeds, before the dialog closes. */
 export function SiteDialog({
   open,
   onOpenChange,
   site,
   orgId,
+  onDone,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   site?: SiteRow
   orgId?: string
+  onDone?: () => void
 }) {
   const t = useTranslations('sites')
   const tc = useTranslations('app.common')
@@ -91,6 +94,7 @@ export function SiteDialog({
       }
       // Admin and Admin User changes wait for a Super Admin (202).
       await Promise.all([refresh(orgId), refreshApprovals()])
+      onDone?.()
       close(false)
     } catch (error) {
       if (!showFieldErrors(error, form.setError, FIELDS)) {
@@ -170,7 +174,7 @@ export function SiteDialog({
           <Button variant="outline" onClick={() => close(false)}>
             {tc('cancel')}
           </Button>
-          <Button type="submit" form="site-form" disabled={isSubmitting}>
+          <Button type="submit" form="site-form" pending={isSubmitting}>
             {isSubmitting
               ? editing
                 ? tc('saving')

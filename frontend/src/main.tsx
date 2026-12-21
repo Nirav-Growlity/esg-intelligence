@@ -2,14 +2,13 @@ import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@ta
 import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { IntlProvider } from 'use-intl'
 
 import './index.css'
 import { ApiError } from './api/fetcher'
-import { messagesFor } from './lib/messages'
+import { LocaleIntl } from './components/locale-intl'
+import { showCookieLocale } from './lib/locale-store'
 import { routeTree } from './routeTree.gen'
 
-const LOCALE = 'en'
 const PUBLIC_PATHS = ['/login', '/reset-password', '/invitation']
 
 // A 401 from any API call means the session ended (expired, user or org gone): back to sign-in.
@@ -34,6 +33,8 @@ const router = createRouter({
   context: { queryClient },
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,
+  // Back and forward return to where the user was on the page (DESIGN.md, usability).
+  scrollRestoration: true,
 })
 
 declare module '@tanstack/react-router' {
@@ -44,17 +45,17 @@ declare module '@tanstack/react-router' {
 
 const container = document.getElementById('root')
 if (!container) throw new Error('Missing #root element in index.html')
+const root = createRoot(container)
 
-createRoot(container).render(
-  <StrictMode>
-    <IntlProvider
-      locale={LOCALE}
-      messages={messagesFor(LOCALE)}
-      timeZone={Intl.DateTimeFormat().resolvedOptions().timeZone}
-    >
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </IntlProvider>
-  </StrictMode>,
+// The locale's files load before the first paint, so no screen flashes English first.
+void showCookieLocale().finally(() =>
+  root.render(
+    <StrictMode>
+      <LocaleIntl>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </LocaleIntl>
+    </StrictMode>,
+  ),
 )

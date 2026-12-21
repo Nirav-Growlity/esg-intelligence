@@ -1,0 +1,73 @@
+{
+  "nav": "Panel",
+  "title": "Panel de control GHG",
+  "filters": {
+    "reportingYear": "Año de referencia",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Periodo de tiempo",
+    "year": "Año",
+    "from": "De",
+    "to": "A",
+    "month": "Mes",
+    "locations": "Ubicaciones",
+    "allSite": "Todos los sitios",
+    "baseline": "Línea base",
+    "noComparison": "Sin comparación"
+  },
+  "periods": {
+    "current": "Periodo actual",
+    "baseline": "Línea base ({year})"
+  },
+  "kpis": {
+    "total": "Emisiones totales GHG",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Participación del total",
+    "versus": "vs. {period}",
+    "method": "Método de Scope 3",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Vista del gráfico",
+    "year": "Año del gráfico",
+    "total": "Total",
+    "breakdown": "Desglose (Todos)",
+    "Q1": "Combustión estacionaria",
+    "Q2": "Combustión móvil",
+    "Q3": "Emisiones fugitivas",
+    "Q4": "Electricidad importada",
+    "Q5": "Energía importada",
+    "Q19": "Generación de electricidad renovable",
+    "totalScope1": "Total Scope 1",
+    "totalScope2": "Total Scope 2",
+    "monthly": "{title}, emisiones mensuales en TCO2Eq",
+    "share": "{title}, emisiones por categoría",
+    "other": "Otro",
+    "noData": "Sin datos",
+    "category": "Categoría",
+    "emissions": "TCO2Eq",
+    "percent": "Proporción"
+  },
+  "empty": {
+    "title": "Le damos la bienvenida a su panel de control ESG",
+    "body": "Cree un sitio para empezar a registrar emisiones.",
+    "action": "Cree su primer sitio"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Acceso prohibido",
+    "body": "No tiene permiso para ver los datos del panel de control de este sitio."
+  },
+  "error": {
+    "title": "No se pudo cargar el panel de control",
+    "retry": "Reintentar"
+  }
+}

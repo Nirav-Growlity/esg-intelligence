@@ -6,6 +6,7 @@
  */
 
 export interface Created {
+  mailSent: boolean | null
   roleKey: string
   userId: string | null
 }

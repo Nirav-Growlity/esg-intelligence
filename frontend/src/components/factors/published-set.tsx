@@ -28,7 +28,7 @@ export function PublishedSet({
     <section aria-labelledby="published-title" className="grid gap-4">
       <div className="grid gap-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 id="published-title" className="text-base font-semibold">
+          <h2 id="published-title" className="text-base font-medium">
             {t('setTitle', { question, year })}
           </h2>
           {inEffect && fromYear !== null && fromYear !== year && (

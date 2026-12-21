@@ -1,4 +1,13 @@
-import { axisAmount, chartAmount, kpiAmount, kpiShare, pieAmount, pieShare } from './format'
+import {
+  axisAmount,
+  changeAmount,
+  changeRatio,
+  chartAmount,
+  kpiAmount,
+  kpiShare,
+  pieAmount,
+  pieShare,
+} from './format'
 
 describe('KPI figures (C8)', () => {
   it('shows two decimals with separators', () => {
@@ -51,5 +60,39 @@ describe('chart text', () => {
   it('makes large axis ticks compact', () => {
     expect(axisAmount(2500, 'en')).toBe('2,500')
     expect(axisAmount(20000, 'en')).toBe('20K')
+  })
+})
+
+describe('change against the baseline (ADR 0028)', () => {
+  it('is the current figure over the baseline one, less one', () => {
+    expect(changeRatio(87.6, 100)).toBeCloseTo(-0.124)
+    expect(changeRatio(150, 100)).toBeCloseTo(0.5)
+  })
+
+  it('has no change when the baseline is zero or below', () => {
+    expect(changeRatio(5, 0)).toBeNull()
+    expect(changeRatio(5, -2)).toBeNull()
+  })
+
+  it('compares what the cards show, where a negative total shows 0', () => {
+    expect(changeRatio(-3, 10)).toBe(-1)
+  })
+
+  it('compares the figures as shown, to two decimals', () => {
+    // A baseline of 0.004 shows 0.00: no change, not a huge percentage.
+    expect(changeRatio(5, 0.004)).toBeNull()
+    expect(changeRatio(1.004, 1)).toBe(0)
+  })
+
+  it('is no change when it rounds to 0.0 %, so it is not coloured as a rise or a fall', () => {
+    expect(changeRatio(100.02, 100)).toBe(0)
+    expect(changeRatio(99.98, 100)).toBe(0)
+  })
+
+  it('shows a signed percentage with one decimal', () => {
+    expect(changeAmount(-0.124, 'en')).toBe('-12.4%')
+    expect(changeAmount(0.5, 'en')).toBe('+50.0%')
+    expect(changeAmount(0, 'en')).toBe('0.0%')
+    expect(changeAmount(-0.124, 'de')).toBe('-12,4\u00a0%')
   })
 })

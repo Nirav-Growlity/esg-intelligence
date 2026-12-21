@@ -7,18 +7,28 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - `src/routes/`: TanStack Router file routes; `routeTree.gen.ts` is generated.
 - `src/api/generated/`: Orval client from `openapi.json`. Generated, committed, never edited. Run `just gen-client` after any API change; CI fails if it is stale.
 - `src/api/fetcher.ts`: the one fetch wrapper. Adds the CSRF header to writes and turns problem+json into `ApiError` (`fieldErrors` for forms).
-- `src/components/ui/`: shadcn registry components (style `base-nova`, on Base UI). Lint skips them.
+- `src/components/ui/`, `src/hooks/`: shadcn registry components and the hooks they bring (style `base-nova`, on Base UI). Lint skips them.
 - `src/index.css`: design tokens (brand colours, light and dark).
 
 ## UI components
+
+- **`DESIGN.md`**: the craft rules for every screen, component, style or animation change. Check the change against its checklist before showing it.
 
 - Building blocks come from the shadcn registry: add them with `bunx --bun shadcn@latest add <name>` from `frontend/`, never by hand. Screens compose them; don't build a local equivalent of something the registry has (tabs, toggle groups, pagination, input groups, empty states, alerts, avatars, badges, navigation menu, collapsible, ...).
 - The CLI asks before overwriting `button`, `input` and `textarea`; answer no (`yes n | bunx ...`). They carry our edits.
 - Our edits to registry files stay small, and each is listed here:
   - `field`, `input`, `textarea`: the invalid control points `aria-describedby` at its error. Email inputs don't spellcheck.
   - `input`, `input-group`: the soft filled look from ADR 0002 (no outline, `bg-input`, card on focus).
-  - `button`, `badge`, `switch`, `tabs`, `toggle`, `navigation-menu`: `transition` instead of `transition-all`.
-- Restyle through `className` at the call site (for example, the top bar's flat links on `navigation-menu`), not by forking the file.
+  - `badge`, `switch`, `tabs`, `toggle`, `navigation-menu`: `transition` instead of `transition-all`; `progress` and the `sidebar` rail name the properties they move.
+  - `button`, `input`, `input-group`, `textarea`, `toggle`, `toggle-group`, the `select` trigger and the `combobox` input: one 8px control radius (ADR 0028). `button` also moves only its colours, ring and scale, and scales to 0.97 on press. A disabled button that is `aria-busy` (working, ADR 0029) keeps full opacity.
+  - `tabs`: the default list draws its selected pill with Base UI's `Tabs.Indicator`, which glides between tabs (ADR 0029); triggers no longer paint their own active background.
+  - `button`, `toggle`: label text wraps and balances instead of clipping, so text sizes set a `min-h` rather than a fixed height (`input-group` buttons reset it with `min-h-0`); the `sm` text is `text-xs`. `button` takes `pending`: disabled, `aria-busy` and a leading spinner (ADR 0030).
+  - `toggle-group`: a controlled group draws one selected pill (`data-slot="toggle-group-pill"`) that glides between items with a shared Motion `layoutId`.
+  - `switch`: the thumb stretches about 12% while pressed, from the side it leaves.
+  - `dialog`, `alert-dialog`, `popover`, `select`, `combobox`, `dropdown-menu`: open in 200 ms ease-out and close in 160 ms; `tooltip` 150/120 ms; the `sheet` panel 240/190 ms ease-in-out; `sidebar` moves ease-in-out (DESIGN.md motion rules).
+  - `dropdown-menu`: shortcuts without the wide letter spacing.
+  - `sidebar`: Ctrl/⌘B does nothing while focus is in a field, so typing keeps its own shortcuts. `Sidebar` takes a `title` for the phone sheet (translated, no description), and the state cookie lasts a year.
+- Restyle through `className` at the call site (for example, the active-link classes on `SidebarMenuButton` in the shell), not by forking the file.
 
 ## Pins and quirks
 
@@ -30,7 +40,9 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 
 ## Messages
 
-- Texts live in `../messages/<locale>/<namespace>.json` (ADR 0004), shared with Django and imported through the `@messages` alias; `src/lib/messages.ts` loads them. `mail.json` belongs to the backend. Keys can't contain `.` (use-intl nests on it), so a dotted code such as a permission key is stored with `__`.
+- Texts live in `../messages/<locale>/<namespace>.json` (ADR 0004), shared with Django and imported through the `@messages` alias; `src/lib/messages.ts` loads them. `mail.json` belongs to the backend. English is in the bundle; another locale's files load on demand, and whatever they lack is filled from English (`withEnglish`).
+- The locale: `src/lib/locale.ts` (the 14 locales, today's picker names, the cookies), `src/lib/locale-store.ts` (the current locale and messages; `useChangeLocale` posts `/api/v1/accounts/locale`, loads the files and refetches every query), `src/components/locale-intl.tsx` (the app's `IntlProvider`). `main.tsx` loads the cookie's locale before the first render. Number and date formatting follows it through use-intl.
+- The language switch (`src/components/language-picker.tsx`) sits in the org panel's header before the bell, as today: hidden when the `translation` feature is hidden, a lock that only toasts when it is locked, and unless it is enabled the org pages go back to English. The admin panel and the sign-in pages have none, as today. Sign-out clears both cookies; leaving login as resets `app_locale` only. Keys can't contain `.` (use-intl nests on it), so a dotted code such as a permission key is stored with `__`.
 - No help text in the UI: titles, labels, buttons and empty/error messages only.
 
 ## Sign-in and access
@@ -40,7 +52,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - Guards run in `beforeLoad`: `/` routes by `landingFor`, `/admin` uses `adminGate` and each section `requireGrant`, `/_org` uses `orgGate` (`src/lib/access.ts`). The server checks everything again; guards only choose the page.
 - The session's `siteGate` sends a client to `/no-assign`, `/site-locked` or `/lock-sites` before any org page; each of those pages admits only the clients its gate sends there (`requireSiteGate`). `/sites` redirects a missing or future month and year to the current one in Asia/Kolkata (`src/lib/period.ts`).
 - Countries and states are ISO codes picked from `/api/v1/geo` lists (ADR 0012, `src/lib/geo.ts`, `src/components/geo-fields.tsx`); a code the list lacks shows as the code.
-- Layout: one top bar for both panels (`src/components/app-shell.tsx`), as the current app has it: logo, section links (admin "More" holds Role Management), theme switch, the org's settings gear, user menu on the right.
+- Layout (ADR 0023): one shell for both panels (`src/components/app-shell.tsx`). A collapsible sidebar (Ctrl/⌘B; its state in the `sidebar_state` cookie) holds the logo, section links (admin "More" group holds Role Management), the org's settings link and the user menu; at phone width it is a sheet. The header has the toggle, the breadcrumb (org, then section, plain text), the palette trigger and the theme switch. The palette (`src/components/command-palette.tsx`, Ctrl/⌘K) lists exactly the shell's links, so it never shows a page the sidebar hides.
 
 ## GHG entries
 
@@ -54,7 +66,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 ## Dashboard
 
 - `/ghg-emission/dashboard/$site` (`allsites` or a site id; `/ghg-emission/dashboard` is all sites). Every filter lives in the URL (`src/lib/dashboard/filters.ts`); `/dashboard` redirects its old parameters here. `landingFor` sends people who see it here first (`showsGhgDashboard`, `src/lib/access.ts`).
-- `src/lib/dashboard/`: filters, site choice, number formats and the ECharts option builders. `src/components/charts/echart.tsx` is the one ECharts wrapper: it registers only the charts the screens draw, with the SVG renderer.
+- `src/lib/dashboard/`: filters, site choice, number formats and the ECharts option builders. `src/components/charts/echart.tsx` is the one ECharts wrapper. ECharts loads lazily through `load-echarts.ts` from `echarts-library.ts`, which registers only the charts the screens draw, with the SVG renderer. The print bundle aliases `load-echarts` to `print/load-echarts.ts` (static), since a lazy import leaves Vite's preload placeholder in its inlined script; `print/ready.tsx` waits for it before signalling.
 - A single site's view adds `SiteIntensityPanel` (`src/components/intensity`).
 
 ## Approvals
@@ -68,4 +80,6 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 
 ## Browser tests
 
-`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`. `ghg-entries.spec.ts` uses the same user, which must be an org admin with a site and Scope 1 enabled (an admin's entries are approved on save, so the test can delete its row). `ghg-protocol.spec.ts` needs the GHG Protocol enabled for that org; `approvals.spec.ts` also needs a Super Admin in `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD`.
+`just e2e` (or `bun run e2e`) runs against a running stack. The sign-in spec needs a seeded active user in `E2E_EMAIL`/`E2E_PASSWORD` and reads the code mail from Mailpit (`E2E_MAILPIT_URL`, default `http://localhost:8025`); without the user it skips. `E2E_BASE_URL` overrides `http://localhost:5173`. `ghg-entries.spec.ts` uses the same user, which must be an org admin with a site and Scope 1 enabled (an admin's entries are approved on save, so the test can delete its row). `ghg-protocol.spec.ts` needs the GHG Protocol enabled for that org; `approvals.spec.ts` also needs Maker-Checker on and a Super Admin in `E2E_SUPER_EMAIL`/`E2E_SUPER_PASSWORD`. Seed them with `e2e/seed-org-admin.py` (`E2E_MAKER_CHECKER=1`) and `e2e/seed-super-admin.py`. `phone-width.spec.ts` uses both users and fails if a GHG entry, approvals, dashboard or intensity screen scrolls sideways at 390 px.
+
+Phone width: a wide table scrolls inside its own `overflow-x-auto` box; a table's empty or error row (`TableMessage`) keeps to that box's visible width; a card header with several actions stacks them under the title below `sm`.

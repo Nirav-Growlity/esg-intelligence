@@ -1,0 +1,18 @@
+{
+  "title": "Meldingen",
+  "open": "Meldingen, {count, plural, =0 {geen ongelezen} other {# ongelezen}}",
+  "unread": "{count} ongelezen",
+  "clearAll": "Alles wissen",
+  "viewAll": "Bekijk alle meldingen",
+  "loadMore": "Meer laden",
+  "loading": "Meldingen worden geladen...",
+  "empty": "Nog geen meldingen",
+  "emptyFound": "Geen meldingen gevonden",
+  "adminLogs": "Beheerlogboeken",
+  "adminEmpty": "Nog geen meldingen.",
+  "titles": {
+    "changeRequested": "Goedkeuring vereist",
+    "accessRequested": "Bewerktoegang aangevraagd",
+    "organizationChanged": "Organisatie gewijzigd"
+  }
+}

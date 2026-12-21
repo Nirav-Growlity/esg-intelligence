@@ -5,6 +5,7 @@ import { Toggle as TogglePrimitive } from '@base-ui/react/toggle'
 import { ToggleGroup as ToggleGroupPrimitive } from '@base-ui/react/toggle-group'
 import { type VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
+import { motion, useReducedMotion } from 'motion/react'
 
 import { toggleVariants } from '@/components/ui/toggle'
 
@@ -12,6 +13,9 @@ const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants> & {
     spacing?: number
     orientation?: 'horizontal' | 'vertical'
+    /** The pressed values of a controlled group and the id its gliding pill shares. */
+    pressed?: readonly unknown[]
+    pillId?: string
   }
 >({
   size: 'default',
@@ -27,12 +31,14 @@ function ToggleGroup({
   spacing = 2,
   orientation = 'horizontal',
   children,
+  value,
   ...props
 }: ToggleGroupPrimitive.Props &
   VariantProps<typeof toggleVariants> & {
     spacing?: number
     orientation?: 'horizontal' | 'vertical'
   }) {
+  const pillId = React.useId()
   return (
     <ToggleGroupPrimitive
       data-slot="toggle-group"
@@ -40,14 +46,17 @@ function ToggleGroup({
       data-size={size}
       data-spacing={spacing}
       data-orientation={orientation}
+      value={value}
       style={{ '--gap': spacing } as React.CSSProperties}
       className={cn(
-        'group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-lg data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch',
+        'group/toggle-group flex w-fit flex-row items-center gap-[--spacing(var(--gap))] rounded-md data-[size=sm]:rounded-[min(var(--radius-md),10px)] data-vertical:flex-col data-vertical:items-stretch',
         className,
       )}
       {...props}
     >
-      <ToggleGroupContext.Provider value={{ variant, size, spacing, orientation }}>
+      <ToggleGroupContext.Provider
+        value={{ variant, size, spacing, orientation, pressed: value, pillId }}
+      >
         {children}
       </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive>
@@ -62,6 +71,10 @@ function ToggleGroupItem({
   ...props
 }: TogglePrimitive.Props & VariantProps<typeof toggleVariants>) {
   const context = React.useContext(ToggleGroupContext)
+  const reduced = useReducedMotion()
+  // A controlled group draws its pressed background as one pill that glides between items.
+  const glides = context.pressed !== undefined
+  const pressed = glides && context.pressed?.includes(props.value)
 
   return (
     <TogglePrimitive
@@ -75,10 +88,20 @@ function ToggleGroupItem({
           variant: context.variant || variant,
           size: context.size || size,
         }),
+        glides && 'relative isolate aria-pressed:bg-transparent',
         className,
       )}
       {...props}
     >
+      {pressed && (
+        <motion.span
+          aria-hidden
+          data-slot="toggle-group-pill"
+          layoutId={context.pillId}
+          transition={{ duration: reduced ? 0 : 0.2, ease: [0.77, 0, 0.175, 1] }}
+          className="absolute inset-0 -z-10 rounded-[inherit] bg-muted"
+        />
+      )}
       {children}
     </TogglePrimitive>
   )

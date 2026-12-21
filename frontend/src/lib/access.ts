@@ -78,6 +78,7 @@ export function orgGate(session: SessionOut | null): 'ok' | Destination {
 }
 
 export const ADMIN_SECTIONS = [
+  { path: '/admin/dashboard', grant: 'dashboard.view' },
   { path: '/admin/organization', grant: 'organizations.view' },
   { path: '/admin/user', grant: 'users.view' },
   { path: '/admin/emission-factors', grant: 'emission_factors.view' },

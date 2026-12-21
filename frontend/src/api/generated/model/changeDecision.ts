@@ -7,5 +7,6 @@
 
 export interface ChangeDecision {
   id: string
+  mailSent?: boolean | null
   status: string
 }

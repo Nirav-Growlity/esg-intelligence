@@ -1,0 +1,360 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "Stationær forbrænding",
+      "title": "GHG Opgørelse over direkte emissioner fra stationær forbrænding"
+    },
+    "Q2": {
+      "name": "Mobil forbrænding",
+      "title": "GHG Opgørelse over direkte emissioner fra mobil forbrænding"
+    },
+    "Q3": {
+      "name": "Flygtige emissioner",
+      "title": "GHG Opgørelse over direkte emissioner fra flygtige kilder"
+    },
+    "Q4": {
+      "name": "Købt elektricitet",
+      "title": "Opgørelse over indirekte GHG emissioner fra købt eller erhvervet elektricitet"
+    },
+    "Q5": {
+      "name": "Købt varme og damp",
+      "title": "Opgørelse over indirekte GHG emissioner fra købt varme og damp"
+    },
+    "Q6": {
+      "name": "Vandforsyning",
+      "title": "Opgørelse over det samlede forbrug af ferskvand"
+    },
+    "Q7": {
+      "name": "Vandbehandling",
+      "title": "Opgørelse over samlet behandlet vand"
+    },
+    "Q8": {
+      "name": "Købte varer",
+      "title": "Opgørelse over indirekte GHG emissioner fra de varer, som organisationen har købt"
+    },
+    "Q9": {
+      "name": "Affaldshåndtering",
+      "title": "Opgørelse over GHG Emissioner fra affald genereret i driften"
+    },
+    "Q10": {
+      "name": "Forretningsrejser (fly)",
+      "title": "Opgørelse over GHG Emissioner fra lufttransport"
+    },
+    "Q11": {
+      "name": "Forretningsrejser (sørejser)",
+      "title": "Opgørelse over GHG Emissioner fra søtransport"
+    },
+    "Q12": {
+      "name": "Forretningsrejser (land)",
+      "title": "Opgørelse over GHG Emissioner fra transport til lands"
+    },
+    "Q13": {
+      "name": "Opstrøms aktiviteter",
+      "title": "Opgørelse over GHG Emissioner fra opstrøms transport af varer"
+    },
+    "Q14": {
+      "name": "Hotelophold",
+      "title": "Opgørelse over emissioner forbundet med hotelovernatninger i forbindelse med arbejde"
+    },
+    "Q15": {
+      "name": "Madforbrug",
+      "title": "Opgørelse over GHG Emissioner forbundet med tilberedning af mad til virksomhedens personale"
+    },
+    "Q16": {
+      "name": "Medarbejderpendling",
+      "title": "Opgørelse over GHG emissioner som følge af medarbejderpendling fra hjem til kontor og omvendt."
+    },
+    "Q17": {
+      "name": "Transmissions- og distributionstab",
+      "title": "Opgørelse over transmissions- og distributionstab som følge af importeret elektricitet"
+    },
+    "Q18": {
+      "name": "Nedstrømsaktiviteter",
+      "title": "Opgørelse over GHG Emissioner fra downstream-transport af varer"
+    },
+    "Q19": {
+      "name": "Vedvarende elproduktion - Undgået emission",
+      "title": "Vedvarende elproduktion - Undgået emission"
+    },
+    "C1": {
+      "name": "Kategori 1: Købte varer og tjenester",
+      "title": "Kategori 1: Købte varer og tjenester"
+    },
+    "C2": {
+      "name": "Kategori 2: Kapitalgoder",
+      "title": "Kategori 2: Kapitalgoder"
+    },
+    "C3": {
+      "name": "Kategori 3: Brændstof- og energirelaterede aktiviteter",
+      "title": "Kategori 3: Brændstof- og energirelaterede aktiviteter"
+    },
+    "C4": {
+      "name": "Kategori 4: Transport og distribution opstrøms",
+      "title": "Kategori 4: Transport og distribution opstrøms"
+    },
+    "C5": {
+      "name": "Kategori 5: Affald genereret i driften",
+      "title": "Kategori 5: Affald genereret i driften"
+    },
+    "C6": {
+      "name": "Kategori 6: Forretningsrejser",
+      "title": "Kategori 6: Forretningsrejser"
+    },
+    "C7": {
+      "name": "Kategori 7: Medarbejderpendling",
+      "title": "Kategori 7: Medarbejderpendling"
+    },
+    "C8": {
+      "name": "Kategori 8: Upstream leasede aktiver",
+      "title": "Kategori 8: Upstream leasede aktiver"
+    },
+    "C9": {
+      "name": "Kategori 9: Transport og distribution nedstrøms",
+      "title": "Kategori 9: Transport og distribution nedstrøms"
+    },
+    "C10": {
+      "name": "Kategori 10: Forarbejdning af solgte produkter",
+      "title": "Kategori 10: Forarbejdning af solgte produkter"
+    },
+    "C11": {
+      "name": "Kategori 11: Brug af solgte produkter",
+      "title": "Kategori 11: Brug af solgte produkter"
+    },
+    "C12": {
+      "name": "Kategori 12: Bortskaffelse af solgte produkter",
+      "title": "Kategori 12: Bortskaffelse af solgte produkter"
+    },
+    "C13": {
+      "name": "Kategori 13: Downstream-leasede aktiver",
+      "title": "Kategori 13: Downstream-leasede aktiver"
+    },
+    "C14": {
+      "name": "Kategori 14: Franchiser",
+      "title": "Kategori 14: Franchiser"
+    },
+    "C15": {
+      "name": "Kategori 15: Investeringer",
+      "title": "Kategori 15: Investeringer"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (Direkte)",
+    "2": "Scope 2 (Indirekte)",
+    "3": "Scope 3 (DEFRA)",
+    "label": "Scopes",
+    "noQuestions": "Der er ingen vurderingsspørgsmål tilgængelige for dette omfang.",
+    "locked": "Kontakt din administrator for at aktivere denne funktion",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "Metoder"
+  },
+  "methodologies": {
+    "average_data_method": "Gennemsnit - Datametode",
+    "spend_based_method": "Forbrugsbaseret metode",
+    "supplier_specific_method": "Leverandør - Specifik metode",
+    "hybrid_method": "Hybridmetode",
+    "average_product_based_method": "Gennemsnitlig produktbaseret metode",
+    "average_spend_based_method": "Metode baseret på gennemsnitligt forbrug",
+    "distance_based_method": "Afstandsbaseret metode",
+    "fuel_based_method": "Brændstofbaseret metode",
+    "site_specific_method": "Stedsspecifik metode",
+    "waste_type_specific_method": "Affaldstype - Specifik metode",
+    "asset_specific_method": "Aktiv - Specifik metode",
+    "lesor_specific_method": "Udlejer - Specifik metode",
+    "direct_use_phase_emissions": "Direkte brug - Fasemetode",
+    "indirect_use_phase_method": "Indirekte brug - Fasemetode",
+    "waste_specific_method": "Affald - Specifik metode",
+    "material_composition_method": "Materialesammensætning - Metode",
+    "frenchises_specific_method": "Franchiser - Specifik metode",
+    "franchises_specific_method": "Franchiser - Specifik metode",
+    "investmentspecific_method": "Investering - Specifik metode",
+    "investment_specific_method": "Investering - Specifik metode"
+  },
+  "page": {
+    "sites": "Lokationer",
+    "progress": "{answered} af {total}",
+    "progressLabel": "Besvarede spørgsmål",
+    "bulkImport": "Masseimport",
+    "bulkImportLocked": "Kontakt din administrator for at aktivere masseimport",
+    "viewHistory": "Vis historik",
+    "skipNext": "Spring over og næste",
+    "skipped": "Vurderingen er sprunget over",
+    "loadFailed": "GHG-vurderingen kunne ikke indlæses for spørgsmål {code}",
+    "protocolLoadFailed": "GHG Protocol-vurderingen kunne ikke indlæses for spørgsmål {code}",
+    "siteMissing": "Lokationens oplysninger kunne ikke indlæses. Prøv igen."
+  },
+  "form": {
+    "save": "Gem",
+    "saveContinue": "Gem og fortsæt",
+    "reset": "Nulstil",
+    "saved": "Gemt",
+    "future": "Fremtidige bidrag er ikke tilgængelige",
+    "select": "Vælg {label}",
+    "noOptions": "Ingen muligheder fundet",
+    "preview": "Emission",
+    "editing": "Redigerer indlæg",
+    "editTitle": "Rediger accepterede data?",
+    "editBody": "Disse data er accepteret. Hvis du ændrer dem, vender de tilbage til Gennemgang og vises ikke i rapporter, før en administrator godkender dem igen.",
+    "editConfirm": "Redigere",
+    "file": {
+      "drop": "Vælg fil",
+      "current": "Aktuel",
+      "selected": "Valgt",
+      "replace": "Erstatte",
+      "remove": "Fjern fil",
+      "cancel": "Annuller upload",
+      "wrongType": "Filtypen er ikke tilladt",
+      "tooLarge": "Filstørrelsen overstiger grænsen på {size} MB",
+      "failed": "Filen kunne ikke uploades"
+    }
+  },
+  "airports": {
+    "search": "Søg efter lufthavn",
+    "noResults": "Ingen lufthavne fundet",
+    "origin": "Afgangslufthavn",
+    "destination": "Destinationslufthavn",
+    "distance": "{origin} til {destination}: {km, number} km ({miles, number} mi)",
+    "reset": "Nulstil"
+  },
+  "grid": {
+    "date": "Dato",
+    "period": "Indtastningsperiode",
+    "status": "Godkendelsesstatus",
+    "source": "Kilde",
+    "factor": "Emissionsfaktor",
+    "emissions": "Emissioner (tCO₂e)",
+    "avoided": "Undgåede emissioner (tCO₂e)",
+    "document": "Støttedokument",
+    "download": "Download {name}",
+    "remarks": "Beviser / Bemærkninger",
+    "actions": "Handlinger",
+    "showing": "Viser {count} poster",
+    "bulkDelete": "Massesletning",
+    "deleteCount": "Slet ({count})",
+    "empty": "Ingen registrering fundet",
+    "waiting": "Venter på godkendelse",
+    "history": "Vis historik",
+    "selectAll": "Vælg alle indlæg",
+    "selectRow": "Vælg indlæg",
+    "statuses": {
+      "review": "Til gennemgang",
+      "approved": "Godkendt",
+      "rejected": "Afvist"
+    },
+    "deleteTitle": "Slet indtastning?",
+    "deleteBody": "Er du sikker på, at du vil slette denne post?",
+    "deleteWarning": "Denne handling kan ikke fortrydes.",
+    "deleted": "Vurderingen er blevet slettet",
+    "bulkTitle": "Bekræft massesletning",
+    "bulkBody": "Er du sikker på, at du vil slette de valgte {count} poster permanent?",
+    "bulkWarning": "Advarsel: Denne handling kan ikke fortrydes. Alle valgte data vil blive fjernet permanent.",
+    "bulkConfirm": "Slet alle valgte",
+    "bulkDeleted": "Vurderinger slettet",
+    "selectOne": "Vælg venligst mindst én post, der skal slettes."
+  },
+  "footer": {
+    "from": "Emissioner fra {name}",
+    "avoided": "Emissioner undgået ved {name}",
+    "unit": "tCO₂e",
+    "previousLabel": "Forrige spørgsmål",
+    "nextLabel": "Næste spørgsmål"
+  },
+  "history": {
+    "questionTitle": "Komplet spørgsmålshistorik",
+    "rowTitle": "Revisionshistorik - Post # {id}",
+    "total": "{count} revision(er) i alt på tværs af alle indlæg",
+    "rowTotal": "{count} revision(er)",
+    "actions": {
+      "insert": "Oprettet",
+      "update": "Opdateret",
+      "delete": "Slettet",
+      "ghg_approval_approved": "Godkendt",
+      "ghg_approval_rejected": "Afvist",
+      "ghg_approval_self_override": "Selvgodkendt tilsidesættelse"
+    },
+    "entry": "Post # {id}",
+    "unknownUser": "Ukendt bruger",
+    "changedFields": "Ændrede {count} felt(er): {labels}",
+    "changed": "Ændrede {count} felt(er)",
+    "created": "Oprindelig post oprettet",
+    "deleted": "Indtastning slettet",
+    "hideChanges": "Skjul ændringer",
+    "viewEntry": "Se det fulde indlæg",
+    "hideDetails": "Skjul detaljer",
+    "added": "Felt tilføjet",
+    "removed": "Felt fjernet",
+    "modified": "Ændret",
+    "before": "Før",
+    "after": "Efter",
+    "empty": "Tom",
+    "approvalStatus": "Godkendelsesstatus: {status}",
+    "reason": "Årsag: {reason}",
+    "none": "Ingen revisionshistorik fundet",
+    "failed": "Revisionshistorikken kunne ikke indlæses",
+    "retry": "Prøv igen",
+    "emissions": "GHG Emissioner ( tCO2e )",
+    "factor": "Emissionsfaktor",
+    "source": "Emissionskilde"
+  },
+  "bulk": {
+    "title": "Masseimport af data",
+    "addRow": "Tilføj række",
+    "clearIssues": "Ryd problemer",
+    "clearAll": "Ryd alt",
+    "download": "Download skabelon",
+    "downloading": "Beregner...",
+    "upload": "Upload fil (Excel)",
+    "uploading": "Validerer uploadede poster...",
+    "save": "Gem indlæg",
+    "saveCount": "Gem indlæg ({count})",
+    "batch": "Behandler parti {batch} af {total}...",
+    "total": "I alt: {count}",
+    "valid": "{count} klar",
+    "invalid": "{count} med problemer",
+    "columns": {
+      "index": "#",
+      "year": "År",
+      "month": "Måned",
+      "status": "Status",
+      "actions": "Handlinger"
+    },
+    "status": {
+      "empty": "Tom",
+      "ready": "Parat",
+      "server": "Serverfejl",
+      "issues": "{count, plural, =1 {1 problem} other {# problemer}}"
+    },
+    "select": "Klik for at vælge...",
+    "fillPrevious": "Udfyld de foregående felter først",
+    "duplicate": "Dupliker denne række",
+    "deleteRow": "Slet denne række",
+    "empty": "Ingen rækker at vise",
+    "issuesTitle": "Problemer, der skal rettes:",
+    "rowIssue": "Række {index} :",
+    "serverError": "Serverfejl: {message}",
+    "fillOne": "Udfyld venligst mindst én række inden indsendelse",
+    "fixErrors": "Ret venligst valideringsfejl inden indsendelse",
+    "cleared": "Alle rækker med valideringsproblemer er ryddet",
+    "templateFailed": "Skabelonen kunne ikke downloades.",
+    "badFile": "Vælg venligst en gyldig Excel-fil (.xlsx)",
+    "imported": "{count, plural, =1 {1 række er importeret} other {# rækker er importeret}}",
+    "importFailed": "Import mislykkedes. Tjek venligst filformatet.",
+    "noTemplateSheet": "Excel-filen skal indeholde et ark med navnet \"Template\". Brug den downloadede skabelon.",
+    "noRows": "Excel-filen skal indeholde overskrifter og mindst én datarække",
+    "batchFailed": "Batch {batch} mislykkedes — importen stoppet. Ret de fremhævede rækker, og prøv igen.",
+    "done": "{count} poster importeret",
+    "travelCategory": "Download for kategori",
+    "chooseCategory": "-- Vælg kategori --",
+    "travelCategories": {
+      "air": "Forretningsrejser (fly)",
+      "land": "Forretningsrejser (land)",
+      "sea": "Forretningsrejser (søfart)",
+      "hotel": "Hotelophold"
+    }
+  }
+}

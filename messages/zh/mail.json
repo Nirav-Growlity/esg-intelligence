@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "设置您的密码",
+      "body": "{name}，您好：\n\n我们已在 ESGtech.ai 为您创建了账户。请设置密码以登录：\n\n{url}\n\n此链接仅可使用一次，72 小时后失效。",
+      "heading": "欢迎使用 Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {您的管理员账户已成功创建。} other {您的用户账户已成功创建。}}请设置密码以访问您的仪表板。",
+      "button": "设置您的密码",
+      "note": "此链接仅可使用一次，72 小时后失效。"
+    },
+    "reset": {
+      "subject": "重置密码",
+      "body": "请使用此链接重置密码：\n\n{url}\n\n此链接仅可使用一次，1 小时后失效。如果您没有提出此请求，请忽略此邮件。",
+      "heading": "重置您的密码",
+      "intro": "我们收到了重置您的 Growlity | ESG Intelligence 账户密码的请求。如果这不是您本人的操作，请忽略此邮件。",
+      "button": "重置密码",
+      "note": "此链接仅可使用一次，1 小时后失效。"
+    },
+    "code": {
+      "subject": "您的登录验证码",
+      "body": "您的登录验证码是 {code}。\n\n该验证码 10 分钟后失效。",
+      "heading": "您的登录验证码",
+      "intro": "使用此验证码登录 Growlity | ESG Intelligence。",
+      "note": "该验证码 10 分钟后失效。"
+    },
+    "admin_access": {
+      "subject": "已授予管理员访问权限",
+      "body": "您现在拥有 Growlity 管理员访问权限\n\n您现在可以打开 Growlity 管理面板。请使用现有的邮箱和密码登录，您的密码没有更改。\n\n登录：{url}",
+      "heading": "您现在拥有 Growlity 管理员访问权限",
+      "intro": "您现在可以打开 Growlity 管理面板。请使用现有的邮箱和密码登录，您的密码没有更改。",
+      "button": "登录"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | 保留所有权利"
+  }
+}

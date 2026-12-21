@@ -1,13 +1,26 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
+import {
+  Building2,
+  Database,
+  History,
+  Inbox,
+  LayoutDashboard,
+  type LucideIcon,
+  ScrollText,
+  ShieldCheck,
+  Users,
+} from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
 import { AppShell, type NavItem } from '@/components/app-shell'
 import { CountBadge } from '@/components/approvals/count-badge'
+import { AdminNotificationBell } from '@/components/notifications/notification-bell'
 import { ADMIN_SECTIONS, adminGate, approvalsNavPath, firstAdminPath } from '@/lib/access'
 import { usePendingCounts } from '@/lib/approvals/counts'
 import { goTo, loadSession, useSession } from '@/lib/session'
 
 const LABELS = {
+  '/admin/dashboard': 'dashboard',
   '/admin/organization': 'organizations',
   '/admin/user': 'users',
   '/admin/emission-factors': 'emissionFactors',
@@ -16,10 +29,20 @@ const LABELS = {
   '/admin/admin-logs': 'adminLogs',
 } as const
 
+const ICONS: Record<keyof typeof LABELS, LucideIcon> = {
+  '/admin/dashboard': LayoutDashboard,
+  '/admin/organization': Building2,
+  '/admin/user': Users,
+  '/admin/emission-factors': Database,
+  '/admin/role-management': ShieldCheck,
+  '/admin/audit-logs': ScrollText,
+  '/admin/admin-logs': History,
+}
+
 // Emission Factors and Role Management sit under "More" in the current app's admin header.
 const IN_MORE = new Set<string>(['/admin/emission-factors', '/admin/role-management'])
 // The approvals entry follows Users, as in today's header.
-const BEFORE_APPROVALS = new Set<string>(['/admin/organization', '/admin/user'])
+const BEFORE_APPROVALS = new Set<string>(['/admin/dashboard', '/admin/organization', '/admin/user'])
 
 /** The staff panel. Each section also checks its own grant (`requireGrant`). */
 export const Route = createFileRoute('/admin')({
@@ -41,10 +64,12 @@ function AdminLayout() {
   const sections = ADMIN_SECTIONS.filter((s) => grants.includes(s.grant)).map((s) => ({
     to: s.path,
     label: t(LABELS[s.path]),
+    icon: ICONS[s.path],
   }))
   const more = sections.filter((s) => IN_MORE.has(s.to))
   const nav: NavItem[] = sections.filter((s) => !IN_MORE.has(s.to))
   if (approvalsPath) {
+    const waiting = counts ? counts.changes + counts.access : 0
     const at = nav.filter((s) => BEFORE_APPROVALS.has(s.to)).length
     nav.splice(
       at,
@@ -53,9 +78,15 @@ function AdminLayout() {
         ? {
             to: approvalsPath,
             label: ta('approvals'),
-            badge: <CountBadge count={counts ? counts.changes + counts.access : 0} />,
+            icon: Inbox,
+            ...(waiting > 0
+              ? {
+                  badge: <CountBadge count={waiting} />,
+                  badgeLabel: ta('waiting', { count: waiting }),
+                }
+              : {}),
           }
-        : { to: approvalsPath, label: ta('accessRequests') },
+        : { to: approvalsPath, label: ta('accessRequests'), icon: Inbox },
     )
   }
   if (more.length) nav.push({ to: '#more', label: t('more'), items: more })
@@ -66,6 +97,7 @@ function AdminLayout() {
       homeHref={firstAdminPath(grants)}
       profileHref="/admin/user/setting"
       showThemeToggle
+      headerActions={approvalsPath === '/admin/approvals' ? <AdminNotificationBell /> : undefined}
     >
       <Outlet />
     </AppShell>

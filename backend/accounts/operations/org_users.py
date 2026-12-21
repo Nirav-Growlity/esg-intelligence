@@ -16,6 +16,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from pydantic import AfterValidator, ConfigDict
 
+from accounts import mail
 from accounts.fields import invalid
 from accounts.invitations import invite
 from accounts.models import AccountStatus, ClientRole, User
@@ -151,6 +152,8 @@ class OrgUserCreateIn(Schema):
 class NewUser(Schema):
     # None for a dry run: the row it would create was rolled back.
     id: UUID | None
+    # False when the invitation could not be sent, None for a dry run; the user stays created.
+    mail_sent: bool | None
 
 
 class Done(Schema):
@@ -213,8 +216,10 @@ class CreateOrgUser(Operation[OrgUserCreateIn, NewUser]):
                 "site_ids": assigned(user),
             },
         )
-        invite(user)
-        return NewUser(id=None if ctx.dry_run else user.pk)
+        invitation = invite(user)
+        return NewUser(
+            id=None if ctx.dry_run else user.pk, mail_sent=mail.send_now(ctx, invitation)
+        )
 
 
 class OrgUserUpdateIn(Schema):

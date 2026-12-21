@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { RotateCcw } from 'lucide-react'
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Control, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -11,6 +11,7 @@ import { ApiError } from '@/api/fetcher'
 import { ghgCreateEntry, ghgUpdateEntry } from '@/api/generated/ghg/ghg'
 import type { EntryRow } from '@/api/generated/model'
 import { AirportCombobox } from '@/components/ghg/airport-combobox'
+import { type CurrentFile, FileField, type UploadTarget } from '@/components/ghg/file-field'
 import { useGoToEntry } from '@/lib/ghg/use-go-to-entry'
 import { FlightRoute } from '@/components/ghg/flight-route'
 import { NumberInput } from '@/components/ghg/number-input'
@@ -19,8 +20,8 @@ import { SimpleSelect } from '@/components/simple-select'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Spinner } from '@/components/ui/spinner'
 import { errorMessage } from '@/lib/errors'
+import { pulse } from '@/lib/motion'
 import { loadAirports, roundedDistance } from '@/lib/ghg/airports'
 import { useRefreshEntries, useReportNumber } from '@/lib/ghg/api'
 import {
@@ -43,9 +44,10 @@ import type { Step } from '@/lib/ghg/questions'
 import { isIata, useAirportTravel } from '@/lib/ghg/use-airport-travel'
 import { nextMonth } from '@/lib/period'
 import { useDebounced } from '@/lib/use-debounced'
+import { cn } from '@/lib/utils'
 
-// Fields the form draws; file fields wait for attachments (M9), the rest render nothing today.
-const DRAWN = new Set(['select', 'number', 'text', 'url', 'airport_autocomplete'])
+// Fields the form draws; the rest render nothing today.
+const DRAWN = new Set(['select', 'number', 'text', 'url', 'airport_autocomplete', 'file'])
 const isRouteWidget = (field: FormField) =>
   field.type === 'widget' && field.widget?.type === 'airport_selector'
 // Long lists are typed to filter, as today's searchable selects are.
@@ -77,10 +79,33 @@ export function EntryForm({
   const refresh = useRefreshEntries()
   const { code, methodology } = step
   const fresh: Values = useMemo(() => (methodology ? { methodology } : {}), [methodology])
+  const fileId = config.fields.find((f) => f.type === 'file')?.id
+  // The file field holds the stored key while the entry keeps its file; a key sent back keeps it.
+  // ADR 0024 (5): today's form sent the field empty and the edit dropped the file.
   const context: EngineContext = useMemo(
-    () => ({ defaultValues: editing ? editing.info : fresh }),
-    [editing, fresh],
+    () => ({
+      defaultValues:
+        editing?.fileKey && fileId
+          ? { ...editing.info, [fileId]: editing.fileKey }
+          : (editing?.info ?? fresh),
+    }),
+    [editing, fresh, fileId],
   )
+  const current: CurrentFile | null = useMemo(
+    () =>
+      editing?.fileKey
+        ? { entryId: editing.id, key: editing.fileKey, name: editing.fileName ?? '' }
+        : null,
+    [editing],
+  )
+  const uploadTarget: UploadTarget = {
+    siteId,
+    questionCode: code,
+    month: editing?.month ?? month,
+    year: editing?.year ?? year,
+  }
+  const [uploading, setUploading] = useState(false)
+  const saveButton = useRef<HTMLButtonElement>(null)
   const schema = useMemo(
     () =>
       z.record(z.string(), z.unknown()).superRefine((values, ctx) => {
@@ -146,6 +171,7 @@ export function EntryForm({
         )
       }
       toast.success(t('saved'))
+      pulse(saveButton.current)
       form.reset(valuesAfterSave(code, fresh, payload))
       onDone()
       await refresh()
@@ -222,6 +248,13 @@ export function EntryForm({
               error={errors[field.id]?.message}
               disabled={Boolean(field.disabled) || (editing !== null && field.type === 'select')}
               onChange={(value) => change(field.id, value)}
+              file={{
+                current,
+                target: uploadTarget,
+                onBusy: setUploading,
+                onProblem: (message) =>
+                  message ? form.setError(field.id, { message }) : form.clearErrors(field.id),
+              }}
             />
           ),
         )}
@@ -252,13 +285,12 @@ export function EntryForm({
         <Button
           type="button"
           variant="outline"
-          disabled={isSubmitting}
+          disabled={isSubmitting || uploading}
           onClick={() => void saveAndContinue()}
         >
           {t('saveContinue')}
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting && <Spinner data-icon="inline-start" />}
+        <Button ref={saveButton} type="submit" disabled={uploading} pending={isSubmitting}>
           {t('save')}
         </Button>
       </div>
@@ -273,6 +305,7 @@ function EntryField({
   error,
   disabled,
   onChange,
+  file,
 }: {
   field: FormField
   control: Control<Values>
@@ -280,6 +313,12 @@ function EntryField({
   error: string | undefined
   disabled: boolean
   onChange: (value: unknown) => void
+  file: {
+    current: CurrentFile | null
+    target: UploadTarget
+    onBusy: (busy: boolean) => void
+    onProblem: (message: string | null) => void
+  }
 }) {
   const t = useTranslations('ghg.form')
   const value: unknown = useWatch({ control, name: field.id })
@@ -319,6 +358,20 @@ function EntryField({
         onChange={onChange}
       />
     )
+  } else if (field.type === 'file') {
+    control_ = (
+      <FileField
+        id={id}
+        field={field}
+        value={value}
+        current={file.current}
+        target={file.target}
+        invalid={Boolean(error)}
+        onChange={onChange}
+        onBusy={file.onBusy}
+        onProblem={file.onProblem}
+      />
+    )
   } else if (field.type === 'airport_autocomplete') {
     control_ = (
       <AirportCombobox
@@ -345,7 +398,7 @@ function EntryField({
   }
 
   return (
-    <Field data-invalid={Boolean(error)}>
+    <Field data-invalid={Boolean(error)} className={cn(field.type === 'file' && 'col-span-full')}>
       <FieldLabel htmlFor={id}>
         {label}
         {showsRequired(field) && (
@@ -412,7 +465,7 @@ function EmissionPreview({
       className="mr-2 flex items-baseline gap-1.5 text-sm text-muted-foreground"
     >
       <span>{t('form.preview')}</span>
-      <span className="text-base font-semibold text-foreground tabular-nums">
+      <span className="text-base font-medium text-foreground tabular-nums">
         {preview.isPending ? '…' : number(preview.data)}
       </span>
       <span>{t('footer.unit')}</span>

@@ -1,0 +1,73 @@
+{
+  "nav": "Dashboard",
+  "title": "GHG-Dashboard",
+  "filters": {
+    "reportingYear": "Berichtsjahr",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Zeitraum",
+    "year": "Jahr",
+    "from": "Von",
+    "to": "Bis",
+    "month": "Monat",
+    "locations": "Standorte",
+    "allSite": "Alle Standorte",
+    "baseline": "Basislinie",
+    "noComparison": "Kein Vergleich"
+  },
+  "periods": {
+    "current": "Aktueller Zeitraum",
+    "baseline": "Basislinie ({year})"
+  },
+  "kpis": {
+    "total": "Gesamte GHG-Emissionen",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Anteil am Gesamtverbrauch",
+    "versus": "ggü. {period}",
+    "method": "Scope 3-Methode",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Diagrammansicht",
+    "year": "Diagrammjahr",
+    "total": "Gesamt",
+    "breakdown": "Aufschlüsselung (Alle)",
+    "Q1": "Stationäre Verbrennung",
+    "Q2": "Mobile Verbrennung",
+    "Q3": "Flüchtige Emissionen",
+    "Q4": "Importierter Strom",
+    "Q5": "Importierte Energie",
+    "Q19": "Erzeugung erneuerbarer Energie",
+    "totalScope1": "Gesamt Scope 1",
+    "totalScope2": "Gesamt Scope 2",
+    "monthly": "{title}, monatliche Emissionen in TCO2Eq",
+    "share": "{title}, Emissionen nach Kategorie",
+    "other": "Sonstiges",
+    "noData": "Keine Daten",
+    "category": "Kategorie",
+    "emissions": "TCO2Eq",
+    "percent": "Anteil"
+  },
+  "empty": {
+    "title": "Willkommen auf Ihrem ESG Dashboard",
+    "body": "Erstellen Sie einen Standort, um mit der Erfassung von Emissionen zu beginnen.",
+    "action": "Erstellen Sie Ihren ersten Standort"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Zugriff verboten",
+    "body": "Sie haben keine Berechtigung, die Dashboard-Daten für diesen Standort anzusehen."
+  },
+  "error": {
+    "title": "Das Dashboard konnte nicht geladen werden",
+    "retry": "Erneut versuchen"
+  }
+}

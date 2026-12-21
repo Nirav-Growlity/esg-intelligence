@@ -71,7 +71,7 @@ function LockSitesPage() {
     <GateLayout>
       <div className="grid gap-6">
         <div className="grid gap-2">
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t('title')}</h1>
+          <h1 className="text-2xl font-medium tracking-[-0.02em]">{t('title')}</h1>
           {list.data && (
             <p className="text-muted-foreground">
               {t('body', {
@@ -83,7 +83,7 @@ function LockSitesPage() {
             </p>
           )}
         </div>
-        <div className="rounded-[14px] border bg-card">
+        <div className="rounded-xl border bg-card">
           <div className="flex items-center justify-between border-b px-4 py-3 text-sm">
             <span aria-live="polite" className="font-medium tabular-nums">
               {t('selected', { selected: chosen.length, count: needed })}

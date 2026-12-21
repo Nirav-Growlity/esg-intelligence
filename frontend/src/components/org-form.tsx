@@ -1,13 +1,15 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { type BaseSyntheticEvent, useCallback, useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
+import { ApiError } from '@/api/fetcher'
 import type { OrgDetail } from '@/api/generated/model'
 import { useOrgsCreate, useOrgsFeatureMatrix, useOrgsUpdate } from '@/api/generated/orgs/orgs'
 import { FeatureMatrix } from '@/components/feature-matrix'
 import { CountryStateFields } from '@/components/geo-fields'
+import { LogoField } from '@/components/logo-field'
 import { SimpleSelect } from '@/components/simple-select'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -18,6 +20,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { useRefreshUsers } from '@/lib/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { NO_LOGO_CHANGE } from '@/lib/logo'
+import { mailFailed } from '@/lib/mail'
+import { pulse } from '@/lib/motion'
 
 const PLANS = ['basic', 'pro', 'premium', 'enterprise', 'custom'] as const
 const SCOPE3 = ['both', 'defra', 'ghg_protocol'] as const
@@ -119,6 +124,11 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
   const update = useOrgsUpdate()
   const form = useForm<Values>({ defaultValues: initialValues(org) })
   const { errors, isSubmitting } = form.formState
+  const saveButton = useRef<HTMLButtonElement>(null)
+  const [logo, setLogo] = useState(NO_LOGO_CHANGE)
+  const [checkingLogo, setCheckingLogo] = useState(false)
+  const [logoError, setLogoError] = useState<string | null>(null)
+  const onCheckingLogo = useCallback((on: boolean) => setCheckingLogo(on), [])
   const [plan, scope3, country, state] = useWatch({
     control: form.control,
     name: ['subscription', 'scope3Selection', 'country', 'state'],
@@ -137,40 +147,62 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
     if (preset.data) setMatrix(preset.data.states)
   }
 
-  const submit = form.handleSubmit(async (values) => {
-    const { siteLimit, userLimit, adminName, adminEmail, adminMobile, adminDesignation, ...rest } =
-      values
-    const common = {
-      ...rest,
-      siteLimit: limit(siteLimit),
-      userLimit: limit(userLimit),
-      // Only a custom plan keeps its own matrix; every other plan takes its preset.
-      ...(values.subscription === 'custom' ? { featureAccess: matrix } : {}),
-    }
-    try {
-      if (org) {
-        const saved = await update.mutateAsync({
-          data: { ...common, id: org.id, orgCode: org.orgCode },
-        })
-        // Admin and Admin User changes wait for a Super Admin (202).
-        toast.success(savedText(saved, ta('updated')))
-        await refreshApprovals()
-      } else {
-        await create.mutateAsync({
-          data: { ...common, adminName, adminEmail, adminMobile, adminDesignation },
-        })
-        toast.success(ta('created'))
+  const submit = (event: BaseSyntheticEvent) =>
+    form.handleSubmit(async (values) => {
+      const {
+        siteLimit,
+        userLimit,
+        adminName,
+        adminEmail,
+        adminMobile,
+        adminDesignation,
+        ...rest
+      } = values
+      const common = {
+        ...rest,
+        siteLimit: limit(siteLimit),
+        userLimit: limit(userLimit),
+        // Only a custom plan keeps its own matrix; every other plan takes its preset.
+        ...(values.subscription === 'custom' ? { featureAccess: matrix } : {}),
       }
-      await refresh()
-      await navigate({ to: '/admin/organization' })
-    } catch (error) {
-      if (showFieldErrors(error, form.setError, FIELDS)) {
-        toast.error(t('orgSettings.fieldsRequired'))
-      } else {
-        toast.error(errorMessage(error, t('common.somethingWrong')))
+      const file = logo.file ?? undefined
+      setLogoError(null)
+      try {
+        if (org) {
+          const payload = {
+            ...common,
+            id: org.id,
+            orgCode: org.orgCode,
+            ...(logo.remove ? { removeCompanyImage: true } : {}),
+          }
+          const saved = await update.mutateAsync({
+            data: { payload: JSON.stringify(payload), file },
+          })
+          // Admin and Admin User changes wait for a Super Admin (202).
+          toast.success(savedText(saved, ta('updated')))
+          pulse(saveButton.current)
+          await refreshApprovals()
+        } else {
+          const payload = { ...common, adminName, adminEmail, adminMobile, adminDesignation }
+          const saved = await create.mutateAsync({
+            data: { payload: JSON.stringify(payload), file },
+          })
+          if (mailFailed(saved)) toast.warning(ta('createdMailFailed'))
+          else toast.success(ta('created'))
+          pulse(saveButton.current)
+        }
+        await refresh()
+        await navigate({ to: '/admin/organization' })
+      } catch (error) {
+        const logoProblem = error instanceof ApiError ? error.fieldErrors.logo : undefined
+        if (logoProblem) setLogoError(logoProblem)
+        if (showFieldErrors(error, form.setError, FIELDS)) {
+          toast.error(t('orgSettings.fieldsRequired'))
+        } else {
+          toast.error(errorMessage(error, t('common.somethingWrong')))
+        }
       }
-    }
-  })
+    })(event)
 
   const text = (name: keyof Values, options: { type?: string; wide?: boolean } = {}) => (
     <Field data-invalid={!!errors[name]} className={options.wide ? 'sm:col-span-2' : ''}>
@@ -207,7 +239,11 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
   )
 
   return (
-    <form className="grid max-w-4xl gap-6" onSubmit={(e) => void submit(e)} noValidate>
+    <form
+      className="grid max-w-4xl animate-reveal gap-6"
+      onSubmit={(e) => void submit(e)}
+      noValidate
+    >
       <Section title={ta('sections.profile')}>
         {text('orgCode')}
         {text('companyName')}
@@ -231,6 +267,21 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
           <FieldLabel htmlFor="org-about">{t('orgFields.about')}</FieldLabel>
           <Textarea id="org-about" rows={3} {...form.register('about')} />
         </Field>
+        <div className="grid gap-1.5 sm:col-span-2">
+          <LogoField
+            id="org-logo"
+            label={t('logo.optionalLabel')}
+            currentUrl={org?.logoUrl ?? null}
+            value={logo}
+            onChange={(next) => {
+              setLogoError(null)
+              setLogo(next)
+            }}
+            onChecking={onCheckingLogo}
+            canRemove={!!org}
+          />
+          {logoError && <p className="text-sm text-destructive">{logoError}</p>}
+        </div>
       </Section>
       <Section title={ta('sections.subscription')}>
         {select(
@@ -288,7 +339,7 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
         </CardContent>
       </Card>
       <div className="flex gap-2">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button ref={saveButton} type="submit" disabled={checkingLogo} pending={isSubmitting}>
           {isSubmitting ? t('common.saving') : t('common.save')}
         </Button>
         <Button variant="outline" render={<Link to="/admin/organization" />} nativeButton={false}>

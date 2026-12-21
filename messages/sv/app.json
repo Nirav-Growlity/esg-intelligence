@@ -1,0 +1,249 @@
+{
+  "nav": {
+    "label": "Huvudmeny",
+    "skipToContent": "Hoppa till innehållet",
+    "settings": "Inställningar",
+    "auditLogs": "Granskningsloggar",
+    "dashboard": "Instrumentpanel",
+    "organizations": "Organisationer",
+    "users": "Användare",
+    "roleManagement": "Rollhantering",
+    "emissionFactors": "Emissionsfaktorer",
+    "growlityAuditLogs": "Granskningsloggar",
+    "adminLogs": "Administratörsloggar",
+    "more": "Mer",
+    "accountSettings": "Kontoinställningar",
+    "toggleSidebar": "Visa eller dölj sidopanelen",
+    "search": "Sök",
+    "searchShortcut": "{mac, select, true {⌘K} other {Ctrl K}}",
+    "escape": "Esc",
+    "noResults": "Inga resultat",
+    "goTo": "Gå till",
+    "account": "Konto"
+  },
+  "userMenu": {
+    "open": "Kontomeny",
+    "profile": "Hantera profil",
+    "signOut": "Logga ut",
+    "stopImpersonating": "Sluta utge dig för att vara",
+    "loggedOut": "Utloggad framgångsrikt",
+    "returned": "Återvände till administratörskontot",
+    "impersonateFailed": "Det gick inte att ta över användaren"
+  },
+  "theme": {
+    "system": "Systemtema",
+    "light": "Ljust tema",
+    "dark": "Mörkt tema"
+  },
+  "language": {
+    "label": "Språk",
+    "search": "Sök språk...",
+    "empty": "Inga matchande språk hittades",
+    "locked": "Kontakta din administratör eller kontoansvariga för att aktivera den här funktionen.",
+    "changeFailed": "Det gick inte att uppdatera språkinställningen."
+  },
+  "impersonation": {
+    "viewing": "Visar: {name}",
+    "exit": "Tillbaka till admin",
+    "collapse": "Dölj",
+    "expand": "Visa uppgifter om inloggning som"
+  },
+  "featureUnavailable": {
+    "label": "Åtkomst till arbetsytan",
+    "title": "Den här funktionen är inte tillgänglig",
+    "body": "Kontakta din administratör eller kundansvarig om du behöver åtkomst.",
+    "home": "Tillbaka till startsidan"
+  },
+  "accessDenied": {
+    "title": "Åtkomst nekad",
+    "body": "Din plattformsroll ger inte åtkomst till det här administrationsområdet."
+  },
+  "notFound": {
+    "title": "Sidan hittades inte",
+    "home": "Gå till startsidan"
+  },
+  "error": {
+    "title": "Något gick fel",
+    "retry": "Försök igen"
+  },
+  "common": {
+    "save": "Spara",
+    "saving": "Sparar…",
+    "cancel": "Avbryt",
+    "delete": "Radera",
+    "deleting": "Raderar…",
+    "holdTo": "Håll in för att {label}",
+    "edit": "Redigera",
+    "close": "Stäng",
+    "search": "Sök",
+    "all": "Alla",
+    "actions": "Åtgärder",
+    "previous": "Tidigare",
+    "next": "Nästa",
+    "pageOf": "Sida {page} av {pages}",
+    "pagination": "Sidnumrering",
+    "noRecord": "Ingen post funnen",
+    "loadFailed": "Det gick inte att läsa in dessa data.",
+    "somethingWrong": "Något gick fel",
+    "unlimited": "∞",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "invited": "Inbjuden",
+    "yes": "Ja",
+    "no": "Nej"
+  },
+  "roles": {
+    "org_admin": "Organisationsadministratör",
+    "owner": "Ägare",
+    "manager": "Chef",
+    "user": "Användare",
+    "super_admin": "Super Admin",
+    "admin": "Administratör",
+    "admin_user": "Administratörsanvändare"
+  },
+  "profile": {
+    "title": "Inställningar",
+    "nameCard": "Namn",
+    "nameLabel": "Namn",
+    "nameUpdated": "Användarnamn uppdaterades",
+    "passwordCard": "Lösenord",
+    "currentPassword": "Nuvarande lösenord",
+    "newPassword": "Nytt lösenord",
+    "confirmPassword": "Bekräfta lösenord",
+    "passwordUpdated": "Användarlösenord uppdaterades",
+    "validation": {
+      "nameRequired": "Namn krävs",
+      "nameShort": "Namnet är för kort!",
+      "nameLong": "Namnet är för långt!",
+      "currentRequired": "Nuvarande lösenord krävs.",
+      "currentMax": "Lösenordet får inte överskrida den högsta tillåtna längden.",
+      "mismatch": "Lösenorden måste matcha"
+    }
+  },
+  "orgSettings": {
+    "title": "Inställningar",
+    "tabs": {
+      "organization": "Organisationsinställningar",
+      "measurement-details": "Mätdetaljer",
+      "sites-users": "Anläggningar och användare",
+      "activity-logs": "Aktivitetsloggar"
+    },
+    "fieldsRequired": "Vänligen fyll i alla obligatoriska fält",
+    "updated": "Organisationen har uppdaterats",
+    "measurementYear": "Mätår",
+    "calendarYear": "Kalenderår",
+    "financialYear": "Räkenskapsår",
+    "measurementUpdated": "Mätåret har uppdaterats",
+    "measurementUnchanged": "Mätåret är oförändrat",
+    "listOfSites": "Lista över anläggningar"
+  },
+  "orgFields": {
+    "orgCode": "Organisationskod",
+    "companyName": "Företagsnamn",
+    "address": "Adress",
+    "country": "Land",
+    "state": "Ange",
+    "city": "Stad",
+    "zipCode": "Postnummer",
+    "website": "Webbplats",
+    "sector": "Sektor",
+    "subSector": "Undersektor",
+    "industry": "Bransch",
+    "employee": "Anställda",
+    "about": "Om",
+    "expiryDate": "Utgångsdatum",
+    "subscription": "Plan",
+    "siteLimit": "Anläggningsgräns",
+    "userLimit": "Användargräns",
+    "measurementYear": "Mätår",
+    "scope3Selection": "Scope 3-metod",
+    "makerChecker": "Maker-Checker",
+    "adminName": "Administratörens namn",
+    "adminEmail": "Administratörens e-postadress",
+    "adminMobile": "Administratörens mobilnummer",
+    "adminDesignation": "Administratörens befattning"
+  },
+  "plans": {
+    "basic": "Grundläggande",
+    "pro": "Pro",
+    "premium": "Premium",
+    "enterprise": "Företag",
+    "custom": "Anpassad",
+    "none": "Inte angivet"
+  },
+  "scope3": {
+    "both": "DEFRA och GHG Protocol",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHG Protocol"
+  },
+  "users": {
+    "title": "Användare",
+    "create": "Skapa ny användare",
+    "created": "Användaren har skapats. En inbjudan att ange lösenord har skickats.",
+    "createdMailFailed": "Användaren skapades, men inbjudningsmejlet kunde inte skickas.",
+    "updated": "Användaren uppdaterades",
+    "deleted": "Användaren har raderats",
+    "inviteSent": "Inbjudan skickad",
+    "resendInvite": "Skicka inbjudan igen",
+    "editTitle": "Redigera användare",
+    "createTitle": "Skapa ny användare",
+    "deleteTitle": "Radera användaren?",
+    "deleteBody": "{name} förlorar åtkomsten till {org}.",
+    "upgrade": "Uppgradera för att lägga till fler.",
+    "count": "{total} / {limit} användare skapade",
+    "empty": "Inga användare hittades",
+    "searchLabel": "Sök användare",
+    "viewOnly": "Se",
+    "columns": {
+      "name": "Namn",
+      "email": "E-post",
+      "role": "Roll",
+      "status": "Status",
+      "organization": "Organisation",
+      "mobile": "Mobil",
+      "designation": "Beteckning",
+      "assignedSites": "Tilldelade platser"
+    },
+    "fields": {
+      "organization": "Organisation",
+      "name": "Namn",
+      "email": "E-post",
+      "mobile": "Mobil",
+      "designation": "Beteckning",
+      "role": "Roll",
+      "active": "Aktiv",
+      "sites": "Tilldela anläggning"
+    },
+    "validation": {
+      "organization": "Välj en organisation"
+    },
+    "selectSites": "Välj anläggningar",
+    "allSites": "Alla anläggningar",
+    "noSitesAssigned": "Inga tilldelade anläggningar",
+    "noMatches": "Inga träffar"
+  },
+  "logo": {
+    "label": "Företagslogotyp",
+    "optionalLabel": "Företagslogotyp (valfritt)",
+    "choose": "Välj fil",
+    "replace": "Ersätta",
+    "removeSelected": "Ta bort vald fil",
+    "remove": "Ta bort bild",
+    "keep": "Behåll nuvarande logotyp",
+    "checking": "Kontrollerar logotypen...",
+    "saved": "Logotypen har uppdaterats",
+    "issues": {
+      "empty": "Bilden är tom. Exportera logotypen igen och försök på nytt.",
+      "unsupported_format": "Ladda upp en statisk PNG-, JPG/JPEG-, WebP- eller enkel SVG-logotyp vars filändelse matchar formatet. SVG-filer med skript eller länkar till andra filer accepteras inte.",
+      "too_large": "Filen är större än 10 MB. Ladda upp en mindre logotypfil.",
+      "too_many_pixels": "Bilden är för stor för att bearbetas säkert. Exportera en mindre logotyp, helst 800-1600 px på den längsta sidan.",
+      "animated": "Animerade bilder stöds inte. Ladda upp en statisk logotyp.",
+      "corrupt": "Vi kunde inte läsa bilden. Exportera logotypen igen och försök på nytt.",
+      "invisible": "Bilden är helt genomskinlig eller saknar synlig logotyp. Ladda upp en logotyp med ett synligt företagsmärke.",
+      "blank": "Bilden verkar tom eller innehåller bara en bakgrund. Ladda upp en logotyp med ett synligt företagsmärke.",
+      "too_small": "Den synliga logotypen är för liten. Den längsta sidan måste vara minst {minLong} px och den kortaste minst {minShort} px.",
+      "multiple": "Ladda upp exakt en logotypfil.",
+      "checkFailed": "Vi kunde inte kontrollera logotypen. Försök igen."
+    }
+  }
+}

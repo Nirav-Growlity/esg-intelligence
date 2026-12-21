@@ -5,7 +5,7 @@ differences: every lookup and write by id carries the org (S29); unexpected erro
 generic message instead of the raw exception text (S29/edge case 22); update answers the real
 validation and calculation messages instead of "Error updating assessment" (edge case 3, a wrong
 message); a result that is not a number is refused (ADR 0016); the month is stored as 1 to 12
-(ADR 0016). Files arrive with M9: no upload is taken here.
+(ADR 0016); files are checked on the server (`start_upload`, files.md FIX).
 
 Inputs are taken raw (any JSON value), because today's first check is JavaScript truthiness of
 each field and the later checks coerce the way JavaScript does.
@@ -31,6 +31,10 @@ from core.messages import message
 from core.schema import Schema
 from factors.lookup import CEA_CONTEXT, CEA_QUESTIONS, CEA_ROWS_QUESTION, CEA_UNIT, Resolved
 from factors.models import DatedFactor, Factor, Method
+from files import uploads
+from files.storage import store
+from files.uploads import UploadRefused
+from ghg import attachments
 from ghg import calc as calculator
 from ghg import entry_rules as rules
 from ghg.calc import Calculation, CalculationError, calculate, jsnum
@@ -759,6 +763,67 @@ def _insert(rows: list[_Row], site: Site) -> None:
         )
 
 
+# Files on entries
+
+# An agent can't upload, so it must not hand on a file the person uploaded (agents/AGENTS.md).
+AGENT_FILE = OperationError(422, "agent_file", "Agents can't attach Supporting Documents.")
+
+
+def _take_upload(
+    config: Mapping[str, Any], payload: dict[str, Any]
+) -> tuple[dict[str, Any], UUID | None]:
+    """The payload without its file field when that names a fresh upload: today's browser sent
+    the file beside the payload, never in it (formClient.tsx:145)."""
+    field_ = attachments.file_field(config)
+    field_id = field_.get("id") if field_ is not None else None
+    if not isinstance(field_id, str):
+        return payload, None
+    upload = attachments.upload_id(payload.get(field_id))
+    if upload is None:
+        return payload, None
+    return {k: v for k, v in payload.items() if k != field_id}, upload
+
+
+def _claim(upload: UUID, caller: Caller, config: Mapping[str, Any], folder: str) -> str:
+    field_ = attachments.file_field(config) or {}
+    try:
+        return uploads.claim(
+            upload, user_id=caller.user.pk, folder=folder, limits=attachments.limits(config)
+        )
+    except UploadRefused as err:
+        raise OperationError(
+            422,
+            "file_refused",
+            str(err),
+            errors=[{"field": f"formPayload.{field_.get('id')}", "message": str(err)}],
+        ) from err
+
+
+def _delete_unused_after_commit(org: Organization, key: str, edited: UUID) -> None:
+    """Today the edit deleted the old object at once, even when the other leg of a return flight
+    still used it, so that leg's download failed. It goes after commit, only when no undeleted
+    entry uses it; a failure is logged, as today."""
+    in_use = (
+        Entry.objects.filter(org_id=org.pk, file_key=key, deleted_at__isnull=True)
+        .exclude(pk=edited)
+        .exists()
+    )
+    if in_use:
+        return
+
+    def remove() -> None:
+        try:
+            store().delete([key])
+        except Exception:
+            log.exception("entry_file_delete_failed", key=key)
+
+    transaction.on_commit(remove)
+
+
+def _with_file(info: dict[str, Any], key: str | None) -> dict[str, Any]:
+    return info if key is None else {**info, "supporting_doc": key}
+
+
 # Create
 
 
@@ -768,6 +833,7 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
     air travel). A C row has no Q17 and no parent."""
 
     name = "ghg.create_entry"
+    agent_proposable = True
     input = CreateEntryIn
     output = SavedEntries
 
@@ -790,6 +856,9 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
         config, resolved = _config(question.code, year, month, False)
         if not isinstance(payload, dict):
             raise _validation_failed({"formPayload": "Form payload must be an object"})
+        payload, upload = _take_upload(config, payload)
+        if upload is not None and ctx.actor.kind == "agent":
+            raise AGENT_FILE
         errors = validate(config, payload, year=year)
         if errors:
             raise _validation_failed(errors)
@@ -805,13 +874,26 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
             )
         except CalculationError as err:
             raise _calculation_failed(err) from err
+        # Claimed once everything else passed (today stored the file first: files.md, FIX).
+        key = (
+            _claim(upload, caller, config, attachments.folder(org, site, year, month))
+            if upload is not None
+            else None
+        )
 
         status = rules.approval_status(caller.user, org)
         title = config.get("title")
         at = _At(org, site, month, year, status, caller.user)
         main = _Row(
-            _new_entry(at, question=question, info=priced.info, snapshot=priced.snapshot), title
+            _new_entry(
+                at,
+                question=question,
+                info=_with_file(priced.info, key),
+                snapshot=priced.snapshot,
+            ),
+            title,
         )
+        main.entry.file_key = key
         rows = [main]
 
         if code == "Q4" and caller.feature_on("ghg.scope3.defra"):
@@ -851,18 +933,19 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
             }
             back_priced = _price_or_none(code, year, back, config, resolved)
             if back_priced is not None:
-                rows.append(
-                    _Row(
-                        _new_entry(
-                            at,
-                            question=question,
-                            info=back_priced.info,
-                            snapshot=back_priced.snapshot,
-                            remark=back["remark"],
-                        ),
-                        title,
-                    )
+                back_row = _Row(
+                    _new_entry(
+                        at,
+                        question=question,
+                        info=_with_file(back_priced.info, key),
+                        snapshot=back_priced.snapshot,
+                        remark=back["remark"],
+                    ),
+                    title,
                 )
+                # insert/route.ts:351: the way back points at the same object.
+                back_row.entry.file_key = key
+                rows.append(back_row)
 
         for row in rows:
             row.meta = _meta(row.entry, site, row.title)
@@ -1044,6 +1127,7 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
     again). A C row compares `info.emissions`, the JavaScript text, in the unchanged check."""
 
     name = "ghg.update_entry"
+    agent_proposable = True
     input = UpdateEntryIn
     output = EntryUpdate
 
@@ -1075,6 +1159,9 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
         config, resolved = loaded
         if not isinstance(payload, dict):
             raise _validation_failed({"formPayload": "Form payload must be an object"})
+        payload, upload = _take_upload(config, payload)
+        if upload is not None and ctx.actor.kind == "agent":
+            raise AGENT_FILE
         errors = validate(config, payload, year=year)
         if errors:
             raise _validation_failed(errors)
@@ -1093,11 +1180,22 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
             )
         except CalculationError as err:
             raise _calculation_failed(err) from err
+        site = Site.objects.get(pk=entry.site_id, org_id=org.pk)
+        # The entry's own site and month, as today's key (update/route.ts:125).
+        new_key = (
+            _claim(upload, caller, config, attachments.folder(org, site, entry.year, entry.month))
+            if upload is not None
+            else None
+        )
 
         info = dict(priced.info)
         removed = _file_removed(config, old, payload, entry)
-        if removed:
+        if new_key is not None or removed:
             _drop_files(info, config)
+        if new_key is not None:
+            # update/route.ts:210: under the file field, or supporting_doc without one.
+            file_field = attachments.file_field(config) or {}
+            info[str(file_field.get("id") or "supporting_doc")] = new_key
         file_ids = {
             f.get("id")
             for f in config.get("fields") or []
@@ -1108,7 +1206,8 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
             + list(payload)
         )
         changed = (
-            removed
+            new_key is not None
+            or removed
             or any(
                 not rules.same_value(rules.get(payload, k), rules.get(old, k))
                 for k in answer_keys
@@ -1123,15 +1222,18 @@ class UpdateEntry(Operation[UpdateEntryIn, EntryUpdate]):
 
         status = rules.approval_status(caller.user, org)
         paired = _paired_sync(caller, entry, payload)
-        site = Site.objects.get(pk=entry.site_id, org_id=org.pk)
 
         entry.info = rules.stored(info)
         columns = ["info", "updated_at"]
         columns += _apply_snapshot(entry, priced.snapshot, keep_reference=priced.keep_reference)
         columns += _resubmit(entry, status, caller.user)
-        if removed:
-            entry.file_key = None
+        if new_key is not None or removed:
+            # A new upload wins over a cleared field (update/route.ts:252).
+            gone = entry.file_key
+            entry.file_key = new_key
             columns.append("file_key")
+            if gone and gone != new_key:
+                _delete_unused_after_commit(org, gone, entry.pk)
         entry.save(update_fields=columns)
         _audit(
             "update",
@@ -1329,6 +1431,7 @@ class DeleteEntry(Operation[DeleteEntryIn, DeletedEntries]):
     reaches only C rows, another code only Q rows, and no code either."""
 
     name = "ghg.delete_entry"
+    agent_proposable = True
     input = DeleteEntryIn
     output = DeletedEntries
 
@@ -1427,6 +1530,7 @@ class SkipEntry(Operation[SkipEntryIn, EntryChange]):
     under its own action, which the revision history does not list."""
 
     name = "ghg.skip_entry"
+    agent_proposable = True
     input = SkipEntryIn
     output = EntryChange
 
@@ -1724,6 +1828,89 @@ class BulkCreateEntries(Operation[BulkCreateIn, BulkSaved]):
         )
 
 
+# Supporting documents (files.md; ADR 0003 B6)
+
+
+class StartUploadIn(Schema):
+    site_id: Any = None
+    year: Any = None
+    month: Any = None
+    question_code: Any = None
+    file_name: Any = None
+    size: Any = None
+
+
+class StartedUpload(Schema):
+    # None in a dry run.
+    upload_id: UUID | None
+    # The one-time PUT link, valid 300 s, and the headers the browser sends with the file.
+    url: str | None
+    headers: dict[str, str]
+
+
+def _file_refused(err: UploadRefused) -> OperationError:
+    return OperationError(422, "file_refused", str(err))
+
+
+@register
+class StartUpload(Operation[StartUploadIn, StartedUpload]):
+    """A link for the browser to upload one entry's Supporting Document to. Today the file came
+    with the entry request and was stored before any check; here it is stored by the browser and
+    checked when the entry write claims it (`create_entry`, `update_entry`). For an edit, the
+    entry's own site, year and month."""
+
+    name = "ghg.start_upload"
+    input = StartUploadIn
+    output = StartedUpload
+
+    def authorize(self, ctx: Context, data: StartUploadIn) -> None:
+        ctx.signed_in()
+
+    def execute(self, ctx: Context, data: StartUploadIn) -> StartedUpload:
+        body = data.model_dump()
+        site_id, month_raw, year_raw = body["site_id"], body["month"], body["year"]
+        code_raw, file_name, size = body["question_code"], body["file_name"], body["size"]
+        if not all(truthy(v) for v in (site_id, month_raw, year_raw, code_raw, file_name)):
+            raise MISSING
+        if not isinstance(file_name, str) or not isinstance(size, int) or isinstance(size, bool):
+            raise MISSING
+        caller = _caller(ctx)
+        code = _code(code_raw)
+        _require_feature(caller, code)
+        month, year = _period(month_raw, year_raw)
+        site = _site_for(caller, site_id)
+        org = caller.require_org()
+        question = _question_for(code)
+        config, _ = _config(question.code, year, month, False)
+        try:
+            started = uploads.start(
+                org_id=org.pk,
+                user_id=caller.user.pk,
+                folder=attachments.folder(org, site, year, month),
+                file_name=file_name,
+                size=size,
+                limits=attachments.limits(config),
+            )
+        except UploadRefused as err:
+            raise _file_refused(err) from err
+        upload = started.upload
+        record(
+            action="insert",
+            module="files",
+            object_type="uploads",
+            object_id=upload.pk,
+            summary=f"Started upload {file_name}",
+            after={"key": upload.key, "fileName": file_name, "size": size},
+            site_id=site.pk,
+            ques_code=question.code,
+        )
+        return StartedUpload(
+            upload_id=None if ctx.dry_run else upload.pk,
+            url=None if ctx.dry_run else started.link.url,
+            headers=started.link.headers,
+        )
+
+
 def _is_zod_uuid(text: str) -> bool:
     return _UUID_TEXT.fullmatch(text) is not None
 
@@ -1734,5 +1921,6 @@ __all__ = [
     "CreateEntry",
     "DeleteEntry",
     "SkipEntry",
+    "StartUpload",
     "UpdateEntry",
 ]

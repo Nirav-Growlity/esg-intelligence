@@ -48,7 +48,7 @@ function NoAssignPage() {
           <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <MapPinOff className="size-5" aria-hidden />
           </span>
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t('title')}</h1>
+          <h1 className="text-2xl font-medium tracking-[-0.02em]">{t('title')}</h1>
           <p className="text-muted-foreground">{t('body')}</p>
           {session.org && (
             <p className="text-sm text-muted-foreground">
@@ -57,9 +57,19 @@ function NoAssignPage() {
           )}
         </div>
         {access.isPending ? (
-          <Skeleton className="h-20" />
+          <div className="grid gap-3 rounded-xl border bg-card p-4 sm:flex sm:items-center sm:justify-between">
+            <div className="grid gap-0.5">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-5 w-56" />
+            </div>
+            <div className="flex gap-2">
+              <Skeleton className="size-8" />
+              <Skeleton className="h-8 w-28" />
+            </div>
+          </div>
         ) : (
-          <div className="grid gap-3 rounded-[14px] border bg-card p-4 sm:flex sm:items-center sm:justify-between">
+          <div className="grid animate-reveal gap-3 rounded-xl border bg-card p-4 sm:flex sm:items-center sm:justify-between">
             <div className="grid gap-0.5">
               {admin && <span className="text-xs text-muted-foreground">{tg('orgAdmin')}</span>}
               <span className="font-medium">{contact.name}</span>

@@ -86,6 +86,10 @@ class World:
 
 @pytest.fixture
 def world() -> World:
+    return make_world()
+
+
+def make_world() -> World:
     """One row of each D2 kind, plus a second org's member row."""
     org, other_org = make_org(company_name="Acme"), make_org(company_name="Globex")
     org_admin = make_user(org, role="org_admin", name="Olga Admin")
@@ -150,6 +154,14 @@ def test_org_sees_only_its_own_members_work(signed_in: SignIn, world: World) -> 
     client = signed_in(world.org_admin)
 
     assert ids(client.get(f"{ORG}/logs")) == {str(world.member_row.pk)}
+
+
+def test_upload_bookkeeping_stays_off_the_org_screen(signed_in: SignIn, world: World) -> None:
+    """Rows today's org log never had (ADR 0024): presigned uploads. Growlity still sees them."""
+    upload = write(world.org, world.manager, action="insert", module="files", object_type="uploads")
+
+    assert str(upload.pk) not in ids(signed_in(world.org_admin).get(f"{ORG}/logs"))
+    assert str(upload.pk) in ids(signed_in(world.admin).get(f"{GROWLITY}/logs"))
 
 
 def test_org_route_ignores_the_org_and_platform_picks(signed_in: SignIn, world: World) -> None:

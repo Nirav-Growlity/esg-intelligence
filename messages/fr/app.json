@@ -1,0 +1,249 @@
+{
+  "nav": {
+    "label": "Principal",
+    "skipToContent": "Aller au contenu",
+    "settings": "Paramètres",
+    "auditLogs": "Journaux d'audit",
+    "dashboard": "Tableau de bord",
+    "organizations": "Organisations",
+    "users": "Utilisateurs",
+    "roleManagement": "Gestion des rôles",
+    "emissionFactors": "Facteurs d'émission",
+    "growlityAuditLogs": "Journaux d'audit",
+    "adminLogs": "Journaux d'administration",
+    "more": "Plus",
+    "accountSettings": "Paramètres du compte",
+    "toggleSidebar": "Afficher ou masquer la barre latérale",
+    "search": "Recherche",
+    "searchShortcut": "{mac, select, true {⌘K} other {Ctrl K}}",
+    "escape": "Échap",
+    "noResults": "Aucun résultat",
+    "goTo": "Aller à",
+    "account": "Compte"
+  },
+  "userMenu": {
+    "open": "Menu du compte",
+    "profile": "Gérer mon profil",
+    "signOut": "Se déconnecter",
+    "stopImpersonating": "Arrêter l'emprunt d'identité",
+    "loggedOut": "Déconnexion réussie",
+    "returned": "Retour au compte administrateur",
+    "impersonateFailed": "Échec de l'emprunt d'identité de l'utilisateur"
+  },
+  "theme": {
+    "system": "Thème du système",
+    "light": "Thème clair",
+    "dark": "Thème sombre"
+  },
+  "language": {
+    "label": "Langue",
+    "search": "Rechercher des langues...",
+    "empty": "Aucune langue correspondante trouvée",
+    "locked": "Contactez votre administrateur ou votre gestionnaire de compte pour activer cette fonctionnalité.",
+    "changeFailed": "Échec de la mise à jour de la préférence de langue."
+  },
+  "impersonation": {
+    "viewing": "Vue de : {name}",
+    "exit": "Retour à l'administration",
+    "collapse": "Masquer",
+    "expand": "Afficher les détails de la connexion en tant qu'autre utilisateur"
+  },
+  "featureUnavailable": {
+    "label": "Accès à l'espace de travail",
+    "title": "Cette fonctionnalité n'est pas disponible",
+    "body": "Contactez votre administrateur ou votre gestionnaire de compte si vous avez besoin d'un accès.",
+    "home": "Retour à l'accueil"
+  },
+  "accessDenied": {
+    "title": "Accès refusé",
+    "body": "Votre rôle sur la plateforme ne donne pas accès à cet espace d'administration."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "home": "Aller à l'accueil"
+  },
+  "error": {
+    "title": "Quelque chose s'est mal passé",
+    "retry": "Réessayer"
+  },
+  "common": {
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deleting": "Suppression…",
+    "holdTo": "Maintenir pour {label}",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "search": "Recherche",
+    "all": "Tous",
+    "actions": "Actions",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {pages}",
+    "pagination": "Pagination",
+    "noRecord": "Aucun enregistrement trouvé",
+    "loadFailed": "Impossible de charger ces données.",
+    "somethingWrong": "Quelque chose s'est mal passé",
+    "unlimited": "∞",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "invited": "Invité",
+    "yes": "Oui",
+    "no": "Non"
+  },
+  "roles": {
+    "org_admin": "Admin d'organisation",
+    "owner": "Propriétaire",
+    "manager": "Gestionnaire",
+    "user": "Utilisateur",
+    "super_admin": "Super Admin",
+    "admin": "Administration",
+    "admin_user": "Utilisateur admin"
+  },
+  "profile": {
+    "title": "Paramètres",
+    "nameCard": "Nom",
+    "nameLabel": "Nom",
+    "nameUpdated": "Nom d'utilisateur mis à jour avec succès",
+    "passwordCard": "Mot de passe",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmez le mot de passe",
+    "passwordUpdated": "Mot de passe utilisateur mis à jour avec succès",
+    "validation": {
+      "nameRequired": "Le nom est requis.",
+      "nameShort": "Le nom est trop court !",
+      "nameLong": "Le nom est trop long !",
+      "currentRequired": "Le mot de passe actuel est obligatoire.",
+      "currentMax": "Le mot de passe ne peut pas dépasser la longueur maximale autorisée.",
+      "mismatch": "Les mots de passe doivent correspondre"
+    }
+  },
+  "orgSettings": {
+    "title": "Paramètres",
+    "tabs": {
+      "organization": "Paramètres d'organisation",
+      "measurement-details": "Détails des mesures",
+      "sites-users": "Sites et utilisateurs",
+      "activity-logs": "Journaux d'activité"
+    },
+    "fieldsRequired": "Veuillez remplir tous les champs obligatoires.",
+    "updated": "L'organisation a été mise à jour avec succès",
+    "measurementYear": "Année de mesure",
+    "calendarYear": "année civile",
+    "financialYear": "exercice financier",
+    "measurementUpdated": "Année de mesure mise à jour",
+    "measurementUnchanged": "L'année de mesure est inchangée",
+    "listOfSites": "Liste des sites"
+  },
+  "orgFields": {
+    "orgCode": "Code d'organisation",
+    "companyName": "Nom de l'entreprise",
+    "address": "Adresse",
+    "country": "Pays",
+    "state": "État / Région",
+    "city": "Ville",
+    "zipCode": "Code postal",
+    "website": "Site web",
+    "sector": "Secteur",
+    "subSector": "Sous-secteur",
+    "industry": "Industrie",
+    "employee": "Employés",
+    "about": "À propos",
+    "expiryDate": "Date d'expiration",
+    "subscription": "Offre",
+    "siteLimit": "Limite de sites",
+    "userLimit": "Limite d'utilisateurs",
+    "measurementYear": "Année de mesure",
+    "scope3Selection": "Méthode Scope 3",
+    "makerChecker": "Maker-Checker",
+    "adminName": "Nom de l'administrateur",
+    "adminEmail": "E-mail de l'administrateur",
+    "adminMobile": "Mobile de l'administrateur",
+    "adminDesignation": "Fonction de l'administrateur"
+  },
+  "plans": {
+    "basic": "Basique",
+    "pro": "Pro",
+    "premium": "Premium",
+    "enterprise": "Entreprise",
+    "custom": "Personnalisé",
+    "none": "Non défini"
+  },
+  "scope3": {
+    "both": "DEFRA et GHG Protocol",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHG Protocol"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "create": "Créer un nouvel utilisateur",
+    "created": "Utilisateur créé. Une invitation à définir un mot de passe a été envoyée.",
+    "createdMailFailed": "Utilisateur créé avec succès, mais l'e-mail d'invitation n'a pas pu être envoyé.",
+    "updated": "Utilisateur mis à jour avec succès",
+    "deleted": "Utilisateur supprimé avec succès",
+    "inviteSent": "Invitation envoyée",
+    "resendInvite": "Renvoyer l'invitation",
+    "editTitle": "Modifier l'utilisateur",
+    "createTitle": "Créer un nouvel utilisateur",
+    "deleteTitle": "Supprimer l'utilisateur ?",
+    "deleteBody": "{name} perdra l'accès à {org}.",
+    "upgrade": "Veuillez passer à la version supérieure pour en ajouter davantage.",
+    "count": "{total} / {limit} utilisateurs créés",
+    "empty": "Aucun utilisateur trouvé",
+    "searchLabel": "Rechercher des utilisateurs",
+    "viewOnly": "Voir",
+    "columns": {
+      "name": "Nom",
+      "email": "E-mail",
+      "role": "Rôle",
+      "status": "Statut",
+      "organization": "Organisation",
+      "mobile": "Mobile",
+      "designation": "Désignation",
+      "assignedSites": "Sites attribués"
+    },
+    "fields": {
+      "organization": "Organisation",
+      "name": "Nom",
+      "email": "E-mail",
+      "mobile": "Mobile",
+      "designation": "Désignation",
+      "role": "Rôle",
+      "active": "Actif",
+      "sites": "Attribuer un site"
+    },
+    "validation": {
+      "organization": "Sélectionnez une organisation"
+    },
+    "selectSites": "Sites sélectionnés",
+    "allSites": "Tous les sites",
+    "noSitesAssigned": "Aucun site attribué",
+    "noMatches": "Aucune correspondance"
+  },
+  "logo": {
+    "label": "Logo de l'entreprise",
+    "optionalLabel": "Logo de l'entreprise (facultatif)",
+    "choose": "Choisir un fichier",
+    "replace": "Remplacer",
+    "removeSelected": "Supprimer le fichier sélectionné",
+    "remove": "Supprimer l'image",
+    "keep": "Conserver le logo actuel",
+    "checking": "Vérification du logo...",
+    "saved": "Logo mis à jour",
+    "issues": {
+      "empty": "Cette image est vide. Exportez à nouveau le logo et réessayez.",
+      "unsupported_format": "Téléchargez un logo PNG, JPG/JPEG, WebP statique ou SVG simple dont l'extension correspond au format. Les SVG contenant des scripts ou des liens vers d'autres fichiers ne sont pas acceptés.",
+      "too_large": "Ce fichier dépasse 10 Mo. Téléchargez un fichier de logo plus petit.",
+      "too_many_pixels": "Cette image est trop grande pour être traitée en toute sécurité. Exportez un logo plus petit, idéalement 800-1600 px sur le plus grand côté.",
+      "animated": "Les images animées ne sont pas prises en charge. Téléchargez un logo statique.",
+      "corrupt": "Impossible de lire cette image. Exportez à nouveau le logo et réessayez.",
+      "invisible": "Cette image est entièrement transparente ou ne contient aucun logo visible. Téléchargez un logo avec une marque visible.",
+      "blank": "Cette image semble vide ou ne contient qu'un arrière-plan. Téléchargez un logo avec une marque visible.",
+      "too_small": "Le logo visible est trop petit. Son plus grand côté doit mesurer au moins {minLong} px et son plus petit côté au moins {minShort} px.",
+      "multiple": "Téléchargez un seul fichier de logo.",
+      "checkFailed": "Impossible de vérifier ce logo. Veuillez réessayer."
+    }
+  }
+}

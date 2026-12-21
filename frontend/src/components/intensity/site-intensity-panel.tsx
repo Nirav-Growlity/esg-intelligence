@@ -65,7 +65,8 @@ export function SiteIntensityPanel({ siteId, filters }: SiteIntensityPanelProps)
   return (
     <section className="grid gap-3" aria-labelledby="site-intensity-title">
       <Card size="sm">
-        <CardHeader className="items-center">
+        {/* On a phone the links go under the title instead of squeezing it. */}
+        <CardHeader className="items-center max-sm:flex max-sm:flex-col max-sm:items-stretch max-sm:gap-2">
           <CardTitle>
             <h2 id="site-intensity-title">{t('site.title')}</h2>
           </CardTitle>

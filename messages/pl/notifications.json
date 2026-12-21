@@ -1,0 +1,18 @@
+{
+  "title": "Powiadomienia",
+  "open": "Powiadomienia, {count, plural, =0 {brak nieprzeczytanych} one {# nieprzeczytane} few {# nieprzeczytane} many {# nieprzeczytanych} other {# nieprzeczytanych}}",
+  "unread": "Nieprzeczytane: {count}",
+  "clearAll": "Wyczyść wszystko",
+  "viewAll": "Wyświetl wszystkie powiadomienia",
+  "loadMore": "Załaduj więcej",
+  "loading": "Ładowanie powiadomień...",
+  "empty": "Brak powiadomień",
+  "emptyFound": "Nie znaleziono powiadomień",
+  "adminLogs": "Dzienniki administracyjne",
+  "adminEmpty": "Brak powiadomień.",
+  "titles": {
+    "changeRequested": "Wymagane zatwierdzenie",
+    "accessRequested": "Zgłoszono wniosek o dostęp do edycji",
+    "organizationChanged": "Zmieniono organizację"
+  }
+}

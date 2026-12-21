@@ -28,14 +28,22 @@ function SiteLockedPage() {
   return (
     <GateLayout>
       {access.isPending ? (
-        <Skeleton className="h-64" />
-      ) : (
         <div className="grid gap-8">
+          <div className="grid gap-4">
+            <Skeleton className="size-12 rounded-full" />
+            <Skeleton className="h-8 w-2/3" />
+            <Skeleton className="h-6 w-full" />
+            <Skeleton className="h-5 w-1/2" />
+          </div>
+          <Skeleton className="h-8 w-32" />
+        </div>
+      ) : (
+        <div className="grid animate-reveal gap-8">
           <div className="grid gap-4">
             <span className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <Lock className="size-5" aria-hidden />
             </span>
-            <h1 className="text-2xl font-semibold tracking-[-0.02em]">
+            <h1 className="text-2xl font-medium tracking-[-0.02em]">
               {pending ? t('pendingTitle') : t('lockedTitle')}
             </h1>
             <p className="text-muted-foreground">{pending ? t('pendingBody') : t('lockedBody')}</p>
@@ -44,7 +52,7 @@ function SiteLockedPage() {
             </p>
           </div>
           {admin && (
-            <div className="grid gap-3 rounded-[14px] border bg-card p-4 sm:flex sm:items-center sm:justify-between">
+            <div className="grid gap-3 rounded-xl border bg-card p-4 sm:flex sm:items-center sm:justify-between">
               <div className="grid gap-0.5">
                 <span className="text-xs text-muted-foreground">{tg('orgAdmin')}</span>
                 <span className="font-medium">{admin.name}</span>

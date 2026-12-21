@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
 import { useApprovalsAccess, useApprovalsDecideAccess } from '@/api/generated/approvals/approvals'
 import type { AccessRow } from '@/api/generated/model'
+import { HoldButton } from '@/components/hold-button'
 import { SimpleSelect } from '@/components/simple-select'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Button } from '@/components/ui/button'
@@ -30,6 +31,7 @@ import { useRefreshApprovals } from '@/lib/approvals/held'
 import { useHourOptions, useStaffRole } from '@/lib/approvals/labels'
 import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
+import { pulse } from '@/lib/motion'
 
 import { AccessStateBadge } from './status'
 
@@ -45,6 +47,8 @@ export function AccessReview() {
   const role = useStaffRole()
   const [view, setView] = useState<View>('pending')
   const [selected, setSelected] = useState<AccessRow | null>(null)
+  // The button that opened the review, pulsed when the decision is saved.
+  const opener = useRef<HTMLButtonElement | null>(null)
   const list = useApprovalsAccess({ view })
   const rows = list.data?.requests
   const columns = 7
@@ -52,7 +56,7 @@ export function AccessReview() {
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold">{t('title')}</h2>
+        <h2 className="text-base font-medium">{t('title')}</h2>
         <SimpleSelect
           aria-label={t('view')}
           className="w-44"
@@ -64,7 +68,7 @@ export function AccessReview() {
           }))}
         />
       </div>
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table className="min-w-[860px]">
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -112,7 +116,10 @@ export function AccessReview() {
                     <Button
                       size="sm"
                       variant={row.state === 'pending' ? 'default' : 'outline'}
-                      onClick={() => setSelected(row)}
+                      onClick={(e) => {
+                        opener.current = e.currentTarget
+                        setSelected(row)
+                      }}
                     >
                       {t(`actions.${reviewAction(row.state)}`)}
                     </Button>
@@ -123,13 +130,26 @@ export function AccessReview() {
           </TableBody>
         </Table>
       </div>
-      <AccessDecisionDialog row={selected} onClose={() => setSelected(null)} />
+      <AccessDecisionDialog
+        row={selected}
+        onClose={() => setSelected(null)}
+        onDecided={() => pulse(opener.current)}
+      />
     </section>
   )
 }
 
-function AccessDecisionDialog({ row, onClose }: { row: AccessRow | null; onClose: () => void }) {
+function AccessDecisionDialog({
+  row,
+  onClose,
+  onDecided,
+}: {
+  row: AccessRow | null
+  onClose: () => void
+  onDecided: () => void
+}) {
   const t = useTranslations('approvals.access')
+  const tc = useTranslations('app.common')
   const formatDate = useFormatDate()
   const role = useStaffRole()
   const hourOptions = useHourOptions()
@@ -144,6 +164,7 @@ function AccessDecisionDialog({ row, onClose }: { row: AccessRow | null; onClose
     setNote('')
   }
   const saving = decide.isPending
+  const deciding = decide.variables?.data.decision
 
   const submit = async (decision: Decision) => {
     if (!row) return
@@ -158,6 +179,7 @@ function AccessDecisionDialog({ row, onClose }: { row: AccessRow | null; onClose
         },
       })
       toast.success(messages[decision])
+      onDecided()
     } catch (error) {
       toast.error(errorMessage(error, t('unableToSave')))
     }
@@ -239,22 +261,23 @@ function AccessDecisionDialog({ row, onClose }: { row: AccessRow | null; onClose
                     <Button
                       variant="destructive"
                       disabled={saving || !note.trim()}
+                      pending={saving && deciding === 'reject'}
                       onClick={() => void submit('reject')}
                     >
                       {t('reject')}
                     </Button>
-                    <Button disabled={saving} onClick={() => void submit('approve')}>
+                    <Button
+                      disabled={saving}
+                      pending={saving && deciding === 'approve'}
+                      onClick={() => void submit('approve')}
+                    >
                       {t('approve')}
                     </Button>
                   </>
                 ) : (
-                  <Button
-                    variant="destructive"
-                    disabled={saving}
-                    onClick={() => void submit('revoke')}
-                  >
-                    {t('revoke')}
-                  </Button>
+                  <HoldButton pending={saving} onConfirm={() => void submit('revoke')}>
+                    {tc('holdTo', { label: t('revoke') })}
+                  </HoldButton>
                 )}
               </DialogFooter>
             )}

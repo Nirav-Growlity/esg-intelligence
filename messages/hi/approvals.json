@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "स्वीकृतियां",
+    "accessRequests": "पहुंच अनुरोध",
+    "waiting": "{count} प्रतीक्षा कर रहा है"
+  },
+  "ghg": {
+    "title": "GHG उत्सर्जन अनुमोदन",
+    "year": "वर्ष",
+    "month": "महीना",
+    "allMonths": "सभी महीने",
+    "disabled": "इस संगठन के लिए मेकर-चेकर सक्षम नहीं है। कृपया अपने प्लेटफ़ॉर्म प्रशासक से संगठन सेटिंग में इसे सक्षम करने का अनुरोध करें।",
+    "loadFailed": "GHG अनुमोदन कतार को लोड करने में विफल।",
+    "filters": {
+      "title": "प्रविष्टियों को फ़िल्टर करें",
+      "reset": "फ़िल्टर रीसेट करें",
+      "scope": "स्कोप",
+      "approvalStatus": "अनुमोदन स्थिति",
+      "question": "सवाल",
+      "methodology": "क्रियाविधि",
+      "allMethodologies": "सभी कार्यप्रणालियाँ",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "अनुमोदन योग",
+      "awaitingReview": "समीक्षा की प्रतीक्षा है",
+      "accepted": "स्वीकृत",
+      "rejected": "अस्वीकृत"
+    },
+    "statuses": {
+      "review": "समीक्षा के अंतर्गत",
+      "approved": "स्वीकार",
+      "rejected": "अस्वीकृत",
+      "mixed": "मिश्रित स्थिति"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "जीएचजी प्रोटोकॉल"
+    },
+    "totalEmissions": "कुल उत्सर्जन",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "प्रविष्टियां",
+      "range": "{start} - {end} प्रविष्टियों में से {total}",
+      "date": "तारीख",
+      "entryPeriod": "प्रवेश अवधि",
+      "site": "साइट",
+      "methodology": "क्रियाविधि",
+      "source": "स्रोत",
+      "emissionFactor": "उत्सर्जन कारक",
+      "ghgEmissions": "GHG उत्सर्जन ( tCO₂e )",
+      "supportingDocs": "सहायक दस्तावेज़",
+      "attached": "संलग्न",
+      "remarks": "टिप्पणी",
+      "status": "स्थिति",
+      "comment": "टिप्पणी",
+      "action": "कार्रवाई",
+      "view": "देखना",
+      "approve": "मंज़ूरी दें",
+      "reject": "अस्वीकार करें",
+      "caption": "{question}, {scope}, {period}, {site} के लिए GHG अनुमोदन प्रविष्टियाँ",
+      "selectAll": "सभी पृष्ठों पर उपलब्ध सभी {count} चयन योग्य प्रविष्टियों का चयन करें",
+      "selectRow": "प्रविष्टि {row} चुनें: {context}",
+      "approveRow": "प्रविष्टि {row} को मंज़ूरी दें: {context}",
+      "rejectRow": "प्रविष्टि {row} को अस्वीकार करें: {context}"
+    },
+    "selection": {
+      "count": "{count, plural, one {# प्रविष्टि चयनित} other {# प्रविष्टियाँ चयनित}}",
+      "approve": "चयनित को अनुमोदित करें",
+      "reject": "चयनित को अस्वीकार करें"
+    },
+    "empty": {
+      "title": "कोई प्रविष्टियाँ नहीं मिलीं",
+      "body": "चयनित फ़िल्टरों से कोई GHG प्रविष्टियाँ मेल नहीं खातीं।"
+    },
+    "noSite": "कोई साइट नहीं",
+    "dialog": {
+      "approveTitle": "GHG प्रविष्टियों को स्वीकृत करें",
+      "rejectTitle": "GHG प्रविष्टियों को अस्वीकार करें",
+      "commentLabel": "अनुमोदन टिप्पणी",
+      "reasonLabel": "अस्वीकृति का कारण",
+      "confirmApprove": "अनुमोदन की पुष्टि करें ( {count} )",
+      "confirmReject": "अस्वीकृति की पुष्टि करें ( {count} )",
+      "saving": "सहेजा जा रहा है..."
+    },
+    "toasts": {
+      "approved": "चयनित GHG प्रविष्टियाँ स्वीकृत हुईं।",
+      "rejected": "चयनित GHG प्रविष्टियाँ अस्वीकृत।",
+      "unableToSave": "इस निर्णय को सहेजा नहीं जा सका।"
+    }
+  },
+  "pendingReview": {
+    "title": "GHG उत्सर्जन - समीक्षाधीन",
+    "showAll": "सभी दिखाएँ",
+    "badge": "{count, plural, =0 {0 प्रविष्टियाँ समीक्षाधीन} =1 {1 प्रविष्टि समीक्षाधीन} other {# प्रविष्टियाँ समीक्षाधीन}}",
+    "off": "इस संगठन के लिए मेकर-चेकर बंद है, इसलिए समीक्षा के लिए कोई डेटा लंबित नहीं है।",
+    "empty": "समीक्षाधीन कोई डेटा उपलब्ध नहीं है",
+    "columns": {
+      "site": "साइट",
+      "monthYear": "महीने वर्ष",
+      "inReview": "समीक्षा में",
+      "actions": "कार्रवाई"
+    },
+    "verify": "सत्यापित करें",
+    "verifyLabel": "{site}, {period} सत्यापित करें",
+    "invalidMonth": "अमान्य महीना"
+  },
+  "changes": {
+    "tab": "परिवर्तन",
+    "views": {
+      "pending": "लंबित",
+      "history": "इतिहास"
+    },
+    "columns": {
+      "change": "परिवर्तन",
+      "requestedBy": "अनुरोधकर्ता",
+      "sent": "भेजे गए",
+      "status": "स्थिति"
+    },
+    "statuses": {
+      "pending": "प्रतीक्षारत",
+      "applying": "लागू किया जा रहा है",
+      "approved": "स्वीकृत",
+      "rejected": "अस्वीकृत",
+      "cancelled": "रद्द किया"
+    },
+    "empty": "यहाँ कुछ नहीं है।",
+    "lastFailed": "पिछला अनुमोदन विफल रहा: {error}",
+    "deletes": "अनुमोदन करने पर यह रिकॉर्ड हटा दिया जाएगा।",
+    "decided": "{name} द्वारा {time} को {status}",
+    "decidedNoName": "{time} को {status}",
+    "field": "फ़ील्ड",
+    "before": "पहले",
+    "after": "बाद में",
+    "note": "नोट",
+    "approve": "मंज़ूरी दें",
+    "reject": "अस्वीकार करें",
+    "applying": "लागू किया जा रहा है...",
+    "approved": "बदलाव स्वीकृत किया गया",
+    "rejected": "बदलाव अस्वीकृत किया गया। कुछ भी नहीं बदला गया।",
+    "unableToSave": "निर्णय सहेजा नहीं जा सका",
+    "newLogo": "नया लोगो",
+    "newLogoAlt": "नया कंपनी लोगो",
+    "removesLogo": "कंपनी का लोगो हटा दिया जाएगा।"
+  },
+  "access": {
+    "tab": "पहुंच अनुरोध",
+    "title": "पहुंच अनुरोध",
+    "views": {
+      "pending": "लंबित",
+      "active": "सक्रिय",
+      "history": "इतिहास"
+    },
+    "view": "देखना",
+    "columns": {
+      "organization": "संगठन",
+      "requestedBy": "अनुरोधकर्ता",
+      "reason": "कारण",
+      "duration": "अवधि",
+      "ends": "समाप्ति",
+      "sent": "भेजे गए",
+      "status": "स्थिति",
+      "actions": "कार्रवाई"
+    },
+    "states": {
+      "pending": "लंबित",
+      "approved": "सक्रिय",
+      "expired": "समाप्त",
+      "rejected": "अस्वीकृत",
+      "revoked": "रद्द किया गया",
+      "cancelled": "रद्द किया"
+    },
+    "activeUntil": "{time} तक सक्रिय",
+    "hours": "{count, plural, one {# घंटा} other {# घंटे}}",
+    "actions": {
+      "review": "समीक्षा",
+      "manage": "प्रबंधित करें",
+      "view": "देखना"
+    },
+    "asked": "{name} ({role}) ने {time} को {hours} के लिए पहुंच मांगी",
+    "reason": "कारण",
+    "endsAt": "पहुंच {time} को समाप्त होगी",
+    "cancelledOn": "अनुरोधकर्ता ने {time} को रद्द किया",
+    "decided": "{name} द्वारा {time} को निर्णय लिया गया",
+    "decidedNoName": "{time} को निर्णय लिया गया",
+    "giveAccessFor": "पहुंच दें, अवधि",
+    "note": "नोट",
+    "reject": "अस्वीकार करें",
+    "approve": "मंज़ूरी दें",
+    "revoke": "पहुंच रद्द करें",
+    "empty": "कोई रिकॉर्ड नहीं मिला",
+    "approved": "पहुंच स्वीकृत की गई",
+    "rejected": "अनुरोध अस्वीकृत किया गया",
+    "revoked": "पहुंच समाप्त हो गई",
+    "unableToSave": "निर्णय सहेजा नहीं जा सका",
+    "request": {
+      "title": "संपादन पहुंच का अनुरोध करें",
+      "organization": "संगठन",
+      "chooseOrganization": "संगठन का चयन करें",
+      "duration": "अवधि",
+      "reason": "कारण",
+      "send": "अनुरोध भेजें",
+      "sending": "भेजा जा रहा है...",
+      "pendingExists": "इस संगठन के लिए आपका एक अनुरोध पहले से लंबित है",
+      "activeExists": "आपके पास इस संगठन तक पहुंच पहले से है",
+      "sent": "अनुमोदन के लिए सुपर व्यवस्थापक को भेजा गया",
+      "unableToSend": "अनुरोध भेजा नहीं जा सका"
+    },
+    "mine": {
+      "title": "मेरे अनुरोध",
+      "cancel": "अनुरोध रद्द करें",
+      "cancelled": "अनुरोध रद्द किया गया",
+      "manageData": "डेटा प्रबंधित करें"
+    }
+  },
+  "requestEditAccess": "संपादन पहुंच का अनुरोध करें",
+  "waitingForApproval": "अनुमोदन के लिए प्रतीक्षा"
+}

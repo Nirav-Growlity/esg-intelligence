@@ -1,0 +1,35 @@
+{
+  "mail": {
+    "invite": {
+      "subject": "Aseta salasanasi",
+      "body": "Hei {name},\n\nESGtech.ai-tilisi on luotu. Kirjaudu sisään asettamalla salasana:\n\n{url}\n\nLinkki toimii vain kerran ja vanhenee 72 tunnin kuluttua.",
+      "heading": "Tervetuloa palveluun Growlity | ESG Intelligence",
+      "intro": "{role, select, org_admin {Ylläpitäjätilisi on luotu onnistuneesti.} other {Käyttäjätilisi on luotu onnistuneesti.}} Aseta salasanasi päästäksesi kojelautaan.",
+      "button": "Aseta salasanasi",
+      "note": "Linkki toimii vain kerran ja vanhenee 72 tunnin kuluttua."
+    },
+    "reset": {
+      "subject": "Palauta salasana",
+      "body": "Nollaa salasanasi tämän linkin kautta:\n\n{url}\n\nLinkki toimii vain kerran ja vanhenee 1 tunnin kuluttua. Jos et pyytänyt sitä, ohita tämä viesti.",
+      "heading": "Nollaa salasanasi",
+      "intro": "Saimme pyynnön nollata Growlity | ESG Intelligence -tilisi salasanan. Jos et tehnyt pyyntöä, voit jättää tämän sähköpostin huomiotta.",
+      "button": "Palauta salasana",
+      "note": "Linkki toimii vain kerran ja vanhenee 1 tunnin kuluttua."
+    },
+    "code": {
+      "subject": "Kirjautumiskoodisi",
+      "body": "Kirjautumiskoodisi on {code}.\n\nSe vanhenee 10 minuutin kuluttua.",
+      "heading": "Kirjautumiskoodisi",
+      "intro": "Käytä tätä koodia kirjautuaksesi palveluun Growlity | ESG Intelligence.",
+      "note": "Se vanhenee 10 minuutin kuluttua."
+    },
+    "admin_access": {
+      "subject": "Ylläpitäjän käyttöoikeus myönnetty",
+      "body": "Sinulla on nyt Growlityn ylläpitäjän käyttöoikeus\n\nVoit nyt avata Growlityn ylläpitopaneelin. Kirjaudu sisään nykyisellä sähköpostiosoitteellasi ja salasanallasi. Salasanasi ei ole muuttunut.\n\nKirjaudu: {url}",
+      "heading": "Sinulla on nyt Growlityn ylläpitäjän käyttöoikeus",
+      "intro": "Voit nyt avata Growlityn ylläpitopaneelin. Kirjaudu sisään nykyisellä sähköpostiosoitteellasi ja salasanallasi. Salasanasi ei ole muuttunut.",
+      "button": "Kirjaudu sisään"
+    },
+    "footer": "© Copyright {year} Growlity | ESG Intelligence | Kaikki oikeudet pidätetään"
+  }
+}

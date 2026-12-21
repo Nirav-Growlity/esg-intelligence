@@ -2,7 +2,7 @@
 summary (audit.md O3 step 7, O4, O6, O7)."""
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from datetime import date, datetime
 from typing import Any
 from uuid import UUID
@@ -13,7 +13,7 @@ from django.db.models.functions import TruncDate
 
 from accounts.models import User
 from audit.labels import fallback_summary, humanize
-from audit.models import AuditLog
+from audit.models import ArchivedAuditLog, AuditLog, AuditRecord
 from audit.writer import SNAPSHOT_LIMIT, redact
 from core.schema import Schema
 from orgs.models import Organization
@@ -43,11 +43,16 @@ class LogRow(Schema):
     impersonated_by: UUID | None
     impersonator_name: str | None
     impersonator_role: str | None
+    # The outside agent that proposed the change, when a person confirmed an agent's proposal
+    # (or the agent's own proposal row).
+    agent_name: str | None
     source: str
     request_id: str
     ques_code: str
     ques_label: str | None
     period_start: date | None
+    # The archived year the row is read from; None for a live row.
+    archive_id: UUID | None
 
 
 class Snapshot(Schema):
@@ -84,17 +89,30 @@ def _site_names(ids: Iterable[UUID | None]) -> dict[UUID, str]:
     return dict(Site.objects.filter(pk__in=wanted).values_list("pk", "name"))
 
 
+def _agent_names(ids: Iterable[str | None]) -> dict[str, str]:
+    from allauth.idp.oidc.models import Client
+
+    wanted = {i for i in ids if i}
+    if not wanted:
+        return {}
+    return {
+        pk: name or pk
+        for pk, name in Client.objects.filter(pk__in=wanted).values_list("pk", "name")
+    }
+
+
 def ques_label(code: str) -> str | None:
     # The question banks arrive with the GHG and ESG milestones; until then the code reads.
     return humanize(code) if code else None
 
 
-def rows_out(rows: list[AuditLog]) -> list[LogRow]:
+def rows_out(rows: Sequence[AuditRecord]) -> list[LogRow]:
     people = _people(
         [r.actor_id for r in rows if not r.actor_name] + [r.impersonated_by for r in rows]
     )
     orgs = _org_names(r.org_id for r in rows)
     sites = _site_names(r.site_id for r in rows)
+    agents = _agent_names(r.agent_client_id for r in rows)
     out = []
     for row in rows:
         actor = people.get(row.actor_id) if row.actor_id else None
@@ -123,11 +141,17 @@ def rows_out(rows: list[AuditLog]) -> list[LogRow]:
                 impersonated_by=row.impersonated_by,
                 impersonator_name=staff.name if staff else None,
                 impersonator_role=staff.platform_role if staff else None,
+                agent_name=(
+                    agents.get(row.agent_client_id, row.agent_client_id)
+                    if row.agent_client_id
+                    else None
+                ),
                 source=row.source,
                 request_id=row.request_id,
                 ques_code=row.ques_code,
                 ques_label=label,
                 period_start=row.period_start,
+                archive_id=row.archive_id if isinstance(row, ArchivedAuditLog) else None,
             )
         )
     return out
@@ -145,7 +169,7 @@ def snapshot(value: Any) -> Snapshot:
     return Snapshot(data=masked, preview=text, truncated=False, size=size)
 
 
-def detail_out(row: AuditLog, *, show_ip: bool) -> LogDetail:
+def detail_out(row: AuditRecord, *, show_ip: bool) -> LogDetail:
     (listed,) = rows_out([row])
     return LogDetail(
         **listed.model_dump(),

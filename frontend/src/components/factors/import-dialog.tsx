@@ -129,7 +129,7 @@ function ImportSteps({ uppy, onDone }: { uppy: Uppy; onDone: () => void }) {
       {preview ? (
         <ImportPreview preview={preview} />
       ) : picked ? (
-        <div className="flex items-center gap-3 rounded-[10px] border bg-muted/40 px-3 py-2.5">
+        <div className="flex items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2.5">
           <FileSpreadsheet className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-sm font-medium">{picked.name}</span>
           <Button
@@ -151,8 +151,8 @@ function ImportSteps({ uppy, onDone }: { uppy: Uppy; onDone: () => void }) {
             aria-label={t('choose')}
             aria-describedby={problem ? 'import-problem' : undefined}
             className={cn(
-              'grid cursor-pointer place-items-center gap-2 rounded-[14px] border border-dashed px-6 py-10 text-center outline-none',
-              'transition-colors hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50',
+              'grid cursor-pointer place-items-center gap-2 rounded-xl border border-dashed px-6 py-10 text-center outline-none',
+              'transition-colors hover:bg-muted/50 focus-visible:ring-3 focus-visible:ring-ring/50',
               dragging && 'border-primary bg-primary/5',
             )}
           >
@@ -173,12 +173,16 @@ function ImportSteps({ uppy, onDone }: { uppy: Uppy; onDone: () => void }) {
             <Button variant="outline" disabled={busy} onClick={replace}>
               {t('back')}
             </Button>
-            <Button disabled={busy || !preview.drafts.length} onClick={() => void send(false)}>
+            <Button
+              disabled={!preview.drafts.length}
+              pending={busy}
+              onClick={() => void send(false)}
+            >
               {busy ? t('importing') : t('submit')}
             </Button>
           </>
         ) : (
-          <Button disabled={!picked || busy} onClick={() => void send(true)}>
+          <Button disabled={!picked} pending={busy} onClick={() => void send(true)}>
             {busy ? t('checking') : t('check')}
           </Button>
         )}
@@ -206,7 +210,7 @@ function ImportPreview({ preview }: { preview: ImportWorkbookOut }) {
         )}
       </div>
       {preview.drafts.length ? (
-        <div className="overflow-x-auto rounded-[14px] border bg-card">
+        <div className="overflow-x-auto rounded-xl border bg-card">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50 hover:bg-muted/50">

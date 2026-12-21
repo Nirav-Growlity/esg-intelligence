@@ -17,7 +17,7 @@ from orgs.models import Organization
 from tenancy.kinds import all_models, kind_of
 from tenancy.scope import Scope, scoped
 from tests.approvals_requests_factories import ROW_ON_PLATFORM
-from tests.factories import ROW_IN_ORG, make_org, org_scope
+from tests.factories import OWNER_WRITTEN, ROW_IN_ORG, make_org, org_scope
 
 pytestmark = pytest.mark.django_db
 
@@ -103,7 +103,7 @@ def test_every_model_declares_its_tenancy() -> None:
 def test_every_isolated_model_has_a_row_maker() -> None:
     isolated = {m._meta.label_lower for m in all_models() if kind_of(m) in ISOLATED_KINDS}
 
-    assert isolated == set(ROW_IN_ORG)
+    assert isolated == set(ROW_IN_ORG) | OWNER_WRITTEN
 
 
 @pytest.mark.parametrize("label", sorted(ROW_IN_ORG))

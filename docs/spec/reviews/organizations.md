@@ -72,3 +72,18 @@ Source: `D:/esgtech-maindev` (origin/main-dev). Drift list `tmp/drift/organizati
 **Removed:** nothing from the module. **Added:** the two behaviours above, plus two edge cases (KPI hidden for existing non-enterprise matrices; snapshot delete is organization-wide).
 
 **Gaps:** no new non-route files were found in the module directories other than feature-access and test files. `OrganizationForm.tsx` and `UpdateOrganizationForm.tsx` are still not traced in detail (open question 1). Whether existing non-enterprise customers should lose KPI access is a product decision.
+
+## M9 rebuild notes (logo)
+
+Built against `companyLogoPolicy.ts`, `companyLogoValidation.ts`, `organization/{insert,update,logo,image,validate-logo}` at d4a35ffd2.
+
+- **Keys.** The rebuild writes `organizations/<code>/images/<ms>_<uuid>_<name>` with no environment prefix, since each environment has its own bucket. Imported keys with today's `<local|development|staging|production>/` prefix count as the organization's own; anything else (an `https://` link, another org's folder) is never fetched, signed or deleted. The Word cover never fetches an `https://` logo.
+- **Serving.** Today's `GET /api/organization/image?key=` needs no session (S25). The rebuild serves `GET /api/v1/orgs/{id}/logo`, readable by whoever can read the organization, with a private cache instead of a public one. The client never sends a key.
+- **Check route.** Today's `validate-logo` is `POST /api/v1/orgs/check_logo`; same roles, same answer, `no-store`.
+- **Animated images.** Today's sharp reads the first page of an animated PNG and accepts it; only animated WebP is refused as `animated`. The rebuild does the same.
+- **SVG.** Today rasterizes with sharp (librsvg); the rebuild draws it with Gotenberg's screenshot route without network access (ADR 0024). Sizes measured from `width`, `height` and `viewBox` at 72 dpi, as librsvg does.
+- **Held logo, kept as today.** `company_image` is never in a held request's `before` (`ChangeRequests.ts:71-90,104`), so approving a held logo replaces a logo saved after the request without the "record changed" refusal. A held removal counts as a change even when the org has no logo (`:139-141`).
+- **Failed put.** Today uploads before the row is saved and deletes the file when the save fails. The rebuild puts after commit (storage writes never run in a rolled-back transaction); a failed put points the org back at its previous logo with an audit row, then fails the request (create only logs it). A held logo whose put fails cancels its request; an approved one whose put fails goes back to pending with "The change could not be applied", keeping its held file, as today's approve does when the save fails.
+- **Over 10 MB through the API.** The multipart mount refuses a body over 10 MB with the generic 413 "The file is larger than 10 MB." before the logo check runs, not today's 400 "This file exceeds 10 MB. Upload a smaller logo file."; the screen checks the size first, so only direct API callers see it.
+- **Word cover.** Today's cover reads the saved logo with two retries on 429, 5xx and timeouts; the rebuild reads once, and a failure gives a cover without the logo.
+- **Held logo preview** is signed as an attachment; an `<img>` still shows it, and an SVG never runs on its own page.

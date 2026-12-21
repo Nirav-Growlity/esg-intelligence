@@ -1,0 +1,131 @@
+{
+  "title": "Standorte",
+  "measure": "Kennzahl",
+  "period": {
+    "month": "Monat",
+    "year": "Jahr"
+  },
+  "search": "Standorte nach Name oder Code suchen...",
+  "searchLabel": "Standorte suchen",
+  "columns": {
+    "site": "Standortname",
+    "expiryDate": "Ablaufdatum",
+    "actions": "Aktionen",
+    "completion": "Abschlussgrad",
+    "total": "Gesamte GHG-Emissionen (tCO₂e)"
+  },
+  "empty": "Keine Standorte für den ausgewählten Zeitraum gefunden.",
+  "emptySettings": "Keine Standorte gefunden",
+  "locked": "Gesperrt",
+  "count": "{live} / {limit} Standorte erstellt",
+  "countUnlimited": "{live} Standorte erstellt · Unbegrenzt",
+  "create": "Neuen Standort erstellen",
+  "upgrade": "Bitte upgraden Sie, um weitere hinzuzufügen.",
+  "contactToUnlock": "Growlity kontaktieren, um freizuschalten",
+  "created": "Standort erfolgreich erstellt",
+  "updated": "Standort erfolgreich aktualisiert",
+  "deleted": "Standort erfolgreich gelöscht",
+  "form": {
+    "createTitle": "Standort erstellen",
+    "editTitle": "Standort bearbeiten",
+    "create": "Standort erstellen",
+    "creating": "Wird erstellt…",
+    "save": "Änderungen speichern",
+    "siteCode": "Standort-Code",
+    "siteName": "Standort-Name",
+    "address": "Adresse",
+    "landmark": "Orientierungspunkt",
+    "country": "Land",
+    "state": "Bundesland",
+    "city": "Stadt",
+    "zipCode": "Postleitzahl",
+    "type": "Anlagentyp",
+    "about": "Kurzbeschreibung",
+    "selectCountry": "Land auswählen",
+    "selectState": "Bundesland auswählen",
+    "selectType": "Standorttyp auswählen",
+    "noMatches": "Keine Treffer"
+  },
+  "types": {
+    "headQuarter": "Hauptsitz",
+    "factory": "Fabrik",
+    "warehouse": "Lagerhaus",
+    "corporateOffice": "Hauptverwaltung",
+    "salesOffice": "Vertriebsbüro",
+    "rdLab": "F&E / Analyselabor",
+    "branchOffice": "Zweigstelle"
+  },
+  "delete": {
+    "title": "Standort löschen",
+    "toBeDeleted": "Wird gelöscht",
+    "warning": "Warnung vor dauerhaftem Datenverlust: Wenn Sie diesen Standort löschen, gehen alle zugehörigen Daten dauerhaft verloren.",
+    "question": "Sind Sie sicher, dass Sie diesen Standort löschen möchten?",
+    "confirmTitle": "Endgültige Löschung bestätigen",
+    "final": "Diese Aktion ist endgültig. Sie sind dabei, {name} dauerhaft zu löschen.",
+    "phraseLabel": "Geben Sie zur Bestätigung unten DELETE ein:",
+    "phrasePlaceholder": "DELETE eingeben",
+    "confirm": "Bestätigen"
+  },
+  "lock": {
+    "lockTitle": "Standort sperren",
+    "unlockTitle": "Standort entsperren",
+    "lockBody": "Die Website und alle zugehörigen Daten werden für die Organisation unsichtbar, und die ausschließlich dieser Website zugeordneten Benutzer verlieren den Zugriff. Es werden keine Daten gelöscht, und Sie können den Zugriff später wieder freigeben.",
+    "unlockBody": "Die Website und alle ihre Daten sind für die Organisation und die ihr zugewiesenen Benutzer wieder sichtbar. Die Organisation darf ihr Website-Limit nicht überschreiten.",
+    "lock": "Sperren",
+    "unlock": "Entsperren",
+    "locked": "{count, plural, one {Standort gesperrt} other {Standorte gesperrt}}",
+    "unlocked": "Standort entsperrt"
+  },
+  "lockSites": {
+    "title": "Zu sperrende Standorte auswählen",
+    "body": "{company} hat {live} aktive Standorte, Ihr Tarif erlaubt jedoch {limit}. Sperren Sie {count, plural, one {# Standort} other {# Standorte}}, um fortzufahren. Ein gesperrter Standort und alle seine Daten werden ausgeblendet. Nur Growlity kann ihn entsperren.",
+    "selected": "{selected} von {count} ausgewählt",
+    "submit": "{count, plural, one {Standort sperren} other {# Standorte sperren}}",
+    "confirmTitle": "Diese Standorte sperren?",
+    "confirmBody": "Gesperrte Standorte und ihre Daten werden ausgeblendet, und Benutzer, die nur diesen Standorten zugewiesen sind, verlieren den Zugriff. Nur Growlity kann sie entsperren.",
+    "confirm": "Sperren",
+    "locking": "Wird gesperrt…",
+    "failed": "Die Standorte konnten nicht gesperrt werden. Bitte versuchen Sie es erneut."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portal gesperrt",
+    "lockedTitle": "Standort gesperrt",
+    "pendingBody": "Ihre Organisation hat mehr Standorte, als ihr Tarif erlaubt. Das Portal bleibt gesperrt, bis Ihr Organisationsadministrator die zu sperrenden Standorte auswählt.",
+    "lockedBody": "Der Ihnen zugewiesene Standort ist gesperrt, daher können Sie derzeit nicht darauf zugreifen. Bitte wenden Sie sich an Ihren Organisationsadministrator.",
+    "pendingSubject": "Standortsperre ausstehend - Growlity ESG",
+    "lockedSubject": "Standort gesperrt - Growlity ESG",
+    "checkAgain": "Erneut prüfen"
+  },
+  "noAssign": {
+    "title": "Keine Standorte zugewiesen",
+    "body": "Sie haben keinen Zugriff auf einen Standort dieser Organisation. Bitte wenden Sie sich an Ihren Organisationsadministrator.",
+    "linkedTo": "Ihr Konto ist mit {company} ({code}) verknüpft",
+    "support": "Growlity-Support-Team",
+    "subject": "Anfrage für Standortzugriff - Growlity ESG",
+    "copied": "{who, select, admin {Admin} other {Support}}-E-Mail-Adresse in die Zwischenablage kopiert!",
+    "copy": "E-Mail-Adresse kopieren",
+    "refresh": "Zugriff prüfen / Aktualisieren",
+    "checking": "Aktualisierte Standortberechtigungen werden geprüft..."
+  },
+  "gate": {
+    "signedInAs": "Angemeldet als {name}",
+    "signedInAt": "Angemeldet als {name} bei {company}",
+    "orgAdmin": "Organisationsadministrator",
+    "emailAdmin": "E-Mail an Administrator",
+    "signOut": "Abmelden",
+    "signingOut": "Abmeldung läuft…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Berechnen"
+  },
+  "pendingReview": "Ausstehende Überprüfung ({count})",
+  "verify": "Überprüfen"
+}

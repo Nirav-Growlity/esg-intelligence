@@ -200,7 +200,18 @@
     "editing": "Editing entry",
     "editTitle": "Edit Accepted Data?",
     "editBody": "This data is Accepted. If you change it, it will go back to Review and will not show in reports until an admin approves it again.",
-    "editConfirm": "Edit"
+    "editConfirm": "Edit",
+    "file": {
+      "drop": "Choose file",
+      "current": "Current",
+      "selected": "Selected",
+      "replace": "Replace",
+      "remove": "Remove file",
+      "cancel": "Cancel upload",
+      "wrongType": "File type not allowed",
+      "tooLarge": "File size exceeds {size}MB limit",
+      "failed": "The file could not be uploaded"
+    }
   },
   "airports": {
     "search": "Search airport",
@@ -218,6 +229,8 @@
     "factor": "Emission Factor",
     "emissions": "Emissions (tCO₂e)",
     "avoided": "Avoided Emissions (tCO₂e)",
+    "document": "Supporting Document",
+    "download": "Download {name}",
     "remarks": "Evidence / Remarks",
     "actions": "Actions",
     "showing": "Showing {count} records",

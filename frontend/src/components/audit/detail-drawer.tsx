@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { LogDetail, Snapshot } from '@/api/generated/model'
+import { SwapIcon } from '@/components/swap-icon'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -19,22 +20,22 @@ import type { AuditSearch } from '@/lib/audit'
 import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
 
-import { useLog, type Variant } from './api'
+import { type OpenLog, useLog, type Variant } from './api'
 import { useAuditLabels } from './labels'
 
 interface Props {
   variant: Variant
-  logId: string | null
+  log: OpenLog | null
   onClose: () => void
   onFilter: (patch: AuditSearch) => void
 }
 
-export function DetailDrawer({ variant, logId, onClose, onFilter }: Props) {
+export function DetailDrawer({ variant, log, onClose, onFilter }: Props) {
   const t = useTranslations('audit.drawer')
   const tc = useTranslations('app.common')
-  const { data, error, isPending } = useLog(variant, logId)
+  const { data, error, isPending } = useLog(variant, log)
   return (
-    <Sheet open={logId !== null} onOpenChange={(open) => !open && onClose()}>
+    <Sheet open={log !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
         <SheetHeader className="border-b">
           <SheetTitle>{t('title')}</SheetTitle>
@@ -49,14 +50,16 @@ export function DetailDrawer({ variant, logId, onClose, onFilter }: Props) {
           ) : error ? (
             <p className="text-destructive">{errorMessage(error, tc('loadFailed'))}</p>
           ) : (
-            <DetailBody
-              log={data}
-              platform={variant !== 'org'}
-              onFilter={(patch) => {
-                onClose()
-                onFilter(patch)
-              }}
-            />
+            <div className="animate-reveal">
+              <DetailBody
+                log={data}
+                platform={variant !== 'org'}
+                onFilter={(patch) => {
+                  onClose()
+                  onFilter(patch)
+                }}
+              />
+            </div>
           )}
         </div>
       </SheetContent>
@@ -91,6 +94,11 @@ function DetailBody({
           {log.impersonatorName && (
             <span className="block text-xs text-muted-foreground">
               {t('drawer.viaGrowlitySupport')}
+            </span>
+          )}
+          {log.agentName && (
+            <span className="block text-xs text-muted-foreground">
+              {t('drawer.viaAgent', { agent: log.agentName })}
             </span>
           )}
         </Meta>
@@ -205,7 +213,7 @@ function FieldDiff({ log }: { log: LogDetail }) {
     return JSON.stringify(value)
   }
   return (
-    <div className="overflow-hidden rounded-[10px] border">
+    <div className="overflow-hidden rounded-lg border">
       <Table>
         <TableHeader className="bg-muted/60">
           <TableRow className="hover:bg-transparent">
@@ -260,12 +268,16 @@ function SnapshotView({ snapshot, name }: { snapshot: Snapshot; name: string }) 
   return (
     <div className="grid gap-2">
       {snapshot.truncated && <p className="text-xs text-warning">{t('truncated')}</p>}
-      <pre className="max-h-80 overflow-auto rounded-[10px] bg-muted p-3 font-mono text-xs leading-relaxed">
+      <pre className="max-h-80 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed">
         {text}
       </pre>
       <div className="flex gap-2">
         <Button variant="ghost" size="sm" onClick={() => void copy()}>
-          {copied ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
+          <SwapIcon
+            showOn={copied}
+            on={<Check data-icon="inline-start" />}
+            off={<Copy data-icon="inline-start" />}
+          />
           {copied ? t('copied') : t('copyJson')}
         </Button>
         <Button variant="ghost" size="sm" onClick={download}>

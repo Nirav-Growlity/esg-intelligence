@@ -793,6 +793,162 @@ export function useApprovalsChange<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getApprovalsChangeLogoUrl = (changeId: string) => {
+  return `/api/v1/approvals/changes/${changeId}/logo`
+}
+
+/**
+ * The held logo, signed for an hour, for the Super Admin deciding the request.
+ * @summary Change Logo
+ */
+export const approvalsChangeLogo = async (
+  changeId: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<unknown> => {
+  return apiFetch<unknown>(getApprovalsChangeLogoUrl(changeId), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getApprovalsChangeLogoQueryKey = (changeId: string) => {
+  const queryKey = [`/api/v1/approvals/changes/${changeId}/logo`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof approvalsChangeLogo>>,
+    ErrorType<void | Problem>
+  >
+}
+
+export const getApprovalsChangeLogoQueryOptions = <
+  TData = Awaited<ReturnType<typeof approvalsChangeLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  changeId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof approvalsChangeLogo>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getApprovalsChangeLogoQueryKey(changeId)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof approvalsChangeLogo>>> = ({ signal }) =>
+    approvalsChangeLogo(changeId, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: changeId !== null && changeId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof approvalsChangeLogo>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof approvalsChangeLogo>>, TError>
+  }
+}
+
+export type ApprovalsChangeLogoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof approvalsChangeLogo>>
+>
+export type ApprovalsChangeLogoQueryError = ErrorType<void | Problem>
+
+/**
+ * The held logo, signed for an hour, for the Super Admin deciding the request.
+ * @summary Change Logo
+ */
+export function useApprovalsChangeLogo<
+  TData = Awaited<ReturnType<typeof approvalsChangeLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  changeId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof approvalsChangeLogo>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof approvalsChangeLogo>>,
+          TError,
+          Awaited<ReturnType<typeof approvalsChangeLogo>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof approvalsChangeLogo>>, TError>
+}
+/**
+ * The held logo, signed for an hour, for the Super Admin deciding the request.
+ * @summary Change Logo
+ */
+export function useApprovalsChangeLogo<
+  TData = Awaited<ReturnType<typeof approvalsChangeLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  changeId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof approvalsChangeLogo>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof approvalsChangeLogo>>,
+          TError,
+          Awaited<ReturnType<typeof approvalsChangeLogo>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof approvalsChangeLogo>>, TError>
+}
+/**
+ * The held logo, signed for an hour, for the Super Admin deciding the request.
+ * @summary Change Logo
+ */
+export function useApprovalsChangeLogo<
+  TData = Awaited<ReturnType<typeof approvalsChangeLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  changeId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof approvalsChangeLogo>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof approvalsChangeLogo>>, TError>
+}
+/**
+ * The held logo, signed for an hour, for the Super Admin deciding the request.
+ * @summary Change Logo
+ */
+export function useApprovalsChangeLogo<
+  TData = Awaited<ReturnType<typeof approvalsChangeLogo>>,
+  TError = ErrorType<void | Problem>,
+>(
+  changeId: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof approvalsChangeLogo>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof approvalsChangeLogo>>, TError>
+} {
+  const queryOptions = getApprovalsChangeLogoQueryOptions(changeId, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof approvalsChangeLogo>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getApprovalsDecideAccessUrl = (params?: ApprovalsDecideAccessParams) => {
   const normalizedParams = new URLSearchParams()
 

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans", Helvetica, Arial, sans-serif;
+    color: #000000;
+    font-size: 10.5pt;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  h1 { font-size: 18pt; font-weight: 700; margin: 0 0 6pt; }
+  .standards { color: #4b5563; font-size: 10.5pt; margin: 0 0 8pt; }
+  .details { margin: 0; }
+  .details p { margin: 0; line-height: 14pt; }
+  .details b { font-weight: 700; }
+  hr { border: 0; border-top: 2pt solid #e0e0e0; margin: 20pt 0; }
+  h2 { font-size: 15pt; font-weight: 700; margin: 0 0 10pt; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12pt; margin-bottom: 30pt; }
+  .card {
+    width: 220pt; height: 65pt; padding: 10pt;
+    background: #f9fafb; border: 0.5pt solid #d1d5db; border-radius: 4pt;
+  }
+  .card .label { color: #6b7280; font-size: 10pt; }
+  .card .value { margin-top: 8pt; color: #111827; font-size: 18pt; font-weight: 700; }
+  .card .unit { color: #6b7280; font-size: 10pt; font-weight: 400; }
+  .scope + .scope { break-before: page; }
+  h3 { font-size: 14pt; font-weight: 700; color: #111827; margin: 10pt 0 0; }
+  .question { margin-top: 18pt; }
+  .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12pt; }
+  .question > .line { margin-bottom: 6pt; }
+  .question-name { font-size: 12pt; font-weight: 700; color: #111827; }
+  .question-total { font-size: 11pt; font-weight: 700; color: #047857; white-space: nowrap; }
+  .method { margin: 6pt 0; }
+  .method-name { font-size: 9pt; font-weight: 700; color: #2563eb; }
+  .method-total { font-size: 8.5pt; font-weight: 700; color: #4b5563; white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 6pt; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th {
+    background: #4186f3; color: #ffffff; font-size: 8pt; font-weight: 700;
+    text-align: left; padding: 4pt; border: 0.5pt solid #d1d5db;
+  }
+  td {
+    font-size: 7pt; color: #111827; padding: 4pt;
+    border-bottom: 0.5pt solid #e5e7eb; vertical-align: top; overflow-wrap: anywhere;
+  }
+</style>
+</head>
+<body>
+  <h1>{{ title }}</h1>
+  <p class="standards">{{ standards }}</p>
+  <div class="details">
+    {% for detail in details %}<p><b>{{ detail.label }}: </b>{{ detail.value }}</p>{% endfor %}
+  </div>
+  <hr>
+  <h2>{{ scope_emission }}</h2>
+  <div class="cards">
+    {% for card in cards %}
+    <div class="card">
+      <div class="label">{{ card.label }}</div>
+      <div class="value">{{ card.value }} <span class="unit">{{ card.unit }}</span></div>
+    </div>
+    {% endfor %}
+  </div>
+  {% for scope in scopes %}
+  <section class="scope">
+    <h3>{{ scope.heading }}</h3>
+    {% for question in scope.questions %}
+    <div class="question">
+      <div class="line">
+        <span class="question-name">{{ question.name }}</span>
+        <span class="question-total">{{ question.total }}</span>
+      </div>
+      {% for table in question.tables %}
+      {% if table.methodology %}
+      <div class="line method">
+        <span class="method-name">{{ table.methodology }}</span>
+        <span class="method-total">{{ table.total }}</span>
+      </div>
+      {% endif %}
+      {% if table.rows %}
+      <table>
+        <thead><tr>{% for header in table.headers %}<th>{{ header }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for cells in table.rows %}<tr>{% for cell in cells %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</body>
+</html>

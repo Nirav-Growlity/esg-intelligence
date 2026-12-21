@@ -170,7 +170,9 @@ No numeric formulas. Derived values:
 
 ## Screens
 - Admin materiality translations page: `src/app/admin/materiality-assessment/translations/page.tsx:19`. Listing API: GET `/api/admin/materiality-assessment/translations` (`route.ts:22`). Both are in inventory.md. Access is admin only. Details of content and filters are in the materiality module spec.
-- A locale selector calls POST `/api/user/locale` (`route.ts:47`).
+- The language selector (`src/components/Header/LanguageSelector.tsx`) sits in the user layout's header between the AI assistant and the theme switch, bell and user menu. It is hidden when the `translation` feature is hidden and shows a lock that only toasts "Contact your administrator or account manager to enable this feature." when it is not enabled (`src/components/layouts/UserLayout.tsx:610-615`). Unless `translation` is enabled, a signed-in user's locale is reset to `en` (`UserLayout.tsx:79-93`). The admin and sign-in layouts have no selector (`AdminLayout.tsx:138`, `AuthLayout.tsx:20`).
+- The selector lists each locale by English name, native name and code, filtered by any of the three, and writes both cookies in the browser, then refreshes (`src/context/TranslationContext.tsx:76-90`). No client code calls POST `/api/user/locale`.
+- Sign-out drops both cookies; leaving login as resets `app_locale` only (`src/components/DropdownList.tsx:72-86`).
 - No other translation screen was found.
 
 ## Reports and exports

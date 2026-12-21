@@ -1,15 +1,16 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import '@fontsource-variable/inter';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  /* ADR 0002 A3: Helvetica as today; Noto covers hi, ja and zh. */
+  /* ADR 0023 G1: Inter, self-hosted; Noto covers hi, ja and zh. */
   --font-sans:
-    Helvetica, 'Helvetica Neue', Arial, 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans JP',
-    'Noto Sans SC', sans-serif;
+    'Inter Variable', Inter, 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans JP', 'Noto Sans SC',
+    system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -50,30 +51,37 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  /* One strong ease-out for the whole app (unslop pass): Tailwind's `ease-out` and every
+     transition without its own curve use it, so feedback starts at once and settles softly. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --default-transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-duration: 160ms;
 }
 
 :root {
   color-scheme: light;
-  /* ADR 0002: new design on today's brand. Blue #4186f3, green #3eac5c, yellow #ffd559, pink #df1a83, orange #ff6633. */
-  --background: #fafafa;
-  --foreground: #18181b;
+  /* ADR 0002: new design on today's brand. Blue #4186f3, green #3eac5c, yellow #ffd559, pink #df1a83, orange #ff6633.
+     ADR 0023 G5: the sidebar is the dim layer; pages sit on the raised background. */
+  --background: #ffffff;
+  --foreground: #17181c;
   --card: #ffffff;
-  --card-foreground: #18181b;
+  --card-foreground: #17181c;
   --popover: #ffffff;
-  --popover-foreground: #18181b;
+  --popover-foreground: #17181c;
   --primary: #4186f3;
   --primary-foreground: #ffffff;
-  --secondary: #f1f2f4;
-  --secondary-foreground: #18181b;
-  --muted: #f1f2f4;
-  --muted-foreground: #63636e;
+  --secondary: #f3f4f6;
+  --secondary-foreground: #17181c;
+  --muted: #f3f4f6;
+  --muted-foreground: #5f6270;
   --accent: #eef4fe;
   --accent-foreground: #1d4f9e;
   --destructive: #c4302b;
-  --success: #2f9450;
+  --success: #23793f;
   --warning: #b7650c;
-  --border: #e6e7ea;
-  --input: #f1f2f4;
+  --border: #e7e8ec;
+  --input: #f3f4f6;
   --ring: #4186f3;
   --chart-1: #4186f3;
   --chart-2: #3eac5c;
@@ -81,50 +89,50 @@
   --chart-4: #df1a83;
   --chart-5: #ff6633;
   --radius: 0.625rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #18181b;
+  --sidebar: #f3f4f6;
+  --sidebar-foreground: #5f6270;
   --sidebar-primary: #4186f3;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eef4fe;
-  --sidebar-accent-foreground: #1d4f9e;
-  --sidebar-border: #e6e7ea;
+  --sidebar-accent: #e8e9ed;
+  --sidebar-accent-foreground: #17181c;
+  --sidebar-border: #e7e8ec;
   --sidebar-ring: #4186f3;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0c0d10;
+  --background: #131419;
   --foreground: #ececef;
-  --card: #15171c;
+  --card: #131419;
   --card-foreground: #ececef;
-  --popover: #15171c;
+  --popover: #18191f;
   --popover-foreground: #ececef;
   --primary: #4186f3;
   --primary-foreground: #ffffff;
-  --secondary: #1d2027;
+  --secondary: #1c1d24;
   --secondary-foreground: #ececef;
-  --muted: #1d2027;
-  --muted-foreground: #9a9aa5;
+  --muted: #1c1d24;
+  --muted-foreground: #9c9eaa;
   --accent: #182437;
   --accent-foreground: #a9c8fa;
   --destructive: #f07067;
   --success: #4cc276;
   --warning: #e3a250;
-  --border: #262830;
-  --input: #1d2027;
+  --border: #24262e;
+  --input: #1c1d24;
   --ring: #4186f3;
   --chart-1: #4186f3;
   --chart-2: #4cc276;
   --chart-3: #e8c44f;
   --chart-4: #e8509f;
   --chart-5: #ff7a4d;
-  --sidebar: #15171c;
-  --sidebar-foreground: #ececef;
+  --sidebar: #0b0c0f;
+  --sidebar-foreground: #9c9eaa;
   --sidebar-primary: #4186f3;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #182437;
-  --sidebar-accent-foreground: #a9c8fa;
-  --sidebar-border: #262830;
+  --sidebar-accent: #1b1c22;
+  --sidebar-accent-foreground: #ececef;
+  --sidebar-border: #24262e;
   --sidebar-ring: #4186f3;
 }
 
@@ -137,6 +145,25 @@
   }
   html {
     @apply font-sans;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scrollbar-color: var(--border) transparent;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 24%, transparent);
+  }
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+  /* Inter's default figures are proportional; tables compare numbers down a column. */
+  [data-slot='table'] {
+    font-variant-numeric: tabular-nums;
+  }
+  /* An empty or error message sizes itself to the visible part of a table that scrolls. */
+  [data-slot='table-container']:has([data-table-message]) {
+    container-type: inline-size;
   }
 }
 
@@ -146,8 +173,136 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Sign-in card: fields carry a hairline so they read on the card in both themes; focus and error colours still win. */
+[data-auth-card]
+  :is([data-slot='input'], [data-slot='input-group']):not(
+    :focus-visible,
+    :focus-within,
+    [aria-invalid='true'],
+    :has([aria-invalid='true'])
+  ) {
+  border-color: var(--border);
+}
+
+/* Content handed off from a skeleton fades in over the same box (DESIGN.md, "Skeleton handoff"). */
+@theme {
+  --animate-reveal: reveal-in 220ms var(--ease-out) backwards;
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Table rows enter with a 30 ms stagger, capped at ten rows (DESIGN.md). Rows keep their keys
+   across refetches, so only new rows animate. */
+@keyframes row-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+[data-slot='table-body'] > [data-slot='table-row'] {
+  animation: row-in 220ms var(--ease-out) backwards;
+  animation-delay: 300ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(1) {
+  animation-delay: 0ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(2) {
+  animation-delay: 30ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(3) {
+  animation-delay: 60ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(4) {
+  animation-delay: 90ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(5) {
+  animation-delay: 120ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(6) {
+  animation-delay: 150ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(7) {
+  animation-delay: 180ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(8) {
+  animation-delay: 210ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(9) {
+  animation-delay: 240ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(10) {
+  animation-delay: 270ms;
+}
+
+/* Sign-in photos: an eased scrim in the brand hue, top and bottom, so the slogan and card read on any photo. */
+[data-auth-photos]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  --ink: 0.22 0.06 259;
+  background:
+    linear-gradient(
+      to bottom,
+      oklch(var(--ink) / 0.34) 0%,
+      oklch(var(--ink) / 0.25) 7%,
+      oklch(var(--ink) / 0.18) 14%,
+      oklch(var(--ink) / 0.12) 21%,
+      oklch(var(--ink) / 0.07) 28%,
+      oklch(var(--ink) / 0.035) 35%,
+      oklch(var(--ink) / 0.01) 42%,
+      oklch(var(--ink) / 0) 50%
+    ),
+    linear-gradient(
+      to top,
+      oklch(var(--ink) / 0.3) 0%,
+      oklch(var(--ink) / 0.2) 8%,
+      oklch(var(--ink) / 0.12) 16%,
+      oklch(var(--ink) / 0.06) 24%,
+      oklch(var(--ink) / 0.02) 32%,
+      oklch(var(--ink) / 0) 40%
+    );
+}
+.dark [data-auth-photos]::after {
+  background-color: oklch(0.16 0.03 259 / 0.45);
+}
+
+/* Signing in: the app fades in over the sign-in page, which eases back beneath it (ADR 0029). */
+html:active-view-transition-type(sign-in)::view-transition-old(root),
+html:active-view-transition-type(sign-in)::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+html:active-view-transition-type(sign-in)::view-transition-old(root) {
+  animation: 340ms var(--ease-out) both sign-in-leave;
+}
+html:active-view-transition-type(sign-in)::view-transition-new(root) {
+  animation: 420ms var(--ease-out) 40ms both sign-in-enter;
+}
+@keyframes sign-in-leave {
+  to {
+    scale: 1.02;
+  }
+}
+@keyframes sign-in-enter {
+  from {
+    opacity: 0;
+    scale: 0.985;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
   }
 }

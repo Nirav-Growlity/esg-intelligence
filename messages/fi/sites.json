@@ -1,0 +1,131 @@
+{
+  "title": "Toimipaikat",
+  "measure": "Mitata",
+  "period": {
+    "month": "Kuukausi",
+    "year": "Vuosi"
+  },
+  "search": "Hae toimipaikkoja nimen tai koodin perusteella...",
+  "searchLabel": "Hae toimipaikkoja",
+  "columns": {
+    "site": "Toimipaikan nimi",
+    "expiryDate": "Voimassaolopäivä",
+    "actions": "Toiminnot",
+    "completion": "Valmistuminen",
+    "total": "Kokonaispäästöt GHG ( tCO₂e )"
+  },
+  "empty": "Valitulle ajanjaksolle ei löytynyt toimipaikkoja.",
+  "emptySettings": "Toimipaikkoja ei löytynyt",
+  "locked": "Lukittu",
+  "count": "{live} / {limit} toimipaikkaa luotu",
+  "countUnlimited": "{live} toimipaikkaa luotu · Rajaton",
+  "create": "Luo uusi toimipaikka",
+  "upgrade": "Päivitä lisätäksesi lisää.",
+  "contactToUnlock": "Avaa lukitus ottamalla yhteyttä Growlityyn",
+  "created": "Toimipaikka luotu onnistuneesti",
+  "updated": "Toimipaikka päivitetty onnistuneesti",
+  "deleted": "Toimipaikka poistettu onnistuneesti",
+  "form": {
+    "createTitle": "Luo toimipaikka",
+    "editTitle": "Muokkaa toimipaikkaa",
+    "create": "Luo toimipaikka",
+    "creating": "Luodaan…",
+    "save": "Tallenna muutokset",
+    "siteCode": "Toimipaikan koodi",
+    "siteName": "Toimipaikan nimi",
+    "address": "Osoite",
+    "landmark": "Maamerkki",
+    "country": "Maa",
+    "state": "Osavaltio",
+    "city": "Kaupunki",
+    "zipCode": "Postinumero",
+    "type": "Laitostyyppi",
+    "about": "Lyhyt kuvaus",
+    "selectCountry": "Valitse maa",
+    "selectState": "Valitse osavaltio",
+    "selectType": "Valitse tyyppi",
+    "noMatches": "Ei osumia"
+  },
+  "types": {
+    "headQuarter": "Pääkonttori",
+    "factory": "Tehdas",
+    "warehouse": "Varasto",
+    "corporateOffice": "Yrityksen toimisto",
+    "salesOffice": "Myyntitoimisto",
+    "rdLab": "Tutkimus- ja kehitys / Analyyttinen laboratorio",
+    "branchOffice": "Sivutoimisto"
+  },
+  "delete": {
+    "title": "Poista toimipaikka",
+    "toBeDeleted": "Poistetaan",
+    "warning": "Varoitus pysyvästä tietojen menetyksestä: jos poistat tämän toimipaikan, menetät kaikki siihen liittyvät tiedot pysyvästi.",
+    "question": "Haluatko varmasti poistaa tämän toimipaikan?",
+    "confirmTitle": "Vahvista pysyvä poisto",
+    "final": "Tämä toiminto on lopullinen. Olet poistamassa pysyvästi toimipaikan {name}.",
+    "phraseLabel": "Vahvista kirjoittamalla alle DELETE:",
+    "phrasePlaceholder": "Kirjoita POISTA",
+    "confirm": "Vahvistaa"
+  },
+  "lock": {
+    "lockTitle": "Lukitse toimipaikka",
+    "unlockTitle": "Avaa toimipaikan lukitus",
+    "lockBody": "Toimipaikka ja kaikki sen tiedot piilotetaan organisaatiolta, ja vain tälle toimipaikalle määritetyt käyttäjät menettävät käyttöoikeuden. Mitään ei poisteta, ja voit avata lukituksen myöhemmin.",
+    "unlockBody": "Toimipaikka ja kaikki sen tiedot näkyvät jälleen organisaatiolle ja sen määrittämille käyttäjille. Organisaation on oltava toimipaikkarajoituksensa alapuolella.",
+    "lock": "Lukitse",
+    "unlock": "Avaa lukitus",
+    "locked": "{count, plural, one {Toimipaikka lukittiin} other {Toimipaikat lukittiin}}",
+    "unlocked": "Toimipaikan lukitus poistettu"
+  },
+  "lockSites": {
+    "title": "Valitse lukittavat toimipaikat",
+    "body": "Organisaatiolla {company} on {live} aktiivista toimipaikkaa, mutta pakettisi sallii {limit}. Lukitse {count, plural, one {# toimipaikka} other {# toimipaikkaa}} jatkaaksesi. Lukittu toimipaikka ja kaikki sen tiedot piilotetaan. Vain Growlity voi avata lukituksen.",
+    "selected": "{selected} / {count} valittu",
+    "submit": "{count, plural, one {Lukitse toimipaikka} other {Lukitse # toimipaikkaa}}",
+    "confirmTitle": "Lukitaanko nämä toimipaikat?",
+    "confirmBody": "Lukitut toimipaikat ja niiden tiedot piilotetaan, ja vain niille määritetyt käyttäjät menettävät käyttöoikeutensa. Vain Growlity voi avata lukituksen.",
+    "confirm": "Lukitse",
+    "locking": "Lukitaan…",
+    "failed": "Toimipaikkoja ei voitu lukita. Yritä uudelleen."
+  },
+  "siteLocked": {
+    "pendingTitle": "Portaali lukittu",
+    "lockedTitle": "Toimipaikka lukittu",
+    "pendingBody": "Organisaatiollasi on enemmän toimipaikkoja kuin paketti sallii. Portaali pysyy lukittuna, kunnes organisaation ylläpitäjä valitsee lukittavat toimipaikat.",
+    "lockedBody": "Sinulle määritetty toimipaikka on lukittu, joten et pääse siihen tällä hetkellä. Ota yhteyttä organisaatiosi ylläpitäjään.",
+    "pendingSubject": "Toimipaikan lukitus odottaa - Growlity ESG",
+    "lockedSubject": "Toimipaikka lukittu - Growlity ESG",
+    "checkAgain": "Tarkista uudelleen"
+  },
+  "noAssign": {
+    "title": "Ei määritettyjä toimipaikkoja",
+    "body": "Sinulla ei ole pääsyä yhteenkään tämän organisaation toimipaikkaan. Ota yhteyttä organisaatiosi ylläpitäjään.",
+    "linkedTo": "Tilisi on liitetty organisaatioon {company} ({code})",
+    "support": "Growlityn tukitiimi",
+    "subject": "Toimipaikan käyttöoikeuspyyntö - Growlity ESG",
+    "copied": "{who, select, admin {Ylläpitäjän} other {Tuen}} sähköposti kopioitu leikepöydälle!",
+    "copy": "Kopioi sähköposti",
+    "refresh": "Tarkista käyttöoikeus / päivitä",
+    "checking": "Tarkistetaan päivitettyjä toimipaikan käyttöoikeuksia..."
+  },
+  "gate": {
+    "signedInAs": "Kirjautunut käyttäjänä {name}",
+    "signedInAt": "Kirjautunut käyttäjänä {name}, {company}",
+    "orgAdmin": "Organisaation järjestelmänvalvoja",
+    "emailAdmin": "Lähetä sähköposti ylläpitäjälle",
+    "signOut": "Kirjaudu ulos",
+    "signingOut": "Kirjaudutaan ulos…"
+  },
+  "scopeColumns": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-defra": "Scope 3 (DEFRA)",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "unit": "tCO₂e",
+    "totalDefra": "Scope 1+2+3 (DEFRA)",
+    "totalGhgProtocol": "Scope 1+2+3 (GHG Protocol)",
+    "calculate": "Laskea"
+  },
+  "pendingReview": "Odottaa tarkistusta ({count})",
+  "verify": "Vahvista"
+}

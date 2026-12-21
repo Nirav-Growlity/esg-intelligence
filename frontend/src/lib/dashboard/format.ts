@@ -63,6 +63,26 @@ export function axisAmount(value: number, locale: string): string {
     : nf(locale, { maximumFractionDigits: 2 }).format(value)
 }
 
+/** Change of a KPI against the baseline (ADR 0028), as a ratio. Compared as the cards show the
+ * figures, where zero or below reads 0; none when the baseline shows 0. */
+export function changeRatio(current: number, baseline: number): number | null {
+  // The figures as the cards show them (two decimals, 0 or below as 0), and the ratio as shown
+  // (0.1 %), so a change that reads 0.0 % is no change, not a rise or a fall.
+  const shown = (value: number) => Math.max(Number(value.toFixed(2)), 0)
+  if (!(shown(baseline) > 0)) return null
+  const ratio = Math.round((shown(current) / shown(baseline) - 1) * 1000) / 1000
+  return ratio === 0 ? 0 : ratio
+}
+
+export function changeAmount(ratio: number, locale: string): string {
+  return nf(locale, {
+    style: 'percent',
+    signDisplay: 'exceptZero',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(ratio)
+}
+
 export interface DashboardFormat {
   locale: string
   kpi: (value: number) => string
@@ -71,6 +91,7 @@ export interface DashboardFormat {
   pieShare: (value: number, total: number) => string
   chart: (value: number) => string
   axis: (value: number) => string
+  change: (ratio: number) => string
 }
 
 export function dashboardFormat(locale: string): DashboardFormat {
@@ -82,6 +103,7 @@ export function dashboardFormat(locale: string): DashboardFormat {
     pieShare: (v, t) => pieShare(v, t, locale),
     chart: (v) => chartAmount(v, locale),
     axis: (v) => axisAmount(v, locale),
+    change: (r) => changeAmount(r, locale),
   }
 }
 

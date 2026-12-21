@@ -18,7 +18,7 @@ export function CountBadge({
   return (
     <Badge
       aria-label={t('waiting', { count: count ?? 0 })}
-      className={cn('h-4.5 min-w-4.5 px-1.5 text-[11px] tabular-nums', className)}
+      className={cn('h-4.5 min-w-4.5 px-1.5 text-xs tabular-nums', className)}
     >
       {text}
     </Badge>

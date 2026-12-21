@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useFormatter, useNow, useTranslations } from 'use-intl'
 
@@ -21,7 +21,8 @@ import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-import { hasPersonPanel, PAGE_SIZE, useLogs, useOptions, type Variant } from './api'
+import { hasPersonPanel, type OpenLog, PAGE_SIZE, useLogs, useOptions, type Variant } from './api'
+import { ArchiveNote } from './archive-note'
 import { DetailDrawer } from './detail-drawer'
 import { type Chip, useChips } from './chips'
 import { AuditFilters, FilterChips, QuickViews } from './filters'
@@ -59,7 +60,7 @@ function logParams(variant: Variant, search: AuditSearch): LogFilters {
 export function AuditExplorer({ variant, title, search, onSearch }: Props) {
   const t = useTranslations('audit')
   const tc = useTranslations('app.common')
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [openLog, setOpenLog] = useState<OpenLog | null>(null)
   const [personId, setPersonId] = useState<string | null>(null)
 
   const params = logParams(variant, search)
@@ -94,8 +95,14 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
       <QuickViews search={search} onChange={onSearch} />
       <AuditFilters variant={variant} search={search} options={options.data} onChange={onSearch} />
       <FilterChips chips={chips} onRemove={removeChip} onClear={() => onSearch({})} />
+      <ArchiveNote
+        variant={variant}
+        archive={logs.data?.archive}
+        search={search}
+        onPickYear={(patch) => onSearch({ ...search, ...patch })}
+      />
 
-      <div className="rounded-[14px] border bg-card">
+      <div className="rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -115,7 +122,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
             )}
           >
             {logs.isPending ? (
-              <TableSkeleton columns={columns} rows={8} />
+              <TableSkeleton columns={columns} rows={8} plain />
             ) : logs.error ? (
               <TableMessage columns={columns}>
                 {errorMessage(logs.error, tc('loadFailed'))}
@@ -131,7 +138,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
                   variant={variant}
                   group={group}
                   fetchWhole={lastMayContinue && index === groups.length - 1}
-                  onOpen={setOpenId}
+                  onOpen={(row) => setOpenLog({ id: row.id, archiveId: row.archiveId ?? null })}
                   onPerson={onPerson}
                   onFilter={addFilter}
                 />
@@ -148,8 +155,8 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
 
       <DetailDrawer
         variant={variant}
-        logId={openId}
-        onClose={() => setOpenId(null)}
+        log={openLog}
+        onClose={() => setOpenLog(null)}
         onFilter={addFilter}
       />
       {hasPersonPanel(variant) && (
@@ -198,7 +205,7 @@ function EmptyState({
 }
 
 interface RowHandlers {
-  onOpen: (id: string) => void
+  onOpen: (row: LogRow) => void
   onPerson: (row: LogRow) => void
   onFilter: (patch: AuditSearch) => void
 }
@@ -237,11 +244,13 @@ function GroupRows({
               }}
               className="gap-0.5 rounded-full bg-muted text-muted-foreground hover:text-foreground"
             >
-              {open ? (
-                <ChevronDown className="size-3.5" aria-hidden />
-              ) : (
-                <ChevronRight className="size-3.5" aria-hidden />
-              )}
+              <ChevronRight
+                className={cn(
+                  'size-3.5 transition-transform duration-200 ease-in-out',
+                  open && 'rotate-90',
+                )}
+                aria-hidden
+              />
               {rest.length > 0 ? t('moreCount', { count: rest.length }) : '…'}
             </Button>
           ) : null
@@ -279,7 +288,7 @@ function LogLine({
   return (
     <TableRow
       className={cn('cursor-pointer align-top', nested && 'bg-muted/40')}
-      onClick={() => onOpen(row.id)}
+      onClick={() => onOpen(row)}
     >
       <TableCell
         className="whitespace-nowrap text-muted-foreground tabular-nums"
@@ -304,7 +313,7 @@ function LogLine({
             aria-label={t('openDetails', { summary: row.summary })}
             onClick={(e) => {
               e.stopPropagation()
-              onOpen(row.id)
+              onOpen(row)
             }}
           >
             {row.summary}
@@ -366,6 +375,11 @@ function Who({
       {row.actorRole && (
         <span className="block truncate text-xs text-muted-foreground">
           {labels.role(row.actorRole)}
+        </span>
+      )}
+      {row.agentName && (
+        <span className="block truncate text-xs text-muted-foreground">
+          {t('drawer.viaAgent', { agent: row.agentName })}
         </span>
       )}
     </div>

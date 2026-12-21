@@ -1,0 +1,249 @@
+{
+  "nav": {
+    "label": "メイン",
+    "skipToContent": "コンテンツへスキップ",
+    "settings": "設定",
+    "auditLogs": "監査ログ",
+    "dashboard": "ダッシュボード",
+    "organizations": "組織",
+    "users": "ユーザー",
+    "roleManagement": "ロール管理",
+    "emissionFactors": "排出係数",
+    "growlityAuditLogs": "監査ログ",
+    "adminLogs": "管理ログ",
+    "more": "その他",
+    "accountSettings": "アカウント設定",
+    "toggleSidebar": "サイドバーを切り替え",
+    "search": "検索",
+    "searchShortcut": "{mac, select, true {⌘K} other {Ctrl K}}",
+    "escape": "Esc",
+    "noResults": "結果が見つかりません",
+    "goTo": "移動先",
+    "account": "アカウント"
+  },
+  "userMenu": {
+    "open": "アカウントメニュー",
+    "profile": "プロフィールの管理",
+    "signOut": "サインアウト",
+    "stopImpersonating": "なりすましをやめる",
+    "loggedOut": "ログアウトに成功しました",
+    "returned": "管理者アカウントに戻りました",
+    "impersonateFailed": "ユーザーへのなりすましに失敗しました"
+  },
+  "theme": {
+    "system": "システムテーマ",
+    "light": "ライトテーマ",
+    "dark": "ダークテーマ"
+  },
+  "language": {
+    "label": "言語",
+    "search": "言語を検索...",
+    "empty": "一致する言語が見つかりません",
+    "locked": "この機能を有効にするには、管理者またはアカウントマネージャーにお問い合わせください。",
+    "changeFailed": "言語設定の更新に失敗しました。"
+  },
+  "impersonation": {
+    "viewing": "表示中: {name}",
+    "exit": "管理画面に戻る",
+    "collapse": "非表示",
+    "expand": "代理ログインの詳細を表示"
+  },
+  "featureUnavailable": {
+    "label": "ワークスペースへのアクセス",
+    "title": "この機能は利用できません",
+    "body": "アクセスが必要な場合は、管理者または担当アカウントマネージャーにお問い合わせください。",
+    "home": "ホームに戻る"
+  },
+  "accessDenied": {
+    "title": "アクセスが拒否されました",
+    "body": "お客様のプラットフォームロールでは、この管理エリアにアクセスできません。"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "home": "ホームへ移動"
+  },
+  "error": {
+    "title": "何らかの問題が発生しました",
+    "retry": "再試行"
+  },
+  "common": {
+    "save": "保存",
+    "saving": "保存中…",
+    "cancel": "キャンセル",
+    "delete": "削除",
+    "deleting": "削除しています…",
+    "holdTo": "長押しで{label}",
+    "edit": "編集",
+    "close": "閉じる",
+    "search": "検索",
+    "all": "全て",
+    "actions": "操作",
+    "previous": "前の",
+    "next": "次",
+    "pageOf": "{pages}ページ中{page}ページ",
+    "pagination": "ページネーション",
+    "noRecord": "該当するレコードが見つかりませんでした",
+    "loadFailed": "このデータを読み込めませんでした。",
+    "somethingWrong": "何らかの問題が発生しました",
+    "unlimited": "∞",
+    "active": "アクティブ",
+    "inactive": "非アクティブ",
+    "invited": "招待された",
+    "yes": "はい",
+    "no": "いいえ"
+  },
+  "roles": {
+    "org_admin": "組織管理者",
+    "owner": "オーナー",
+    "manager": "マネージャー",
+    "user": "一般ユーザー",
+    "super_admin": "スーパー管理者",
+    "admin": "管理者",
+    "admin_user": "管理ユーザー"
+  },
+  "profile": {
+    "title": "設定",
+    "nameCard": "名称",
+    "nameLabel": "名称",
+    "nameUpdated": "ユーザー名が正常に更新されました",
+    "passwordCard": "パスワード",
+    "currentPassword": "現在のパスワード",
+    "newPassword": "新しいパスワード",
+    "confirmPassword": "パスワードを認証する",
+    "passwordUpdated": "ユーザーパスワードが正常に更新されました",
+    "validation": {
+      "nameRequired": "名前は必須です",
+      "nameShort": "名前が短すぎる！",
+      "nameLong": "名前が長すぎます！",
+      "currentRequired": "現在のパスワードを入力してください。",
+      "currentMax": "パスワードは許可されている最大文字数を超えることはできません。",
+      "mismatch": "パスワードが一致する必要があります"
+    }
+  },
+  "orgSettings": {
+    "title": "設定",
+    "tabs": {
+      "organization": "組織設定",
+      "measurement-details": "測定の詳細",
+      "sites-users": "サイトとユーザー",
+      "activity-logs": "アクティビティログ"
+    },
+    "fieldsRequired": "必須項目をすべて入力してください。",
+    "updated": "組織情報の更新に成功しました",
+    "measurementYear": "測定年",
+    "calendarYear": "暦年",
+    "financialYear": "会計年度",
+    "measurementUpdated": "測定年を更新しました",
+    "measurementUnchanged": "測定年は変更されていません",
+    "listOfSites": "サイト一覧"
+  },
+  "orgFields": {
+    "orgCode": "組織コード",
+    "companyName": "会社名",
+    "address": "住所",
+    "country": "国",
+    "state": "州・都道府県",
+    "city": "市区町村",
+    "zipCode": "郵便番号",
+    "website": "ウェブサイト",
+    "sector": "セクター",
+    "subSector": "サブセクター",
+    "industry": "業種",
+    "employee": "従業員数",
+    "about": "概要",
+    "expiryDate": "有効期限",
+    "subscription": "プラン",
+    "siteLimit": "拠点数の上限",
+    "userLimit": "ユーザー数の上限",
+    "measurementYear": "測定年",
+    "scope3Selection": "スコープ3の算定方法",
+    "makerChecker": "Maker-Checker",
+    "adminName": "管理者名",
+    "adminEmail": "管理者のメールアドレス",
+    "adminMobile": "管理者の携帯電話番号",
+    "adminDesignation": "管理者の役職"
+  },
+  "plans": {
+    "basic": "基本",
+    "pro": "Pro",
+    "premium": "Premium",
+    "enterprise": "企業",
+    "custom": "カスタム",
+    "none": "未設定"
+  },
+  "scope3": {
+    "both": "DEFRAとGHGプロトコル",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHGプロトコル"
+  },
+  "users": {
+    "title": "ユーザー",
+    "create": "新規ユーザーを作成する",
+    "created": "ユーザーを作成しました。パスワード設定の招待を送信しました。",
+    "createdMailFailed": "ユーザーを作成しましたが、招待メールの送信に失敗しました。",
+    "updated": "ユーザーの更新が正常に完了しました。",
+    "deleted": "ユーザーが正常に削除されました",
+    "inviteSent": "招待を送信しました",
+    "resendInvite": "招待を再送信",
+    "editTitle": "ユーザーを編集",
+    "createTitle": "新規ユーザーを作成する",
+    "deleteTitle": "ユーザーを削除しますか?",
+    "deleteBody": "{name}は{org}へのアクセス権を失います。",
+    "upgrade": "追加するにはアップグレードしてください。",
+    "count": "{limit}人中{total}人のユーザーを作成済み",
+    "empty": "ユーザーが見つかりませんでした",
+    "searchLabel": "ユーザーを検索",
+    "viewOnly": "ビュー",
+    "columns": {
+      "name": "名称",
+      "email": "メールアドレス",
+      "role": "役割",
+      "status": "ステータス",
+      "organization": "組織",
+      "mobile": "携帯電話",
+      "designation": "指定",
+      "assignedSites": "割り当てられたサイト"
+    },
+    "fields": {
+      "organization": "組織",
+      "name": "名称",
+      "email": "メールアドレス",
+      "mobile": "携帯電話",
+      "designation": "指定",
+      "role": "役割",
+      "active": "アクティブ",
+      "sites": "サイトを割り当てる"
+    },
+    "validation": {
+      "organization": "組織を選択してください"
+    },
+    "selectSites": "サイトを選択",
+    "allSites": "全サイト",
+    "noSitesAssigned": "サイトは割り当てられていません",
+    "noMatches": "一致するものはありません"
+  },
+  "logo": {
+    "label": "会社ロゴ",
+    "optionalLabel": "会社ロゴ（任意）",
+    "choose": "ファイルを選択",
+    "replace": "交換する",
+    "removeSelected": "選択したファイルを削除する",
+    "remove": "画像を削除",
+    "keep": "現在のロゴを維持する",
+    "checking": "ロゴを確認中...",
+    "saved": "ロゴを更新しました",
+    "issues": {
+      "empty": "この画像は空です。ロゴを書き出し直して、もう一度お試しください。",
+      "unsupported_format": "ファイル拡張子が形式と一致する静止PNG、JPG/JPEG、WebP、またはシンプルなSVGのロゴをアップロードしてください。スクリプトや他ファイルへのリンクを含むSVGは使用できません。",
+      "too_large": "このファイルは10MBを超えています。より小さいロゴファイルをアップロードしてください。",
+      "too_many_pixels": "この画像は大きすぎて安全に処理できません。長辺800〜1600px程度の小さいロゴを書き出してください。",
+      "animated": "アニメーション画像には対応していません。静止画のロゴをアップロードしてください。",
+      "corrupt": "この画像を読み込めませんでした。ロゴを書き出し直して、もう一度お試しください。",
+      "invisible": "この画像は完全に透明か、表示されるロゴがありません。会社のマークが見えるロゴをアップロードしてください。",
+      "blank": "この画像は空白か、背景のみのようです。会社のマークが見えるロゴをアップロードしてください。",
+      "too_small": "表示されるロゴが小さすぎます。長辺は{minLong}px以上、短辺は{minShort}px以上必要です。",
+      "multiple": "ロゴファイルは1つだけアップロードしてください。",
+      "checkFailed": "このロゴを確認できませんでした。もう一度お試しください。"
+    }
+  }
+}

@@ -51,15 +51,46 @@ async function toApiError(response: Response): Promise<ApiError> {
   })
 }
 
-export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
+async function send(url: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers)
   if (!SAFE_METHODS.has((init.method ?? 'GET').toUpperCase())) {
     headers.set('X-CSRFToken', await csrfToken())
   }
   const response = await fetch(url, { ...init, headers, credentials: 'same-origin' })
   if (!response.ok) throw await toApiError(response)
+  return response
+}
+
+export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
+  const response = await send(url, init)
   if (response.status === 204) return undefined as T
   return (await response.json()) as T
+}
+
+/** The name in `Content-Disposition`, the UTF-8 form first. */
+export function attachmentName(header: string | null): string | null {
+  if (!header) return null
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1])
+    } catch {
+      // Fall back to the plain name below.
+    }
+  }
+  return /filename="?([^";]+)"?/i.exec(header)?.[1] ?? null
+}
+
+/** For endpoints that answer with a file rather than JSON (the GHG workbook). */
+export async function apiFile(
+  url: string,
+  init: RequestInit = {},
+): Promise<{ blob: Blob; fileName: string | null }> {
+  const response = await send(url, init)
+  return {
+    blob: await response.blob(),
+    fileName: attachmentName(response.headers.get('Content-Disposition')),
+  }
 }
 
 /** Orval types every generated hook's error as ErrorType<Problem>; ours always throws ApiError. */

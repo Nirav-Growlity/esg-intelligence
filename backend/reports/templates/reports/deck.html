@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GHG Emission Report - {{ org_name }}</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+{% for s in slides %}{% include "reports/deck_slide.html" %}
+{% endfor %}
+{{ charts }}
+<script src="echarts.min.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

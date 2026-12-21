@@ -1,0 +1,360 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "Stationaire verbranding",
+      "title": "GHG Inventaris van directe emissies van stationaire verbranding"
+    },
+    "Q2": {
+      "name": "Mobiele verbranding",
+      "title": "GHG Inventarisatie van directe emissies van mobiele verbranding"
+    },
+    "Q3": {
+      "name": "Diffuse emissies",
+      "title": "GHG Inventaris van directe emissies uit diffuse bronnen"
+    },
+    "Q4": {
+      "name": "Aangekochte elektriciteit",
+      "title": "Inventarisatie van indirecte GHG emissies van ingekochte of verworven elektriciteit"
+    },
+    "Q5": {
+      "name": "Aangeschafte verwarming en stoom",
+      "title": "Inventarisatie van indirecte GHG emissies van ingekochte warmte en stoom"
+    },
+    "Q6": {
+      "name": "Watervoorziening",
+      "title": "Inventarisatie van het totale zoetwaterverbruik"
+    },
+    "Q7": {
+      "name": "Waterbehandeling",
+      "title": "Inventaris van de totale hoeveelheid behandeld water"
+    },
+    "Q8": {
+      "name": "Aangekochte goederen",
+      "title": "Inventarisatie van indirecte GHG emissies van de door de organisatie aangeschafte goederen"
+    },
+    "Q9": {
+      "name": "Afvalverwerking",
+      "title": "Inventarisatie van GHG emissies van afval dat tijdens de bedrijfsvoering wordt gegenereerd"
+    },
+    "Q10": {
+      "name": "Zakelijke reizen (vliegreizen)",
+      "title": "Inventarisatie van GHG emissies van transport door de lucht"
+    },
+    "Q11": {
+      "name": "Zakelijke reizen (over zee)",
+      "title": "Inventarisatie van GHG emissies van zeetransport"
+    },
+    "Q12": {
+      "name": "Zakelijke reizen (over land)",
+      "title": "Inventarisatie van GHG emissies van transport over land"
+    },
+    "Q13": {
+      "name": "Stroomopwaartse activiteiten",
+      "title": "Inventarisatie van GHG emissies van het transport van goederen stroomopwaarts"
+    },
+    "Q14": {
+      "name": "Hotelovernachting",
+      "title": "Inventarisatie van emissies in verband met hotelovernachtingen voor werkdoeleinden"
+    },
+    "Q15": {
+      "name": "Voedselconsumptie",
+      "title": "Inventarisatie van GHG emissies gerelateerd aan de bereiding van voedsel voor het personeel van het bedrijf"
+    },
+    "Q16": {
+      "name": "Pendelen van werknemers",
+      "title": "Inventarisatie van GHG emissies als gevolg van woon-werkverkeer van werknemers."
+    },
+    "Q17": {
+      "name": "Transmissie- en distributieverlies",
+      "title": "Inventarisatie van transmissie- en distributieverliezen als gevolg van geïmporteerde elektriciteit"
+    },
+    "Q18": {
+      "name": "Activiteiten stroomafwaarts",
+      "title": "Inventarisatie van GHG emissies van het transport van goederen stroomafwaarts"
+    },
+    "Q19": {
+      "name": "Hernieuwbare elektriciteitsopwekking - Vermeden emissies",
+      "title": "Hernieuwbare elektriciteitsopwekking - Vermeden emissies"
+    },
+    "C1": {
+      "name": "Categorie 1: Aangekochte goederen en diensten",
+      "title": "Categorie 1: Aangekochte goederen en diensten"
+    },
+    "C2": {
+      "name": "Categorie 2: Kapitaalgoederen",
+      "title": "Categorie 2: Kapitaalgoederen"
+    },
+    "C3": {
+      "name": "Categorie 3: Brandstof- en energiegerelateerde activiteiten",
+      "title": "Categorie 3: Brandstof- en energiegerelateerde activiteiten"
+    },
+    "C4": {
+      "name": "Categorie 4: Stroomopwaarts transport en distributie",
+      "title": "Categorie 4: Stroomopwaarts transport en distributie"
+    },
+    "C5": {
+      "name": "Categorie 5: Afval dat tijdens de bedrijfsvoering ontstaat",
+      "title": "Categorie 5: Afval dat tijdens de bedrijfsvoering ontstaat"
+    },
+    "C6": {
+      "name": "Categorie 6: Zakelijke reizen",
+      "title": "Categorie 6: Zakelijke reizen"
+    },
+    "C7": {
+      "name": "Categorie 7: Pendelen van werknemers",
+      "title": "Categorie 7: Pendelen van werknemers"
+    },
+    "C8": {
+      "name": "Categorie 8: Upstream geleasede activa",
+      "title": "Categorie 8: Upstream geleasede activa"
+    },
+    "C9": {
+      "name": "Categorie 9: Stroomafwaarts transport en distributie",
+      "title": "Categorie 9: Stroomafwaarts transport en distributie"
+    },
+    "C10": {
+      "name": "Categorie 10: Verwerking van verkochte producten",
+      "title": "Categorie 10: Verwerking van verkochte producten"
+    },
+    "C11": {
+      "name": "Categorie 11: Gebruik van verkochte producten",
+      "title": "Categorie 11: Gebruik van verkochte producten"
+    },
+    "C12": {
+      "name": "Categorie 12: Afhandeling van verkochte producten aan het einde van hun levensduur",
+      "title": "Categorie 12: Afhandeling van verkochte producten aan het einde van hun levensduur"
+    },
+    "C13": {
+      "name": "Categorie 13: Downstream geleasede activa",
+      "title": "Categorie 13: Downstream geleasede activa"
+    },
+    "C14": {
+      "name": "Categorie 14: Franchises",
+      "title": "Categorie 14: Franchises"
+    },
+    "C15": {
+      "name": "Categorie 15: Investeringen",
+      "title": "Categorie 15: Investeringen"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (Direct)",
+    "2": "Scope 2 (Indirect)",
+    "3": "Scope 3 (DEFRA)",
+    "label": "Scopes",
+    "noQuestions": "Er zijn geen beoordelingsvragen beschikbaar voor dit onderwerp.",
+    "locked": "Neem contact op met uw beheerder om deze functie in te schakelen.",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "Methodologieën"
+  },
+  "methodologies": {
+    "average_data_method": "Gemiddelde - Gegevensmethode",
+    "spend_based_method": "Uitgaven-gebaseerde methode",
+    "supplier_specific_method": "Leverancierspecifieke methode",
+    "hybrid_method": "Hybride methode",
+    "average_product_based_method": "Gemiddelde product-gebaseerde methode",
+    "average_spend_based_method": "Gemiddelde uitgaven - Op basis van de methode",
+    "distance_based_method": "Afstandsgebaseerde methode",
+    "fuel_based_method": "Brandstofgebaseerde methode",
+    "site_specific_method": "Locatiespecifieke methode",
+    "waste_type_specific_method": "Afvalsoort - Specifieke methode",
+    "asset_specific_method": "Activa - Specifieke methode",
+    "lesor_specific_method": "Verhuurder - Specifieke methode",
+    "direct_use_phase_emissions": "Direct gebruik - Fasemethode",
+    "indirect_use_phase_method": "Indirect gebruik - Fasemethode",
+    "waste_specific_method": "Afval - Specifieke methode",
+    "material_composition_method": "Materiaalsamenstelling - Methode",
+    "frenchises_specific_method": "Franchises - Specifieke methode",
+    "franchises_specific_method": "Franchises - Specifieke methode",
+    "investmentspecific_method": "Investering - Specifieke methode",
+    "investment_specific_method": "Investering - Specifieke methode"
+  },
+  "page": {
+    "sites": "Locaties",
+    "progress": "{answered} van {total}",
+    "progressLabel": "Beantwoorde vragen",
+    "bulkImport": "Bulkimport",
+    "bulkImportLocked": "Neem contact op met uw beheerder om bulkimport in te schakelen.",
+    "viewHistory": "Geschiedenis bekijken",
+    "skipNext": "Overslaan & Volgende",
+    "skipped": "Beoordeling succesvol overgeslagen",
+    "loadFailed": "Laden van de GHG-beoordeling mislukt voor vraag {code}",
+    "protocolLoadFailed": "Laden van de GHG Protocol-beoordeling mislukt voor vraag {code}",
+    "siteMissing": "De locatiegegevens konden niet worden geladen. Probeer het opnieuw."
+  },
+  "form": {
+    "save": "Opslaan",
+    "saveContinue": "Opslaan en verdergaan",
+    "reset": "Reset",
+    "saved": "Succesvol opgeslagen",
+    "future": "Toekomstige invoeren kunnen niet worden toegevoegd",
+    "select": "Selecteer {label}",
+    "noOptions": "Geen opties gevonden",
+    "preview": "Uitstoot",
+    "editing": "Invoer bewerken",
+    "editTitle": "Geaccepteerde gegevens bewerken?",
+    "editBody": "Deze gegevens zijn geaccepteerd. Als u ze wijzigt, worden ze teruggezet naar de beoordelingsfase en worden ze pas weer in rapporten weergegeven nadat een beheerder ze opnieuw heeft goedgekeurd.",
+    "editConfirm": "Bewerken",
+    "file": {
+      "drop": "Bestand kiezen",
+      "current": "Huidig",
+      "selected": "Gekozen",
+      "replace": "Vervangen",
+      "remove": "Bestand verwijderen",
+      "cancel": "Upload annuleren",
+      "wrongType": "Bestandstype niet toegestaan",
+      "tooLarge": "De bestandsgrootte overschrijdt de limiet van {size} MB",
+      "failed": "Het bestand kon niet worden geüpload"
+    }
+  },
+  "airports": {
+    "search": "Zoek luchthaven",
+    "noResults": "Geen luchthavens gevonden",
+    "origin": "Luchthaven van vertrek",
+    "destination": "Bestemmingsluchthaven",
+    "distance": "Van {origin} naar {destination}: {km, number} km ({miles, number} mi)",
+    "reset": "Reset"
+  },
+  "grid": {
+    "date": "Datum",
+    "period": "Invoerperiode",
+    "status": "Goedkeuringsstatus",
+    "source": "Bron",
+    "factor": "Emissiefactor",
+    "emissions": "Emissies (tCO₂e)",
+    "avoided": "Vermeden emissies (tCO₂e)",
+    "document": "Ondersteunend document",
+    "download": "{name} downloaden",
+    "remarks": "Bewijs / Opmerkingen",
+    "actions": "Acties",
+    "showing": "{count} records weergegeven",
+    "bulkDelete": "Bulk verwijderen",
+    "deleteCount": "Verwijderen ({count})",
+    "empty": "Geen record gevonden",
+    "waiting": "Wachten op goedkeuring",
+    "history": "Geschiedenis bekijken",
+    "selectAll": "Alle invoeren selecteren",
+    "selectRow": "Invoer selecteren",
+    "statuses": {
+      "review": "In beoordeling",
+      "approved": "Goedgekeurd",
+      "rejected": "Afgewezen"
+    },
+    "deleteTitle": "Invoer verwijderen?",
+    "deleteBody": "Weet u zeker dat u deze invoer wilt verwijderen?",
+    "deleteWarning": "Deze actie kan niet ongedaan gemaakt worden.",
+    "deleted": "Beoordeling succesvol verwijderd",
+    "bulkTitle": "Bevestig bulkverwijdering",
+    "bulkBody": "Weet u zeker dat u de geselecteerde {count} items permanent wilt verwijderen?",
+    "bulkWarning": "Waarschuwing: Deze actie kan niet ongedaan worden gemaakt. Alle geselecteerde gegevens worden permanent verwijderd.",
+    "bulkConfirm": "Verwijder alle geselecteerde items",
+    "bulkDeleted": "Beoordelingen succesvol verwijderd",
+    "selectOne": "Selecteer ten minste één item om te verwijderen."
+  },
+  "footer": {
+    "from": "Emissies van {name}",
+    "avoided": "Vermeden emissies van {name}",
+    "unit": "tCO₂e",
+    "previousLabel": "Vorige vraag",
+    "nextLabel": "Volgende vraag"
+  },
+  "history": {
+    "questionTitle": "Volledige vraaggeschiedenis",
+    "rowTitle": "Revisiegeschiedenis - Invoer # {id}",
+    "total": "{count} revisies in totaal over alle invoeren",
+    "rowTotal": "{count} revisies",
+    "actions": {
+      "insert": "Aangemaakt",
+      "update": "Bijgewerkt",
+      "delete": "Verwijderd",
+      "ghg_approval_approved": "Goedgekeurd",
+      "ghg_approval_rejected": "Afgewezen",
+      "ghg_approval_self_override": "Zelfgoedgekeurde overschrijving"
+    },
+    "entry": "Invoer # {id}",
+    "unknownUser": "Onbekende gebruiker",
+    "changedFields": "{count} velden gewijzigd: {labels}",
+    "changed": "{count} velden gewijzigd",
+    "created": "Eerste invoer aangemaakt",
+    "deleted": "Invoer verwijderd",
+    "hideChanges": "Wijzigingen verbergen",
+    "viewEntry": "Volledige invoer bekijken",
+    "hideDetails": "Details verbergen",
+    "added": "Veld toegevoegd",
+    "removed": "Veld verwijderd",
+    "modified": "Gewijzigd",
+    "before": "Voor",
+    "after": "Na",
+    "empty": "Leeg",
+    "approvalStatus": "Goedkeuringsstatus: {status}",
+    "reason": "Reden: {reason}",
+    "none": "Geen revisiegeschiedenis gevonden",
+    "failed": "Het laden van de revisiegeschiedenis is mislukt.",
+    "retry": "Probeer het opnieuw",
+    "emissions": "GHG Emissies (tCO2e)",
+    "factor": "Emissiefactor",
+    "source": "Emissiebron"
+  },
+  "bulk": {
+    "title": "Bulkgegevens importeren",
+    "addRow": "Voeg een rij toe",
+    "clearIssues": "Problemen wissen",
+    "clearAll": "Alles wissen",
+    "download": "Sjabloon downloaden",
+    "downloading": "Bezig met berekenen...",
+    "upload": "Bestand uploaden (Excel)",
+    "uploading": "Geüploade gegevens worden gevalideerd...",
+    "save": "Invoer opslaan",
+    "saveCount": "Invoeren opslaan ({count})",
+    "batch": "Batch {batch} van {total} verwerken...",
+    "total": "Totaal: {count}",
+    "valid": "{count} klaar",
+    "invalid": "{count} met problemen",
+    "columns": {
+      "index": "#",
+      "year": "Jaar",
+      "month": "Maand",
+      "status": "Status",
+      "actions": "Acties"
+    },
+    "status": {
+      "empty": "Leeg",
+      "ready": "Klaar",
+      "server": "Serverfout",
+      "issues": "{count, plural, =1 {1 probleem} other {# problemen}}"
+    },
+    "select": "Klik om te selecteren...",
+    "fillPrevious": "Vul eerst de vorige velden in.",
+    "duplicate": "Dupliceer deze rij",
+    "deleteRow": "Verwijder deze rij",
+    "empty": "Geen rijen om weer te geven",
+    "issuesTitle": "Te verhelpen problemen:",
+    "rowIssue": "Rij {index}:",
+    "serverError": "Serverfout: {message}",
+    "fillOne": "Vul ten minste één rij in voordat u het formulier indient.",
+    "fixErrors": "Corrigeer eventuele validatiefouten voordat u het formulier indient.",
+    "cleared": "Alle rijen met validatieproblemen zijn verwijderd.",
+    "templateFailed": "Downloaden van het sjabloon mislukt.",
+    "badFile": "Selecteer een geldig Excel-bestand (.xlsx).",
+    "imported": "{count, plural, =1 {1 rij succesvol geïmporteerd} other {# rijen succesvol geïmporteerd}}",
+    "importFailed": "Importeren mislukt. Controleer het bestandsformaat.",
+    "noTemplateSheet": "Het Excel-bestand moet een blad \"Template\" bevatten. Gebruik het gedownloade sjabloon.",
+    "noRows": "Het Excel-bestand moet koppen en minstens één gegevensrij bevatten",
+    "batchFailed": "Batch {batch} is mislukt — import gestopt. Corrigeer de gemarkeerde rijen en probeer het opnieuw.",
+    "done": "{count} invoeren succesvol geïmporteerd",
+    "travelCategory": "Downloaden voor categorie",
+    "chooseCategory": "-- Kies categorie --",
+    "travelCategories": {
+      "air": "Zakelijke reizen (vliegreizen)",
+      "land": "Zakelijke reizen (over land)",
+      "sea": "Zakelijke reizen (over zee)",
+      "hotel": "Hotelovernachting"
+    }
+  }
+}

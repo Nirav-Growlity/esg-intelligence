@@ -40,6 +40,7 @@ import {
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { mailFailed } from '@/lib/mail'
 import { useRefreshUsers } from '@/lib/users'
 
 const CLIENT_ROLES = ['org_admin', 'owner', 'manager', 'user'] as const
@@ -74,7 +75,7 @@ export function UsersTable({
   const t = useTranslations('app')
   const columns = showOrg ? 6 : 5
   return (
-    <div className="overflow-x-auto rounded-[14px] border bg-card">
+    <div className="overflow-x-auto rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -185,6 +186,7 @@ export function UserActions({ row, canManage }: { row: UserRow; canManage: boole
         title={t('users.deleteTitle')}
         body={t('users.deleteBody', { name: row.name, org: row.companyName })}
         confirmLabel={t('common.delete')}
+        hold
         onConfirm={confirmDelete}
       />
     </>
@@ -264,7 +266,7 @@ function EditUserDialog({ user, onClose }: { user: UserRow | null; onClose: () =
           <Button variant="outline" onClick={onClose}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" form="edit-user" disabled={isSubmitting}>
+          <Button type="submit" form="edit-user" pending={isSubmitting}>
             {isSubmitting ? t('common.saving') : t('common.save')}
           </Button>
         </DialogFooter>
@@ -323,7 +325,8 @@ export function CreateUserDialog({
     try {
       // Admin and Admin User changes wait for a Super Admin (202).
       const saved = await create.mutateAsync({ data: values })
-      toast.success(savedText(saved, t('users.created')))
+      if (mailFailed(saved)) toast.warning(t('users.createdMailFailed'))
+      else toast.success(savedText(saved, t('users.created')))
       await Promise.all([refresh(), refreshApprovals()])
       close(false)
     } catch (error) {
@@ -403,7 +406,7 @@ export function CreateUserDialog({
           <Button variant="outline" onClick={() => close(false)}>
             {t('common.cancel')}
           </Button>
-          <Button type="submit" form="create-user" disabled={isSubmitting}>
+          <Button type="submit" form="create-user" pending={isSubmitting}>
             {isSubmitting ? t('common.saving') : t('users.create')}
           </Button>
         </DialogFooter>

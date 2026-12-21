@@ -1,0 +1,246 @@
+<section class="slide slide-{{ s.kind }}">
+{% if s.frame != "none" %}
+  <div class="master-header">
+    <div class="org-header-title">{{ org_upper }}</div>
+    <div class="logo-slot">{% if logo %}<img src="growlity-logo.png" alt="Growlity">{% else %}<span class="logo-text">GROWLITY</span>{% endif %}</div>
+  </div>
+  <div class="header-line"></div>
+{% endif %}
+
+{% if s.kind == "cover" %}
+  <div class="cover-top">
+    <div>
+      <h2 class="cover-org-name">{{ org_name }}</h2>
+      <div class="cover-org-sub">{% for part in s.subtitle %}{% if not forloop.first %} &nbsp;|&nbsp; {% endif %}{{ part }}{% endfor %}</div>
+    </div>
+    <div class="cover-logo-slot">{% if logo %}<img src="growlity-logo.png" alt="Growlity">{% else %}<span class="logo-text cover">GROWLITY</span>{% endif %}</div>
+  </div>
+  <div class="cover-hero">
+    <h1 class="cover-hero-title">GHG EMISSION REPORT</h1>
+    <div class="cover-hero-bar"></div>
+  </div>
+  <div class="cover-cards">
+    <div class="card cover-card"><div class="accent accent-navy"></div>
+      <h3 class="cover-card-title text-navy-blue">Reporting Financial Periods</h3>
+      <ul class="cover-periods">{% for label, period in s.periods %}<li><strong>• {{ label }}</strong> ({{ period }})</li>{% endfor %}</ul>
+    </div>
+    <div class="card cover-card"><div class="accent accent-green"></div>
+      <h3 class="cover-card-title text-green">Accounting Framework &amp; Standards</h3>
+      <ul class="cover-standards">
+        <li>• ISO 14064-1:2018 Specification Standard</li>
+        <li>• GHG Protocol Corporate Accounting Standard</li>
+        <li>• Scope 3 Corporate Value Chain Standard</li>
+        <li>• Operational Control Boundary Approach</li>
+        <li>• Third-Party Assurance &amp; Audit Ready</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cover-footer">Prepared by Growlity Carbon Accounting &nbsp;|&nbsp; Generated {{ generated_at }}</div>
+
+{% elif s.kind == "intro" %}
+  <div class="slide-body">
+    <h2 class="slide-title">Introduction of GHG Emissions in Accordance with ISO 14064 and the GHG Protocol</h2>
+    <div class="intro-stack">
+      <div class="card intro-card"><div class="accent accent-navy"></div><h4>Organizational Carbon Accounting</h4><p>Comprehensive accounting of greenhouse gas emissions across all operational activities, facilities, and supply chain categories.</p></div>
+      <div class="card intro-card"><div class="accent accent-green"></div><h4>Global Standards Alignment</h4><p>Quantified in strict accordance with ISO 14064-1 specifications and the Greenhouse Gas Protocol Corporate Accounting Standards.</p></div>
+      <div class="card intro-card"><div class="accent accent-navy-blue"></div><h4>Data Integrity &amp; Verification</h4><p>Automated calculations using published DEFRA and GHG Protocol emission factors ensuring verifiable disclosures.</p></div>
+    </div>
+  </div>
+
+{% elif s.kind == "pillars" %}
+  <div class="slide-body">
+    <h2 class="slide-title">Reference used for study: ISO 14064 &amp; Green House Gas Protocol</h2>
+    <div class="pillars">{% for title, body in s.pillars %}
+      <div class="card pillar"><div class="pillar-circle">{{ forloop.counter }}</div><h4 class="pillar-title">{{ title }}</h4><div class="pillar-divider"></div><p class="pillar-body">{{ body }}</p></div>{% endfor %}
+    </div>
+  </div>
+
+{% elif s.kind == "locations" %}
+  <div class="slide-body">
+    <div class="locations-head">
+      <h2 class="slide-title">{% if s.continued %}Locations Covered (Continued){% else %}Locations Covered &amp; Operational Scope{% endif %}</h2>
+      <div class="badge-count">● {{ s.count }} Operational Facilities Included</div>
+    </div>
+    <div class="locations">{% for name, details in s.sites %}
+      <div class="location"><h4>{{ name }}</h4><p>{{ details }}</p></div>{% endfor %}
+    </div>
+  </div>
+
+{% elif s.kind == "about" %}
+  <div class="slide-body">
+    <h2 class="slide-title text-purple-navy">About GHG Emission</h2>
+    <div class="about-grid">{% for scope, subtitle, body, color in s.scopes %}
+      <div class="about-card" style="background-color: #{{ color }}"><h3>{{ scope }}</h3><h5>{{ subtitle }}</h5><div class="about-line"></div><p>{{ body }}</p></div>{% endfor %}
+    </div>
+  </div>
+
+{% elif s.kind == "summary" %}
+  <div class="slide-body">
+    <h2 class="slide-title">Executive Summary | Carbon Inventory Dashboard</h2>
+    <div class="kpis">{% for title, period, value, color, badge in s.kpis %}
+      <div class="card kpi"><div class="kpi-bar" style="background-color: {{ color }}"></div>
+        <div class="kpi-title">{{ title }}</div><div class="kpi-period">{{ period }}</div>
+        <div class="kpi-value">{{ value }}</div><div class="kpi-unit">TCO₂Eq</div>
+        <div class="kpi-badge">{{ badge }}</div>
+      </div>{% endfor %}
+    </div>
+    <div class="panels">
+      <div class="card panel panel-green"><div class="accent accent-green"></div>
+        <h4 class="panel-title text-green">Clean Energy &amp; Avoided Emissions</h4>
+        <div class="panel-stat">{{ s.avoided }} TCO₂Eq</div>
+        <p class="panel-text">{{ s.avoided_text }}</p>
+      </div>
+      <div class="card panel"><div class="accent accent-navy"></div>
+        <h4 class="panel-title text-navy">Inventory Scope &amp; Boundary Governance</h4>
+        <ul class="panel-bullets">{% for label, line in s.boundary %}<li><strong>• {{ label }}:</strong> {{ line }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+  </div>
+
+{% elif s.kind == "divider" %}
+  <div class="divider-body">
+    <h1 class="divider-title">{{ s.title }}</h1>
+    <h2 class="divider-subtitle">{{ s.subtitle }}</h2>
+  </div>
+
+{% elif s.kind == "categories" %}
+  <div class="slide-body">
+    <h2 class="slide-title text-purple-navy">{% if s.continued %}CATEGORIES OF SCOPE 3 (Continued){% else %}CATEGORIES OF SCOPE 3{% endif %}</h2>
+    <div class="categories">{% for name in s.names %}
+      <div class="card category"><div class="accent accent-purple-navy"></div><div class="category-name">{{ name }}</div></div>{% endfor %}
+    </div>
+  </div>
+
+{% elif s.kind == "source" %}
+  <div class="slide-body">
+    <h2 class="source-title">{{ s.title }}</h2>
+    <h3 class="source-name">{{ s.name }}</h3>
+    <div class="source-cards">{% for card in s.cards %}
+      <div class="source-card">
+        <div class="source-year">{{ card.label }}</div>
+        {% if card.found %}
+        <div class="source-red"><div class="source-red-value">{{ card.activity }}</div><div class="source-red-unit">{{ card.unit }}</div></div>
+        <div class="source-green"><div class="source-green-value">{{ card.emission }}</div><div class="source-green-unit">TCO₂Eq</div></div>
+        {% else %}
+        <div class="source-empty">Not Reported / Zero</div>
+        {% endif %}
+      </div>{% endfor %}
+    </div>
+    <div class="source-legend">
+      <div class="legend legend-neutral">● Multi-Year Activity &amp; Emissions Ledger</div>
+      <div class="legend legend-red">{{ s.legend }}</div>
+      <div class="legend legend-green">GHG Emission TCO₂Eq</div>
+    </div>
+  </div>
+
+{% elif s.kind == "scope_summary" %}
+  <div class="slide-body">
+    <h2 class="slide-title">Summary of scope {{ s.scope }}</h2>
+    <h3 class="slide-subtitle">GHG Emission TCO₂Eq</h3>
+    <div class="chart-cards">
+      <div class="chart-col"><div class="chart" id="{{ s.chart.id }}"></div></div>
+      <div class="cards-col">{% for label, value in s.cards %}
+        <div class="card summary-card"><div class="accent accent-green"></div><div class="summary-year">{{ label }}</div><div class="summary-value {% if value %}text-green{% else %}text-gray-light{% endif %}">{% if value %}{{ value }}{% else %}Not reported{% endif %}</div></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+{% elif s.kind == "avoided" %}
+  <div class="slide-body">
+    <h2 class="slide-title">Generated Renewable Electricity (Avoided Emissions)</h2>
+    <h3 class="slide-subtitle text-green">Reported separately in accordance with ISO 14064 standards</h3>
+    <div class="chart-cards">
+      <div class="chart-col"><div class="chart" id="{{ s.chart.id }}"></div></div>
+      <div class="cards-col">{% for label, value in s.cards %}
+        <div class="avoided-card"><div class="avoided-head">{{ label }}</div><div class="avoided-value">{{ value }}</div><div class="avoided-unit">TCO₂Eq Avoided</div><div class="avoided-text">Clean solar energy generation</div></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+{% elif s.kind == "annual_scope3" %}
+  <div class="slide-body">
+    <div class="period">Reporting Period {{ s.period }}</div>
+    <h2 class="slide-title">Summary of Scope 3</h2>
+    <div class="banner">Total GHG Emission {{ s.total }} TCO₂Eq</div>
+    <div class="chart-table">
+      <div class="chart-col"><div class="chart" id="{{ s.chart.id }}"></div></div>
+      <div class="table-col">
+        <table class="deck-table">
+          <thead><tr><th style="width: 50%">Scope 3 Category</th><th style="width: 25%">Activity</th><th class="num" style="width: 25%">TCO₂Eq</th></tr></thead>
+          <tbody>{% for name, activity, value in s.rows %}<tr><td class="strong">{{ name }}</td><td class="strong text-red">{{ activity }}</td><td class="num strong text-green">{{ value }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+{% elif s.kind == "annual_total" %}
+  <div class="slide-body">
+    <div class="period">Reporting Period {{ s.period }}</div>
+    <h2 class="slide-title">Total GHG Emission TCO₂Eq</h2>
+    <div class="chart-cards">
+      <div class="chart-col"><div class="chart" id="{{ s.chart.id }}"></div></div>
+      <div class="cards-col">
+        <div class="hero-total"><div class="hero-total-value">{{ s.total }} TCO₂Eq</div><div class="hero-total-sub">Consolidated Footprint ({{ s.year }})</div></div>
+        {% for name, pct, value, color in s.cards %}
+        <div class="card breakdown"><div class="accent" style="background-color: {{ color }}"></div><div><div class="breakdown-name">{{ name }}</div><div class="breakdown-pct">{{ pct }}% of total</div></div><div class="breakdown-value">{{ value }} TCO₂Eq</div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+{% elif s.kind == "trend" %}
+  <div class="slide-body">
+    <h2 class="slide-title">Consolidated GHG Emissions Trend | Multi-Year Analysis</h2>
+    <h3 class="slide-subtitle">Scope 1, Scope 2, and Scope 3 Comparison Across Financial Years (TCO₂Eq)</h3>
+    <div class="chart-table">
+      <div class="chart-col wide"><div class="chart" id="{{ s.chart.id }}"></div></div>
+      <div class="table-col narrow">
+        <table class="deck-table">
+          <thead><tr><th>Financial Year</th><th class="num">Scope 1</th><th class="num">Scope 2</th><th class="num">Scope 3</th><th class="num">Total GHG</th></tr></thead>
+          <tbody>{% for label, s1, s2, s3, total in s.rows %}<tr><td class="strong">{{ label }}</td><td class="num text-navy">{{ s1 }}</td><td class="num text-navy-blue">{{ s2 }}</td><td class="num text-purple-navy">{{ s3 }}</td><td class="num strong text-green">{{ total }}</td></tr>{% endfor %}</tbody>
+        </table>
+        <div class="card insights"><div class="accent accent-navy"></div>
+          <h4 class="insights-title">Multi-Year Trajectory Insights</h4>
+          <ul class="insights-list">{% for line in s.insights %}<li>• {{ line }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% elif s.kind == "facilities" %}
+  <div class="slide-body">
+    <h2 class="slide-title">Facility Contribution - {{ s.year }}</h2>
+    <div class="chart-table">
+      <div class="chart-col"><div class="chart" id="{{ s.chart.id }}"></div></div>
+      <div class="table-col">
+        <table class="deck-table">
+          <thead><tr><th>Operating Facility</th><th class="num">TCO₂Eq</th><th class="num">Share</th></tr></thead>
+          <tbody>{% for name, value, pct in s.rows %}<tr><td class="strong">{{ name }}</td><td class="num strong text-green">{{ value }}</td><td class="num text-gray">{{ pct }}%</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+{% elif s.kind == "methodology" %}
+  <div class="slide-body">
+    <h2 class="slide-title">Methodology, Standards &amp; Assurance Statement</h2>
+    <div class="methodology">{% for title, body in s.points %}
+      <div class="card method"><div class="accent accent-navy"></div><div class="method-title">{{ title }}</div><div class="method-body">{{ body }}</div></div>{% endfor %}
+    </div>
+  </div>
+
+{% elif s.kind == "closing" %}
+  <div class="closing-cards">{% for office, phone, address in s.offices %}
+    <div class="office"><div class="accent accent-green"></div><h3>{{ office }}</h3><div class="office-phone">{{ phone }}</div><div class="office-web">www.growlity.com &nbsp;|&nbsp; contact@growlity.com</div><div class="office-address">{{ address }}</div></div>{% endfor %}
+  </div>
+  <div class="disclaimer"><p>{{ s.disclaimer }}</p><div class="copyright">{{ s.copyright }}</div></div>
+{% endif %}
+
+{% if s.frame != "none" %}
+  <div class="footer-line"></div>
+  <div class="master-footer">
+    <div class="footer-ref">{% if s.frame == "divider" %}ISO 14064 &amp; GHG Protocol Corporate Accounting Standard{% else %}Reference used for study: ISO 14064 &amp; Green House Gas Protocol &nbsp;|&nbsp; Growlity Carbon Accounting{% endif %}</div>
+    <div class="footer-number">{{ s.number }}</div>
+  </div>
+{% endif %}
+</section>

@@ -24,6 +24,7 @@ import { useDebounced } from '@/lib/use-debounced'
 
 import type { Variant } from './api'
 import type { Chip } from './chips'
+import { ExportMenu } from './export-menu'
 import { useAuditLabels } from './labels'
 
 const PLATFORM = '__platform'
@@ -62,7 +63,7 @@ export function QuickViews({ search, onChange }: Pick<Props, 'search' | 'onChang
         <ToggleGroupItem
           key={view}
           value={view}
-          className="px-3 aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+          className="px-3 aria-pressed:text-foreground *:data-[slot=toggle-group-pill]:bg-background *:data-[slot=toggle-group-pill]:shadow-sm"
         >
           {t(VIEW_LABEL[view])}
         </ToggleGroupItem>
@@ -202,6 +203,11 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
         />
       )}
       <MoreFilters search={search} options={options} set={set} />
+      {variant !== 'admin' && (
+        <div className="ml-auto">
+          <ExportMenu variant={variant} search={search} />
+        </div>
+      )}
     </div>
   )
 }

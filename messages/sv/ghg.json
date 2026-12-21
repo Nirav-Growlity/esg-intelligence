@@ -1,0 +1,360 @@
+{
+  "questions": {
+    "Q1": {
+      "name": "Stationär förbränning",
+      "title": "GHG Inventering av direkta utsläpp från stationär förbränning"
+    },
+    "Q2": {
+      "name": "Mobil förbränning",
+      "title": "GHG Inventering av direkta utsläpp från mobil förbränning"
+    },
+    "Q3": {
+      "name": "Flyktiga utsläpp",
+      "title": "GHG Inventering av direkta utsläpp från flyktiga källor"
+    },
+    "Q4": {
+      "name": "Köpt el",
+      "title": "Inventering av indirekta GHG utsläpp från köpt eller förvärvad el"
+    },
+    "Q5": {
+      "name": "Köpt värme och ånga",
+      "title": "Inventering av indirekta GHG utsläpp från inköpt värme och ånga"
+    },
+    "Q6": {
+      "name": "Vattenförsörjning",
+      "title": "Inventering av total färskvattenförbrukning"
+    },
+    "Q7": {
+      "name": "Vattenbehandling",
+      "title": "Inventering av totalt renat vatten"
+    },
+    "Q8": {
+      "name": "Köpta varor",
+      "title": "Inventering av indirekta GHG utsläpp från de varor som köpts in av organisationen"
+    },
+    "Q9": {
+      "name": "Avfallshantering",
+      "title": "Inventering av GHG Utsläpp från avfall som genereras i verksamheten"
+    },
+    "Q10": {
+      "name": "Affärsresor (flyg)",
+      "title": "Inventering av GHG Utsläpp från flygtransporter"
+    },
+    "Q11": {
+      "name": "Affärsresor (Sjö)",
+      "title": "Inventering av GHG Utsläpp från sjötransporter"
+    },
+    "Q12": {
+      "name": "Affärsresor (land)",
+      "title": "Inventering av GHG Utsläpp från transporter på land"
+    },
+    "Q13": {
+      "name": "Uppströms aktiviteter",
+      "title": "Inventering av GHG Utsläpp från uppströms transport av varor"
+    },
+    "Q14": {
+      "name": "Hotellvistelse",
+      "title": "Inventering av utsläpp i samband med hotellövernattningar i tjänsten"
+    },
+    "Q15": {
+      "name": "Matkonsumtion",
+      "title": "Inventering av GHG Utsläpp i samband med matlagning för företagets personal"
+    },
+    "Q16": {
+      "name": "Anställds pendling",
+      "title": "Inventering av GHG utsläpp på grund av anställdas pendling mellan hemmet och kontoret och vice versa."
+    },
+    "Q17": {
+      "name": "Transmissions- och distributionsförlust",
+      "title": "Inventering av förluster vid överföring och distribution på grund av importerad el"
+    },
+    "Q18": {
+      "name": "Nedströmsaktiviteter",
+      "title": "Inventering av GHG Utsläpp från nedströmstransport av varor"
+    },
+    "Q19": {
+      "name": "Förnybar elproduktion - Undvikna utsläpp",
+      "title": "Förnybar elproduktion - Undvikna utsläpp"
+    },
+    "C1": {
+      "name": "Kategori 1: Köpta varor och tjänster",
+      "title": "Kategori 1: Köpta varor och tjänster"
+    },
+    "C2": {
+      "name": "Kategori 2: Kapitalvaror",
+      "title": "Kategori 2: Kapitalvaror"
+    },
+    "C3": {
+      "name": "Kategori 3: Bränsle- och energirelaterade aktiviteter",
+      "title": "Kategori 3: Bränsle- och energirelaterade aktiviteter"
+    },
+    "C4": {
+      "name": "Kategori 4: Transport och distribution uppströms",
+      "title": "Kategori 4: Transport och distribution uppströms"
+    },
+    "C5": {
+      "name": "Kategori 5: Avfall som genereras i verksamheten",
+      "title": "Kategori 5: Avfall som genereras i verksamheten"
+    },
+    "C6": {
+      "name": "Kategori 6: Affärsresor",
+      "title": "Kategori 6: Affärsresor"
+    },
+    "C7": {
+      "name": "Kategori 7: Pendling för anställda",
+      "title": "Kategori 7: Pendling för anställda"
+    },
+    "C8": {
+      "name": "Kategori 8: Uppströms leasade tillgångar",
+      "title": "Kategori 8: Uppströms leasade tillgångar"
+    },
+    "C9": {
+      "name": "Kategori 9: Transport och distribution nedströms",
+      "title": "Kategori 9: Transport och distribution nedströms"
+    },
+    "C10": {
+      "name": "Kategori 10: Bearbetning av sålda produkter",
+      "title": "Kategori 10: Bearbetning av sålda produkter"
+    },
+    "C11": {
+      "name": "Kategori 11: Användning av sålda produkter",
+      "title": "Kategori 11: Användning av sålda produkter"
+    },
+    "C12": {
+      "name": "Kategori 12: Uttjänt hantering av sålda produkter",
+      "title": "Kategori 12: Uttjänt hantering av sålda produkter"
+    },
+    "C13": {
+      "name": "Kategori 13: Nedströms leasade tillgångar",
+      "title": "Kategori 13: Nedströms leasade tillgångar"
+    },
+    "C14": {
+      "name": "Kategori 14: Franchises",
+      "title": "Kategori 14: Franchises"
+    },
+    "C15": {
+      "name": "Kategori 15: Investeringar",
+      "title": "Kategori 15: Investeringar"
+    }
+  },
+  "scopes": {
+    "1": "Scope 1",
+    "2": "Scope 2",
+    "3": "Scope 3",
+    "3-ghg": "Scope 3 (GHG Protocol)"
+  },
+  "scopeNav": {
+    "1": "Scope 1 (Direkt)",
+    "2": "Scope 2 (Indirekt)",
+    "3": "Scope 3 (DEFRA)",
+    "label": "Scope",
+    "noQuestions": "Inga bedömningsfrågor finns tillgängliga för detta område.",
+    "locked": "Kontakta din administratör för att aktivera den här funktionen",
+    "3-ghg": "Scope 3 (GHG Protocol)",
+    "methodologiesLabel": "Metoder"
+  },
+  "methodologies": {
+    "average_data_method": "Genomsnitt - datametod",
+    "spend_based_method": "Utgiftsbaserad metod",
+    "supplier_specific_method": "Leverantör - Specifik metod",
+    "hybrid_method": "Hybridmetod",
+    "average_product_based_method": "Genomsnittlig produktbaserad metod",
+    "average_spend_based_method": "Genomsnittlig utgiftsbaserad metod",
+    "distance_based_method": "Avståndsbaserad metod",
+    "fuel_based_method": "Bränslebaserad metod",
+    "site_specific_method": "Platsspecifik metod",
+    "waste_type_specific_method": "Avfallstyp - Specifik metod",
+    "asset_specific_method": "Tillgångsspecifik metod",
+    "lesor_specific_method": "Leasinggivare - Specifik metod",
+    "direct_use_phase_emissions": "Direkt användning - Fasmetod",
+    "indirect_use_phase_method": "Indirekt användning - Fasmetod",
+    "waste_specific_method": "Avfall - Specifik metod",
+    "material_composition_method": "Materialsammansättning - Metod",
+    "frenchises_specific_method": "Franchises - Specifik metod",
+    "franchises_specific_method": "Franchises - Specifik metod",
+    "investmentspecific_method": "Investering - Specifik metod",
+    "investment_specific_method": "Investering - Specifik metod"
+  },
+  "page": {
+    "sites": "Anläggningar",
+    "progress": "{answered} av {total}",
+    "progressLabel": "Besvarade frågor",
+    "bulkImport": "Massimport",
+    "bulkImportLocked": "Kontakta din administratör för att aktivera massimport",
+    "viewHistory": "Visa historik",
+    "skipNext": "Hoppa över och nästa",
+    "skipped": "Bedömningen hoppades över",
+    "loadFailed": "Det gick inte att läsa in GHG-bedömningen för fråga {code}",
+    "protocolLoadFailed": "Det gick inte att läsa in GHG Protocol-bedömningen för fråga {code}",
+    "siteMissing": "Anläggningsuppgifterna kunde inte läsas in. Försök igen."
+  },
+  "form": {
+    "save": "Spara",
+    "saveContinue": "Spara och fortsätt",
+    "reset": "Återställa",
+    "saved": "Sparad",
+    "future": "Framtida bidrag är inte tillgängliga att delta i",
+    "select": "Välj {label}",
+    "noOptions": "Inga alternativ hittades",
+    "preview": "Utsläpp",
+    "editing": "Redigerar inlägg",
+    "editTitle": "Redigera godkända data?",
+    "editBody": "Denna data är Godkänd. Om du ändrar den återgår den till Granska och visas inte i rapporter förrän en administratör godkänner den igen.",
+    "editConfirm": "Redigera",
+    "file": {
+      "drop": "Välj fil",
+      "current": "Nuvarande",
+      "selected": "Vald",
+      "replace": "Ersätta",
+      "remove": "Ta bort fil",
+      "cancel": "Avbryt uppladdning",
+      "wrongType": "Filtypen är inte tillåten",
+      "tooLarge": "Filstorleken överstiger gränsen på {size} MB",
+      "failed": "Filen kunde inte laddas upp"
+    }
+  },
+  "airports": {
+    "search": "Sök flygplats",
+    "noResults": "Inga flygplatser hittades",
+    "origin": "Avgångsflygplats",
+    "destination": "Destinationsflygplats",
+    "distance": "{origin} till {destination}: {km, number} km ({miles, number} mi)",
+    "reset": "Återställa"
+  },
+  "grid": {
+    "date": "Datum",
+    "period": "Inträdesperiod",
+    "status": "Godkännandestatus",
+    "source": "Källa",
+    "factor": "Emissionsfaktor",
+    "emissions": "Utsläpp (tCO₂e)",
+    "avoided": "Undvikna utsläpp (tCO₂e)",
+    "document": "Stödjande dokument",
+    "download": "Ladda ner {name}",
+    "remarks": "Bevis / Anmärkningar",
+    "actions": "Åtgärder",
+    "showing": "Visar {count} poster",
+    "bulkDelete": "Massradering",
+    "deleteCount": "Radera ({count})",
+    "empty": "Ingen post funnen",
+    "waiting": "Väntar på godkännande",
+    "history": "Visa historik",
+    "selectAll": "Markera alla inlägg",
+    "selectRow": "Markera inlägg",
+    "statuses": {
+      "review": "Översyn",
+      "approved": "Godkänd",
+      "rejected": "Avvisad"
+    },
+    "deleteTitle": "Ta bort post?",
+    "deleteBody": "Är du säker på att du vill ta bort den här posten?",
+    "deleteWarning": "Den här åtgärden kan inte ångras.",
+    "deleted": "Bedömningen har raderats",
+    "bulkTitle": "Bekräfta massradering",
+    "bulkBody": "Är du säker på att du vill ta bort de valda {count} posterna permanent?",
+    "bulkWarning": "Varning: Den här åtgärden kan inte ångras. All markerad data kommer att tas bort permanent.",
+    "bulkConfirm": "Ta bort alla valda",
+    "bulkDeleted": "Bedömningarna har raderats",
+    "selectOne": "Välj minst en post att radera."
+  },
+  "footer": {
+    "from": "Utsläpp från {name}",
+    "avoided": "Utsläpp som undviks genom {name}",
+    "unit": "tCO₂e",
+    "previousLabel": "Föregående fråga",
+    "nextLabel": "Nästa fråga"
+  },
+  "history": {
+    "questionTitle": "Komplett frågehistorik",
+    "rowTitle": "Revisionshistorik - Post # {id}",
+    "total": "Totalt {count} revision(er) för alla inlägg",
+    "rowTotal": "{count} revision(er)",
+    "actions": {
+      "insert": "Skapad",
+      "update": "Uppdaterad",
+      "delete": "Borttagen",
+      "ghg_approval_approved": "Godkänd",
+      "ghg_approval_rejected": "Avvisad",
+      "ghg_approval_self_override": "Självgodkänd överstyrning"
+    },
+    "entry": "Post # {id}",
+    "unknownUser": "Okänd användare",
+    "changedFields": "Ändrade {count} fält: {labels}",
+    "changed": "Ändrade {count} fält",
+    "created": "Ursprunglig post skapad",
+    "deleted": "Posten raderad",
+    "hideChanges": "Dölj ändringar",
+    "viewEntry": "Visa hela inlägget",
+    "hideDetails": "Dölj detaljer",
+    "added": "Fält tillagt",
+    "removed": "Fält borttaget",
+    "modified": "Ändrad",
+    "before": "Före",
+    "after": "Efter",
+    "empty": "Tömma",
+    "approvalStatus": "Godkännandestatus: {status}",
+    "reason": "Orsak: {reason}",
+    "none": "Ingen revisionshistorik hittades",
+    "failed": "Misslyckades med att läsa in revisionshistoriken",
+    "retry": "Försök igen",
+    "emissions": "GHG Utsläpp ( tCO2e )",
+    "factor": "Emissionsfaktor",
+    "source": "Utsläppskälla"
+  },
+  "bulk": {
+    "title": "Massimport av data",
+    "addRow": "Lägg till rad",
+    "clearIssues": "Rensa problem",
+    "clearAll": "Rensa alla",
+    "download": "Ladda ner mall",
+    "downloading": "Beräknande...",
+    "upload": "Ladda upp fil (Excel)",
+    "uploading": "Validerar uppladdade poster...",
+    "save": "Spara poster",
+    "saveCount": "Spara inlägg ({count})",
+    "batch": "Bearbetar omgång {batch} av {total}...",
+    "total": "Totalt: {count}",
+    "valid": "{count} klara",
+    "invalid": "{count} med problem",
+    "columns": {
+      "index": "#",
+      "year": "År",
+      "month": "Månad",
+      "status": "Status",
+      "actions": "Åtgärder"
+    },
+    "status": {
+      "empty": "Tömma",
+      "ready": "Redo",
+      "server": "Serverfel",
+      "issues": "{count, plural, =1 {1 problem} other {# problem}}"
+    },
+    "select": "Klicka för att välja...",
+    "fillPrevious": "Fyll i föregående fält först",
+    "duplicate": "Duplicera den här raden",
+    "deleteRow": "Ta bort den här raden",
+    "empty": "Inga rader att visa",
+    "issuesTitle": "Problem att åtgärda:",
+    "rowIssue": "Rad {index} :",
+    "serverError": "Serverfel: {message}",
+    "fillOne": "Vänligen fyll i minst en rad innan du skickar in",
+    "fixErrors": "Åtgärda valideringsfel innan du skickar in",
+    "cleared": "Rensade alla rader med valideringsproblem",
+    "templateFailed": "Det gick inte att ladda ner mallen.",
+    "badFile": "Välj en giltig Excel-fil (.xlsx)",
+    "imported": "{count, plural, =1 {1 rad har importerats} other {# rader har importerats}}",
+    "importFailed": "Importen misslyckades. Kontrollera filformatet.",
+    "noTemplateSheet": "Excel-filen måste innehålla ett blad med namnet \"Template\". Använd den nedladdade mallen.",
+    "noRows": "Excel-filen måste innehålla rubriker och minst en datarad",
+    "batchFailed": "Batch {batch} misslyckades — importen stoppades. Åtgärda de markerade raderna och försök igen.",
+    "done": "{count} poster importerades",
+    "travelCategory": "Ladda ner för kategori",
+    "chooseCategory": "-- Välj kategori --",
+    "travelCategories": {
+      "air": "Tjänsteresor (flyg)",
+      "land": "Tjänsteresor (land)",
+      "sea": "Tjänsteresor (sjöfart)",
+      "hotel": "Hotellvistelse"
+    }
+  }
+}

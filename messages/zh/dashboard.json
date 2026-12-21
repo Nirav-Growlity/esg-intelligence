@@ -1,0 +1,73 @@
+{
+  "nav": "仪表板",
+  "title": "GHG仪表盘",
+  "filters": {
+    "reportingYear": "报告年度",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "大体时间",
+    "year": "年",
+    "from": "从",
+    "to": "到",
+    "month": "月",
+    "locations": "地点",
+    "allSite": "所有网站",
+    "baseline": "基准期",
+    "noComparison": "毫无可比性"
+  },
+  "periods": {
+    "current": "本期",
+    "baseline": "基准（{year}）"
+  },
+  "kpis": {
+    "total": "温室气体总排放量",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "总份额",
+    "versus": "较{period}",
+    "method": "范围 3 核算方法",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "图表视图",
+    "year": "图表年份",
+    "total": "总计",
+    "breakdown": "分解（全部）",
+    "Q1": "固定燃烧",
+    "Q2": "移动燃烧",
+    "Q3": "逸散排放",
+    "Q4": "进口电力",
+    "Q5": "进口能源",
+    "Q19": "可再生电力生产",
+    "totalScope1": "总计Scope 1",
+    "totalScope2": "总计Scope 2",
+    "monthly": "{title}，月度排放量（TCO2Eq）",
+    "share": "{title}，按类别划分的排放量",
+    "other": "其他",
+    "noData": "无数据",
+    "category": "类别",
+    "emissions": "TCO2Eq",
+    "percent": "分享"
+  },
+  "empty": {
+    "title": "欢迎来到您的ESG控制面板",
+    "body": "创建站点以开始跟踪排放。",
+    "action": "创建您的第一个网站"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "禁止访问",
+    "body": "您无权查看此站点的仪表板数据。"
+  },
+  "error": {
+    "title": "无法加载仪表板",
+    "retry": "重试"
+  }
+}

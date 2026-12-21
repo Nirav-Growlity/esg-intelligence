@@ -1,0 +1,221 @@
+{
+  "nav": {
+    "approvals": "Godkännanden",
+    "accessRequests": "Åtkomstförfrågningar",
+    "waiting": "{count} väntar"
+  },
+  "ghg": {
+    "title": "GHG Utsläppsgodkännande",
+    "year": "År",
+    "month": "Månad",
+    "allMonths": "Alla månader",
+    "disabled": "Maker-Checker är inte aktiverat för den här organisationen. Be din plattformsadministratör att aktivera det i organisationsinställningarna.",
+    "loadFailed": "Misslyckades med att läsa in godkännandekön GHG .",
+    "filters": {
+      "title": "Filtrera poster",
+      "reset": "Återställ filter",
+      "scope": "Omfattning",
+      "approvalStatus": "Godkännandestatus",
+      "question": "Fråga",
+      "methodology": "Metodik",
+      "allMethodologies": "Alla metoder",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3Defra": "Scope 3 (DEFRA)",
+      "scope3Protocol": "Scope 3 (GHG Protocol)"
+    },
+    "totals": {
+      "title": "Totalt antal godkännanden",
+      "awaitingReview": "Väntar på granskning",
+      "accepted": "Accepterad",
+      "rejected": "Avvisad"
+    },
+    "statuses": {
+      "review": "Under granskning",
+      "approved": "Accepterad",
+      "rejected": "Avvisad",
+      "mixed": "Blandad status"
+    },
+    "families": {
+      "defra": "DEFRA",
+      "protocol": "GHG Protocol"
+    },
+    "totalEmissions": "Totala utsläpp",
+    "unit": "tCO₂e",
+    "table": {
+      "title": "Inlägg",
+      "range": "{start} – {end} av {total} poster",
+      "date": "Datum",
+      "entryPeriod": "Inträdesperiod",
+      "site": "Plats",
+      "methodology": "Metodik",
+      "source": "Källa",
+      "emissionFactor": "Emissionsfaktor",
+      "ghgEmissions": "GHG Utsläpp ( tCO₂e )",
+      "supportingDocs": "Stödjande dokument",
+      "attached": "Bifogad",
+      "remarks": "Anmärkningar",
+      "status": "Status",
+      "comment": "Kommentar",
+      "action": "Handling",
+      "view": "Se",
+      "approve": "Godkänna",
+      "reject": "Avvisa",
+      "caption": "GHG-inlägg för godkännande för {question}, {scope}, {period}, {site}",
+      "selectAll": "Markera alla {count} valbara poster på alla sidor",
+      "selectRow": "Välj inlägg {row}: {context}",
+      "approveRow": "Godkänn inlägg {row}: {context}",
+      "rejectRow": "Avvisa inlägg {row}: {context}"
+    },
+    "selection": {
+      "count": "{count, plural, one {# inlägg valt} other {# inlägg valda}}",
+      "approve": "Godkänn valda",
+      "reject": "Avvisa valda"
+    },
+    "empty": {
+      "title": "Inga poster hittades",
+      "body": "Inga GHG poster matchar de valda filtren."
+    },
+    "noSite": "Inga anläggningar",
+    "dialog": {
+      "approveTitle": "Godkänn GHG poster",
+      "rejectTitle": "Avvisa GHG poster",
+      "commentLabel": "Kommentar till godkännande",
+      "reasonLabel": "Anledning till avslag",
+      "confirmApprove": "Bekräfta godkännande ( {count} )",
+      "confirmReject": "Bekräfta avslag ( {count} )",
+      "saving": "Sparar..."
+    },
+    "toasts": {
+      "approved": "Valda GHG bidrag godkända.",
+      "rejected": "Valda GHG poster avvisades.",
+      "unableToSave": "Det gick inte att spara det här beslutet."
+    }
+  },
+  "pendingReview": {
+    "title": "GHG Utsläpp - Väntar på granskning",
+    "showAll": "Visa alla",
+    "badge": "{count, plural, =0 {0 poster granskade} =1 {1 post granskade} other {# poster granskade}}",
+    "off": "Maker-Checker är avstängt för den här organisationen, så ingen data väntar på granskning.",
+    "empty": "Ingen data granskas",
+    "columns": {
+      "site": "Plats",
+      "monthYear": "Månad / År",
+      "inReview": "Översyn",
+      "actions": "Åtgärder"
+    },
+    "verify": "Kontrollera",
+    "verifyLabel": "Kontrollera {site}, {period}",
+    "invalidMonth": "Ogiltig månad"
+  },
+  "changes": {
+    "tab": "Ändringar",
+    "views": {
+      "pending": "Väntande",
+      "history": "Historik"
+    },
+    "columns": {
+      "change": "Förändring",
+      "requestedBy": "Begärd av",
+      "sent": "Skickat",
+      "status": "Status"
+    },
+    "statuses": {
+      "pending": "Väntar",
+      "applying": "Tillämpas",
+      "approved": "Godkänd",
+      "rejected": "Avvisad",
+      "cancelled": "Tillbakadragen"
+    },
+    "empty": "Inget här.",
+    "lastFailed": "Senaste godkännandet misslyckades: {error}",
+    "deletes": "Godkännandet raderar den här posten.",
+    "decided": "{status} av {name} den {time}",
+    "decidedNoName": "{status} den {time}",
+    "field": "Fält",
+    "before": "Före",
+    "after": "Efter",
+    "note": "Anteckning",
+    "approve": "Godkänna",
+    "reject": "Avvisa",
+    "applying": "Tillämpar...",
+    "approved": "Ändringen har godkänts",
+    "rejected": "Ändringen har avvisats. Inget ändrades.",
+    "unableToSave": "Det gick inte att spara beslutet",
+    "newLogo": "Ny logotyp",
+    "newLogoAlt": "Ny företagslogotyp",
+    "removesLogo": "Företagets logotyp kommer att tas bort."
+  },
+  "access": {
+    "tab": "Åtkomstförfrågningar",
+    "title": "Åtkomstförfrågningar",
+    "views": {
+      "pending": "Väntande",
+      "active": "Aktiv",
+      "history": "Historik"
+    },
+    "view": "Se",
+    "columns": {
+      "organization": "Organisation",
+      "requestedBy": "Begärd av",
+      "reason": "Anledning",
+      "duration": "Varaktighet",
+      "ends": "Slutar",
+      "sent": "Skickat",
+      "status": "Status",
+      "actions": "Åtgärder"
+    },
+    "states": {
+      "pending": "Väntande",
+      "approved": "Aktiv",
+      "expired": "Utgången",
+      "rejected": "Avvisad",
+      "revoked": "Återkallad",
+      "cancelled": "Tillbakadragen"
+    },
+    "activeUntil": "Aktiv till {time}",
+    "hours": "{count, plural, one {# timme} other {# timmar}}",
+    "actions": {
+      "review": "Recension",
+      "manage": "Hantera",
+      "view": "Se"
+    },
+    "asked": "{name} ({role}) begärde åtkomst i {hours} den {time}",
+    "reason": "Anledning",
+    "endsAt": "Åtkomsten upphör {time}",
+    "cancelledOn": "Avbruten av den som begärde den, {time}",
+    "decided": "Beslut av {name} den {time}",
+    "decidedNoName": "Beslut fattades {time}",
+    "giveAccessFor": "Ge åtkomst i",
+    "note": "Anteckning",
+    "reject": "Avvisa",
+    "approve": "Godkänna",
+    "revoke": "Återkalla åtkomst",
+    "empty": "Ingen post funnen",
+    "approved": "Åtkomsten har godkänts",
+    "rejected": "Begäran har avvisats",
+    "revoked": "Åtkomsten har avslutats",
+    "unableToSave": "Det gick inte att spara beslutet",
+    "request": {
+      "title": "Begär redigeringsåtkomst",
+      "organization": "Organisation",
+      "chooseOrganization": "Välj organisation",
+      "duration": "Varaktighet",
+      "reason": "Anledning",
+      "send": "Skicka begäran",
+      "sending": "Skickar...",
+      "pendingExists": "Du har redan en väntande begäran för den här organisationen",
+      "activeExists": "Du har redan åtkomst till den här organisationen",
+      "sent": "Skickad till Super Admin för godkännande",
+      "unableToSend": "Det gick inte att skicka begäran"
+    },
+    "mine": {
+      "title": "Mina begäranden",
+      "cancel": "Avbryt begäran",
+      "cancelled": "Begäran har avbrutits",
+      "manageData": "Hantera data"
+    }
+  },
+  "requestEditAccess": "Begär redigeringsåtkomst",
+  "waitingForApproval": "Väntar på godkännande"
+}

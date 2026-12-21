@@ -2,13 +2,15 @@
 
 import math
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any, Final
 from uuid import UUID
 
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q, QuerySet
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from ninja import Query, Router
+from ninja.errors import HttpError
+from pydantic import WithJsonSchema
 
 from accounts.http_auth import PublicAuth, SessionAuth
 from accounts.models import ClientRole, PlatformRole, User
@@ -18,6 +20,8 @@ from accounts.operations.roles import EDITABLE_ACCESS, STAFF_EMAIL_MARK
 from accounts.operations.users import user_limit
 from accounts.principal import Principal
 from accounts.staff import STAFF_PERMISSIONS, grants_of
+from core.locale import COOKIES, SUPPORTED_LOCALES
+from core.problems import Problem
 from core.schema import Schema
 from orgs.models import Organization
 from sites.access import SiteGate, site_gate
@@ -46,6 +50,8 @@ class SessionOrg(Schema):
     scope_3_selection: str
     maker_checker_enabled: bool
     expiry_date: datetime
+    # Outside agents may act for this org's people (agents.AgentAccess).
+    agents_enabled: bool = False
 
 
 class SessionStaff(Schema):
@@ -67,6 +73,12 @@ class SessionOut(Schema):
     site_gate: SiteGate
 
 
+def agents_enabled(org_id: UUID) -> bool:
+    from agents.models import AgentAccess
+
+    return AgentAccess.objects.filter(org_id=org_id, enabled=True).exists()
+
+
 @router.get("/session", response=SessionOut, operation_id="accounts_session")
 def session(request: HttpRequest) -> SessionOut:
     principal: Principal = request.auth  # type: ignore[attr-defined]
@@ -80,7 +92,14 @@ def session(request: HttpRequest) -> SessionOut:
         impersonation = Impersonation(by_name=staff_user.name, by_email=staff_user.email)
     return SessionOut(
         user=SessionUser.model_validate(user, from_attributes=True),
-        org=SessionOrg.model_validate(org, from_attributes=True) if org else None,
+        org=SessionOrg.model_validate(
+            {
+                **SessionOrg.model_validate(org, from_attributes=True).model_dump(),
+                "agents_enabled": agents_enabled(org.pk),
+            }
+        )
+        if org
+        else None,
         staff=SessionStaff(role=principal.staff.role, grants=sorted(principal.staff.grants))
         if principal.staff
         else None,
@@ -107,6 +126,38 @@ class InvitationOut(Schema):
 def check_invitation(request: HttpRequest, payload: InvitationIn) -> InvitationOut:
     with scoped(current().for_auth()):
         return InvitationOut(valid=invited_user(payload.token) is not None)
+
+
+class LocaleIn(Schema):
+    # Any JSON value: only a string naming a locale is accepted, anything else is today's 400.
+    locale: Annotated[Any, WithJsonSchema({"type": "string"})] = None
+
+
+class LocaleOut(Schema):
+    locale: str
+
+
+LOCALE_MAX_AGE: Final = 60 * 60 * 24 * 365
+
+
+# Today's POST /api/user/locale (translations.md, "Set locale"): any visitor, nothing saved.
+@router.post(
+    "/locale",
+    response={200: LocaleOut, 400: Problem, 403: Problem},
+    auth=PublicAuth(),
+    operation_id="accounts_set_locale",
+)
+def set_locale(request: HttpRequest, response: HttpResponse, payload: LocaleIn) -> LocaleOut:
+    raw = payload.locale
+    locale = raw.strip().lower() if isinstance(raw, str) else None
+    if locale not in SUPPORTED_LOCALES:
+        raise HttpError(400, "Invalid locale provided.")
+    for name in COOKIES:
+        # Not httpOnly: the frontend reads it to pick its messages.
+        response.set_cookie(
+            name, locale, max_age=LOCALE_MAX_AGE, path="/", samesite="Lax", httponly=False
+        )
+    return LocaleOut(locale=locale)
 
 
 class LoginAsTarget(Schema):

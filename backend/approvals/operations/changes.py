@@ -9,24 +9,35 @@ exception 2): the save and the decision commit together, or the save rolls back 
 request goes back to pending with the reason.
 """
 
+from collections.abc import Callable
 from datetime import timedelta
 from typing import Any, Final, Literal, NoReturn
 from uuid import UUID
 
 import structlog
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Q
 from django.db.models.functions import Now
 from django.utils import timezone
 from ninja.errors import ValidationError as NinjaValidationError
 from pydantic import ValidationError as PydanticValidationError
 
-from approvals.holds import CHANGE_TYPES, STATE_CHANGES, changed_since, current_values, full_form
+from approvals.holds import (
+    CHANGE_TYPES,
+    STATE_CHANGES,
+    changed_since,
+    current_values,
+    discard_held_file,
+    full_form,
+    held_file,
+)
 from approvals.models import ChangeRequest, ChangeStatus
 from audit.writer import record
 from core.schema import Schema
 from operations.core import Context, Operation, OperationError, run_operation
 from operations.registry import OperationClass, register, registered_operations
+from orgs import logo as logo_files
 from tenancy.scope import current, scoped
 
 log = structlog.get_logger(__name__)
@@ -82,6 +93,9 @@ class DecideChangeIn(Schema):
 class ChangeDecision(Schema):
     id: UUID
     status: str
+    # False when the applied change saved but its mail could not be sent; today's approval
+    # answers with the replayed route's own "…but failed to send…" message.
+    mail_sent: bool | None = None
 
 
 def _operation(name: str) -> OperationClass:
@@ -124,6 +138,7 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
                 raise ALREADY_DECIDED
             if data.decision == "reject":
                 self._decide(ctx, request, ChangeStatus.REJECTED)
+                discard_held_file(request)
                 record(
                     action="change_reject",
                     module="admin",
@@ -133,9 +148,10 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
                     after={"note": self.note},
                 )
                 return ChangeDecision(id=request.pk, status=request.status)
-        self._apply(ctx, request)
+        applied = self._apply(ctx, request)
         with scoped(current().platform()):
             self._decide(ctx, request, ChangeStatus.APPROVED)
+            discard_held_file(request)
             record(
                 action="change_approve",
                 module="admin",
@@ -144,7 +160,9 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
                 summary=f"Approved: {request.summary}",
                 after={"note": self.note} if self.note else None,
             )
-        return ChangeDecision(id=request.pk, status=request.status)
+        return ChangeDecision(
+            id=request.pk, status=request.status, mail_sent=getattr(applied, "mail_sent", None)
+        )
 
     def _decide(self, ctx: Context, request: ChangeRequest, status: ChangeStatus) -> None:
         request.status = status
@@ -157,7 +175,7 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
             fields.append("last_error")
         request.save(update_fields=fields)
 
-    def _apply(self, ctx: Context, request: ChangeRequest) -> None:
+    def _apply(self, ctx: Context, request: ChangeRequest) -> Schema:
         kind = CHANGE_TYPES.get(request.change_type)
         if kind is None:
             self._back_to_pending(request, APPLY_FAILED)
@@ -174,9 +192,18 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
                 self._back_to_pending(request, CHANGED)
             elif request.change_type not in STATE_CHANGES:
                 payload = full_form(found[1], payload)
+        if request.file:
+            logo = held_file(request)
+            if logo is None:
+                self._back_to_pending(request, APPLY_FAILED)
+            payload["logo"] = logo
         op_class = _operation(kind.operation)
         try:
-            run_operation(op_class(), ctx, op_class.input.model_validate(payload))
+            with logo_files.put_failure_handler(_back_to_pending_after_commit(request)):
+                applied: Schema = run_operation(
+                    op_class(), ctx, op_class.input.model_validate(payload)
+                )
+                return applied
         # Every failure puts the request back, whatever it was.
         except Exception as error:
             self._back_to_pending(request, _failure(error))
@@ -197,3 +224,34 @@ class DecideChange(Operation[DecideChangeIn, ChangeDecision]):
                 after={"error": request.last_error},
             )
         raise OperationError(409, "change_not_applied", message, keep_writes=True)
+
+
+def _back_to_pending_after_commit(request: ChangeRequest) -> Callable[[], None]:
+    """An approved logo that could not be stored after commit: the org already went back to its
+    previous logo, so the request is decidable again and keeps its held file."""
+    scope = current().platform()
+    request_id, summary = request.pk, request.summary
+
+    def back() -> None:
+        with transaction.atomic(), scoped(scope):
+            reopened = ChangeRequest.objects.filter(
+                pk=request_id, status=ChangeStatus.APPROVED
+            ).update(
+                status=ChangeStatus.PENDING,
+                last_error=APPLY_FAILED,
+                decided_by=None,
+                decided_at=None,
+                decision_note="",
+                updated_at=timezone.now(),
+            )
+            if reopened:
+                record(
+                    action="change_approve_failed",
+                    module="admin",
+                    object_type="admin_change_requests",
+                    object_id=request_id,
+                    summary=f"Approve failed: {summary}",
+                    after={"error": APPLY_FAILED},
+                )
+
+    return back

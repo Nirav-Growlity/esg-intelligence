@@ -12,6 +12,8 @@ from ninja.errors import HttpError
 from pydantic import Field
 
 from accounts.http_auth import SessionAuth
+from agents.auth import agent_or_session
+from core.locale import request_locale
 from core.problems import Problem
 from core.schema import Schema
 from factors.lookup import Factors, Resolved, resolve
@@ -19,6 +21,7 @@ from factors.models import Method
 from ghg import calc
 from ghg.entries_api import router as entries_router
 from ghg.forms import load_form
+from ghg.labels import translate_form_schema
 from ghg.legacy_config import MissingFormData, join
 from ghg.questions import CATEGORIES
 from ghg.validation import (
@@ -31,7 +34,9 @@ from ghg.validation import (
 
 log = structlog.get_logger(__name__)
 
-# POST is a read here, but SessionAuth still checks CSRF on it like any unsafe method.
+# POST is a read here, but SessionAuth still checks CSRF on it like any unsafe method. Agents
+# may read the forms with a token (agents.auth); the write block keys on operations, not on
+# the HTTP method, so this POST is open to them.
 router = Router(tags=["ghg"], by_alias=True, auth=SessionAuth())
 router.add_router("", entries_router)
 
@@ -151,6 +156,7 @@ def _emission_factors(
     "/forms/{method}/{code}",
     response={200: FormConfigOut, **ERRORS},
     operation_id="ghg_form_config",
+    auth=agent_or_session(),
 )
 def form_config(
     request: HttpRequest,
@@ -160,8 +166,10 @@ def form_config(
     month: Annotated[int | None, Query(ge=1, le=12)] = None,
     bulk: bool = False,
 ) -> FormConfigOut:
-    """`month` and `bulk` only change the India CEA factor of Q4 and Q19."""
+    """`month` and `bulk` only change the India CEA factor of Q4 and Q19. Labels come in the
+    request's locale (today's translateFormSchema); factors and values never change."""
     form, resolved = _load(method, code, year, month, bulk)
+    form = translate_form_schema(form, request_locale(request))
     return FormConfigOut(
         method=method,
         code=code,
@@ -176,12 +184,15 @@ def form_config(
     "/forms/{method}/{code}/validate",
     response={200: FormValidateOut, **ERRORS},
     operation_id="ghg_form_validate",
+    auth=agent_or_session(),
 )
 def form_validate(
     request: HttpRequest, method: str, code: str, payload: FormValidateIn
 ) -> FormValidateOut:
     month = _entry_month(payload)
     form, resolved = _load(method, code, payload.year, month, payload.bulk)
+    # Today's engine validated the translated config, so its messages name translated labels.
+    form = translate_form_schema(form, request_locale(request))
     config = _config(form, resolved.factors, payload.year)
     errors = validate(config, payload.values, year=payload.year, bulk=payload.bulk)
     if errors:

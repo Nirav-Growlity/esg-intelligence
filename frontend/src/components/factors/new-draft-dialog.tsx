@@ -116,7 +116,7 @@ export function NewDraftDialog({
           <Button variant="outline" onClick={() => change(false)}>
             {tc('cancel')}
           </Button>
-          <Button type="submit" form="new-draft" disabled={start.isPending}>
+          <Button type="submit" form="new-draft" pending={start.isPending}>
             {start.isPending ? t('newDraft.starting') : t('newDraft.submit')}
           </Button>
         </DialogFooter>

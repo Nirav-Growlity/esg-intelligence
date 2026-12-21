@@ -14,12 +14,15 @@ import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { TableSkeleton } from '@/components/table-states'
 import { errorMessage } from '@/lib/errors'
 import { type FactorSearch, parseFactorSearch } from '@/lib/factors'
 import { requireGrant, useSession } from '@/lib/session'
 
 // The CEA rows belong to Q4 and show for any year (factors.md, edge case 26).
 const CEA_QUESTION = 'Q4'
+const SKELETON_COLUMNS = 5
 
 export const Route = createFileRoute('/admin/emission-factors')({
   validateSearch: parseFactorSearch,
@@ -93,7 +96,7 @@ function EmissionFactorsPage() {
         {catalog.isError ? (
           <Prompt>{errorMessage(catalog.error, tc('loadFailed'))}</Prompt>
         ) : catalog.isPending ? (
-          <Skeleton className="h-40 w-full rounded-[14px]" />
+          <SetSkeleton />
         ) : year === undefined ? (
           <Prompt>{t('pickYear')}</Prompt>
         ) : !question ? (
@@ -101,9 +104,9 @@ function EmissionFactorsPage() {
         ) : sets.isError ? (
           <Prompt>{errorMessage(sets.error, tc('loadFailed'))}</Prompt>
         ) : sets.isPending ? (
-          <Skeleton className="h-40 w-full rounded-[14px]" />
+          <SetSkeleton />
         ) : (
-          <>
+          <div className="grid animate-reveal gap-10">
             {draft && (
               <DraftPanel
                 key={draft.id}
@@ -120,7 +123,7 @@ function EmissionFactorsPage() {
               inEffect={sets.data.inEffect}
               fromYear={sets.data.fromYear}
             />
-          </>
+          </div>
         )}
         {question === CEA_QUESTION && search.method === 'defra' && (
           <CeaSection canManage={canManage} />
@@ -140,9 +143,40 @@ function EmissionFactorsPage() {
   )
 }
 
+/** The published set's title, search and table, so the set fades in where it will sit. */
+function SetSkeleton() {
+  return (
+    <div className="grid gap-4">
+      <div className="grid gap-1">
+        <Skeleton className="h-6 w-56" />
+        <Skeleton className="h-5 w-72" />
+      </div>
+      <div className="grid gap-3">
+        <Skeleton className="h-8 w-full sm:w-72" />
+        <div className="overflow-x-auto rounded-xl border bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/50 hover:bg-muted/50">
+                {Array.from({ length: SKELETON_COLUMNS }, (_, i) => (
+                  <TableHead key={i}>
+                    <Skeleton className="h-4 w-20" />
+                  </TableHead>
+                ))}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableSkeleton columns={SKELETON_COLUMNS} />
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function Prompt({ children }: { children: ReactNode }) {
   return (
-    <Empty className="rounded-[14px] border border-dashed py-16">
+    <Empty className="rounded-xl border border-dashed py-16">
       <EmptyHeader>
         <EmptyTitle>{children}</EmptyTitle>
       </EmptyHeader>

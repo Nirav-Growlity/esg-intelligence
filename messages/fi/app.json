@@ -1,0 +1,249 @@
+{
+  "nav": {
+    "label": "Päävalikko",
+    "skipToContent": "Siirry sisältöön",
+    "settings": "Asetukset",
+    "auditLogs": "Tarkastuslokit",
+    "dashboard": "Kojelauta",
+    "organizations": "Organisaatiot",
+    "users": "Käyttäjät",
+    "roleManagement": "Roolien hallinta",
+    "emissionFactors": "Päästökertoimet",
+    "growlityAuditLogs": "Tarkastuslokit",
+    "adminLogs": "Ylläpitolokit",
+    "more": "Lisää",
+    "accountSettings": "Tilin asetukset",
+    "toggleSidebar": "Näytä tai piilota sivupalkki",
+    "search": "Haku",
+    "searchShortcut": "{mac, select, true {⌘K} other {Ctrl K}}",
+    "escape": "Esc",
+    "noResults": "Ei tuloksia",
+    "goTo": "Siirry kohtaan",
+    "account": "Tili"
+  },
+  "userMenu": {
+    "open": "Tilivalikko",
+    "profile": "Hallinnoi profiilia",
+    "signOut": "Kirjaudu ulos",
+    "stopImpersonating": "Lopeta toisena henkilönä esiintyminen",
+    "loggedOut": "Uloskirjautuminen onnistui",
+    "returned": "Palautettu järjestelmänvalvojan tilille",
+    "impersonateFailed": "Käyttäjänä esiintyminen epäonnistui"
+  },
+  "theme": {
+    "system": "Järjestelmän teema",
+    "light": "Vaalea teema",
+    "dark": "Tumma teema"
+  },
+  "language": {
+    "label": "Kieli",
+    "search": "Hae kieliä...",
+    "empty": "Vastaavia kieliä ei löytynyt",
+    "locked": "Ota yhteyttä järjestelmänvalvojaan tai tilinhoitajaasi ottaaksesi tämän ominaisuuden käyttöön.",
+    "changeFailed": "Kieliasetuksen päivittäminen epäonnistui."
+  },
+  "impersonation": {
+    "viewing": "Katselet: {name}",
+    "exit": "Poistu ylläpitoon",
+    "collapse": "Piilota",
+    "expand": "Näytä sijaiskirjautumisen tiedot"
+  },
+  "featureUnavailable": {
+    "label": "Työtilan käyttöoikeus",
+    "title": "Tämä ominaisuus ei ole käytettävissä",
+    "body": "Ota yhteyttä ylläpitäjääsi tai asiakaspäällikköösi, jos tarvitset käyttöoikeuden.",
+    "home": "Palaa etusivulle"
+  },
+  "accessDenied": {
+    "title": "Pääsy estetty",
+    "body": "Alustaroolisi ei oikeuta tämän ylläpitoalueen käyttöön."
+  },
+  "notFound": {
+    "title": "Sivua ei löytynyt",
+    "home": "Siirry etusivulle"
+  },
+  "error": {
+    "title": "Jokin meni pieleen",
+    "retry": "Yritä uudelleen"
+  },
+  "common": {
+    "save": "Tallenna",
+    "saving": "Tallennetaan…",
+    "cancel": "Peruuta",
+    "delete": "Poista",
+    "deleting": "Poistetaan…",
+    "holdTo": "Pidä painettuna: {label}",
+    "edit": "Muokkaa",
+    "close": "Sulje",
+    "search": "Haku",
+    "all": "Kaikki",
+    "actions": "Toiminnot",
+    "previous": "Edellinen",
+    "next": "Seuraava",
+    "pageOf": "Sivu {page} / {pages}",
+    "pagination": "Sivutus",
+    "noRecord": "Ei tietueita",
+    "loadFailed": "Tietoja ei voitu ladata.",
+    "somethingWrong": "Jokin meni pieleen",
+    "unlimited": "∞",
+    "active": "Aktiivinen",
+    "inactive": "Passiivinen",
+    "invited": "Kutsuttu",
+    "yes": "Kyllä",
+    "no": "Ei"
+  },
+  "roles": {
+    "org_admin": "Organisaation ylläpitäjä",
+    "owner": "Omistaja",
+    "manager": "Päällikkö",
+    "user": "Käyttäjä",
+    "super_admin": "Pääkäyttäjä",
+    "admin": "Ylläpitäjä",
+    "admin_user": "Ylläpitäjäkäyttäjä"
+  },
+  "profile": {
+    "title": "Asetukset",
+    "nameCard": "Nimi",
+    "nameLabel": "Nimi",
+    "nameUpdated": "Käyttäjänimi päivitetty onnistuneesti",
+    "passwordCard": "Salasana",
+    "currentPassword": "Nykyinen salasana",
+    "newPassword": "Uusi salasana",
+    "confirmPassword": "Vahvista salasana",
+    "passwordUpdated": "Käyttäjän salasana päivitetty onnistuneesti",
+    "validation": {
+      "nameRequired": "Nimi on pakollinen",
+      "nameShort": "Nimi on liian lyhyt!",
+      "nameLong": "Nimi on liian pitkä!",
+      "currentRequired": "Nykyinen salasana vaaditaan.",
+      "currentMax": "Salasana ei saa ylittää sallittua enimmäispituutta.",
+      "mismatch": "Salasanojen on oltava samat"
+    }
+  },
+  "orgSettings": {
+    "title": "Asetukset",
+    "tabs": {
+      "organization": "Organisaatioasetukset",
+      "measurement-details": "Mittaustiedot",
+      "sites-users": "Toimipaikat ja käyttäjät",
+      "activity-logs": "Toimintalokit"
+    },
+    "fieldsRequired": "Täytä kaikki pakolliset kentät",
+    "updated": "Organisaatio päivitetty onnistuneesti",
+    "measurementYear": "Mittausvuosi",
+    "calendarYear": "kalenterivuosi",
+    "financialYear": "tilikausi",
+    "measurementUpdated": "Mittausvuosi päivitetty",
+    "measurementUnchanged": "Mittausvuosi ei muuttunut",
+    "listOfSites": "Toimipaikkojen luettelo"
+  },
+  "orgFields": {
+    "orgCode": "Organisaatiokoodi",
+    "companyName": "Yrityksen nimi",
+    "address": "Osoite",
+    "country": "Maa",
+    "state": "Osavaltio / Maakunta",
+    "city": "Kaupunki",
+    "zipCode": "Postinumero",
+    "website": "Verkkosivusto",
+    "sector": "Sektori",
+    "subSector": "Alasektori",
+    "industry": "Toimiala",
+    "employee": "Työntekijät",
+    "about": "Tietoja",
+    "expiryDate": "Voimassaolopäivä",
+    "subscription": "Paketti",
+    "siteLimit": "Toimipisteiden enimmäismäärä",
+    "userLimit": "Käyttäjien enimmäismäärä",
+    "measurementYear": "Mittausvuosi",
+    "scope3Selection": "Scope 3 -menetelmä",
+    "makerChecker": "Maker-Checker",
+    "adminName": "Ylläpitäjän nimi",
+    "adminEmail": "Ylläpitäjän sähköposti",
+    "adminMobile": "Ylläpitäjän matkapuhelin",
+    "adminDesignation": "Ylläpitäjän asema"
+  },
+  "plans": {
+    "basic": "Perus",
+    "pro": "Pro",
+    "premium": "Premium",
+    "enterprise": "Yritys",
+    "custom": "Mukautettu",
+    "none": "Ei asetettu"
+  },
+  "scope3": {
+    "both": "DEFRA ja GHG Protocol",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHG Protocol"
+  },
+  "users": {
+    "title": "Käyttäjät",
+    "create": "Luo uusi käyttäjä",
+    "created": "Käyttäjä luotu. Salasanan asettamista varten lähetettiin kutsu.",
+    "createdMailFailed": "Käyttäjä luotu, mutta kutsusähköpostin lähettäminen epäonnistui.",
+    "updated": "Käyttäjä päivitetty onnistuneesti",
+    "deleted": "Käyttäjä poistettu onnistuneesti",
+    "inviteSent": "Kutsu lähetetty",
+    "resendInvite": "Lähetä kutsu uudelleen",
+    "editTitle": "Muokkaa käyttäjää",
+    "createTitle": "Luo uusi käyttäjä",
+    "deleteTitle": "Poistetaanko käyttäjä?",
+    "deleteBody": "{name} menettää pääsyn organisaatioon {org}.",
+    "upgrade": "Päivitä lisätäksesi lisää.",
+    "count": "{total} / {limit} käyttäjää luotu",
+    "empty": "Ei käyttäjiä löytynyt",
+    "searchLabel": "Hae käyttäjiä",
+    "viewOnly": "Näytä",
+    "columns": {
+      "name": "Nimi",
+      "email": "Sähköposti",
+      "role": "Rooli",
+      "status": "Tila",
+      "organization": "Organisaatio",
+      "mobile": "Matkapuhelin",
+      "designation": "Nimitys",
+      "assignedSites": "Määritetyt toimipaikat"
+    },
+    "fields": {
+      "organization": "Organisaatio",
+      "name": "Nimi",
+      "email": "Sähköposti",
+      "mobile": "Matkapuhelin",
+      "designation": "Nimitys",
+      "role": "Rooli",
+      "active": "Aktiivinen",
+      "sites": "Määritä toimipaikka"
+    },
+    "validation": {
+      "organization": "Valitse organisaatio"
+    },
+    "selectSites": "Valitse toimipaikat",
+    "allSites": "Kaikki toimipaikat",
+    "noSitesAssigned": "Ei määritettyjä toimipaikkoja",
+    "noMatches": "Ei osumia"
+  },
+  "logo": {
+    "label": "Yrityksen logo",
+    "optionalLabel": "Yrityksen logo (valinnainen)",
+    "choose": "Valitse tiedosto",
+    "replace": "Korvata",
+    "removeSelected": "Poista valittu tiedosto",
+    "remove": "Poista kuva",
+    "keep": "Säilytä nykyinen logo",
+    "checking": "Tarkistetaan logoa...",
+    "saved": "Logo päivitetty",
+    "issues": {
+      "empty": "Kuva on tyhjä. Vie logo uudelleen ja yritä uudestaan.",
+      "unsupported_format": "Lataa staattinen PNG-, JPG/JPEG-, WebP- tai yksinkertainen SVG-logo, jonka tiedostopääte vastaa muotoa. Skriptejä tai linkkejä muihin tiedostoihin sisältäviä SVG-tiedostoja ei hyväksytä.",
+      "too_large": "Tiedosto on yli 10 Mt. Lataa pienempi logotiedosto.",
+      "too_many_pixels": "Kuva on liian suuri käsiteltäväksi turvallisesti. Vie pienempi logo, mieluiten 800-1600 px pisimmältä sivulta.",
+      "animated": "Animoituja kuvia ei tueta. Lataa staattinen logo.",
+      "corrupt": "Kuvaa ei voitu lukea. Vie logo uudelleen ja yritä uudestaan.",
+      "invisible": "Kuva on täysin läpinäkyvä tai siinä ei ole näkyvää logoa. Lataa logo, jossa on näkyvä yritystunnus.",
+      "blank": "Kuva näyttää tyhjältä tai sisältää vain taustan. Lataa logo, jossa on näkyvä yritystunnus.",
+      "too_small": "Näkyvä logo on liian pieni. Pisimmän sivun on oltava vähintään {minLong} px ja lyhyimmän vähintään {minShort} px.",
+      "multiple": "Lataa täsmälleen yksi logotiedosto.",
+      "checkFailed": "Logoa ei voitu tarkistaa. Yritä uudelleen."
+    }
+  }
+}

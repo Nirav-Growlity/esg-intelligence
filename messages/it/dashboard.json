@@ -1,0 +1,73 @@
+{
+  "nav": "Pannello di controllo",
+  "title": "GHG Dashboard",
+  "filters": {
+    "reportingYear": "Anno di riferimento",
+    "cy": "CY",
+    "fy": "FY",
+    "timeframe": "Tempistica",
+    "year": "Anno",
+    "from": "Da",
+    "to": "A",
+    "month": "Mese",
+    "locations": "Siti",
+    "allSite": "Tutti i siti",
+    "baseline": "Baseline",
+    "noComparison": "Nessun confronto"
+  },
+  "periods": {
+    "current": "Periodo corrente",
+    "baseline": "Baseline ({year})"
+  },
+  "kpis": {
+    "total": "Emissioni totali GHG",
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "scope3Defra": "Scope 3 (DEFRA)",
+    "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
+    "shareOfTotal": "Quota del totale",
+    "versus": "vs {period}",
+    "method": "Metodo Scope 3",
+    "defra": "DEFRA",
+    "ghgProtocol": "GHG Protocol",
+    "unit": "TCO2Eq"
+  },
+  "charts": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "view": "Vista del grafico",
+    "year": "Anno del grafico",
+    "total": "Totale",
+    "breakdown": "Analisi (completa)",
+    "Q1": "Combustione stazionaria",
+    "Q2": "Combustione mobile",
+    "Q3": "Emissioni fuggitive",
+    "Q4": "Elettricità importata",
+    "Q5": "Energia importata",
+    "Q19": "Produzione di energia elettrica da fonti rinnovabili",
+    "totalScope1": "Totale Scope 1",
+    "totalScope2": "Totale Scope 2",
+    "monthly": "{title}, emissioni mensili in TCO2Eq",
+    "share": "{title}, emissioni per categoria",
+    "other": "Altro",
+    "noData": "Nessun dato",
+    "category": "Categoria",
+    "emissions": "TCO2Eq",
+    "percent": "Quota"
+  },
+  "empty": {
+    "title": "Benvenuto nella tua dashboard ESG",
+    "body": "Crea un sito per iniziare a monitorare le emissioni.",
+    "action": "Crea il tuo primo sito"
+  },
+  "forbidden": {
+    "label": "403",
+    "title": "Accesso vietato",
+    "body": "Non hai l'autorizzazione per visualizzare i dati della dashboard di questo sito."
+  },
+  "error": {
+    "title": "Impossibile caricare la dashboard",
+    "retry": "Riprova"
+  }
+}

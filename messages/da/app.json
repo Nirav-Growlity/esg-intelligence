@@ -1,0 +1,249 @@
+{
+  "nav": {
+    "label": "Hovedmenu",
+    "skipToContent": "Gå til indhold",
+    "settings": "Indstillinger",
+    "auditLogs": "Revisionslogge",
+    "dashboard": "Dashboard",
+    "organizations": "Organisationer",
+    "users": "Brugere",
+    "roleManagement": "Rollestyring",
+    "emissionFactors": "Emissionsfaktorer",
+    "growlityAuditLogs": "Revisionslogge",
+    "adminLogs": "Administratorlogge",
+    "more": "Mere",
+    "accountSettings": "Kontoindstillinger",
+    "toggleSidebar": "Skift sidepanel",
+    "search": "Søg",
+    "searchShortcut": "{mac, select, true {⌘K} other {Ctrl K}}",
+    "escape": "Esc",
+    "noResults": "Ingen resultater fundet",
+    "goTo": "Gå til",
+    "account": "Konto"
+  },
+  "userMenu": {
+    "open": "Kontomenu",
+    "profile": "Administrer profil",
+    "signOut": "Log ud",
+    "stopImpersonating": "Stop med at efterligne dig",
+    "loggedOut": "Logget ud",
+    "returned": "Returneret til administratorkonto",
+    "impersonateFailed": "Kunne ikke overtage brugeren"
+  },
+  "theme": {
+    "system": "Systemtema",
+    "light": "Lyst tema",
+    "dark": "Mørkt tema"
+  },
+  "language": {
+    "label": "Sprog",
+    "search": "Søg efter sprog...",
+    "empty": "Ingen matchende sprog fundet",
+    "locked": "Kontakt din administrator eller kontoadministrator for at aktivere denne funktion.",
+    "changeFailed": "Sprogpræferencen kunne ikke opdateres."
+  },
+  "impersonation": {
+    "viewing": "Viser: {name}",
+    "exit": "Tilbage til admin",
+    "collapse": "Skjul",
+    "expand": "Vis oplysninger om login som"
+  },
+  "featureUnavailable": {
+    "label": "Adgang til arbejdsområdet",
+    "title": "Denne funktion er ikke tilgængelig",
+    "body": "Kontakt din administrator eller kundeansvarlige, hvis du har brug for adgang.",
+    "home": "Tilbage til startsiden"
+  },
+  "accessDenied": {
+    "title": "Adgang nægtet",
+    "body": "Din platformsrolle giver ikke adgang til dette administrationsområde."
+  },
+  "notFound": {
+    "title": "Siden blev ikke fundet",
+    "home": "Gå til startsiden"
+  },
+  "error": {
+    "title": "Noget gik galt",
+    "retry": "Prøv igen"
+  },
+  "common": {
+    "save": "Gem",
+    "saving": "Gemmer…",
+    "cancel": "Annuller",
+    "delete": "Slet",
+    "deleting": "Sletter…",
+    "holdTo": "Hold for at {label}",
+    "edit": "Redigere",
+    "close": "Luk",
+    "search": "Søg",
+    "all": "Alle",
+    "actions": "Handlinger",
+    "previous": "Tidligere",
+    "next": "Næste",
+    "pageOf": "Side {page} af {pages}",
+    "pagination": "Sideinddeling",
+    "noRecord": "Ingen registrering fundet",
+    "loadFailed": "Disse data kunne ikke indlæses.",
+    "somethingWrong": "Noget gik galt",
+    "unlimited": "∞",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "invited": "Inviteret",
+    "yes": "Ja",
+    "no": "Nej"
+  },
+  "roles": {
+    "org_admin": "Organisationsadministrator",
+    "owner": "Ejer",
+    "manager": "Leder",
+    "user": "Bruger",
+    "super_admin": "Super Admin",
+    "admin": "Administrator",
+    "admin_user": "Administratorbruger"
+  },
+  "profile": {
+    "title": "Indstillinger",
+    "nameCard": "Navn",
+    "nameLabel": "Navn",
+    "nameUpdated": "Brugernavn opdateret",
+    "passwordCard": "Adgangskode",
+    "currentPassword": "Nuværende adgangskode",
+    "newPassword": "Ny adgangskode",
+    "confirmPassword": "Bekræft adgangskode",
+    "passwordUpdated": "Brugeradgangskode opdateret",
+    "validation": {
+      "nameRequired": "Navn er påkrævet",
+      "nameShort": "Navnet er for kort!",
+      "nameLong": "Navnet er for langt!",
+      "currentRequired": "Nuværende adgangskode er påkrævet.",
+      "currentMax": "Adgangskoden må ikke overstige den maksimalt tilladte længde.",
+      "mismatch": "Adgangskoder skal stemme overens"
+    }
+  },
+  "orgSettings": {
+    "title": "Indstillinger",
+    "tabs": {
+      "organization": "Organisationsindstillinger",
+      "measurement-details": "Måledetaljer",
+      "sites-users": "Lokationer og brugere",
+      "activity-logs": "Aktivitetslogfiler"
+    },
+    "fieldsRequired": "Udfyld venligst alle obligatoriske felter",
+    "updated": "Organisationen blev opdateret",
+    "measurementYear": "Måleår",
+    "calendarYear": "Kalenderår",
+    "financialYear": "Regnskabsår",
+    "measurementUpdated": "Måleåret er opdateret",
+    "measurementUnchanged": "Måleåret er uændret",
+    "listOfSites": "Liste over lokationer"
+  },
+  "orgFields": {
+    "orgCode": "Organisationskode",
+    "companyName": "Firmanavn",
+    "address": "Adresse",
+    "country": "Land",
+    "state": "Tilstand",
+    "city": "By",
+    "zipCode": "Postnummer",
+    "website": "Hjemmeside",
+    "sector": "Sektor",
+    "subSector": "Undersektor",
+    "industry": "Branche",
+    "employee": "Medarbejdere",
+    "about": "Om",
+    "expiryDate": "Udløbsdato",
+    "subscription": "Plan",
+    "siteLimit": "Maks. antal lokationer",
+    "userLimit": "Maks. antal brugere",
+    "measurementYear": "Måleår",
+    "scope3Selection": "Scope 3-metode",
+    "makerChecker": "Maker-Checker",
+    "adminName": "Administratorens navn",
+    "adminEmail": "Administratorens e-mail",
+    "adminMobile": "Administratorens mobilnummer",
+    "adminDesignation": "Administratorens stilling"
+  },
+  "plans": {
+    "basic": "Grundlæggende",
+    "pro": "Pro",
+    "premium": "Premium",
+    "enterprise": "Virksomhed",
+    "custom": "Brugerdefineret",
+    "none": "Ikke angivet"
+  },
+  "scope3": {
+    "both": "DEFRA og GHG Protocol",
+    "defra": "DEFRA",
+    "ghg_protocol": "GHG Protocol"
+  },
+  "users": {
+    "title": "Brugere",
+    "create": "Opret ny bruger",
+    "created": "Brugeren er oprettet. En invitation til at angive en adgangskode er sendt.",
+    "createdMailFailed": "Brugeren er oprettet, men invitationsmailen kunne ikke sendes.",
+    "updated": "Brugeren er blevet opdateret",
+    "deleted": "Brugeren er blevet slettet",
+    "inviteSent": "Invitation sendt",
+    "resendInvite": "Send invitation igen",
+    "editTitle": "Rediger bruger",
+    "createTitle": "Opret ny bruger",
+    "deleteTitle": "Slet bruger?",
+    "deleteBody": "{name} mister adgangen til {org}.",
+    "upgrade": "Opgrader venligst for at tilføje mere.",
+    "count": "{total} / {limit} brugere oprettet",
+    "empty": "Ingen brugere fundet",
+    "searchLabel": "Søg i brugere",
+    "viewOnly": "Vis",
+    "columns": {
+      "name": "Navn",
+      "email": "E-mail",
+      "role": "Rolle",
+      "status": "Status",
+      "organization": "Organisation",
+      "mobile": "Mobil",
+      "designation": "Betegnelse",
+      "assignedSites": "Tildelte steder"
+    },
+    "fields": {
+      "organization": "Organisation",
+      "name": "Navn",
+      "email": "E-mail",
+      "mobile": "Mobil",
+      "designation": "Betegnelse",
+      "role": "Rolle",
+      "active": "Aktiv",
+      "sites": "Tildel lokation"
+    },
+    "validation": {
+      "organization": "Vælg en organisation"
+    },
+    "selectSites": "Vælg lokationer",
+    "allSites": "Alle lokationer",
+    "noSitesAssigned": "Ingen tildelte lokationer",
+    "noMatches": "Ingen match"
+  },
+  "logo": {
+    "label": "Firmalogo",
+    "optionalLabel": "Firmalogo (valgfrit)",
+    "choose": "Vælg fil",
+    "replace": "Erstatte",
+    "removeSelected": "Fjern den valgte fil",
+    "remove": "Fjern billede",
+    "keep": "Behold nuværende logo",
+    "checking": "Tjekker logo...",
+    "saved": "Logoet er opdateret",
+    "issues": {
+      "empty": "Billedet er tomt. Eksportér logoet igen, og prøv igen.",
+      "unsupported_format": "Upload et statisk PNG-, JPG/JPEG-, WebP- eller simpelt SVG-logo, hvis filtype passer til formatet. SVG'er med scripts eller links til andre filer accepteres ikke.",
+      "too_large": "Filen er større end 10 MB. Upload en mindre logofil.",
+      "too_many_pixels": "Billedet er for stort til at blive behandlet sikkert. Eksportér et mindre logo, helst 800-1600 px på den længste side.",
+      "animated": "Animerede billeder understøttes ikke. Upload et statisk logo.",
+      "corrupt": "Vi kunne ikke læse billedet. Eksportér logoet igen, og prøv igen.",
+      "invisible": "Billedet er helt gennemsigtigt eller har intet synligt logo. Upload et logo med et synligt firmamærke.",
+      "blank": "Billedet ser tomt ud eller indeholder kun en baggrund. Upload et logo med et synligt firmamærke.",
+      "too_small": "Det synlige logo er for lille. Den længste side skal være mindst {minLong} px og den korteste mindst {minShort} px.",
+      "multiple": "Upload præcis én logofil.",
+      "checkFailed": "Vi kunne ikke kontrollere logoet. Prøv igen."
+    }
+  }
+}

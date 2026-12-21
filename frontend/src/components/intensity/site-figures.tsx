@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { BadgeCheck, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useFormatter, useLocale, useTranslations } from 'use-intl'
@@ -41,6 +41,7 @@ import {
 import { errorMessage } from '@/lib/errors'
 import { CURRENCIES, PRODUCTION_UNITS } from '@/lib/intensity/metrics'
 import { calendarYears, monthRows } from '@/lib/intensity/site'
+import { pulse } from '@/lib/motion'
 import { useSession } from '@/lib/session'
 
 const AMOUNTS = [
@@ -73,6 +74,7 @@ export function SiteFigures({ siteId }: { siteId: string }) {
   const [year, setYear] = useState(() => new Date().getFullYear())
   const [editing, setEditing] = useState<{ month: number; row: SiteMetricRow | null } | null>(null)
   const [deleting, setDeleting] = useState<{ month: number; row: SiteMetricRow } | null>(null)
+  const rows = useRef<HTMLDivElement>(null)
   const query = useIntensitySiteMetrics({ siteId, year })
   const remove = useIntensityDeleteSiteMetrics()
   const verify = useIntensityVerifySiteMetrics()
@@ -86,11 +88,13 @@ export function SiteFigures({ siteId }: { siteId: string }) {
     await queryClient.invalidateQueries({ queryKey: getIntensitySiteQueryKey() })
   }
 
-  const verifyRow = async (row: SiteMetricRow) => {
+  // The verify button gives way to a badge, so the row it sat in takes the pulse.
+  const verifyRow = async (row: SiteMetricRow, line: Element | null) => {
     try {
       await verify.mutateAsync({ data: { id: row.id } })
       await refresh()
       toast.success(t('verifiedDone'))
+      pulse(line)
     } catch (error) {
       toast.error(errorMessage(error, t('failed')))
     }
@@ -120,7 +124,7 @@ export function SiteFigures({ siteId }: { siteId: string }) {
           </Button>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
+        <div ref={rows} className="overflow-x-auto rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
@@ -146,7 +150,7 @@ export function SiteFigures({ siteId }: { siteId: string }) {
                     </TableRow>
                   ))
                 : monthRows(year, query.data.items).map(({ month, row }) => (
-                    <TableRow key={month}>
+                    <TableRow key={month} data-month={month}>
                       <TableCell className="font-medium">{monthName(month)}</TableCell>
                       {row ? (
                         <>
@@ -194,7 +198,10 @@ export function SiteFigures({ siteId }: { siteId: string }) {
                                   variant="ghost"
                                   size="sm"
                                   disabled={verify.isPending}
-                                  onClick={() => void verifyRow(row)}
+                                  pending={verify.isPending && verify.variables.data.id === row.id}
+                                  onClick={(e) =>
+                                    void verifyRow(row, e.currentTarget.closest('tr'))
+                                  }
                                 >
                                   {t('verify')}
                                 </Button>
@@ -251,6 +258,7 @@ export function SiteFigures({ siteId }: { siteId: string }) {
         title={editing ? t('editMonth', { month: monthName(editing.month), year }) : ''}
         onClose={() => setEditing(null)}
         onSaved={refresh}
+        onDone={(month) => pulse(rows.current?.querySelector(`[data-month="${month}"]`))}
       />
       <ConfirmDialog
         open={deleting !== null}
@@ -281,6 +289,7 @@ function FiguresDialog({
   title,
   onClose,
   onSaved,
+  onDone,
 }: {
   siteId: string
   year: number
@@ -288,6 +297,7 @@ function FiguresDialog({
   title: string
   onClose: () => void
   onSaved: () => Promise<void>
+  onDone: (month: number) => void
 }) {
   const t = useTranslations('intensity.siteFigures')
   const tUnits = useTranslations('intensity.productionUnits')
@@ -332,6 +342,7 @@ function FiguresDialog({
       }
       await onSaved()
       toast.success(row ? t('updated') : t('saved'))
+      onDone(target.month)
       onClose()
     } catch (error) {
       toast.error(errorMessage(error, t('failed')))
@@ -411,7 +422,7 @@ function FiguresDialog({
           <Button variant="outline" onClick={onClose}>
             {t('cancel')}
           </Button>
-          <Button type="submit" form="site-figures" disabled={isSubmitting}>
+          <Button type="submit" form="site-figures" pending={isSubmitting}>
             {isSubmitting ? t('saving') : t('save')}
           </Button>
         </DialogFooter>

@@ -172,8 +172,12 @@ describe('firstAdminPath', () => {
     expect(firstAdminPath(['organizations.view', 'users.view'])).toBe('/admin/organization')
   })
 
+  it('opens the dashboard for staff who may see it', () => {
+    expect(firstAdminPath(['users.view', 'dashboard.view'])).toBe('/admin/dashboard')
+  })
+
   it('shows access denied when no section is allowed', () => {
-    expect(firstAdminPath(['dashboard.view'])).toBe('/admin/access-denied')
+    expect(firstAdminPath(['organizations.context_switch'])).toBe('/admin/access-denied')
   })
 })
 
