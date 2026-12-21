@@ -54,7 +54,12 @@
     "noData": "Nessun dato",
     "category": "Categoria",
     "emissions": "TCO2Eq",
-    "percent": "Quota"
+    "percent": "Quota",
+    "totalGhg": "Emissioni totali GHG",
+    "flow": "Ripartizione delle emissioni",
+    "flowLabel": "{title}, emissioni da ogni scope alle sue fonti",
+    "trend": "{title}, per mese",
+    "otherOf": "{scope}, altro"
   },
   "empty": {
     "title": "Benvenuto nella tua dashboard ESG",

@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
-import { useTranslations } from 'use-intl'
+import { useFormatter, useTranslations } from 'use-intl'
 
 import type { DashboardPeriod } from '@/api/generated/model'
 import { EChart } from '@/components/charts/echart'
-import { useChartTheme } from '@/components/charts/theme'
+import { type ChartTheme, scopeTheme, useChartTheme } from '@/components/charts/theme'
 import {
   Table,
   TableBody,
@@ -18,20 +18,26 @@ import {
   donutColors,
   donutData,
   donutOption,
+  monthIndexes,
+  monthlyOption,
+  sharedMax,
+  slotYear,
+  windowMonths,
 } from '@/lib/dashboard/charts'
-import type { EmissionType } from '@/lib/dashboard/filters'
+import type { EmissionType, YearType } from '@/lib/dashboard/filters'
 import { toNumber, useDashboardFormat } from '@/lib/dashboard/format'
 
 import { ChartCard, ChartYear } from './chart-card'
 
-/** Scope 3 by DEFRA question or GHG Protocol category (S1 item 4, C9): a donut and, beside it,
- * every category with its value and share. */
+/** Scope 3 by DEFRA question or GHG Protocol category (S1 item 4, C9): its months as bars
+ * (ADR 0031), then a donut and, beside it, every category with its value and share. */
 export function Scope3Card({
   current,
   baseline,
   baselineTitle,
   emissionType,
   selection,
+  yearType,
   years,
   year,
   onYear,
@@ -41,6 +47,7 @@ export function Scope3Card({
   baselineTitle: string
   emissionType: EmissionType
   selection: string
+  yearType: YearType
   years: number[]
   year: number
   onYear: (year: number) => void
@@ -57,7 +64,10 @@ export function Scope3Card({
   // ADR 0028: with no category above 0 in either period the card folds to one line.
   const positive = (categories: Category[]) => categories.some((c) => toNumber(c.emission) > 0)
   const folded = !positive(pick(currentYear)) && !(baseline && positive(pick(baseline)))
-  const theme = useChartTheme()
+  const base = useChartTheme()
+  // The largest category leads in Scope 3's own hue (ADR 0031).
+  const theme = useMemo(() => scopeTheme(base, 'scope3'), [base])
+  const months = useScope3Months({ current, baseline, protocol, title, yearType, year, theme })
   // Both donuts colour a category alike, ranked on the current period (ADR 0028).
   const currentCategories = pick(currentYear)
   const baselineCategories = baseline ? pick(baseline) : null
@@ -73,41 +83,125 @@ export function Scope3Card({
       folded={folded}
       actions={<ChartYear years={years} value={year} onChange={onYear} />}
       current={
-        <Donut
-          categories={pick(currentYear)}
-          colors={colors}
-          label={t('charts.share', { title })}
-          wide={!baseline}
-        />
+        <div className="grid gap-6">
+          <EChart option={months.current} label={t('charts.monthly', { title })} className="h-64" />
+          <Donut
+            categories={pick(currentYear)}
+            colors={colors}
+            theme={theme}
+            label={t('charts.share', { title })}
+            wide={!baseline}
+          />
+        </div>
       }
       baseline={
-        baseline ? (
-          <Donut
-            categories={pick(baseline)}
-            colors={colors}
-            label={`${t('charts.share', { title })}, ${baselineTitle}`}
-          />
+        baseline && months.baseline ? (
+          <div className="grid gap-6">
+            <EChart
+              option={months.baseline}
+              label={`${t('charts.monthly', { title })}, ${baselineTitle}`}
+              className="h-64"
+            />
+            <Donut
+              categories={pick(baseline)}
+              colors={colors}
+              theme={theme}
+              label={`${t('charts.share', { title })}, ${baselineTitle}`}
+            />
+          </div>
         ) : undefined
       }
     />
   )
 }
 
+/** The picked calendar year's months in the view's order, as the Scope 1 and 2 cards read them
+ * (C6); the baseline's window month by month. */
+function useScope3Months({
+  current,
+  baseline,
+  protocol,
+  title,
+  yearType,
+  year,
+  theme,
+}: {
+  current: DashboardPeriod
+  baseline: DashboardPeriod | null
+  protocol: boolean
+  title: string
+  yearType: YearType
+  year: number
+  theme: ChartTheme
+}) {
+  const format = useDashboardFormat()
+  const intl = useFormatter()
+  return useMemo(() => {
+    const key = protocol ? 'scope3Protocol' : 'scope3Defra'
+    const indexes = monthIndexes(yearType)
+    const month = (index: number, style: 'short' | 'long') =>
+      intl.dateTime(new Date(Date.UTC(2000, index, 15)), { month: style, timeZone: 'UTC' })
+    const picked = current.years.find((y) => y.year === year)?.scopeMonthly[key] ?? []
+    const currentValues = indexes.map((i) => toNumber(picked[i]))
+    // Each baseline month is matched to its calendar month, so its values sit under the labels
+    // whatever month the baseline window starts on.
+    const baselineValues = baseline
+      ? (() => {
+          const byMonth = new Map(
+            windowMonths(baseline.window).map(({ year: y, month: m }) => [
+              m,
+              toNumber(baseline.years.find((by) => by.year === y)?.scopeMonthly[key]?.[m - 1]),
+            ]),
+          )
+          return indexes.map((i) => byMonth.get(i + 1) ?? 0)
+        })()
+      : null
+    const series = (values: number[]) => [{ key: 'total', slot: 0, values }]
+    const yMax = baselineValues
+      ? sharedMax(series(currentValues), series(baselineValues))
+      : undefined
+    // One colour for both charts, even when the current year has nothing (ADR 0028).
+    const colors = { total: theme.lead }
+    const build = (values: number[], titles: string[]) =>
+      monthlyOption({
+        kind: 'bar',
+        series: series(values),
+        names: { total: title },
+        months: indexes.map((i) => month(i, 'short')),
+        titles,
+        theme,
+        format,
+        yMax,
+        colors,
+      })
+    const titles = (span: DashboardPeriod['window'], pick: number | null) =>
+      indexes.map(
+        (index, slot) => `${month(index, 'long')} (${slotYear(slot, yearType, span, pick)})`,
+      )
+    return {
+      current: build(currentValues, titles(current.window, year)),
+      baseline:
+        baseline && baselineValues ? build(baselineValues, titles(baseline.window, null)) : null,
+    }
+  }, [current, baseline, protocol, title, yearType, year, theme, format, intl])
+}
+
 function Donut({
   categories,
   colors,
+  theme,
   label,
   wide,
 }: {
   categories: Category[]
   colors: Record<string, string>
+  theme: ChartTheme
   label: string
   wide?: boolean
 }) {
   const t = useTranslations('dashboard')
   // Questions and categories are named from the entry screens' messages (C9).
   const questions = useTranslations('ghg.questions')
-  const theme = useChartTheme()
   const format = useDashboardFormat()
   const data = useMemo(() => {
     const name = (code: string) =>

@@ -54,7 +54,12 @@
     "noData": "Ingen data",
     "category": "Kategori",
     "emissions": "TCO2Eq",
-    "percent": "Andel"
+    "percent": "Andel",
+    "totalGhg": "Samlede GHG emissioner",
+    "flow": "Emissionsfordeling",
+    "flowLabel": "{title}, emissioner fra hvert scope til dets kilder",
+    "trend": "{title}, pr. måned",
+    "otherOf": "{scope}, andre"
   },
   "empty": {
     "title": "Velkommen til dit ESG dashboard",

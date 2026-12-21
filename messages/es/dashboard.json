@@ -54,7 +54,12 @@
     "noData": "Sin datos",
     "category": "Categoría",
     "emissions": "TCO2Eq",
-    "percent": "Proporción"
+    "percent": "Proporción",
+    "totalGhg": "Emisiones totales GHG",
+    "flow": "Desglose de emisiones",
+    "flowLabel": "{title}, emisiones de cada scope hacia sus fuentes",
+    "trend": "{title}, por mes",
+    "otherOf": "{scope}, otro"
   },
   "empty": {
     "title": "Le damos la bienvenida a su panel de control ESG",

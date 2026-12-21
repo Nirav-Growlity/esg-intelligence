@@ -54,7 +54,12 @@
     "noData": "Geen gegevens",
     "category": "Categorie",
     "emissions": "TCO2Eq",
-    "percent": "Aandeel"
+    "percent": "Aandeel",
+    "totalGhg": "Totale GHG emissies",
+    "flow": "Uitsplitsing van emissies",
+    "flowLabel": "{title}, emissies van elke scope naar de bronnen",
+    "trend": "{title}, per maand",
+    "otherOf": "{scope}, overig"
   },
   "empty": {
     "title": "Welkom bij uw ESG dashboard",

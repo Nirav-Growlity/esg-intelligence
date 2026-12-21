@@ -16,6 +16,7 @@ import { SiteIntensityPanel } from '@/components/intensity'
 
 import { KpiCards } from './kpi-cards'
 import { MonthlyCard } from './monthly-chart'
+import { BreakdownCard, TotalCard } from './overview-cards'
 import { Scope3Card } from './scope3-card'
 
 /** Everything under the filter row (S1 "Content"): KPI cards for the period and the baseline,
@@ -102,6 +103,7 @@ function Charts({
   emissionType: ReturnType<typeof effectiveEmissionType>
   onFilters: (next: Filters) => void
 }) {
+  const t = useTranslations('dashboard.kpis')
   const years = windowYears(filters)
   const [scope1Year, setScope1Year] = useState(filters.fromYear)
   const [scope2Year, setScope2Year] = useState(filters.fromYear)
@@ -118,8 +120,21 @@ function Charts({
   }
   const folded1 = empty(1, scope1Year)
   const folded2 = empty(2, scope2Year)
+  const protocol = emissionType === 'ghg_protocol'
+  // The KPI card's own keys, so the new charts name Scope 3 as its card does in every locale.
+  const scope3Title =
+    data.scope3Selection === 'both'
+      ? protocol
+        ? t('scope3GhgProtocol')
+        : t('scope3Defra')
+      : t('scope3')
+  const overview = { current: data.current, baseline, baselineTitle, emissionType, scope3Title }
   return (
     <>
+      <div className={cn('grid gap-4', !baseline && 'xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]')}>
+        <TotalCard {...overview} />
+        <BreakdownCard {...overview} />
+      </div>
       <div className={cn('grid gap-4', !baseline && !folded1 && !folded2 && 'xl:grid-cols-2')}>
         <MonthlyCard
           scope={1}
@@ -144,6 +159,7 @@ function Charts({
         baselineTitle={baselineTitle}
         emissionType={emissionType}
         selection={data.scope3Selection}
+        yearType={filters.yearType}
         years={years}
         year={scope3Year}
         onYear={setScope3Year}

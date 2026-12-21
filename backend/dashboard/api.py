@@ -126,6 +126,7 @@ def _period(org: Organization, site_ids: list[UUID], window: Window) -> Dashboar
     whole = engine.totals(rows)
     years = engine.by_calendar_year(rows, window.years)
     cells = engine.monthly_cells_by_year(rows, window.years)
+    scope_cells = engine.scope_cells_by_year(rows, window.years)
     return DashboardPeriod(
         window=DashboardWindow(
             from_year=window.from_year,
@@ -147,6 +148,7 @@ def _period(org: Organization, site_ids: list[UUID], window: Window) -> Dashboar
             DashboardYear(
                 year=year,
                 monthly=cells[year],
+                scope_monthly=scope_cells[year],
                 defra_categories=_defra(years[year]),
                 protocol_categories=_protocol(years[year]),
             )

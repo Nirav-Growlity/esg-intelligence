@@ -209,6 +209,9 @@ def test_the_period_carries_both_methods_and_their_breakdowns(
     assert year["year"] == 2025
     assert year["defraCategories"] == cur["defraCategories"]
     assert year["monthly"] == cur["monthly"]
+    scopes = year["scopeMonthly"]
+    assert (scopes["scope1"][0], scopes["scope2"][1]) == ("10.5", "4.5")
+    assert (scopes["scope3Defra"][2], scopes["scope3Protocol"][2:4]) == ("5.0", ["8.0", "3.0"])
 
 
 def test_amounts_keep_every_stored_digit(signed_in: SignIn, org: Organization, site: Site) -> None:
@@ -240,6 +243,8 @@ def test_a_financial_year_spans_two_calendar_years(
         (2025, "2", "0"),
         (2026, "0", "4"),
     ]
+    # Months outside the window hold 0, so the window's cells add up to the period.
+    assert [y["scopeMonthly"]["scope1"][2:4] for y in cur["years"]] == [["0", "2"], ["4", "0"]]
 
 
 def test_the_baseline_follows_the_view(signed_in: SignIn, org: Organization, site: Site) -> None:

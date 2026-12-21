@@ -1,4 +1,4 @@
-import type { ChartTheme } from '@/components/charts/theme'
+import { type ChartTheme, scopeTheme } from '@/components/charts/theme'
 
 import {
   donutColors,
@@ -10,8 +10,16 @@ import {
   niceCeil,
   rankedColors,
   scopeSeries,
+  sankeyData,
+  sankeyOption,
+  scopeTrends,
   sharedMax,
   slotYear,
+  sparklineOption,
+  stackedMax,
+  stackedOption,
+  windowMonths,
+  withAlpha,
 } from './charts'
 import { dashboardFormat } from './format'
 
@@ -24,12 +32,18 @@ const THEME: ChartTheme = {
   grid: '#eee',
   axis: '#ccc',
   tooltip: { background: '#fff', border: '#eee', ink: '#111' },
-  lead: 'blue',
-  steps: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'],
-  other: 'grey',
-  empty: 'light-grey',
+  lead: '#0000ff',
+  steps: ['#000001', '#000002', '#000003', '#000004', '#000005', '#000006', '#000007'],
+  other: '#808080',
+  empty: '#d3d3d3',
+  scopes: { scope1: '#aa0000', scope2: '#00aa00', scope3: '#0000aa' },
 }
 const FORMAT = dashboardFormat('en')
+
+type Fill = { colorStops: { color: string }[] }
+/** A gradient fill's hue at the top, as `withAlpha` writes it. */
+const top = (fill: Fill) => fill.colorStops[0].color
+const opaque = (hex: string) => withAlpha(hex, 1)
 
 const months = (pairs: Record<number, string>) =>
   Array.from({ length: 12 }, (_, i) => pairs[i] ?? '0')
@@ -136,7 +150,7 @@ describe('monthlyOption', () => {
       id: string
       type: string
       name: string
-      itemStyle: { color: string }
+      itemStyle: { color: Fill }
       barMaxWidth: number
     }[]
     tooltip: { formatter: (p: unknown[]) => string }
@@ -144,10 +158,10 @@ describe('monthlyOption', () => {
 
   // Q3 has the largest total (4), then Q1 (3.5), then Q2 (0.5).
   it('leads with the largest series and steps the rest down by size', () => {
-    expect(option.series.map((s) => [s.type, s.name, s.itemStyle.color])).toEqual([
-      ['bar', 'Stationary', 'n1'],
-      ['bar', 'Mobile', 'n2'],
-      ['bar', 'Fugitive', 'blue'],
+    expect(option.series.map((s) => [s.type, s.name, top(s.itemStyle.color)])).toEqual([
+      ['bar', 'Stationary', opaque('#000001')],
+      ['bar', 'Mobile', opaque('#000002')],
+      ['bar', 'Fugitive', opaque('#0000ff')],
     ])
     expect(option.series[0].barMaxWidth).toBe(24)
     // Explicit, since the chart merges updates and a hidden legend would stay hidden.
@@ -168,16 +182,25 @@ describe('monthlyOption', () => {
       titles: [],
       theme: THEME,
       format: FORMAT,
-      colors: { Q1: 'blue', Q2: 'n2', Q3: 'n1' },
-    }) as { series: { itemStyle: { color: string } }[] }
-    expect(baseline.series.map((s) => s.itemStyle.color)).toEqual(['blue', 'n2', 'n1'])
+      colors: { Q1: '#0000ff', Q2: '#000002', Q3: '#000001' },
+    }) as { series: { itemStyle: { color: Fill } }[] }
+    expect(baseline.series.map((s) => top(s.itemStyle.color))).toEqual(
+      ['#0000ff', '#000002', '#000001'].map(opaque),
+    )
   })
 
   it('escapes names in the tooltip and formats the value', () => {
     const html = option.tooltip.formatter([
-      { dataIndex: 0, seriesName: '<b>x</b>', value: 1234.5, color: 's1' },
+      {
+        dataIndex: 0,
+        seriesName: '<b>x</b>',
+        value: 1234.5,
+        color: { colorStops: [{ color: 'red' }] },
+      },
     ])
     expect(html).toContain('&lt;b&gt;x&lt;/b&gt;')
+    // The swatch takes a gradient's top colour.
+    expect(html).toContain('background:red')
     expect(html).toContain('1,234.50')
   })
 
@@ -190,10 +213,18 @@ describe('monthlyOption', () => {
       titles: [],
       theme: THEME,
       format: FORMAT,
-    }) as { legend: { show: boolean }; series: { type: string; areaStyle: { opacity: number } }[] }
+    }) as {
+      legend: { show: boolean }
+      series: { type: string; lineStyle: { color: string }; areaStyle: { color: Fill } }[]
+    }
     expect(area.legend.show).toBe(false)
     expect(area.series[0].type).toBe('line')
-    expect(area.series[0].areaStyle.opacity).toBe(0.1)
+    // The fill fades from the line's hue to nothing at the axis.
+    expect(area.series[0].lineStyle.color).toBe('#0000ff')
+    expect(area.series[0].areaStyle.color.colorStops.map((c) => c.color)).toEqual([
+      withAlpha('#0000ff', 0.22),
+      withAlpha('#0000ff', 0),
+    ])
   })
 })
 
@@ -208,7 +239,7 @@ describe('rankedColors', () => {
       ],
       THEME,
     )
-    expect(colors).toEqual({ b: 'blue', a: 'n1', c: 'n2', d: 'n3' })
+    expect(colors).toEqual({ b: '#0000ff', a: '#000001', c: '#000002', d: '#000003' })
   })
 
   it('never gives the accent to a series with nothing above 0', () => {
@@ -219,12 +250,12 @@ describe('rankedColors', () => {
       ],
       THEME,
     )
-    expect(colors).toEqual({ a: 'n1', b: 'n2' })
+    expect(colors).toEqual({ a: '#000001', b: '#000002' })
   })
 
   it('leads with the one series when it is alone', () => {
     expect(rankedColors([{ key: 'total', slot: 0, values: [3] }], THEME)).toEqual({
-      total: 'blue',
+      total: '#0000ff',
     })
   })
 })
@@ -256,8 +287,8 @@ describe('donutData (C9)', () => {
       THEME,
     )
     expect(data.rows.map((r) => [r.code, r.value, r.color])).toEqual([
-      ['Q9', 5, 'blue'],
-      ['Q6', 2, 'n1'],
+      ['Q9', 5, '#0000ff'],
+      ['Q6', 2, '#000001'],
     ])
     expect(data.total).toBe(7)
   })
@@ -272,32 +303,32 @@ describe('donutData (C9)', () => {
       name,
       'Other',
       THEME,
-      { Q6: 'blue', Q9: 'n1' },
+      { Q6: '#0000ff', Q9: '#000001' },
     )
     // Q7 was not in the current period: it takes the next step nobody uses.
     expect(data.rows.map((r) => [r.code, r.color])).toEqual([
-      ['Q9', 'n1'],
-      ['Q6', 'blue'],
-      ['Q7', 'n2'],
+      ['Q9', '#000001'],
+      ['Q6', '#0000ff'],
+      ['Q7', '#000002'],
     ])
   })
 
   it('ranks donut colours over the current period, or the baseline when it is empty', () => {
     const current = [[{ code: 'Q6', emission: '1' }], [{ code: 'Q9', emission: '3' }]]
     expect(donutColors(current, [{ code: 'Q6', emission: '9' }], THEME)).toEqual({
-      Q9: 'blue',
-      Q6: 'n1',
+      Q9: '#0000ff',
+      Q6: '#000001',
     })
     expect(
       donutColors([[{ code: 'Q6', emission: '0' }]], [{ code: 'Q7', emission: '2' }], THEME),
     ).toEqual({
-      Q7: 'blue',
+      Q7: '#0000ff',
     })
   })
 
   it('never draws a slice in the "Other" grey because it was folded in the current period', () => {
-    const data = donutData([{ code: 'Q7', emission: '1' }], name, 'Other', THEME, { Q7: 'grey' })
-    expect(data.rows[0].color).toBe('n1')
+    const data = donutData([{ code: 'Q7', emission: '1' }], name, 'Other', THEME, { Q7: '#808080' })
+    expect(data.rows[0].color).toBe('#000001')
   })
 
   it('folds the smallest into "Other" past eight categories', () => {
@@ -308,15 +339,15 @@ describe('donutData (C9)', () => {
     const data = donutData(categories, name, 'Other', THEME)
     expect(data.rows).toHaveLength(10)
     expect(data.slices).toHaveLength(8)
-    expect(data.slices[7]).toEqual({ code: null, name: 'Other', value: 6, color: 'grey' })
-    expect(data.rows[9].color).toBe('grey')
+    expect(data.slices[7]).toEqual({ code: null, name: 'Other', value: 6, color: '#808080' })
+    expect(data.rows[9].color).toBe('#808080')
   })
 })
 
 describe('donutOption', () => {
   it('puts the total in the centre', () => {
     const option = donutOption({
-      slices: [{ code: 'Q6', name: 'Water', value: 1234.567, color: 'blue' }],
+      slices: [{ code: 'Q6', name: 'Water', value: 1234.567, color: '#0000ff' }],
       total: 1234.567,
       unit: 'TCO2Eq',
       noData: 'No Data',
@@ -344,6 +375,217 @@ describe('donutOption', () => {
     expect(option.title.text).toBe('No Data')
     expect(option.tooltip.show).toBe(false)
     expect(option.series[0].silent).toBe(true)
-    expect(option.series[0].data[0].itemStyle.color).toBe('light-grey')
+    expect(option.series[0].data[0].itemStyle.color).toBe('#d3d3d3')
+  })
+})
+
+describe('windowMonths and scopeTrends (ADR 0031)', () => {
+  const fy = { fromYear: 2025, fromMonth: 4, toYear: 2026, toMonth: 3 }
+
+  it('lists the window month by month across the year end', () => {
+    const list = windowMonths(fy)
+    expect(list).toHaveLength(12)
+    expect(list[0]).toEqual({ year: 2025, month: 4 })
+    expect(list[8]).toEqual({ year: 2025, month: 12 })
+    expect(list[9]).toEqual({ year: 2026, month: 1 })
+    expect(windowMonths({ fromYear: 2025, fromMonth: 5, toYear: 2025, toMonth: 5 })).toEqual([
+      { year: 2025, month: 5 },
+    ])
+  })
+
+  it('reads each month from its own year and stacks the shown Scope 3 method', () => {
+    const cells = (pairs: Record<number, string>) => ({
+      scope1: months(pairs),
+      scope2: months({}),
+      scope3Defra: months({ 3: '10' }),
+      scope3Protocol: months({ 3: '20' }),
+    })
+    const period = {
+      window: fy,
+      years: [
+        { year: 2025, scopeMonthly: cells({ 2: '99', 3: '1' }) },
+        { year: 2026, scopeMonthly: cells({ 2: '4' }) },
+      ],
+    }
+    const defra = scopeTrends(period, false)
+    // March 2025 is outside the window; April 2025 opens it and March 2026 closes it.
+    expect(defra.scope1[0]).toBe(1)
+    expect(defra.scope1[11]).toBe(4)
+    expect(defra.scope1.reduce((a, b) => a + b, 0)).toBe(5)
+    expect(defra.total[0]).toBe(11)
+    expect(scopeTrends(period, true).total[0]).toBe(21)
+  })
+})
+
+describe('stackedOption (ADR 0031)', () => {
+  const trends = { scope1: [1, 2], scope2: [3, 0], scope3: [5, -1] }
+  const option = stackedOption({
+    trends,
+    names: { scope1: 'Scope 1', scope2: 'Scope 2', scope3: 'Scope 3', total: 'Total' },
+    months: ['Jan', 'Feb'],
+    titles: ['January 2025', 'February 2025'],
+    theme: THEME,
+    format: FORMAT,
+  }) as {
+    series: { stack: string; name: string; itemStyle: { borderRadius: unknown } }[]
+    tooltip: { formatter: (p: unknown[]) => string }
+  }
+
+  it('stacks the three scopes in scope order, rounding only the top', () => {
+    expect(option.series.map((s) => [s.name, s.stack])).toEqual([
+      ['Scope 1', 'scopes'],
+      ['Scope 2', 'scopes'],
+      ['Scope 3', 'scopes'],
+    ])
+    expect(option.series[2].itemStyle.borderRadius).toEqual([4, 4, 0, 0])
+  })
+
+  it("adds the month's total to the tooltip", () => {
+    const html = option.tooltip.formatter([
+      { dataIndex: 0, seriesName: 'Scope 1', value: 1, color: '#aa0000' },
+    ])
+    expect(html).toContain('January 2025')
+    expect(html).toContain('Total')
+    expect(html).toContain('9.00')
+  })
+
+  it('sets every key it uses and ids each scope, since the chart merges updates', () => {
+    const merged = option as unknown as {
+      legend: { show: boolean }
+      yAxis: { max: number | null }
+      series: { id: string; itemStyle: { color: Fill } }[]
+    }
+    expect(merged.legend.show).toBe(true)
+    expect(merged.yAxis.max).toBeNull()
+    expect(merged.series.map((s) => [s.id, top(s.itemStyle.color)])).toEqual([
+      ['scope1', opaque('#aa0000')],
+      ['scope2', opaque('#00aa00')],
+      ['scope3', opaque('#0000aa')],
+    ])
+  })
+
+  it('scales to the tallest month', () => {
+    expect(stackedMax(trends)).toBe(10)
+  })
+})
+
+describe('sankeyData (ADR 0031)', () => {
+  it('flows each scope above 0 into its parts, and any shortfall into its own Other', () => {
+    const data = sankeyData([
+      {
+        key: 'scope1',
+        name: 'Scope 1',
+        total: 10,
+        parts: [
+          { code: 'Q1', name: 'Stationary', value: 6 },
+          { code: 'Q2', name: 'Mobile', value: 0 },
+        ],
+        otherName: 'Scope 1, other',
+      },
+      { key: 'scope2', name: 'Scope 2', total: 0, parts: [], otherName: 'x' },
+      {
+        key: 'scope3',
+        name: 'Scope 3',
+        total: 4,
+        parts: [
+          { code: 'Q9', name: 'Waste', value: 5 },
+          { code: 'Q10', name: 'Water', value: -1 },
+        ],
+        otherName: 'Scope 3, other',
+      },
+    ])
+    expect(data.links.map((l) => [l.source, l.target, l.value])).toEqual([
+      ['scope1', 'scope1:Q1', 6],
+      ['scope1', 'scope1:other', 4],
+      ['scope3', 'scope3:Q9', 5],
+    ])
+    expect(data.links[0]).toMatchObject({ sourceName: 'Scope 1', targetName: 'Stationary' })
+    expect(data.nodes.filter((n) => n.total !== undefined)).toEqual([
+      { id: 'scope1', name: 'Scope 1', scope: 'scope1', total: 10 },
+      { id: 'scope3', name: 'Scope 3', scope: 'scope3', total: 4 },
+    ])
+  })
+
+  it('keeps a code shown under two scopes as two nodes', () => {
+    const part = [{ code: 'Q1', name: 'Same', value: 1 }]
+    const data = sankeyData([
+      { key: 'scope1', name: 'Scope 1', total: 1, parts: part, otherName: 'a' },
+      { key: 'scope2', name: 'Scope 2', total: 1, parts: part, otherName: 'b' },
+    ])
+    const ids = data.nodes.map((n) => n.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe('sankeyOption (ADR 0031)', () => {
+  const empty = sankeyOption({
+    data: { nodes: [], links: [] },
+    noData: 'No Data',
+    theme: THEME,
+    format: FORMAT,
+  }) as {
+    title: { show: boolean; text: string }
+    tooltip: { show: boolean }
+    series: unknown[]
+  }
+
+  it('shows No Data and clears the flow, since the chart merges updates', () => {
+    expect(empty.title).toMatchObject({ show: true, text: 'No Data' })
+    expect(empty.tooltip.show).toBe(false)
+    expect(empty.series).toEqual([])
+  })
+
+  it('hides the title again once there is a flow, and colours nodes by scope', () => {
+    const option = sankeyOption({
+      data: sankeyData([
+        {
+          key: 'scope2',
+          name: 'Scope 2',
+          total: 3,
+          parts: [{ code: 'Q4', name: 'Electricity', value: 3 }],
+          otherName: '',
+        },
+      ]),
+      noData: 'No Data',
+      theme: THEME,
+      format: FORMAT,
+    }) as {
+      title: { show: boolean }
+      series: { id: string; data: { itemStyle: { color: string } }[] }[]
+    }
+    expect(option.title.show).toBe(false)
+    expect(option.series[0].id).toBe('flow')
+    expect(option.series[0].data.map((n) => n.itemStyle.color)).toEqual(['#00aa00', '#00aa00'])
+  })
+})
+
+describe('sparklineOption (ADR 0031)', () => {
+  it('draws one quiet line in the given hue, fading to the axis', () => {
+    const option = sparklineOption([1, 2], '#aa0000') as {
+      tooltip: { show: boolean }
+      series: {
+        id: string
+        silent: boolean
+        lineStyle: { color: string }
+        areaStyle: { color: Fill }
+      }[]
+    }
+    expect(option.tooltip.show).toBe(false)
+    expect(option.series[0]).toMatchObject({
+      id: 'trend',
+      silent: true,
+      lineStyle: { color: '#aa0000' },
+    })
+    expect(top(option.series[0].areaStyle.color)).toBe(withAlpha('#aa0000', 0.24))
+  })
+})
+
+describe('scopeTheme (ADR 0031)', () => {
+  it("leads a scope's charts in its hue and keeps the neutral steps", () => {
+    const theme = scopeTheme(THEME, 'scope1')
+    expect(theme.lead).toBe('#aa0000')
+    expect(theme.steps).toBe(THEME.steps)
+    const colors = rankedColors(scopeSeries(1, CELLS, 'breakdown', 'CY'), theme)
+    expect(colors).toEqual({ Q3: '#aa0000', Q1: '#000001', Q2: '#000002' })
   })
 })

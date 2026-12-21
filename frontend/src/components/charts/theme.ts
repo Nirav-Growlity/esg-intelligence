@@ -21,6 +21,27 @@ export interface ChartTheme {
   other: string
   /** The ring drawn when there is nothing to show. */
   empty: string
+  /** Each scope's own hue, wherever that scope is drawn (ADR 0031). */
+  scopes: ScopeColors
+}
+
+export interface ScopeColors {
+  scope1: string
+  scope2: string
+  scope3: string
+}
+
+// ADR 0031: amber, sky and violet, checked with the dataviz validator against each mode's card
+// surface (lightness band, chroma, colour-blind separation, contrast).
+const SCOPES: Record<ChartMode, ScopeColors> = {
+  light: { scope1: '#d97706', scope2: '#0284c7', scope3: '#7c3aed' },
+  dark: { scope1: '#d98a0b', scope2: '#0ea5e9', scope3: '#8b5cf6' },
+}
+
+/** The theme with a scope's hue as the lead, so inside that scope's charts the largest series
+ * leads in the scope's colour and the rest keep the neutral steps (ADR 0031 on ADR 0028 D1). */
+export function scopeTheme(theme: ChartTheme, scope: keyof ScopeColors): ChartTheme {
+  return { ...theme, lead: theme.scopes[scope] }
 }
 
 // ADR 0028: one accent per chart. The largest series takes brand blue; the others step down a
@@ -77,6 +98,7 @@ export function readChartTheme(root: HTMLElement = document.documentElement): Ch
     steps: STEPS[mode],
     other: mode === 'dark' ? '#40424b' : '#cbcdd3',
     empty: token('--muted'),
+    scopes: SCOPES[mode],
   }
 }
 

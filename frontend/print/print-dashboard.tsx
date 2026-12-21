@@ -3,7 +3,7 @@ import { useFormatter, useTranslations } from 'use-intl'
 
 import type { DashboardPeriod } from '@/api/generated/model'
 import { EChart } from '@/components/charts/echart'
-import { useChartTheme } from '@/components/charts/theme'
+import { scopeTheme, useChartTheme } from '@/components/charts/theme'
 import { ChartCard } from '@/components/dashboard/chart-card'
 import { KpiCards } from '@/components/dashboard/kpi-cards'
 import { PageHeader } from '@/components/page-header'
@@ -168,7 +168,9 @@ function MonthlyPrint({
   const r = useTranslations('reports.dashboardPdf')
   const format = useDashboardFormat()
   const intl = useFormatter()
-  const theme = useChartTheme()
+  const base = useChartTheme()
+  // The largest series leads in the scope's own hue, as on the screen (ADR 0031).
+  const theme = useMemo(() => scopeTheme(base, scope === 1 ? 'scope1' : 'scope2'), [base, scope])
   const mode = scope === 1 ? filters.scope1 : filters.scope2
   const modes: readonly string[] = scope === 1 ? SCOPE1_MODES : SCOPE2_MODES
   const title = scope === 1 ? t('scope1') : t('scope2')
@@ -298,7 +300,8 @@ function Scope3Print({
     const categories = pick(current.years.find((y) => y.year === year) ?? current)
     return categories.some((c) => Number(c.emission) > 0) ? [{ year, categories }] : []
   })
-  const theme = useChartTheme()
+  const base = useChartTheme()
+  const theme = useMemo(() => scopeTheme(base, 'scope3'), [base])
   // Every donut of the card colours a category alike (ADR 0028).
   const colors = donutColors(
     perYear.map((p) => p.categories),
@@ -354,7 +357,8 @@ function Donut({
 }) {
   const t = useTranslations('dashboard')
   const questions = useTranslations('ghg.questions')
-  const theme = useChartTheme()
+  const base = useChartTheme()
+  const theme = useMemo(() => scopeTheme(base, 'scope3'), [base])
   const format = useDashboardFormat()
   const data = useMemo(() => {
     const name = (code: string) =>

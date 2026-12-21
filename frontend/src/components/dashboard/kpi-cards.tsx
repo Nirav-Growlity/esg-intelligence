@@ -1,21 +1,22 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { useMemo } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { DashboardPeriod } from '@/api/generated/model'
+import { EChart } from '@/components/charts/echart'
+import { useChartTheme } from '@/components/charts/theme'
 import { Card } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useTweenedNumber } from '@/lib/use-tweened-number'
+import { scopeTrends, sparklineOption } from '@/lib/dashboard/charts'
 import type { EmissionType } from '@/lib/dashboard/filters'
 import { changeRatio, toNumber, useDashboardFormat } from '@/lib/dashboard/format'
 import { cn } from '@/lib/utils'
 
-// ADR 0028: the largest scope takes the accent, the others neutral steps, in the bar and on
-// each scope's dot alike.
-const RANK_FILL = ['bg-primary', 'bg-foreground/45', 'bg-foreground/20'] as const
-
 /** The four KPI cards (C8): the total by the shown Scope 3 method, then each scope with its
  * share of that total. The total leads, with the scope split as one bar; with a baseline, each
- * card shows its change against it (ADR 0028). */
+ * card shows its change against it (ADR 0028). Each scope keeps its own hue, on its dot, its
+ * part of the bar and its line of the window's months (ADR 0031). */
 export function KpiCards({
   period,
   baseline,
@@ -34,6 +35,8 @@ export function KpiCards({
   onEmissionType?: (type: EmissionType) => void
 }) {
   const t = useTranslations('dashboard.kpis')
+  const charts = useTranslations('dashboard.charts')
+  const theme = useChartTheme()
   const protocol = emissionType === 'ghg_protocol'
   const figures = (p: DashboardPeriod) => ({
     total: toNumber(protocol ? p.totalProtocol : p.totalDefra),
@@ -48,7 +51,8 @@ export function KpiCards({
   const scope3Title =
     selection === 'both' ? (protocol ? t('scope3GhgProtocol') : t('scope3Defra')) : t('scope3')
   const titles = [t('scope1'), t('scope2'), scope3Title]
-  const fills = rankFills(now.scopes)
+  const fills = [theme.scopes.scope1, theme.scopes.scope2, theme.scopes.scope3]
+  const trends = useMemo(() => scopeTrends(period, protocol), [period, protocol])
   const compare = (index: number | 'total') =>
     before && baselineTitle
       ? {
@@ -67,6 +71,11 @@ export function KpiCards({
         <TweenedFigure amount={now.total} unit={t('unit')} large />
         <Change change={compare('total')} />
         <SplitBar values={now.scopes} fills={fills} titles={titles} />
+        <Sparkline
+          values={trends.total}
+          color={theme.lead}
+          label={charts('trend', { title: t('total') })}
+        />
         {onEmissionType && selection === 'both' && (
           <ToggleGroup
             aria-label={t('method')}
@@ -96,6 +105,7 @@ export function KpiCards({
           amount={now.scopes[index]}
           total={now.total}
           fill={fills[index]}
+          trend={[trends.scope1, trends.scope2, trends.scope3][index]}
           change={compare(index)}
         />
       ))}
@@ -108,20 +118,27 @@ function ScopeCard({
   amount,
   total,
   fill,
+  trend,
   change,
 }: {
   title: string
   amount: number
   total: number
   fill: string
+  trend: number[]
   change: ChangeInfo | null
 }) {
   const t = useTranslations('dashboard.kpis')
+  const charts = useTranslations('dashboard.charts')
   const format = useDashboardFormat()
   return (
     <Card size="sm" className="gap-2 px-4">
       <h3 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-        <span aria-hidden className={cn('size-2 shrink-0 rounded-full', fill)} />
+        <span
+          aria-hidden
+          className="size-2 shrink-0 rounded-full"
+          style={{ backgroundColor: fill }}
+        />
         {title}
       </h3>
       <TweenedFigure amount={amount} unit={t('unit')} />
@@ -132,22 +149,15 @@ function ScopeCard({
         </p>
         <Change change={change} />
       </div>
+      <Sparkline values={trend} color={fill} label={charts('trend', { title })} />
     </Card>
   )
 }
 
-/** Rank fills by value, largest first; equal values keep their order. A scope showing 0 never
- * takes the accent, so an empty period has no lead. */
-function rankFills(values: number[]): string[] {
-  const faintest = RANK_FILL[RANK_FILL.length - 1]
-  const order = values
-    .map((value, index) => ({ value, index }))
-    .sort((a, b) => b.value - a.value || a.index - b.index)
-  const fills: string[] = []
-  order.forEach(({ index, value }, rank) => {
-    fills[index] = value > 0 ? (RANK_FILL[rank] ?? faintest) : faintest
-  })
-  return fills
+/** The window's months as one line, oldest first. */
+function Sparkline({ values, color, label }: { values: number[]; color: string; label: string }) {
+  const option = useMemo(() => sparklineOption(values, color), [values, color])
+  return <EChart option={option} label={label} className="h-12" />
 }
 
 /** The scope split of the total in one bar; the shares themselves are on the scope cards. */
@@ -170,11 +180,8 @@ function SplitBar({
             <div
               key={titles[index]}
               title={titles[index]}
-              className={cn(
-                'h-full transition-[flex-grow] duration-500 ease-out first:rounded-l-full last:rounded-r-full',
-                fills[index],
-              )}
-              style={{ flexGrow: value / sum, flexBasis: 0 }}
+              className="h-full transition-[flex-grow] duration-500 ease-out first:rounded-l-full last:rounded-r-full"
+              style={{ flexGrow: value / sum, flexBasis: 0, backgroundColor: fills[index] }}
             />
           ) : null,
         )}

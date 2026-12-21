@@ -54,7 +54,12 @@
     "noData": "Inga data",
     "category": "Kategori",
     "emissions": "TCO2Eq",
-    "percent": "Andel"
+    "percent": "Andel",
+    "totalGhg": "Totala GHG utsläpp",
+    "flow": "Utsläppsfördelning",
+    "flowLabel": "{title}, utsläpp från varje scope till dess källor",
+    "trend": "{title}, per månad",
+    "otherOf": "{scope}, övrigt"
   },
   "empty": {
     "title": "Välkommen till din ESG instrumentpanel",

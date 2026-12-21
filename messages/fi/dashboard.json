@@ -54,7 +54,12 @@
     "noData": "Ei tietoja",
     "category": "Luokka",
     "emissions": "TCO2Eq",
-    "percent": "Osuus"
+    "percent": "Osuus",
+    "totalGhg": "Kasvihuonekaasujen kokonaispäästöt",
+    "flow": "Päästöjen jakauma",
+    "flowLabel": "{title}, kunkin scopen päästöt lähteittäin",
+    "trend": "{title}, kuukausittain",
+    "otherOf": "{scope}, muu"
   },
   "empty": {
     "title": "Tervetuloa ESG hallintapaneeliisi",

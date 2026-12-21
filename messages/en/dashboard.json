@@ -54,7 +54,12 @@
     "noData": "No Data",
     "category": "Category",
     "emissions": "TCO2Eq",
-    "percent": "Share"
+    "percent": "Share",
+    "totalGhg": "Total GHG Emissions",
+    "flow": "Emission Breakdown",
+    "flowLabel": "{title}, emissions from each scope to its sources",
+    "trend": "{title}, by month",
+    "otherOf": "{scope}, other"
   },
   "empty": {
     "title": "Welcome to Your ESG Dashboard",

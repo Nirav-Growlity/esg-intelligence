@@ -54,7 +54,12 @@
     "noData": "无数据",
     "category": "类别",
     "emissions": "TCO2Eq",
-    "percent": "分享"
+    "percent": "分享",
+    "totalGhg": "温室气体总排放量",
+    "flow": "排放明细",
+    "flowLabel": "{title}，各Scope到其排放源的排放量",
+    "trend": "{title}，按月",
+    "otherOf": "{scope}，其他"
   },
   "empty": {
     "title": "欢迎来到您的ESG控制面板",
