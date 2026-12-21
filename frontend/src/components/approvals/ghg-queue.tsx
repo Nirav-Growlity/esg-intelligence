@@ -285,7 +285,7 @@ export function GhgQueue({
         ).map(([key, value, color]) => (
           <div key={key} className="flex items-baseline justify-between gap-3 px-4 py-3">
             <span className="text-xs text-muted-foreground">{t(`totals.${key}`)}</span>
-            <span className={cn('text-lg font-semibold tabular-nums', color)}>
+            <span className={cn('text-lg font-medium tabular-nums', color)}>
               {format.number(value)}
             </span>
           </div>
@@ -347,7 +347,7 @@ export function GhgQueue({
                   {period.year} / {periodText} / {siteName} / {group.scope}
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-semibold">
+                  <h2 className="text-base font-medium">
                     <span className="text-muted-foreground tabular-nums">{group.code}</span>{' '}
                     {questionName(group.code)}
                   </h2>
@@ -365,7 +365,7 @@ export function GhgQueue({
               </div>
               <div className="flex shrink-0 items-baseline justify-between gap-6 border-t pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
                 <span className="text-xs text-muted-foreground">{t('totalEmissions')}</span>
-                <span className="text-sm font-semibold tabular-nums">
+                <span className="text-sm font-medium tabular-nums">
                   {total === null
                     ? EMPTY
                     : `${format.number(total, { maximumFractionDigits: 3 })} ${t('unit')}`}

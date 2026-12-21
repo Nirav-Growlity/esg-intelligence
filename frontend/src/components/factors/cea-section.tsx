@@ -59,7 +59,7 @@ export function CeaSection({ canManage }: { canManage: boolean }) {
   return (
     <section aria-labelledby="cea-title" className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="cea-title" className="text-base font-semibold">
+        <h2 id="cea-title" className="text-base font-medium">
           {t('title')}
         </h2>
         {canManage && (

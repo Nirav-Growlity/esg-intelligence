@@ -71,7 +71,7 @@ function LockSitesPage() {
     <GateLayout>
       <div className="grid gap-6">
         <div className="grid gap-2">
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">{t('title')}</h1>
+          <h1 className="text-2xl font-medium tracking-[-0.02em]">{t('title')}</h1>
           {list.data && (
             <p className="text-muted-foreground">
               {t('body', {

@@ -7,7 +7,9 @@ import { useChartTheme } from '@/components/charts/theme'
 import { SimpleSelect } from '@/components/simple-select'
 import {
   monthIndexes,
+  isEmpty,
   monthlyOption,
+  rankedColors,
   scopeSeries,
   sharedMax,
   slotYear,
@@ -36,6 +38,7 @@ export function MonthlyCard({
   year,
   onYear,
   onMode,
+  folded,
 }: {
   scope: 1 | 2
   current: DashboardPeriod
@@ -46,6 +49,8 @@ export function MonthlyCard({
   year: number
   onYear: (year: number) => void
   onMode: (mode: Mode) => void
+  /** Nothing to draw in the current or the baseline chart (ADR 0028). */
+  folded?: boolean
 }) {
   const t = useTranslations('dashboard.charts')
   const format = useDashboardFormat()
@@ -81,8 +86,13 @@ export function MonthlyCard({
       : null
     const yMax = baselineSeries ? sharedMax(currentSeries, baselineSeries) : undefined
     const kind = scope === 1 ? 'bar' : 'area'
+    // The baseline takes the current chart's colours, so a series keeps one colour (ADR 0028).
+    const colors = rankedColors(
+      isEmpty(currentSeries) && baselineSeries ? baselineSeries : currentSeries,
+      theme,
+    )
     const build = (series: typeof currentSeries, titleList: string[]) =>
-      monthlyOption({ kind, series, names, months, titles: titleList, theme, format, yMax })
+      monthlyOption({ kind, series, names, months, titles: titleList, theme, format, yMax, colors })
     return {
       current: build(currentSeries, titles(current.window, year)),
       baseline:
@@ -95,6 +105,7 @@ export function MonthlyCard({
     <ChartCard
       title={title}
       baselineTitle={baselineTitle}
+      folded={folded}
       actions={
         <>
           <SimpleSelect

@@ -24,7 +24,7 @@ export function AuthLayout({
           height={36}
           className="h-9 w-fit"
         />
-        <p className="max-w-md text-4xl leading-[1.1] font-semibold tracking-[-0.025em] text-balance">
+        <p className="max-w-md text-4xl leading-[1.1] font-medium tracking-[-0.025em] text-balance">
           {t('tagline')}
         </p>
         {/* Scope rings: the three emission scopes, drawn as concentric arcs. */}
@@ -56,7 +56,7 @@ export function AuthLayout({
           className="hidden h-8 w-fit dark:block lg:dark:hidden"
         />
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 py-10">
-          <h1 className="text-2xl font-semibold tracking-[-0.02em]">{title}</h1>
+          <h1 className="text-2xl font-medium tracking-[-0.02em]">{title}</h1>
           {children}
         </div>
         {footer && (

@@ -53,7 +53,7 @@ export function EntryFooter({
         <span className="truncate text-sm text-muted-foreground">
           {step.code === 'Q19' ? t('footer.avoided', { name }) : t('footer.from', { name })}
         </span>
-        <span className="text-lg font-semibold tabular-nums">
+        <span className="text-lg font-medium tabular-nums">
           {amount(footerTotal(rows ?? []))}{' '}
           <span className="text-sm font-normal text-muted-foreground">{t('footer.unit')}</span>
         </span>

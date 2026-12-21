@@ -341,7 +341,7 @@ function UserMenu({ session, profileHref }: { session: SessionOut; profileHref: 
             }
           >
             <Avatar className="size-8 rounded-lg">
-              <AvatarFallback className="rounded-lg bg-accent text-xs font-semibold text-accent-foreground">
+              <AvatarFallback className="rounded-lg bg-accent text-xs font-medium text-accent-foreground">
                 {initials(user.name || user.email) || <UserRound className="size-4" />}
               </AvatarFallback>
             </Avatar>

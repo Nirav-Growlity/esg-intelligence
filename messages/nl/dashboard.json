@@ -27,6 +27,7 @@
     "scope3Defra": "Scope 3 (DEFRA)",
     "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
     "shareOfTotal": "Aandeel van het totaal",
+    "versus": "t.o.v. {period}",
     "method": "Scope 3-methode",
     "defra": "DEFRA",
     "ghgProtocol": "GHG Protocol",

@@ -42,3 +42,16 @@ test('a failed ECharts load is not cached: the next chart loads it again', async
   await waitFor(() => expect(init).toHaveBeenCalledTimes(1))
   expect(setOption).toHaveBeenCalledTimes(1)
 })
+
+// ADR 0028: a filter change morphs the series in place instead of redrawing them from zero.
+test('the first draw replaces the chart; later ones merge and replace the series and legend', async () => {
+  setOption.mockClear()
+  const view = render(<EChart option={{ series: [{ id: 'total' }] }} label="Scope 1" />)
+  await waitFor(() => expect(setOption).toHaveBeenCalledTimes(1))
+  expect(setOption.mock.calls[0][1]).toEqual({ notMerge: true })
+
+  view.rerender(<EChart option={{ series: [{ id: 'Q1' }] }} label="Scope 1" />)
+  expect(setOption).toHaveBeenCalledTimes(2)
+  // The legend is rebuilt too, so a series the reader hid does not stay hidden in a new view.
+  expect(setOption.mock.calls[1][1]).toEqual({ replaceMerge: ['series', 'legend'] })
+})

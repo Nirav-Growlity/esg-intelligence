@@ -27,6 +27,7 @@
     "scope3Defra": "Scope 3 (DEFRA)",
     "scope3GhgProtocol": "Scope 3 (GHG Protocol)",
     "shareOfTotal": "Anteil am Gesamtverbrauch",
+    "versus": "ggü. {period}",
     "method": "Scope 3-Methode",
     "defra": "DEFRA",
     "ghgProtocol": "GHG Protocol",

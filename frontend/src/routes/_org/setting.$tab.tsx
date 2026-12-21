@@ -409,7 +409,7 @@ function SitesUsersTab() {
       />
       {USER_LIST_ROLES.has(session.user.role) && (
         <section className="grid gap-4">
-          <h2 className="text-base font-semibold">{t('users.title')}</h2>
+          <h2 className="text-base font-medium">{t('users.title')}</h2>
           <UsersSection sites={siteOptions} />
         </section>
       )}
