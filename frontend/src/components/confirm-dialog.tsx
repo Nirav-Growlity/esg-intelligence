@@ -10,10 +10,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { HoldButton } from '@/components/hold-button'
 import { Button } from '@/components/ui/button'
 
 /** A confirmation, destructive unless `variant` says otherwise. `onConfirm` resolving true
- * closes the dialog. */
+ * closes the dialog. `hold` makes a really destructive one press and hold (DESIGN.md). */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -23,6 +24,7 @@ export function ConfirmDialog({
   confirmLabel,
   busyLabel,
   variant = 'destructive',
+  hold = false,
   onConfirm,
 }: {
   open: boolean
@@ -34,6 +36,7 @@ export function ConfirmDialog({
   confirmLabel: string
   busyLabel?: string
   variant?: 'destructive' | 'default'
+  hold?: boolean
   onConfirm: () => Promise<boolean>
 }) {
   const t = useTranslations('app.common')
@@ -56,9 +59,15 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={busy}>{t('cancel')}</AlertDialogCancel>
-          <Button variant={variant} disabled={busy} onClick={() => void confirm()}>
-            {busy ? (busyLabel ?? t('deleting')) : confirmLabel}
-          </Button>
+          {hold ? (
+            <HoldButton pending={busy} onConfirm={() => void confirm()}>
+              {busy ? (busyLabel ?? t('deleting')) : t('holdTo', { label: confirmLabel })}
+            </HoldButton>
+          ) : (
+            <Button variant={variant} pending={busy} onClick={() => void confirm()}>
+              {busy ? (busyLabel ?? t('deleting')) : confirmLabel}
+            </Button>
+          )}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

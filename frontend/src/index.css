@@ -173,8 +173,136 @@
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Sign-in card: fields carry a hairline so they read on the card in both themes; focus and error colours still win. */
+[data-auth-card]
+  :is([data-slot='input'], [data-slot='input-group']):not(
+    :focus-visible,
+    :focus-within,
+    [aria-invalid='true'],
+    :has([aria-invalid='true'])
+  ) {
+  border-color: var(--border);
+}
+
+/* Content handed off from a skeleton fades in over the same box (DESIGN.md, "Skeleton handoff"). */
+@theme {
+  --animate-reveal: reveal-in 220ms var(--ease-out) backwards;
+  @keyframes reveal-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Table rows enter with a 30 ms stagger, capped at ten rows (DESIGN.md). Rows keep their keys
+   across refetches, so only new rows animate. */
+@keyframes row-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+[data-slot='table-body'] > [data-slot='table-row'] {
+  animation: row-in 220ms var(--ease-out) backwards;
+  animation-delay: 300ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(1) {
+  animation-delay: 0ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(2) {
+  animation-delay: 30ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(3) {
+  animation-delay: 60ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(4) {
+  animation-delay: 90ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(5) {
+  animation-delay: 120ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(6) {
+  animation-delay: 150ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(7) {
+  animation-delay: 180ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(8) {
+  animation-delay: 210ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(9) {
+  animation-delay: 240ms;
+}
+[data-slot='table-body'] > [data-slot='table-row']:nth-child(10) {
+  animation-delay: 270ms;
+}
+
+/* Sign-in photos: an eased scrim in the brand hue, top and bottom, so the slogan and card read on any photo. */
+[data-auth-photos]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  --ink: 0.22 0.06 259;
+  background:
+    linear-gradient(
+      to bottom,
+      oklch(var(--ink) / 0.34) 0%,
+      oklch(var(--ink) / 0.25) 7%,
+      oklch(var(--ink) / 0.18) 14%,
+      oklch(var(--ink) / 0.12) 21%,
+      oklch(var(--ink) / 0.07) 28%,
+      oklch(var(--ink) / 0.035) 35%,
+      oklch(var(--ink) / 0.01) 42%,
+      oklch(var(--ink) / 0) 50%
+    ),
+    linear-gradient(
+      to top,
+      oklch(var(--ink) / 0.3) 0%,
+      oklch(var(--ink) / 0.2) 8%,
+      oklch(var(--ink) / 0.12) 16%,
+      oklch(var(--ink) / 0.06) 24%,
+      oklch(var(--ink) / 0.02) 32%,
+      oklch(var(--ink) / 0) 40%
+    );
+}
+.dark [data-auth-photos]::after {
+  background-color: oklch(0.16 0.03 259 / 0.45);
+}
+
+/* Signing in: the app fades in over the sign-in page, which eases back beneath it (ADR 0029). */
+html:active-view-transition-type(sign-in)::view-transition-old(root),
+html:active-view-transition-type(sign-in)::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+html:active-view-transition-type(sign-in)::view-transition-old(root) {
+  animation: 340ms var(--ease-out) both sign-in-leave;
+}
+html:active-view-transition-type(sign-in)::view-transition-new(root) {
+  animation: 420ms var(--ease-out) 40ms both sign-in-enter;
+}
+@keyframes sign-in-leave {
+  to {
+    scale: 1.02;
+  }
+}
+@keyframes sign-in-enter {
+  from {
+    opacity: 0;
+    scale: 0.985;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
   }
 }

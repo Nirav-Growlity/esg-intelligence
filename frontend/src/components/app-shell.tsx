@@ -13,6 +13,7 @@ import { useTranslations } from 'use-intl'
 
 import type { SessionOut } from '@/api/generated/model'
 import { CommandPalette, type PaletteGroup } from '@/components/command-palette'
+import { SwapIcon } from '@/components/swap-icon'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
@@ -254,20 +255,7 @@ function Brand({ href }: { href: string }) {
       to={href}
       className="flex h-10 shrink-0 items-center rounded-md px-2 outline-none group-data-[collapsible=icon]:invisible focus-visible:ring-2 focus-visible:ring-sidebar-ring"
     >
-      <img
-        src="/growlity-logo.svg"
-        alt="Growlity"
-        width={94}
-        height={28}
-        className="h-7 w-auto dark:hidden"
-      />
-      <img
-        src="/growlity-logo-white.svg"
-        alt="Growlity"
-        width={94}
-        height={28}
-        className="hidden h-7 w-auto dark:block"
-      />
+      <img src="/growlity-logo.svg" alt="Growlity" width={94} height={28} className="h-7 w-auto" />
     </Link>
   )
 }
@@ -419,21 +407,11 @@ function ImpersonationBadge({ name }: { name: string }) {
     <div
       role="status"
       className={cn(
-        'fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full bg-foreground py-1 text-sm text-background shadow-[0_8px_24px_-6px_rgb(0_0_0/0.35)]',
+        'fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full bg-foreground py-1 text-sm text-background shadow-lg shadow-blue-950/30',
         collapsed ? 'px-1' : 'pr-1 pl-3',
       )}
     >
-      {collapsed ? (
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => toggle(false)}
-          aria-label={t('expand')}
-          className={BADGE_ICON_BUTTON}
-        >
-          <Eye aria-hidden />
-        </Button>
-      ) : (
+      {!collapsed && (
         <>
           <Eye className="size-4 shrink-0 text-primary" aria-hidden />
           <span className="max-w-[40vw] truncate px-1 font-medium">{t('viewing', { name })}</span>
@@ -443,17 +421,18 @@ function ImpersonationBadge({ name }: { name: string }) {
           >
             {t('exit')}
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => toggle(true)}
-            aria-label={t('collapse')}
-            className={BADGE_ICON_BUTTON}
-          >
-            <ChevronDown aria-hidden />
-          </Button>
         </>
       )}
+      {/* One button in both states, so its icon crossfades and focus stays on it. */}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={() => toggle(!collapsed)}
+        aria-label={collapsed ? t('expand') : t('collapse')}
+        className={BADGE_ICON_BUTTON}
+      >
+        <SwapIcon showOn={collapsed} on={<Eye aria-hidden />} off={<ChevronDown aria-hidden />} />
+      </Button>
     </div>
   )
 }

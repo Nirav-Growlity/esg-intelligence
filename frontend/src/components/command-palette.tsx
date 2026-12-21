@@ -37,7 +37,7 @@ export function CommandPalette({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[18vh] max-w-[min(36rem,calc(100%-2rem))] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-[min(36rem,calc(100%-2rem))]"
+        className="top-[18svh] max-w-[min(36rem,calc(100%-2rem))] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-[min(36rem,calc(100%-2rem))]"
       >
         <DialogTitle className="sr-only">{t('search')}</DialogTitle>
         <Autocomplete.Root
@@ -53,14 +53,14 @@ export function CommandPalette({
             <Autocomplete.Input
               aria-label={t('search')}
               placeholder={t('search')}
-              className="h-full flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+              className="h-full flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
             <Kbd>{t('escape')}</Kbd>
           </div>
           <Autocomplete.Empty className="px-4 py-8 text-center text-sm text-muted-foreground empty:p-0">
             {t('noResults')}
           </Autocomplete.Empty>
-          <Autocomplete.List className="max-h-[min(24rem,50vh)] overflow-y-auto overscroll-contain p-1.5 empty:p-0">
+          <Autocomplete.List className="max-h-[min(24rem,50svh)] overflow-y-auto overscroll-contain p-1.5 empty:p-0">
             {(group: PaletteGroup) => (
               <Autocomplete.Group key={group.value} items={group.items} className="pb-1">
                 <Autocomplete.GroupLabel className="px-2.5 pt-2 pb-1 text-xs font-medium text-muted-foreground">

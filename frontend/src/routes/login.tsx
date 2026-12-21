@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
-import { createFileRoute, Link, redirect, useNavigate } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
@@ -16,7 +16,8 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { emailRule } from '@/lib/password'
-import { loadSession } from '@/lib/session'
+import { landing, loadSession } from '@/lib/session'
+import { enterApp, shakeCard } from '@/lib/sign-in'
 
 const SUBSCRIPTION_EXPIRED = 'Your subscription has expired.'
 
@@ -82,6 +83,7 @@ function useSignedIn() {
   const t = useTranslations('auth.login.alerts')
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const router = useRouter()
   const { next } = Route.useSearch()
   return async () => {
     queryClient.clear()
@@ -89,7 +91,17 @@ function useSignedIn() {
     const back = agentReturn(next)
     // The authorize step is a server page, so leave the SPA for it.
     if (back) window.location.assign(back)
-    else await navigate({ to: '/' })
+    else {
+      // Straight to the page `/` would pick, loaded before the transition starts, so the
+      // transition wraps only the swap and isn't lost to `/`'s redirect.
+      const to = await landing(queryClient)
+      if (to === 'stop-login-as') return navigate({ to: '/' })
+      // `preloadRoute`'s types want a route id; the landing is a plain path, as `navigate` takes.
+      await router
+        .preloadRoute({ href: to } as Parameters<typeof navigate>[0])
+        .catch(() => undefined)
+      await enterApp(() => navigate({ href: to }))
+    }
   }
 }
 
@@ -142,6 +154,7 @@ function PasswordSignIn() {
         await signedIn()
         return
       }
+      shakeCard()
       toast.error(refusalMessage(outcome, ta))
     } catch {
       toast.error(ta('unreachable'))
@@ -184,7 +197,7 @@ function PasswordSignIn() {
         name="remember"
         render={({ field }) => <RememberMe checked={field.value} onChange={field.onChange} />}
       />
-      <Button type="submit" size="lg" disabled={isSubmitting} className="mt-2 w-full">
+      <Button type="submit" size="lg" pending={isSubmitting} className="mt-2 w-full">
         {isSubmitting ? t('signingIn') : t('signInButton')}
       </Button>
     </form>
@@ -243,7 +256,7 @@ function CodeRequest({ onSent }: { onSent: (sent: { email: string; remember: boo
         name="remember"
         render={({ field }) => <RememberMe checked={field.value} onChange={field.onChange} />}
       />
-      <Button type="submit" size="lg" disabled={isSubmitting} className="mt-2 w-full">
+      <Button type="submit" size="lg" pending={isSubmitting} className="mt-2 w-full">
         {isSubmitting ? t('code.sending') : t('code.sendButton')}
       </Button>
     </form>
@@ -276,6 +289,7 @@ function CodeEntry({
       }
       if (outcome.status === 429) return void toast.error(ta('tooManyAttempts'))
       if (outcome.status === 400) {
+        shakeCard()
         form.setError('code', { message: t('code.incorrect') }, { shouldFocus: true })
         form.resetField('code', { keepError: true })
         return
@@ -323,7 +337,7 @@ function CodeEntry({
         />
         <FieldError errors={[errors.code]} />
       </Field>
-      <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
+      <Button type="submit" size="lg" pending={isSubmitting} className="w-full">
         {isSubmitting ? t('login.signingIn') : t('code.confirmButton')}
       </Button>
       <div className="flex justify-between text-sm">

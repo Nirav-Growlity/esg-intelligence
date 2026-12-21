@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { LogDetail, Snapshot } from '@/api/generated/model'
+import { SwapIcon } from '@/components/swap-icon'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -49,14 +50,16 @@ export function DetailDrawer({ variant, log, onClose, onFilter }: Props) {
           ) : error ? (
             <p className="text-destructive">{errorMessage(error, tc('loadFailed'))}</p>
           ) : (
-            <DetailBody
-              log={data}
-              platform={variant !== 'org'}
-              onFilter={(patch) => {
-                onClose()
-                onFilter(patch)
-              }}
-            />
+            <div className="animate-reveal">
+              <DetailBody
+                log={data}
+                platform={variant !== 'org'}
+                onFilter={(patch) => {
+                  onClose()
+                  onFilter(patch)
+                }}
+              />
+            </div>
           )}
         </div>
       </SheetContent>
@@ -210,7 +213,7 @@ function FieldDiff({ log }: { log: LogDetail }) {
     return JSON.stringify(value)
   }
   return (
-    <div className="overflow-hidden rounded-[10px] border">
+    <div className="overflow-hidden rounded-lg border">
       <Table>
         <TableHeader className="bg-muted/60">
           <TableRow className="hover:bg-transparent">
@@ -265,12 +268,16 @@ function SnapshotView({ snapshot, name }: { snapshot: Snapshot; name: string }) 
   return (
     <div className="grid gap-2">
       {snapshot.truncated && <p className="text-xs text-warning">{t('truncated')}</p>}
-      <pre className="max-h-80 overflow-auto rounded-[10px] bg-muted p-3 font-mono text-xs leading-relaxed">
+      <pre className="max-h-80 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs leading-relaxed">
         {text}
       </pre>
       <div className="flex gap-2">
         <Button variant="ghost" size="sm" onClick={() => void copy()}>
-          {copied ? <Check data-icon="inline-start" /> : <Copy data-icon="inline-start" />}
+          <SwapIcon
+            showOn={copied}
+            on={<Check data-icon="inline-start" />}
+            off={<Copy data-icon="inline-start" />}
+          />
           {copied ? t('copied') : t('copyJson')}
         </Button>
         <Button variant="ghost" size="sm" onClick={download}>

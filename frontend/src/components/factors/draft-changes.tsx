@@ -12,6 +12,7 @@ import type {
 } from '@/api/generated/model'
 import { useFactorText } from '@/components/factors/hooks'
 import { WorkbookRows } from '@/components/factors/workbook-rows'
+import { TableSkeleton } from '@/components/table-states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
@@ -35,9 +36,27 @@ export function DraftChanges({ draftId }: { draftId: string }) {
   const diff = useFactorsSetDiff(draftId)
   if (diff.isPending) {
     return (
-      <div className="grid gap-3">
-        <Skeleton className="h-5 w-72" />
-        <Skeleton className="h-32 w-full" />
+      <div className="grid gap-8">
+        <div className="flex flex-wrap gap-2">
+          {Array.from({ length: 3 }, (_, i) => (
+            <Skeleton key={i} className="h-5 w-24 rounded-full" />
+          ))}
+        </div>
+        <div className="grid gap-3">
+          <Skeleton className="h-5 w-40" />
+          <Frame>
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/50 hover:bg-muted/50">
+                  <TableHead colSpan={6} />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableSkeleton columns={6} rows={3} plain />
+              </TableBody>
+            </Table>
+          </Frame>
+        </div>
       </div>
     )
   }
@@ -47,7 +66,7 @@ export function DraftChanges({ draftId }: { draftId: string }) {
 
 function Message({ children }: { children: ReactNode }) {
   return (
-    <Empty className="rounded-[14px] border p-6">
+    <Empty className="rounded-xl border p-6">
       <EmptyDescription>{children}</EmptyDescription>
     </Empty>
   )
@@ -69,7 +88,7 @@ function ChangesView({ diff }: { diff: DiffView }) {
   const factorsWithout = diff.factorsWithoutChoices ?? []
 
   return (
-    <div className="grid gap-8">
+    <div className="grid animate-reveal gap-8">
       {any ? (
         <ul className="flex flex-wrap gap-2" aria-label={t('changed')}>
           {counts
@@ -178,7 +197,7 @@ function KeyList({ keys }: { keys: string[] }) {
 }
 
 function Frame({ children }: { children: ReactNode }) {
-  return <div className="overflow-x-auto rounded-[14px] border bg-card">{children}</div>
+  return <div className="overflow-x-auto rounded-xl border bg-card">{children}</div>
 }
 
 function ChangedTable({ diff }: { diff: DiffView }) {
@@ -295,7 +314,7 @@ function ImportBlock({ summary }: { summary: ImportSummary }) {
     { key: 'unmapped', label: t('unmappedRows'), rows: summary.unmapped },
   ]
   return (
-    <div className="grid gap-3 rounded-[14px] border p-4">
+    <div className="grid gap-3 rounded-xl border p-4">
       <div className="grid gap-0.5">
         <span className="font-medium break-all">{summary.fileName}</span>
         <span className="text-sm text-muted-foreground">
@@ -321,7 +340,7 @@ function ImportBlock({ summary }: { summary: ImportSummary }) {
                   />
                 }
               >
-                <ChevronRight className="transition-transform group-data-[panel-open]/trigger:rotate-90" />
+                <ChevronRight className="transition-transform duration-200 ease-in-out group-data-[panel-open]/trigger:rotate-90" />
                 {list.label}
                 <span className="text-muted-foreground tabular-nums">{list.rows.length}</span>
               </CollapsibleTrigger>

@@ -195,7 +195,7 @@ function EntryTable({
           )}
         </div>
       )}
-      <div className="overflow-hidden rounded-[10px] bg-card ring-1 ring-foreground/10">
+      <div className="overflow-hidden rounded-lg bg-card ring-1 ring-foreground/10">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">

@@ -69,6 +69,7 @@ export function ArchiveNote({ variant, archive, search, onPickYear }: Props) {
             variant="link"
             className={`${LINK} ml-3`}
             disabled={download.isPending}
+            pending={download.isPending && download.variables === year.id}
             onClick={() => download.mutate(year.id)}
           >
             {t('download', { year: year.label })}

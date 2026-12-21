@@ -1,15 +1,16 @@
-import { Clock, Lock, LockOpen, Pencil, Plus, Search, Trash2 } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { Clock, Lock, LockOpen, Pencil, Plus, Trash2 } from 'lucide-react'
+import { type ReactNode, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
 import type { SiteRow } from '@/api/generated/model'
+import { ExpandingSearch } from '@/components/expanding-search'
 import { DeleteSiteDialog, LockSiteDialog } from '@/components/sites/site-actions'
 import { SiteDialog } from '@/components/sites/site-dialog'
+import { SwapIcon } from '@/components/swap-icon'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {
   Table,
   TableBody,
@@ -20,23 +21,19 @@ import {
 } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useCountryName } from '@/lib/geo'
+import { pulse } from '@/lib/motion'
 import { atSiteLimit, useSiteSearch, useSiteTypeLabel } from '@/lib/sites'
 import { cn } from '@/lib/utils'
 
 export function SiteSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const t = useTranslations('sites')
   return (
-    <div className="relative w-full sm:w-64">
-      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input
-        type="search"
-        aria-label={t('searchLabel')}
-        placeholder={t('search')}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="pl-9"
-      />
-    </div>
+    <ExpandingSearch
+      value={value}
+      onChange={onChange}
+      label={t('searchLabel')}
+      placeholder={t('search')}
+    />
   )
 }
 
@@ -100,7 +97,7 @@ export function SiteTable<T extends SiteRow>({
   const tc = useTranslations('app.common')
   const columns = 1 + extraColumns.length + (actions ? 1 : 0)
   return (
-    <div className="overflow-x-auto rounded-[14px] border bg-card">
+    <div className="overflow-x-auto rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -120,7 +117,11 @@ export function SiteTable<T extends SiteRow>({
             <TableMessage columns={columns}>{emptyText}</TableMessage>
           ) : (
             rows.map((site) => (
-              <TableRow key={site.id} className={cn(site.status === 'locked' && 'bg-muted/30')}>
+              <TableRow
+                key={site.id}
+                data-site={site.id}
+                className={cn(site.status === 'locked' && 'bg-muted/30')}
+              >
                 <TableCell>
                   <SiteCell site={site} waiting={waiting?.has(site.id)} />
                 </TableCell>
@@ -209,6 +210,8 @@ export function SitesPanel({
   const [editing, setEditing] = useState<SiteRow | null>(null)
   const [deleting, setDeleting] = useState<SiteRow | null>(null)
   const [locking, setLocking] = useState<SiteRow | null>(null)
+  const panel = useRef<HTMLElement>(null)
+  const createButton = useRef<HTMLButtonElement>(null)
   const atLimit = atSiteLimit(liveCount, siteLimit)
 
   const actions = (site: SiteRow) => {
@@ -228,7 +231,7 @@ export function SitesPanel({
             onClick={() => setLocking(site)}
             disabled={waiting?.has(site.id)}
           >
-            {site.status === 'locked' ? <LockOpen /> : <Lock />}
+            <SwapIcon showOn={site.status === 'locked'} on={<LockOpen />} off={<Lock />} />
           </IconAction>
         )}
         {can.delete && (
@@ -248,7 +251,7 @@ export function SitesPanel({
   const anyAction = can.edit || can.delete || can.lock || rows?.some((s) => s.status === 'locked')
 
   return (
-    <section className="grid gap-4">
+    <section ref={panel} className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <Badge
           variant={atLimit ? 'destructive' : 'secondary'}
@@ -261,7 +264,10 @@ export function SitesPanel({
         <div className="flex-1" />
         {search.searchable && <SiteSearch value={search.query} onChange={search.setQuery} />}
         {can.create && (
-          <Button onClick={() => (atLimit ? toast.error(t('upgrade')) : setCreating(true))}>
+          <Button
+            ref={createButton}
+            onClick={() => (atLimit ? toast.error(t('upgrade')) : setCreating(true))}
+          >
             {atLimit ? <Lock data-icon="inline-start" /> : <Plus data-icon="inline-start" />}
             {t('create')}
           </Button>
@@ -275,13 +281,23 @@ export function SitesPanel({
         actions={anyAction ? actions : undefined}
         waiting={waiting}
       />
-      {can.create && <SiteDialog open={creating} onOpenChange={setCreating} orgId={org.id} />}
+      {can.create && (
+        <SiteDialog
+          open={creating}
+          onOpenChange={setCreating}
+          orgId={org.id}
+          onDone={() => pulse(createButton.current)}
+        />
+      )}
       {can.edit && (
         <SiteDialog
           open={editing !== null}
           onOpenChange={(open) => !open && setEditing(null)}
           site={editing ?? undefined}
           orgId={org.id}
+          onDone={() =>
+            pulse(editing && panel.current?.querySelector(`[data-site="${editing.id}"]`))
+          }
         />
       )}
       {can.delete && (

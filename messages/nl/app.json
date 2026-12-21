@@ -72,6 +72,7 @@
     "cancel": "Annuleren",
     "delete": "Verwijderen",
     "deleting": "Verwijderen…",
+    "holdTo": "Ingedrukt houden: {label}",
     "edit": "Bewerken",
     "close": "Sluiten",
     "search": "Zoeken",

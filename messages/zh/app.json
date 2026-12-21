@@ -72,6 +72,7 @@
     "cancel": "取消",
     "delete": "删除",
     "deleting": "正在删除…",
+    "holdTo": "长按以{label}",
     "edit": "编辑",
     "close": "关闭",
     "search": "搜索",

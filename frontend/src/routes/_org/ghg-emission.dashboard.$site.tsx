@@ -100,7 +100,7 @@ function DashboardPage() {
       ) : !data ? (
         <DashboardSkeleton />
       ) : (
-        <div className="grid gap-6">
+        <div className="grid animate-reveal gap-6">
           <FiltersBar
             filters={filters}
             site={site}

@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { KeyRound, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -56,6 +56,7 @@ import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { StatusBadge } from '@/components/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 import { mailFailed } from '@/lib/mail'
+import { pulse } from '@/lib/motion'
 import { requireGrant, useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
 
@@ -150,7 +151,7 @@ function RoleManagementPage() {
           </>
         }
       />
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -287,6 +288,7 @@ function RowActions({
             : t('deleteUserBody', { name: user.name })
         }
         confirmLabel={keepsAccount ? t('removeAccess') : t('deleteUser')}
+        hold
         onConfirm={confirmDelete}
       />
     </>
@@ -332,7 +334,7 @@ function RenameDialog({ user, onClose }: { user: PlatformUserRow | null; onClose
           <Button variant="outline" onClick={onClose}>
             {tc('cancel')}
           </Button>
-          <Button type="submit" form="rename-user" disabled={isSubmitting}>
+          <Button type="submit" form="rename-user" pending={isSubmitting}>
             {isSubmitting ? tc('saving') : tc('save')}
           </Button>
         </DialogFooter>
@@ -472,7 +474,7 @@ function AddUserDialog({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <div className="max-h-48 overflow-y-auto rounded-[10px] border">
+            <div className="max-h-48 overflow-y-auto rounded-lg border">
               {candidates.data?.length ? (
                 <ToggleGroup
                   aria-label={t('fromStaff')}
@@ -510,11 +512,11 @@ function AddUserDialog({
             {tc('cancel')}
           </Button>
           {mode === 'new' ? (
-            <Button type="submit" form="add-user" disabled={isSubmitting}>
+            <Button type="submit" form="add-user" pending={isSubmitting}>
               {isSubmitting ? tc('saving') : t('addUser')}
             </Button>
           ) : (
-            <Button disabled={!picked || saving} onClick={() => void submitStaff()}>
+            <Button disabled={!picked} pending={saving} onClick={() => void submitStaff()}>
               {saving ? tc('saving') : t('addUser')}
             </Button>
           )}
@@ -594,6 +596,7 @@ function PermissionsDrawer({
   const tr = useTranslations('app.roles')
   const refresh = useRefresh()
   const setAccess = useRolesSetPermissions()
+  const saveButton = useRef<HTMLButtonElement>(null)
   const [permissions, setPermissions] = useState<string[]>([])
   const [shownUser, setShownUser] = useState(user)
   if (user !== shownUser) {
@@ -610,6 +613,7 @@ function PermissionsDrawer({
     try {
       await setAccess.mutateAsync({ data: { userId: user.id, permissions } })
       toast.success(t('accessUpdated'))
+      pulse(saveButton.current)
       await refresh()
       onClose()
     } catch (error) {
@@ -634,7 +638,12 @@ function PermissionsDrawer({
           <Button variant="outline" onClick={onClose} disabled={setAccess.isPending}>
             {tc('cancel')}
           </Button>
-          <Button onClick={() => void save()} disabled={unchanged || setAccess.isPending}>
+          <Button
+            ref={saveButton}
+            onClick={() => void save()}
+            disabled={unchanged}
+            pending={setAccess.isPending}
+          >
             {setAccess.isPending ? tc('saving') : tc('save')}
           </Button>
         </SheetFooter>

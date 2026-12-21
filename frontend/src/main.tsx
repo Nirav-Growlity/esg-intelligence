@@ -33,6 +33,8 @@ const router = createRouter({
   context: { queryClient },
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,
+  // Back and forward return to where the user was on the page (DESIGN.md, usability).
+  scrollRestoration: true,
 })
 
 declare module '@tanstack/react-router' {

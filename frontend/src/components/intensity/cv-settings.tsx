@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { RotateCcw, Undo2 } from 'lucide-react'
-import { type ClipboardEvent, type KeyboardEvent, useState } from 'react'
+import { type ClipboardEvent, type KeyboardEvent, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/table'
 import { errorMessage } from '@/lib/errors'
 import { changes, type Draft, type Drafts, rowKey, shown, status } from '@/lib/intensity/cv'
+import { pulse } from '@/lib/motion'
 
 /** Today's number boxes refuse exponents and signs (CVSettingsModal.tsx). */
 const blockSigns = {
@@ -44,6 +45,7 @@ export function CvSettings({ siteId }: { siteId: string }) {
   const query = useIntensityFuelCvSettings({ siteId })
   const save = useIntensitySaveFuelCvSettings()
   const [drafts, setDrafts] = useState<Drafts>({})
+  const saveButton = useRef<HTMLButtonElement>(null)
   const rows = query.data?.items ?? []
   const pending = changes(rows, drafts)
 
@@ -59,6 +61,7 @@ export function CvSettings({ siteId }: { siteId: string }) {
       await queryClient.invalidateQueries({ queryKey: getIntensityFuelCvSettingsQueryKey() })
       setDrafts({})
       toast.success(t('saved'))
+      pulse(saveButton.current)
     } catch (error) {
       // The changes before the failed one are saved.
       void queryClient.invalidateQueries({ queryKey: getIntensityFuelCvSettingsQueryKey() })
@@ -119,7 +122,12 @@ export function CvSettings({ siteId }: { siteId: string }) {
       </div>
       {rows.length > 0 && (
         <div>
-          <Button disabled={pending.length === 0 || save.isPending} onClick={() => void submit()}>
+          <Button
+            ref={saveButton}
+            disabled={pending.length === 0}
+            pending={save.isPending}
+            onClick={() => void submit()}
+          >
             {save.isPending ? t('saving') : t('save')}
           </Button>
         </div>

@@ -63,7 +63,7 @@ export function QuickViews({ search, onChange }: Pick<Props, 'search' | 'onChang
         <ToggleGroupItem
           key={view}
           value={view}
-          className="px-3 aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+          className="px-3 aria-pressed:text-foreground *:data-[slot=toggle-group-pill]:bg-background *:data-[slot=toggle-group-pill]:shadow-sm"
         >
           {t(VIEW_LABEL[view])}
         </ToggleGroupItem>

@@ -71,7 +71,8 @@ export function DecisionDialog({
           </Button>
           <Button
             variant={approve ? 'default' : 'destructive'}
-            disabled={saving || !reason.trim()}
+            disabled={!reason.trim()}
+            pending={saving}
             onClick={() => void confirm()}
           >
             {saving
@@ -101,7 +102,7 @@ export function TextDialog({
         <DialogHeader>
           <DialogTitle>{text?.title}</DialogTitle>
         </DialogHeader>
-        <div className="max-h-[60vh] overflow-y-auto text-sm break-words whitespace-pre-wrap">
+        <div className="max-h-[60svh] overflow-y-auto text-sm break-words whitespace-pre-wrap">
           {text?.content}
         </div>
         <DialogFooter>

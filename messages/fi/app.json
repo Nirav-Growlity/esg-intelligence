@@ -72,6 +72,7 @@
     "cancel": "Peruuta",
     "delete": "Poista",
     "deleting": "Poistetaan…",
+    "holdTo": "Pidä painettuna: {label}",
     "edit": "Muokkaa",
     "close": "Sulje",
     "search": "Haku",

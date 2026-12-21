@@ -1,20 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { ChevronRight, Factory, Lock, Search, SearchX, X } from 'lucide-react'
+import { ChevronRight, Factory, Lock, SearchX } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
+import { ExpandingSearch } from '@/components/expanding-search'
 import { PageHeader } from '@/components/page-header'
 import { SimpleSelect } from '@/components/simple-select'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from '@/components/ui/input-group'
 import type { FeatureStates } from '@/lib/access'
 import { ALL_SITES } from '@/lib/dashboard/sites'
 import { filterReports, type HubReport, hubReports, type StatusFilter } from '@/lib/reports/hub'
@@ -45,29 +40,13 @@ export function ReportHub({ features }: { features: FeatureStates }) {
         actions={
           reports.length > 0 && (
             <>
-              <InputGroup className="w-full sm:w-64">
-                <InputGroupAddon>
-                  <Search aria-hidden />
-                </InputGroupAddon>
-                <InputGroupInput
-                  type="search"
-                  aria-label={t('search')}
-                  placeholder={t('search')}
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-                {query && (
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      size="icon-xs"
-                      aria-label={t('clearSearch')}
-                      onClick={() => setQuery('')}
-                    >
-                      <X />
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                )}
-              </InputGroup>
+              <ExpandingSearch
+                value={query}
+                onChange={setQuery}
+                label={t('search')}
+                clearLabel={t('clearSearch')}
+                placeholder={t('search')}
+              />
               <SimpleSelect
                 aria-label={t('status')}
                 className="w-40"
@@ -121,7 +100,7 @@ function ReportRow({ report }: { report: HubReport }) {
     <>
       <span
         className={cn(
-          'flex size-10 shrink-0 items-center justify-center rounded-[10px]',
+          'flex size-10 shrink-0 items-center justify-center rounded-lg',
           report.locked
             ? 'bg-muted text-muted-foreground'
             : 'bg-accent text-accent-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground',

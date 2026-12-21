@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
@@ -29,6 +29,7 @@ import {
   storedField,
   yearOptions,
 } from '@/lib/intensity/metrics'
+import { pulse } from '@/lib/motion'
 import { useSession } from '@/lib/session'
 
 const AMOUNTS = [
@@ -147,8 +148,9 @@ function OperationalDataForm({
   const form = useForm<Values>({ defaultValues: valuesFrom(row) })
   const { errors, isSubmitting } = form.formState
   const [id, setId] = useState(row?.id ?? null)
+  const saveButton = useRef<HTMLButtonElement>(null)
 
-  const submit = form.handleSubmit(async (values) => {
+  const save = async (values: Values) => {
     // An emptied box is left out, so it keeps its stored value (O4 quirk, kept).
     const amounts = Object.fromEntries(
       AMOUNTS.filter((name) => values[name].trim() !== '').map((name) => [
@@ -173,10 +175,11 @@ function OperationalDataForm({
       await queryClient.invalidateQueries({ queryKey: getIntensityOrgMetricsQueryKey() })
       await queryClient.invalidateQueries({ queryKey: getIntensityOrgQueryKey() })
       toast.success(t('saved'))
+      pulse(saveButton.current)
     } catch (error) {
       toast.error(errorMessage(error, t('failed')))
     }
-  })
+  }
 
   const amount = (name: Amount, label: string) => {
     const whole = name === 'employeeCount'
@@ -228,7 +231,11 @@ function OperationalDataForm({
   )
 
   return (
-    <form className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => void submit(e)} noValidate>
+    <form
+      className="grid gap-4 sm:grid-cols-2"
+      onSubmit={(e) => void form.handleSubmit(save)(e)}
+      noValidate
+    >
       {amount('revenue', t('revenue'))}
       {choice('revenueCurrency', t('currency'), [...CURRENCIES])}
       {amount('turnover', t('turnover'))}
@@ -238,7 +245,7 @@ function OperationalDataForm({
       {amount('productionOutput', t('productionOutput'))}
       {choice('productionUnit', t('productionUnit'), [...PRODUCTION_UNITS])}
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={isSubmitting}>
+        <Button ref={saveButton} type="submit" pending={isSubmitting}>
           {isSubmitting ? t('saving') : t('save')}
         </Button>
       </div>

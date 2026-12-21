@@ -69,7 +69,7 @@ export function CeaSection({ canManage }: { canManage: boolean }) {
           </Button>
         )}
       </div>
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -167,6 +167,7 @@ function CeaRowActions({ row, onEdit }: { row: CeaRow; onEdit: () => void }) {
         title={t('deactivateTitle', { period: row.periodKey })}
         confirmLabel={t('deactivate')}
         busyLabel={t('deactivating')}
+        hold
         onConfirm={confirm}
       />
     </>
@@ -318,7 +319,7 @@ function CeaSheet({ row, onClose }: { row: CeaRow | 'new' | null; onClose: () =>
           <Button variant="outline" onClick={onClose}>
             {tc('cancel')}
           </Button>
-          <Button type="submit" form="cea-form" disabled={isSubmitting}>
+          <Button type="submit" form="cea-form" pending={isSubmitting}>
             {isSubmitting ? tc('saving') : tc('save')}
           </Button>
         </SheetFooter>

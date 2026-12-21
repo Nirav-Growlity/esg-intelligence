@@ -12,13 +12,20 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 
 ## UI components
 
+- **`DESIGN.md`**: the craft rules for every screen, component, style or animation change. Check the change against its checklist before showing it.
+
 - Building blocks come from the shadcn registry: add them with `bunx --bun shadcn@latest add <name>` from `frontend/`, never by hand. Screens compose them; don't build a local equivalent of something the registry has (tabs, toggle groups, pagination, input groups, empty states, alerts, avatars, badges, navigation menu, collapsible, ...).
 - The CLI asks before overwriting `button`, `input` and `textarea`; answer no (`yes n | bunx ...`). They carry our edits.
 - Our edits to registry files stay small, and each is listed here:
   - `field`, `input`, `textarea`: the invalid control points `aria-describedby` at its error. Email inputs don't spellcheck.
   - `input`, `input-group`: the soft filled look from ADR 0002 (no outline, `bg-input`, card on focus).
   - `badge`, `switch`, `tabs`, `toggle`, `navigation-menu`: `transition` instead of `transition-all`; `progress` and the `sidebar` rail name the properties they move.
-  - `button`, `input`, `textarea`, `toggle`, `toggle-group`, the `select` trigger and the `combobox` input: one 8px control radius (ADR 0028). `button` also moves only its colours, ring and scale, and scales to 0.97 on press.
+  - `button`, `input`, `input-group`, `textarea`, `toggle`, `toggle-group`, the `select` trigger and the `combobox` input: one 8px control radius (ADR 0028). `button` also moves only its colours, ring and scale, and scales to 0.97 on press. A disabled button that is `aria-busy` (working, ADR 0029) keeps full opacity.
+  - `tabs`: the default list draws its selected pill with Base UI's `Tabs.Indicator`, which glides between tabs (ADR 0029); triggers no longer paint their own active background.
+  - `button`, `toggle`: label text wraps and balances instead of clipping, so text sizes set a `min-h` rather than a fixed height (`input-group` buttons reset it with `min-h-0`); the `sm` text is `text-xs`. `button` takes `pending`: disabled, `aria-busy` and a leading spinner (ADR 0030).
+  - `toggle-group`: a controlled group draws one selected pill (`data-slot="toggle-group-pill"`) that glides between items with a shared Motion `layoutId`.
+  - `switch`: the thumb stretches about 12% while pressed, from the side it leaves.
+  - `dialog`, `alert-dialog`, `popover`, `select`, `combobox`, `dropdown-menu`: open in 200 ms ease-out and close in 160 ms; `tooltip` 150/120 ms; the `sheet` panel 240/190 ms ease-in-out; `sidebar` moves ease-in-out (DESIGN.md motion rules).
   - `dropdown-menu`: shortcuts without the wide letter spacing.
   - `sidebar`: Ctrl/⌘B does nothing while focus is in a field, so typing keeps its own shortcuts. `Sidebar` takes a `title` for the phone sheet (translated, no description), and the state cookie lasts a year.
 - Restyle through `className` at the call site (for example, the active-link classes on `SidebarMenuButton` in the shell), not by forking the file.

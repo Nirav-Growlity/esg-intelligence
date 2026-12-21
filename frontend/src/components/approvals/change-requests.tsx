@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
@@ -41,6 +41,7 @@ import { useStaffRole } from '@/lib/approvals/labels'
 import { errorMessage } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
 import { mailFailed } from '@/lib/mail'
+import { pulse } from '@/lib/motion'
 
 import { StatusBadge, type Tone } from './status'
 
@@ -79,6 +80,8 @@ export function ChangeRequests({
   const [view, setView] = useState<View>('pending')
   const list = useApprovalsChanges({ view })
   const rows = list.data?.requests
+  // The summary button of the request last opened from the list, pulsed when it is decided.
+  const opener = useRef<HTMLButtonElement | null>(null)
 
   return (
     <section className="grid gap-4">
@@ -92,7 +95,7 @@ export function ChangeRequests({
           </TabsTrigger>
         </TabsList>
       </Tabs>
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table className="min-w-[720px]">
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -114,14 +117,18 @@ export function ChangeRequests({
                 <TableRow
                   key={row.id}
                   className="cursor-pointer align-top"
-                  onClick={() => onOpen(row.id)}
+                  onClick={(e) => {
+                    opener.current = e.currentTarget.querySelector('button')
+                    onOpen(row.id)
+                  }}
                 >
                   <TableCell className="whitespace-normal">
                     <button
                       type="button"
-                      className="text-left font-medium outline-none hover:text-primary focus-visible:underline"
+                      className="rounded-sm text-left font-medium outline-none hover:text-primary focus-visible:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                       onClick={(e) => {
                         e.stopPropagation()
+                        opener.current = e.currentTarget
                         onOpen(row.id)
                       }}
                     >
@@ -150,12 +157,24 @@ export function ChangeRequests({
           </TableBody>
         </Table>
       </div>
-      <ChangePanel id={openId} onClose={() => onOpen(null)} />
+      <ChangePanel
+        id={openId}
+        onClose={() => onOpen(null)}
+        onDecided={() => pulse(opener.current)}
+      />
     </section>
   )
 }
 
-function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }) {
+function ChangePanel({
+  id,
+  onClose,
+  onDecided,
+}: {
+  id: string | null
+  onClose: () => void
+  onDecided: () => void
+}) {
   const t = useTranslations('approvals.changes')
   const tc = useTranslations('app.common')
   const tu = useTranslations('app.users')
@@ -167,6 +186,7 @@ function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }
   const decide = useApprovalsDecideChange()
   const [note, setNote] = useState('')
   const saving = decide.isPending
+  const deciding = decide.variables?.data.decision
   const data = id !== null ? detail.data : undefined
 
   const close = () => {
@@ -183,7 +203,10 @@ function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }
       })
       // Of the held changes, only "Add user" sends a mail (its invitation).
       if (mailFailed(saved)) toast.warning(tu('createdMailFailed'))
-      else toast.success(decision === 'approve' ? t('approved') : t('rejected'))
+      else {
+        toast.success(decision === 'approve' ? t('approved') : t('rejected'))
+        onDecided()
+      }
       setNote('')
       onClose()
     } catch (error) {
@@ -202,7 +225,13 @@ function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }
     <Sheet open={id !== null} onOpenChange={(open) => !open && close()}>
       <SheetContent className="w-full gap-0 sm:max-w-2xl">
         <SheetHeader className="border-b pr-12">
-          <SheetTitle>{data ? data.summary : <Skeleton className="h-5 w-64" />}</SheetTitle>
+          <SheetTitle>
+            {data ? (
+              <span className="animate-reveal">{data.summary}</span>
+            ) : (
+              <Skeleton className="h-5 w-64" />
+            )}
+          </SheetTitle>
           {data && (
             <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <ChangeStatus status={data.status} />
@@ -217,9 +246,15 @@ function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }
           {detail.isError ? (
             <p className="text-destructive">{errorMessage(detail.error, tc('loadFailed'))}</p>
           ) : !data ? (
-            <Skeleton className="h-40 w-full" />
+            <div aria-hidden className="overflow-hidden rounded-lg border">
+              <Table>
+                <TableBody>
+                  <TableSkeleton columns={3} rows={4} plain />
+                </TableBody>
+              </Table>
+            </div>
           ) : (
-            <>
+            <div className="grid animate-reveal gap-4">
               {data.lastError && pending && (
                 <Alert variant="destructive">
                   <TriangleAlert />
@@ -263,7 +298,7 @@ function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }
                   />
                 </Field>
               )}
-            </>
+            </div>
           )}
         </div>
         {pending && (
@@ -271,11 +306,16 @@ function ChangePanel({ id, onClose }: { id: string | null; onClose: () => void }
             <Button
               variant="destructive"
               disabled={saving || !note.trim()}
+              pending={saving && deciding === 'reject'}
               onClick={() => void submit('reject')}
             >
               {t('reject')}
             </Button>
-            <Button disabled={saving} onClick={() => void submit('approve')}>
+            <Button
+              disabled={saving}
+              pending={saving && deciding === 'approve'}
+              onClick={() => void submit('approve')}
+            >
               {saving ? t('applying') : t('approve')}
             </Button>
           </SheetFooter>
@@ -319,7 +359,7 @@ function ChangeDiff({ detail }: { detail: ChangeDetail }) {
     return JSON.stringify(value)
   }
   return (
-    <div className="overflow-hidden rounded-[10px] border">
+    <div className="overflow-hidden rounded-lg border">
       <Table>
         <TableHeader className="bg-muted/60">
           <TableRow className="hover:bg-transparent">

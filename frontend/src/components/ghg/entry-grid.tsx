@@ -24,7 +24,6 @@ import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Spinner } from '@/components/ui/spinner'
 import {
   Table,
   TableBody,
@@ -310,11 +309,12 @@ export function EntryGrid({
               </RowAction>
               <RowAction
                 label={review ? t('waiting') : tc('delete')}
-                disabled={review || busyId === row.original.id}
+                disabled={review}
+                pending={busyId === row.original.id}
                 destructive
                 onClick={() => setDeleting(row.original)}
               >
-                {busyId === row.original.id ? <Spinner /> : <Trash2 />}
+                <Trash2 />
               </RowAction>
             </div>
           )
@@ -417,7 +417,7 @@ export function EntryGrid({
             </Button>
           ))}
       </div>
-      <div className="overflow-x-auto rounded-[14px] border bg-card">
+      <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
@@ -495,6 +495,7 @@ export function EntryGrid({
         body={t('bulkBody', { count: selected })}
         warning={t('bulkWarning')}
         confirmLabel={t('bulkConfirm')}
+        hold
         onConfirm={deleteSelected}
       />
     </section>
@@ -525,12 +526,14 @@ function RowAction({
   label,
   onClick,
   disabled,
+  pending,
   destructive,
   children,
 }: {
   label: string
   onClick: () => void
   disabled?: boolean
+  pending?: boolean
   destructive?: boolean
   children: ReactNode
 }) {
@@ -543,6 +546,7 @@ function RowAction({
             size="icon-sm"
             aria-label={label}
             disabled={disabled}
+            pending={pending}
             onClick={onClick}
             className={destructive ? 'text-destructive hover:text-destructive' : undefined}
           />

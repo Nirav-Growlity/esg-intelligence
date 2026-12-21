@@ -128,11 +128,19 @@ function Tile({
   )
 }
 
-function ExcelButton({ onClick, busy }: { onClick: () => void; busy?: boolean }) {
+function ExcelButton({
+  onClick,
+  disabled,
+  pending = false,
+}: {
+  onClick: () => void
+  disabled?: boolean
+  pending?: boolean
+}) {
   const t = useTranslations('admin.dashboard')
   return (
-    <Button variant="outline" size="sm" onClick={onClick} disabled={busy}>
-      <Download data-icon="inline-start" />
+    <Button variant="outline" size="sm" onClick={onClick} disabled={disabled} pending={pending}>
+      {!pending && <Download data-icon="inline-start" />}
       {t('excel')}
     </Button>
   )
@@ -164,7 +172,7 @@ function Section({
         <CardTitle>{title}</CardTitle>
         <CardAction>
           <ExcelButton
-            busy={loading || failed}
+            disabled={loading || failed}
             onClick={() =>
               void downloadSheet(file, sheet, headers, rows).catch(() =>
                 toast.error(tc('somethingWrong')),
@@ -337,7 +345,7 @@ function LoginActivity({
       <CardHeader>
         <CardTitle>{t('sections.logins')}</CardTitle>
         <CardAction>
-          <ExcelButton onClick={() => void exportAll()} busy={exporting} />
+          <ExcelButton onClick={() => void exportAll()} pending={exporting} />
         </CardAction>
       </CardHeader>
       <CardContent className="grid gap-3">

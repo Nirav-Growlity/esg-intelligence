@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { useFormatter, useNow, useTranslations } from 'use-intl'
 
@@ -102,7 +102,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
         onPickYear={(patch) => onSearch({ ...search, ...patch })}
       />
 
-      <div className="rounded-[14px] border bg-card">
+      <div className="rounded-xl border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -122,7 +122,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
             )}
           >
             {logs.isPending ? (
-              <TableSkeleton columns={columns} rows={8} />
+              <TableSkeleton columns={columns} rows={8} plain />
             ) : logs.error ? (
               <TableMessage columns={columns}>
                 {errorMessage(logs.error, tc('loadFailed'))}
@@ -244,11 +244,13 @@ function GroupRows({
               }}
               className="gap-0.5 rounded-full bg-muted text-muted-foreground hover:text-foreground"
             >
-              {open ? (
-                <ChevronDown className="size-3.5" aria-hidden />
-              ) : (
-                <ChevronRight className="size-3.5" aria-hidden />
-              )}
+              <ChevronRight
+                className={cn(
+                  'size-3.5 transition-transform duration-200 ease-in-out',
+                  open && 'rotate-90',
+                )}
+                aria-hidden
+              />
               {rest.length > 0 ? t('moreCount', { count: rest.length }) : '…'}
             </Button>
           ) : null

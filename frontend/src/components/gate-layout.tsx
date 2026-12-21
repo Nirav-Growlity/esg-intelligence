@@ -18,24 +18,17 @@ export function GateLayout({ children }: { children: ReactNode }) {
           alt="Growlity"
           width={108}
           height={32}
-          className="h-7 w-fit dark:hidden"
-        />
-        <img
-          src="/growlity-logo-white.svg"
-          alt="Growlity"
-          width={108}
-          height={32}
-          className="hidden h-7 w-fit dark:block"
+          className="h-7 w-fit"
         />
         <Button
           variant="ghost"
-          disabled={leaving}
+          pending={leaving}
           onClick={() => {
             setLeaving(true)
             void signOut()
           }}
         >
-          <LogOut data-icon="inline-start" />
+          {!leaving && <LogOut data-icon="inline-start" />}
           {leaving ? t('signingOut') : t('signOut')}
         </Button>
       </header>
