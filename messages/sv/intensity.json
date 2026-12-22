@@ -51,7 +51,8 @@
     "saved": "Operativa mätvärden har sparats!",
     "failed": "Kunde inte spara operativa mätvärden",
     "invalid": "Ange ett tal på 0 eller mer.",
-    "wholeNumber": "Ange ett heltal på 0 eller mer."
+    "wholeNumber": "Ange ett heltal på 0 eller mer.",
+    "millions": "{currency} mn"
   },
   "productionUnits": {
     "Unit": "Enhet",

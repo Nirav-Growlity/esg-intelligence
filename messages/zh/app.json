@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. 保留所有权利。",
+    "privacy": "隐私政策",
+    "terms": "服务条款"
+  },
   "nav": {
     "label": "主菜单",
+    "ghgEmission": "GHG排放",
+    "ghgReport": "GHG报告",
     "skipToContent": "跳到内容",
     "settings": "设置",
     "auditLogs": "审计日志",
@@ -31,9 +38,10 @@
     "impersonateFailed": "模拟用户失败"
   },
   "theme": {
-    "system": "系统主题",
-    "light": "浅色主题",
-    "dark": "深色主题"
+    "label": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "系统"
   },
   "language": {
     "label": "语言",
@@ -91,7 +99,9 @@
     "inactive": "非活跃状态",
     "invited": "受邀",
     "yes": "是",
-    "no": "否"
+    "no": "否",
+    "add": "添加",
+    "remove": "移除"
   },
   "roles": {
     "org_admin": "组织管理员",
@@ -119,13 +129,14 @@
       "currentRequired": "必须输入当前密码。",
       "currentMax": "密码不能超过允许的最大长度。",
       "mismatch": "密码必须匹配"
-    }
+    },
+    "change": "更改"
   },
   "orgSettings": {
     "title": "设置",
     "tabs": {
-      "organization": "组织设置",
-      "measurement-details": "计量详情",
+      "profile": "个人资料",
+      "organization": "组织",
       "sites-users": "站点与用户",
       "activity-logs": "活动日志"
     },
@@ -136,7 +147,10 @@
     "financialYear": "财政年度",
     "measurementUpdated": "计量年度已更新",
     "measurementUnchanged": "计量年度未更改",
-    "listOfSites": "网站列表"
+    "listOfSites": "网站列表",
+    "you": "您",
+    "company": "公司",
+    "business": "业务"
   },
   "orgFields": {
     "orgCode": "组织代码",

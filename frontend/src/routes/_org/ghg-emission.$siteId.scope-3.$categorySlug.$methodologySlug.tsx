@@ -11,7 +11,7 @@ import {
   methodologySlug,
 } from '@/lib/ghg/questions'
 import { entryPeriod, parsePeriodSearch, type PeriodSearch } from '@/lib/period'
-import { featuresQuery } from '@/lib/session'
+import { loadFeatures } from '@/lib/session'
 
 /** A site's entries for one GHG Protocol category, methodology and month (entries.md E1): an
  * unknown category opens C1, an unknown methodology the form's first. */
@@ -26,7 +26,7 @@ export const Route = createFileRoute(
   beforeLoad: async ({ context, params, search }) => {
     const found = categoryFromSlug(params.categorySlug)
     // Today this page skips the feature check the question page makes (entries.md quirk 16).
-    const features = await context.queryClient.query(featuresQuery)
+    const features = await loadFeatures(context.queryClient)
     if (effectiveState(features, featureFor(found.code)) !== 'enabled') {
       throw redirect({ to: '/feature-unavailable' })
     }

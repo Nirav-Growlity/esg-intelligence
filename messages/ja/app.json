@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. 無断転載を禁じます。",
+    "privacy": "プライバシーポリシー",
+    "terms": "利用規約"
+  },
   "nav": {
     "label": "メイン",
+    "ghgEmission": "GHG排出",
+    "ghgReport": "GHG報告書",
     "skipToContent": "コンテンツへスキップ",
     "settings": "設定",
     "auditLogs": "監査ログ",
@@ -31,9 +38,10 @@
     "impersonateFailed": "ユーザーへのなりすましに失敗しました"
   },
   "theme": {
-    "system": "システムテーマ",
-    "light": "ライトテーマ",
-    "dark": "ダークテーマ"
+    "label": "テーマ",
+    "light": "ライト",
+    "dark": "ダーク",
+    "system": "システム"
   },
   "language": {
     "label": "言語",
@@ -91,7 +99,9 @@
     "inactive": "非アクティブ",
     "invited": "招待された",
     "yes": "はい",
-    "no": "いいえ"
+    "no": "いいえ",
+    "add": "追加",
+    "remove": "削除"
   },
   "roles": {
     "org_admin": "組織管理者",
@@ -119,13 +129,14 @@
       "currentRequired": "現在のパスワードを入力してください。",
       "currentMax": "パスワードは許可されている最大文字数を超えることはできません。",
       "mismatch": "パスワードが一致する必要があります"
-    }
+    },
+    "change": "変更"
   },
   "orgSettings": {
     "title": "設定",
     "tabs": {
-      "organization": "組織設定",
-      "measurement-details": "測定の詳細",
+      "profile": "プロフィール",
+      "organization": "組織",
       "sites-users": "サイトとユーザー",
       "activity-logs": "アクティビティログ"
     },
@@ -136,7 +147,10 @@
     "financialYear": "会計年度",
     "measurementUpdated": "測定年を更新しました",
     "measurementUnchanged": "測定年は変更されていません",
-    "listOfSites": "サイト一覧"
+    "listOfSites": "サイト一覧",
+    "you": "あなた",
+    "company": "会社",
+    "business": "事業"
   },
   "orgFields": {
     "orgCode": "組織コード",

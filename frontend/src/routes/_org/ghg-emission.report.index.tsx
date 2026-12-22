@@ -3,13 +3,13 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 import { GhgReportPage } from '@/components/reports/ghg-report-page'
 import { effectiveState } from '@/lib/access'
 import { parseReportSearch, siteTarget, splitSites, withoutSites } from '@/lib/reports/ghg'
-import { featuresQuery } from '@/lib/session'
+import { loadFeatures } from '@/lib/session'
 
 /** `/ghg-emission/report`: several sites in `?sites=a,b`; none or one goes to its own path. */
 export const Route = createFileRoute('/_org/ghg-emission/report/')({
   validateSearch: parseReportSearch,
   beforeLoad: async ({ context, search }) => {
-    const features = await context.queryClient.query(featuresQuery)
+    const features = await loadFeatures(context.queryClient)
     if (effectiveState(features, 'reports.ghg.preview') !== 'enabled') {
       throw redirect({ to: '/feature-unavailable' })
     }

@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. Alle rechten voorbehouden.",
+    "privacy": "Privacybeleid",
+    "terms": "Algemene voorwaarden"
+  },
   "nav": {
     "label": "Hoofdmenu",
+    "ghgEmission": "GHG Emissie",
+    "ghgReport": "GHG-rapport",
     "skipToContent": "Naar inhoud gaan",
     "settings": "Instellingen",
     "auditLogs": "Auditlogboeken",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Inloggen als gebruiker is mislukt"
   },
   "theme": {
-    "system": "Systeemthema",
-    "light": "Licht thema",
-    "dark": "Donker thema"
+    "label": "Thema",
+    "light": "Licht",
+    "dark": "Donker",
+    "system": "Systeem"
   },
   "language": {
     "label": "Taal",
@@ -91,7 +99,9 @@
     "inactive": "Inactief",
     "invited": "Uitgenodigd",
     "yes": "Ja",
-    "no": "Nee"
+    "no": "Nee",
+    "add": "Toevoegen",
+    "remove": "Verwijderen"
   },
   "roles": {
     "org_admin": "Organisatiebeheerder",
@@ -119,13 +129,14 @@
       "currentRequired": "Het huidige wachtwoord is verplicht.",
       "currentMax": "Het wachtwoord mag de maximaal toegestane lengte niet overschrijden.",
       "mismatch": "Wachtwoorden moeten overeenkomen."
-    }
+    },
+    "change": "Wijzigen"
   },
   "orgSettings": {
     "title": "Instellingen",
     "tabs": {
-      "organization": "Organisatie-instellingen",
-      "measurement-details": "Meetgegevens",
+      "profile": "Profiel",
+      "organization": "Organisatie",
       "sites-users": "Locaties en gebruikers",
       "activity-logs": "Activiteitenlogboeken"
     },
@@ -136,7 +147,10 @@
     "financialYear": "Financieel jaar",
     "measurementUpdated": "Meetjaar bijgewerkt",
     "measurementUnchanged": "Het meetjaar is ongewijzigd",
-    "listOfSites": "Lijst met locaties"
+    "listOfSites": "Lijst met locaties",
+    "you": "U",
+    "company": "Bedrijf",
+    "business": "Activiteit"
   },
   "orgFields": {
     "orgCode": "Organisatiecode",

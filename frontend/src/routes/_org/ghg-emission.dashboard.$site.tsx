@@ -13,6 +13,7 @@ import {
   ForbiddenSite,
 } from '@/components/dashboard/states'
 import { PageHeader } from '@/components/page-header'
+import { Skeleton } from '@/components/ui/skeleton'
 import { showsGhgDashboard } from '@/lib/access'
 import {
   apiParams,
@@ -23,14 +24,14 @@ import {
   toSearch,
 } from '@/lib/dashboard/filters'
 import { ALL_SITES, offersAllSites, siteRedirect } from '@/lib/dashboard/sites'
-import { featuresQuery, useSession } from '@/lib/session'
+import { loadFeatures, useSession } from '@/lib/session'
 
 /** The GHG dashboard (dashboard.md S1): one org's totals for a period and site, every filter in
  * the URL. `site` is `allsites` or a site id. */
 export const Route = createFileRoute('/_org/ghg-emission/dashboard/$site')({
   validateSearch: parseDashboardSearch,
   beforeLoad: async ({ context, params, search }) => {
-    const features = await context.queryClient.query(featuresQuery)
+    const features = await loadFeatures(context.queryClient)
     if (!showsGhgDashboard(features)) throw redirect({ to: '/feature-unavailable' })
     const filters = resolveFilters(search)
     if (needsRedirect(search, filters)) {
@@ -94,21 +95,29 @@ function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={t('title')} />
+      <PageHeader
+        title={t('title')}
+        actions={
+          data ? (
+            <FiltersBar
+              filters={filters}
+              site={site}
+              sites={data.sites}
+              allSites={offersAllSites(data, session.user.role)}
+              onFilters={setFilters}
+              onSite={setSite}
+            />
+          ) : (
+            !query.isError && <Skeleton aria-hidden className="h-8 w-72" />
+          )
+        }
+      />
       {query.isError && !data ? (
         <DashboardError onRetry={() => void query.refetch()} />
       ) : !data ? (
         <DashboardSkeleton />
       ) : (
         <div className="grid animate-reveal gap-6">
-          <FiltersBar
-            filters={filters}
-            site={site}
-            sites={data.sites}
-            allSites={offersAllSites(data, session.user.role)}
-            onFilters={setFilters}
-            onSite={setSite}
-          />
           {query.isError ? (
             <DashboardError onRetry={() => void query.refetch()} />
           ) : (

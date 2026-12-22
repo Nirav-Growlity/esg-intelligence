@@ -1,5 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { ProfileSettings } from '@/components/profile-settings'
-
-export const Route = createFileRoute('/_org/user/setting')({ component: ProfileSettings })
+/** Today's profile address (accounts.md); the profile is a section of Settings (ADR 0035). */
+export const Route = createFileRoute('/_org/user/setting')({
+  beforeLoad: () => {
+    throw redirect({ to: '/setting/$tab', params: { tab: 'profile' }, replace: true })
+  },
+})

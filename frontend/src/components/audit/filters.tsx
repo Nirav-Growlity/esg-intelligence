@@ -133,7 +133,7 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
       </div>
       <SimpleSelect
         aria-label={t('drawer.time')}
-        className="w-40"
+        className="w-40 max-sm:w-[calc(50%-0.25rem)]"
         value={preset ?? 'custom'}
         onChange={(value) => value !== 'custom' && set(presetRange(value as never, today))}
         options={presetOptions}
@@ -141,7 +141,7 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
       {platform && (
         <SimpleSelect
           aria-label={t('filters.organization')}
-          className="w-52"
+          className="w-52 max-sm:w-[calc(50%-0.25rem)]"
           value={orgValue}
           onChange={(value) =>
             set({
@@ -160,7 +160,7 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
       {showPerson && (
         <SimpleSelect
           aria-label={t('filters.person')}
-          className="w-44"
+          className="w-44 max-sm:w-[calc(50%-0.25rem)]"
           value={search.actorId?.[0] ?? ''}
           onChange={(value) => set({ actorId: one(value) })}
           options={[
@@ -172,7 +172,7 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
       )}
       <SimpleSelect
         aria-label={t('filters.module')}
-        className="w-44"
+        className="w-44 max-sm:w-[calc(50%-0.25rem)]"
         value={search.module?.[0] ?? ''}
         onChange={(value) => set({ module: one(value) })}
         options={[
@@ -185,7 +185,7 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
       />
       <SimpleSelect
         aria-label={t('filters.action')}
-        className="w-44"
+        className="w-44 max-sm:w-[calc(50%-0.25rem)]"
         value={currentAction}
         onChange={(value) => set({ action: value ? value.split(',') : undefined })}
         options={[{ value: '', label: t('anyAction') }, ...actionOptions]}
@@ -193,7 +193,7 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
       {!!options?.sites.length && (
         <SimpleSelect
           aria-label={t('filters.site')}
-          className="w-44"
+          className="w-44 max-sm:w-[calc(50%-0.25rem)]"
           value={search.siteId?.[0] ?? ''}
           onChange={(value) => set({ siteId: one(value) })}
           options={[

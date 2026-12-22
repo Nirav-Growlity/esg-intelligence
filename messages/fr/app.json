@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. Tous droits réservés.",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d’utilisation"
+  },
   "nav": {
     "label": "Principal",
+    "ghgEmission": "Émission GHG",
+    "ghgReport": "Rapport GHG",
     "skipToContent": "Aller au contenu",
     "settings": "Paramètres",
     "auditLogs": "Journaux d'audit",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Échec de l'emprunt d'identité de l'utilisateur"
   },
   "theme": {
-    "system": "Thème du système",
-    "light": "Thème clair",
-    "dark": "Thème sombre"
+    "label": "Thème",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Système"
   },
   "language": {
     "label": "Langue",
@@ -91,7 +99,9 @@
     "inactive": "Inactif",
     "invited": "Invité",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "add": "Ajouter",
+    "remove": "Retirer"
   },
   "roles": {
     "org_admin": "Admin d'organisation",
@@ -119,13 +129,14 @@
       "currentRequired": "Le mot de passe actuel est obligatoire.",
       "currentMax": "Le mot de passe ne peut pas dépasser la longueur maximale autorisée.",
       "mismatch": "Les mots de passe doivent correspondre"
-    }
+    },
+    "change": "Modifier"
   },
   "orgSettings": {
     "title": "Paramètres",
     "tabs": {
-      "organization": "Paramètres d'organisation",
-      "measurement-details": "Détails des mesures",
+      "profile": "Profil",
+      "organization": "Organisation",
       "sites-users": "Sites et utilisateurs",
       "activity-logs": "Journaux d'activité"
     },
@@ -136,7 +147,10 @@
     "financialYear": "exercice financier",
     "measurementUpdated": "Année de mesure mise à jour",
     "measurementUnchanged": "L'année de mesure est inchangée",
-    "listOfSites": "Liste des sites"
+    "listOfSites": "Liste des sites",
+    "you": "Vous",
+    "company": "Entreprise",
+    "business": "Activité"
   },
   "orgFields": {
     "orgCode": "Code d'organisation",

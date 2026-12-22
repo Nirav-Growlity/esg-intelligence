@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. Todos os direitos reservados.",
+    "privacy": "Política de Privacidade",
+    "terms": "Termos de Serviço"
+  },
   "nav": {
     "label": "Principal",
+    "ghgEmission": "GHG Emissão",
+    "ghgReport": "Relatório GHG",
     "skipToContent": "Ir para o conteúdo",
     "settings": "Configurações",
     "auditLogs": "Registros de auditoria",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Falha ao acessar como usuário"
   },
   "theme": {
-    "system": "Tema do sistema",
-    "light": "Tema claro",
-    "dark": "Tema escuro"
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema"
   },
   "language": {
     "label": "Idioma",
@@ -91,7 +99,9 @@
     "inactive": "Inativo",
     "invited": "Convidado",
     "yes": "Sim",
-    "no": "Não"
+    "no": "Não",
+    "add": "Adicionar",
+    "remove": "Remover"
   },
   "roles": {
     "org_admin": "Administrador da Org",
@@ -119,13 +129,14 @@
       "currentRequired": "A senha atual é obrigatória.",
       "currentMax": "A senha não pode exceder o comprimento máximo permitido.",
       "mismatch": "As senhas devem corresponder"
-    }
+    },
+    "change": "Alterar"
   },
   "orgSettings": {
     "title": "Configurações",
     "tabs": {
-      "organization": "Configurações da organização",
-      "measurement-details": "Detalhes da medição",
+      "profile": "Perfil",
+      "organization": "Organização",
       "sites-users": "Sites e usuários",
       "activity-logs": "Registros de atividades"
     },
@@ -136,7 +147,10 @@
     "financialYear": "Ano Fiscal",
     "measurementUpdated": "Ano de medição atualizado",
     "measurementUnchanged": "O ano de medição não foi alterado",
-    "listOfSites": "Lista de Sites"
+    "listOfSites": "Lista de Sites",
+    "you": "Você",
+    "company": "Empresa",
+    "business": "Negócio"
   },
   "orgFields": {
     "orgCode": "Código de Organização",

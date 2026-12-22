@@ -51,7 +51,8 @@
     "saved": "Operationele meetwaarden succesvol opgeslagen!",
     "failed": "Het opslaan van operationele statistieken is mislukt.",
     "invalid": "Voer een getal van 0 of hoger in.",
-    "wholeNumber": "Voer een geheel getal van 0 of hoger in."
+    "wholeNumber": "Voer een geheel getal van 0 of hoger in.",
+    "millions": "{currency} mln."
   },
   "productionUnits": {
     "Unit": "Eenheid",

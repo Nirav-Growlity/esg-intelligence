@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. सर्वाधिकार सुरक्षित।",
+    "privacy": "गोपनीयता नीति",
+    "terms": "सेवा की शर्तें"
+  },
   "nav": {
     "label": "मुख्य",
+    "ghgEmission": "GHG उत्सर्जन",
+    "ghgReport": "GHG रिपोर्ट",
     "skipToContent": "सामग्री पर जाएँ",
     "settings": "सेटिंग्स",
     "auditLogs": "ऑडिट लॉग",
@@ -31,9 +38,10 @@
     "impersonateFailed": "उपयोगकर्ता का प्रतिरूपण करने में विफल"
   },
   "theme": {
-    "system": "सिस्टम थीम",
-    "light": "लाइट थीम",
-    "dark": "डार्क थीम"
+    "label": "थीम",
+    "light": "लाइट",
+    "dark": "डार्क",
+    "system": "सिस्टम"
   },
   "language": {
     "label": "भाषा",
@@ -91,7 +99,9 @@
     "inactive": "निष्क्रिय",
     "invited": "आमंत्रित",
     "yes": "हाँ",
-    "no": "नहीं"
+    "no": "नहीं",
+    "add": "जोड़ें",
+    "remove": "हटाएँ"
   },
   "roles": {
     "org_admin": "संगठन व्यवस्थापक",
@@ -119,13 +129,14 @@
       "currentRequired": "वर्तमान पासवर्ड आवश्यक है।",
       "currentMax": "पासवर्ड अनुमत अधिकतम लंबाई से अधिक नहीं हो सकता।",
       "mismatch": "पासवर्डों को मेल खाना चाहिए"
-    }
+    },
+    "change": "बदलें"
   },
   "orgSettings": {
     "title": "सेटिंग्स",
     "tabs": {
-      "organization": "संगठन सेटिंग्स",
-      "measurement-details": "माप विवरण",
+      "profile": "प्रोफ़ाइल",
+      "organization": "संगठन",
       "sites-users": "साइटें और उपयोगकर्ता",
       "activity-logs": "गतिविधि लॉग"
     },
@@ -136,7 +147,10 @@
     "financialYear": "वित्तीय वर्ष",
     "measurementUpdated": "मापन वर्ष अपडेट किया गया",
     "measurementUnchanged": "मापन वर्ष अपरिवर्तित है",
-    "listOfSites": "साइटों की सूची"
+    "listOfSites": "साइटों की सूची",
+    "you": "आप",
+    "company": "कंपनी",
+    "business": "व्यवसाय"
   },
   "orgFields": {
     "orgCode": "संगठन कोड",

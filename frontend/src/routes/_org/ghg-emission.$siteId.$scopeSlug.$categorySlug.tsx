@@ -14,7 +14,7 @@ import {
   QUESTION_ROUTE,
 } from '@/lib/ghg/questions'
 import { entryPeriod, parsePeriodSearch, type PeriodSearch } from '@/lib/period'
-import { featuresQuery } from '@/lib/session'
+import { loadFeatures } from '@/lib/session'
 
 /** A site's entries for one question and month (entries.md E1-E11): the form, the month's
  * rows, their history, bulk import, and the way through the scope's questions. A GHG Protocol
@@ -27,7 +27,7 @@ export const Route = createFileRoute('/_org/ghg-emission/$siteId/$scopeSlug/$cat
   }),
   beforeLoad: async ({ context, params, search }) => {
     const found = fromSlugs(params.scopeSlug, params.categorySlug)
-    const features = await context.queryClient.query(featuresQuery)
+    const features = await loadFeatures(context.queryClient)
     if (effectiveState(features, featureFor(found.code)) !== 'enabled') {
       throw redirect({ to: '/feature-unavailable' })
     }

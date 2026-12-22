@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. Alle rettigheder forbeholdes.",
+    "privacy": "Privatlivspolitik",
+    "terms": "Servicevilkår"
+  },
   "nav": {
     "label": "Hovedmenu",
+    "ghgEmission": "GHG Emission",
+    "ghgReport": "GHG-rapport",
     "skipToContent": "Gå til indhold",
     "settings": "Indstillinger",
     "auditLogs": "Revisionslogge",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Kunne ikke overtage brugeren"
   },
   "theme": {
-    "system": "Systemtema",
-    "light": "Lyst tema",
-    "dark": "Mørkt tema"
+    "label": "Tema",
+    "light": "Lyst",
+    "dark": "Mørkt",
+    "system": "System"
   },
   "language": {
     "label": "Sprog",
@@ -91,7 +99,9 @@
     "inactive": "Inaktiv",
     "invited": "Inviteret",
     "yes": "Ja",
-    "no": "Nej"
+    "no": "Nej",
+    "add": "Tilføj",
+    "remove": "Fjern"
   },
   "roles": {
     "org_admin": "Organisationsadministrator",
@@ -119,13 +129,14 @@
       "currentRequired": "Nuværende adgangskode er påkrævet.",
       "currentMax": "Adgangskoden må ikke overstige den maksimalt tilladte længde.",
       "mismatch": "Adgangskoder skal stemme overens"
-    }
+    },
+    "change": "Skift"
   },
   "orgSettings": {
     "title": "Indstillinger",
     "tabs": {
-      "organization": "Organisationsindstillinger",
-      "measurement-details": "Måledetaljer",
+      "profile": "Profil",
+      "organization": "Organisation",
       "sites-users": "Lokationer og brugere",
       "activity-logs": "Aktivitetslogfiler"
     },
@@ -136,7 +147,10 @@
     "financialYear": "Regnskabsår",
     "measurementUpdated": "Måleåret er opdateret",
     "measurementUnchanged": "Måleåret er uændret",
-    "listOfSites": "Liste over lokationer"
+    "listOfSites": "Liste over lokationer",
+    "you": "Dig",
+    "company": "Virksomhed",
+    "business": "Forretning"
   },
   "orgFields": {
     "orgCode": "Organisationskode",

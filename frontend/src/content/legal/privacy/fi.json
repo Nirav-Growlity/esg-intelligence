@@ -1,0 +1,125 @@
+[
+  {
+    "subheading": "GROWLITY KUNNIOITTAA YKSITYISYYTTÄSI JA ON SITOUTUNUT SUOJAAMAAN SITÄ."
+  },
+  {
+    "heading": "Soveltamisala"
+  },
+  {
+    "text": "Growlity (”Yhtiö”, ”me”, ”meidän” tai ”meitä”) kunnioittaa yksityisyyttäsi. Tämä tietosuojakäytäntö (”Tietosuojakäytäntö”) kuvaa tapoja, joilla keräämme tietoja sinulta ja sinusta, sekä mihin käytämme näitä tietoja, jotta voit päättää tietojen luovuttamisesta meille. Käyttämällä verkkosivustoamme tai ostamalla tuotteitamme tai palveluitamme hyväksyt tämän tietosuojakäytännön muiden mahdollisten kanssamme tehtyjen sopimusten lisäksi. Ristiriitatilanteissa kyseisten sopimusten ehdot ovat ensisijaisia."
+  },
+  {
+    "heading": "Tarkoitus ja laajuus"
+  },
+  {
+    "text": "Tietosuojakäytäntö koskee ensisijaisesti verkossa keräämiämme tietoja; se voi kuitenkin koskea myös tietoja, joita annat meille offline-tilassa tai muilla viestintäkanavilla (kuten puhelimitse tai postitse)."
+  },
+  {
+    "text": "Asiakirjassa selostetaan organisaatiomme menettelyt käyttäjien ja vierailijoiden tietojen keräämisessä. Kun tarjoamme palveluja rekisteröityjen asiakkaidemme puolesta, käsittelemme tietoja sovellettavien tietojenkäsittelysopimusten mukaisesti. Emme vastaa kolmansien osapuolten käytännöistä."
+  },
+  {
+    "heading": "Tietojesi kerääminen"
+  },
+  {
+    "subheading": "Henkilötiedot"
+  },
+  {
+    "text": "Keräämämme tiedot voivat sisältää henkilötietoja, kuten nimesi, työyhteystietosi, IP-osoitteesi, palveluvalintasi ja muita tunnistetietoja. Keräämme näitä tietoja erityisesti silloin, kun:"
+  },
+  {
+    "list": [
+      "viestit kanssamme asiakkaana tai potentiaalisena asiakkaana;",
+      "vierailet verkkosivustollamme tai käytät alustaa;",
+      "rekisteröidyt palveluidemme käyttäjäksi;",
+      "pyydät tarjousta lomakkeella;",
+      "otat yhteyttä asiakastukeemme;",
+      "osallistut webinaareihimme tai tilaisuuksiimme;",
+      "järjestelmä lähettää virheraportteja tai analytiikkatietoja."
+    ]
+  },
+  {
+    "heading": "Henkilötietojesi käyttö"
+  },
+  {
+    "text": "Growlity voi käyttää kerättyjä tietoja seuraaviin tarkoituksiin:"
+  },
+  {
+    "list": [
+      "tilattujen ohjelmistopalveluiden ja tuotteiden toimittaminen;",
+      "asiakassuhteiden ylläpito ja teknisen tuen tarjoaminen;",
+      "alustan toimintojen ja suorituskyvyn analysointi ja kehittäminen;",
+      "tärkeiden tiedotteiden ja päivitysten lähettäminen;",
+      "tietoturvan varmistaminen ja väärinkäytösten estäminen;",
+      "sovellettavien lakisääteisten velvoitteiden noudattaminen."
+    ]
+  },
+  {
+    "heading": "Miten keräämme tietoja sinusta?"
+  },
+  {
+    "text": "Voimme kerätä erilaisia tietoja riippuen vuorovaikutuksestasi alustan kanssa:"
+  },
+  {
+    "subheading": "Rekisteröityjen käyttäjien antamat tiedot:"
+  },
+  {
+    "text": "**Käyttäjätilin luominen ja kirjautuminen:** etunimi, sukunimi, työsähköpostiosoite, puhelinnumero ja suojattu salasana."
+  },
+  {
+    "subheading": "Rekisteröimättömien käyttäjien antamat tiedot:"
+  },
+  {
+    "text": "**Pääsy jaettuun sisältöön:** välttämättömät yhteystiedot jaettujen ESG-raporttien tarkastelemiseksi."
+  },
+  {
+    "subheading": "Automaattisin keinoin kerätyt tiedot:"
+  },
+  {
+    "text": "**Järjestelmätiedot:** laitetyyppi, käyttöjärjestelmä, selain ja IP-osoite teknistä optimointia varten."
+  },
+  {
+    "subheading": "Käyttäjien tuottamat tiedot:"
+  },
+  {
+    "text": "**Ladatut tiedot ja tiedostot:** ESG-mittaustiedot ja raporttidokumentit, jotka käyttäjät syöttävät järjestelmään."
+  },
+  {
+    "subheading": "Kolmansilta osapuolilta kerätyt tiedot:"
+  },
+  {
+    "text": "**Pilvitallennusintegraatiot (Google Drive, OneDrive, Dropbox):** valtuutettu pääsy valittuihin tiedostoihin."
+  },
+  {
+    "subheading": "Tapahtumien ja maksujen yhteydessä kerätyt tiedot:"
+  },
+  {
+    "list": ["Tilatun palvelun tyyppi", "Tilaus- ja laskutustiedot", "Tapahtumien aikaleimat"]
+  },
+  {
+    "heading": "Henkilötietojesi luovuttaminen kolmansille osapuolille"
+  },
+  {
+    "list": [
+      "pilvi-infrastruktuurin, tietoturvan, palvelinhallinnan ja maksunvälityksen palveluntarjoajat;",
+      "salassapitosopimuksen alaiset alihankkijat;",
+      "konserniyhtiöt;",
+      "viranomaiset lain niin edellyttäessä;",
+      "nimenomaisella ennakkosuostumuksellasi."
+    ]
+  },
+  {
+    "heading": "Turvatoimenpiteet henkilötietojesi suojaamiseksi"
+  },
+  {
+    "text": "Growlity noudattaa alan yleisiä suojausstandardeja, mukaan lukien salausta ja pääsynhallintaa, suojatakseen tiedot häviämiseltä, väärinkäytöltä ja luvattomalta pääsyltä."
+  },
+  {
+    "heading": "Yhteydenotot"
+  },
+  {
+    "text": "Tietosuojakäytäntöä koskevissa asioissa voit ottaa yhteyttä tietosuojavastaavaamme osoitteessa contact@growlity.com."
+  },
+  {
+    "text": "Viimeksi päivitetty: 01. tammikuuta 2024"
+  }
+]
