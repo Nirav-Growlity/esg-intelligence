@@ -1,21 +1,70 @@
+import { useTranslations } from 'use-intl'
+
 import {
   Combobox,
   ComboboxChip,
   ComboboxChips,
   ComboboxChipsInput,
+  ComboboxClear,
   ComboboxContent,
   ComboboxEmpty,
-  ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxSearch,
+  ComboboxTrigger,
   ComboboxValue,
   useComboboxAnchor,
 } from '@/components/ui/combobox'
 import { useFieldErrorId } from '@/components/ui/field'
+import { selectTriggerVariants } from '@/components/ui/select'
 import type { Option } from '@/components/simple-select'
 import { cn } from '@/lib/utils'
 
-/** A single choice from a long list (countries, states), typed to filter. */
+/** The button of a searchable list: it shows the choice and opens the list, whose search box
+ * does the typing, so the choice itself can't be edited. Inside a `Combobox`. */
+export function SearchTrigger({
+  id,
+  label,
+  placeholder,
+  invalid,
+  clearable,
+  disabled,
+  className,
+}: {
+  id?: string
+  /** The choice as it reads; empty shows the placeholder. */
+  label: string
+  placeholder?: string
+  invalid?: boolean
+  clearable?: boolean
+  disabled?: boolean
+  className?: string
+}) {
+  const tc = useTranslations('app.common')
+  const errorId = useFieldErrorId()
+  const clears = clearable && label !== '' && !disabled
+  return (
+    <div className={cn('relative w-full min-w-0', className)}>
+      <ComboboxTrigger
+        id={id}
+        data-size="default"
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorId : undefined}
+        className={cn(selectTriggerVariants(), 'w-full', clears && 'pr-9')}
+      >
+        <span className="min-w-0 flex-1 truncate text-left">{label || placeholder}</span>
+      </ComboboxTrigger>
+      {clears && (
+        <ComboboxClear
+          aria-label={tc('clear')}
+          className="absolute inset-y-0 right-1 my-auto bg-field"
+        />
+      )}
+    </div>
+  )
+}
+
+/** A single choice from a long list (countries, fuels), found with the search box in the list. */
 export function SearchSelect({
   id,
   value,
@@ -39,10 +88,11 @@ export function SearchSelect({
   clearable?: boolean
   className?: string
 }) {
-  const errorId = useFieldErrorId()
+  const tc = useTranslations('app.common')
   const selected = options.find((option) => option.value === value) ?? null
   return (
     <Combobox<Option>
+      autoHighlight
       items={options}
       value={selected}
       onValueChange={(next) => onChange(next?.value ?? '')}
@@ -50,16 +100,17 @@ export function SearchSelect({
       isItemEqualToValue={(a, b) => a.value === b.value}
       disabled={disabled}
     >
-      <ComboboxInput
+      <SearchTrigger
         id={id}
+        label={selected?.label ?? ''}
         placeholder={placeholder}
+        invalid={invalid}
+        clearable={clearable}
         disabled={disabled}
-        showClear={clearable && selected !== null}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
-        className={cn('w-full', className)}
+        className={className}
       />
-      <ComboboxContent>
+      <ComboboxContent className="min-w-(--anchor-width)">
+        <ComboboxSearch aria-label={tc('search')} placeholder={tc('search')} />
         <ComboboxEmpty>{emptyText}</ComboboxEmpty>
         <ComboboxList>
           {(option: Option) => (
@@ -101,7 +152,15 @@ export function MultiSearchSelect({
       multiple
       items={options}
       value={selected}
-      onValueChange={(next) => onChange(next.map((option) => option.value))}
+      onValueChange={(next, details) => {
+        // Escape means leave, so it goes on to the dialog around it instead of emptying the list.
+        if (details.reason === 'escape-key') {
+          details.cancel()
+          details.allowPropagation()
+          return
+        }
+        onChange(next.map((option) => option.value))
+      }}
       itemToStringLabel={(option) => option.label}
       isItemEqualToValue={(a, b) => a.value === b.value}
     >

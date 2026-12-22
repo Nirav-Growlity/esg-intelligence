@@ -12,8 +12,7 @@
     "month": "月",
     "locations": "場所",
     "allSite": "全サイト",
-    "baseline": "基準年",
-    "noComparison": "比較にならない"
+    "baseline": "基準年"
   },
   "periods": {
     "current": "当期",

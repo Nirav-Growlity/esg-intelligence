@@ -12,8 +12,7 @@
     "month": "Kuukausi",
     "locations": "Sijainnit",
     "allSite": "Kaikki toimipaikat",
-    "baseline": "Perusura",
-    "noComparison": "Ei vertailua"
+    "baseline": "Perusura"
   },
   "periods": {
     "current": "Kuluva kausi",

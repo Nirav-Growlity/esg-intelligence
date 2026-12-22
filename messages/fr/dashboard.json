@@ -12,8 +12,7 @@
     "month": "Mois",
     "locations": "Sites",
     "allSite": "Tous les sites",
-    "baseline": "Référence",
-    "noComparison": "Aucune comparaison"
+    "baseline": "Référence"
   },
   "periods": {
     "current": "Période en cours",

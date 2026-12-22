@@ -1,9 +1,9 @@
-import { useTranslations } from 'use-intl'
+import { useFormatter, useTranslations } from 'use-intl'
 
 import type { SiteListRow } from '@/api/generated/model'
 import { Labelled, MonthYear } from '@/components/dashboard/filters-bar'
+import { PeriodKinds, PeriodPanel } from '@/components/period-panel'
 import { MultiSearchSelect } from '@/components/search-select'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { calendarNow } from '@/lib/period'
 import {
   type MeasurementYear,
@@ -37,11 +37,13 @@ export function GhgReportFilters({
   onPeriod: (period: { start: string; end: string }) => void
 }) {
   const t = useTranslations('reports.ghg')
+  const format = useFormatter()
   const now = calendarNow()
   const from = toYearMonth(start)
   const to = toYearMonth(end)
   const floor: YearMonth = { year: now.year - YEARS_BACK, month: 1 }
   const ceiling: YearMonth = { year: now.year + 1, month: 12 }
+  const month = (v: YearMonth) => new Date(Date.UTC(v.year, v.month - 1, 15))
 
   return (
     <div className="flex flex-wrap items-end gap-x-3 gap-y-3">
@@ -57,42 +59,43 @@ export function GhgReportFilters({
           />
         </div>
       </Labelled>
-      <Labelled label={t('measurementYear')}>
-        <ToggleGroup
-          aria-label={t('measurementYear')}
-          variant="outline"
-          spacing={0}
-          value={[measurementYear]}
-          onValueChange={(next) => {
-            if (next[0] === 'cy' || next[0] === 'fy') onMeasurementYear(next[0])
-          }}
-        >
-          <ToggleGroupItem value="cy" className="px-3">
-            {t('cy')}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="fy" className="px-3">
-            {t('fy')}
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </Labelled>
-      <Labelled label={t('from')}>
-        <MonthYear
-          label={t('from')}
-          value={from}
-          min={floor}
-          max={to}
-          onChange={(next) => onPeriod({ start: monthStart(next), end })}
+      <PeriodPanel
+        label={t('measurementYear')}
+        value={format.dateTimeRange(month(from), month(to), {
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'UTC',
+        })}
+        note={t(measurementYear)}
+      >
+        <PeriodKinds
+          label={t('measurementYear')}
+          value={measurementYear}
+          kinds={[
+            { value: 'cy', label: t('cy') },
+            { value: 'fy', label: t('fy') },
+          ]}
+          onChange={onMeasurementYear}
         />
-      </Labelled>
-      <Labelled label={t('to')}>
-        <MonthYear
-          label={t('to')}
-          value={to}
-          min={from}
-          max={ceiling}
-          onChange={(next) => onPeriod({ start, end: monthEnd(next) })}
-        />
-      </Labelled>
+        <Labelled label={t('from')}>
+          <MonthYear
+            label={t('from')}
+            value={from}
+            min={floor}
+            max={to}
+            onChange={(next) => onPeriod({ start: monthStart(next), end })}
+          />
+        </Labelled>
+        <Labelled label={t('to')}>
+          <MonthYear
+            label={t('to')}
+            value={to}
+            min={from}
+            max={ceiling}
+            onChange={(next) => onPeriod({ start, end: monthEnd(next) })}
+          />
+        </Labelled>
+      </PeriodPanel>
     </div>
   )
 }

@@ -211,7 +211,7 @@ function FileControl({
         onDragLeave={drop.onDragLeave}
         onDrop={drop.onDrop}
         className={cn(
-          'flex h-8 min-w-0 items-center gap-2 rounded-lg border border-transparent bg-input pr-1 pl-2.5 text-sm transition-colors dark:bg-input/30',
+          'flex h-14 min-w-0 items-center gap-3 rounded-xl border border-transparent bg-field pr-2 pl-4 text-sm shadow-well transition-colors',
           dragging && 'border-primary bg-primary/5',
           invalid && 'border-destructive ring-3 ring-destructive/20',
         )}
@@ -289,13 +289,18 @@ function FileControl({
         tabIndex={0}
         aria-invalid={invalid || undefined}
         className={cn(
-          'flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-dashed bg-input/40 px-2.5 text-sm text-muted-foreground transition-colors outline-none',
-          'hover:bg-input focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25',
-          dragging && 'border-primary bg-primary/5 text-foreground',
+          'group flex h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-muted-foreground/35 bg-field px-3 text-sm font-medium transition-colors outline-none',
+          'hover:border-primary focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25',
+          dragging && 'border-primary bg-primary/5',
           invalid && 'border-destructive ring-3 ring-destructive/20',
         )}
       >
-        <Upload className="size-4 shrink-0" aria-hidden />
+        <span
+          aria-hidden
+          className="grid size-8 shrink-0 place-items-center rounded-lg bg-linear-to-b from-raised-top to-raised text-muted-foreground shadow-raised transition-colors group-hover:text-primary"
+        >
+          <Upload className="size-4" />
+        </span>
         <span className="truncate">{t('drop')}</span>
       </div>
       {fileInput}

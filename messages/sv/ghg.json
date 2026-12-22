@@ -151,7 +151,9 @@
     "noQuestions": "Inga bedömningsfrågor finns tillgängliga för detta område.",
     "locked": "Kontakta din administratör för att aktivera den här funktionen",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "Metoder"
+    "methodologiesLabel": "Metoder",
+    "more": "{count} till",
+    "backToTop": "Till toppen"
   },
   "methodologies": {
     "average_data_method": "Genomsnitt - datametod",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "Anläggningar",
     "progress": "{answered} av {total}",
-    "progressLabel": "Besvarade frågor",
     "bulkImport": "Massimport",
     "bulkImportLocked": "Kontakta din administratör för att aktivera massimport",
     "viewHistory": "Visa historik",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "Utsläpp från {name}",
     "avoided": "Utsläpp som undviks genom {name}",
-    "unit": "tCO₂e",
-    "previousLabel": "Föregående fråga",
-    "nextLabel": "Nästa fråga"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "Komplett frågehistorik",

@@ -35,6 +35,8 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0029](0029-sign-in-pages.md) | Sign-in pages and the colour logo | Full-page rotating landscapes behind one sign-in card, the colour logo everywhere, a shake on a refused sign-in, a view transition into the app (amends 0002 on the logo and on fields in the sign-in card) |
 | [0030](0030-design-rules.md) | Design rules and the motion pass | `frontend/DESIGN.md` is the UI rulebook; overlays, controls, lists, feedback and search brought up to it; hold to confirm on the most destructive actions |
 | [0031](0031-dashboard-scope-colours-and-charts.md) | Dashboard scope colours and added charts | Scope 1 amber, Scope 2 sky, Scope 3 violet; the largest series leads in its scope's hue; KPI lines, stacked monthly total, scope-to-source Sankey, Scope 3 by month; `scopeMonthly` in the API (amends 0028 D1, `dashboard.md` C8, C9, S1 and S2) |
+| [0032](0032-measure-site-cards.md) | Measure list as site cards | Each site a card with a type icon; a tower per scope, a floor per question, replaces the progress bars, in the ADR 0031 hues; expiry under the totals (amends `sites.md` `/sites`) |
+| [0034](0034-controls-period-panel-and-question-list.md) | Raised controls, the period panel and the question list | Pressed controls raised, fields sunken; one period button and panel on every screen; the entry page's scopes as one list that folds into a button (amends 0023, 0028, `dashboard.md` S1, `entries.md`) |
 
 ## Open for later milestones
 
@@ -69,7 +71,6 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - M11: 7 entry attachments of org 165 (Q4, uploaded 2026-02-17) are missing from the development bucket; the cause is being traced in the old repository.
 - ECharts is its own lazy chunk (about 590 kB, 200 kB gzipped), fetched when the first chart draws; the dashboard route is 19 kB. Only Vite's 500 kB warning remains for it, the main chunk and SheetJS.
 - The dashboard PDF has ADR 0031's colours and KPI lines but not its stacked total, Sankey or Scope 3 bars.
-- The Measure (site list) and Calculate (entry) screens get the same treatment as the dashboard (ADR 0031), one screen at a time with a preview each.
 - The Word report can't finish in the local stack without `OPENAI_API_KEY` (the cover is required, as today); it has been run only with fake providers.
 - Entry create, update and bulk still validate against the English form, where today's insert route checks the translated one (`src/app/api/assessment/v2/insert/route.ts:148-182`), so their validation messages and the audit `questionTitle` are English. The forms read and the validate preview are translated (ADR 0024 amendment).
 - The shared `DatabaseCache` (`config/settings.py`) holds `MAX_ENTRIES` of 10,000 since M10 (sign-in, codes, resets, audit export and MCP rate limits). Past that, a cull can drop counts early. Revisit once real traffic is known.

@@ -12,8 +12,7 @@
     "month": "月",
     "locations": "地点",
     "allSite": "所有网站",
-    "baseline": "基准期",
-    "noComparison": "毫无可比性"
+    "baseline": "基准期"
   },
   "periods": {
     "current": "本期",

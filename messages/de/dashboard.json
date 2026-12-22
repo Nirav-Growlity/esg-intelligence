@@ -12,8 +12,7 @@
     "month": "Monat",
     "locations": "Standorte",
     "allSite": "Alle Standorte",
-    "baseline": "Basislinie",
-    "noComparison": "Kein Vergleich"
+    "baseline": "Basislinie"
   },
   "periods": {
     "current": "Aktueller Zeitraum",

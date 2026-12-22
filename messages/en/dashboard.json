@@ -12,8 +12,7 @@
     "month": "Month",
     "locations": "Locations",
     "allSite": "All Site",
-    "baseline": "Baseline",
-    "noComparison": "No Comparison"
+    "baseline": "Baseline"
   },
   "periods": {
     "current": "Current Period",

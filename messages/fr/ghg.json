@@ -151,7 +151,9 @@
     "noQuestions": "Aucune question d'évaluation n'est disponible pour ce domaine.",
     "locked": "Contactez votre administrateur pour activer cette fonctionnalité.",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "Méthodologies"
+    "methodologiesLabel": "Méthodologies",
+    "more": "{count} de plus",
+    "backToTop": "Haut de la liste"
   },
   "methodologies": {
     "average_data_method": "Moyenne - Méthode de données",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "Sites",
     "progress": "{answered} sur {total}",
-    "progressLabel": "Questions traitées",
     "bulkImport": "Importation en masse",
     "bulkImportLocked": "Contactez votre administrateur pour activer l'importation en masse",
     "viewHistory": "Consulter l'historique",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "Émissions de {name}",
     "avoided": "Émissions évitées grâce à {name}",
-    "unit": "tCO₂e",
-    "previousLabel": "Question précédente",
-    "nextLabel": "Question suivante"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "Historique complet des questions",

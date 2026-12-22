@@ -151,7 +151,9 @@
     "noQuestions": "No assessment questions are available for this scope.",
     "locked": "Contact your administrator to enable this feature",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "Methodologies"
+    "methodologiesLabel": "Methodologies",
+    "more": "{count} more",
+    "backToTop": "Back to top"
   },
   "methodologies": {
     "average_data_method": "Average - Data Method",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "Sites",
     "progress": "{answered} of {total}",
-    "progressLabel": "Questions answered",
     "bulkImport": "Bulk Import",
     "bulkImportLocked": "Contact your administrator to enable Bulk Import",
     "viewHistory": "View History",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "Emission From {name}",
     "avoided": "Emission Avoided From {name}",
-    "unit": "tCO₂e",
-    "previousLabel": "Previous question",
-    "nextLabel": "Next question"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "Complete Question History",

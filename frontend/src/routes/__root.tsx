@@ -8,7 +8,8 @@ function RootLayout() {
   return (
     <>
       <Outlet />
-      <Toaster position="top-center" />
+      {/* Clears the entry screens' sticky footer and the "viewing as" badge. */}
+      <Toaster position="bottom-center" offset={{ bottom: 72 }} mobileOffset={{ bottom: 72 }} />
     </>
   )
 }

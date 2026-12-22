@@ -32,9 +32,7 @@ function pastMonth() {
 async function pickFirst(page: Page, label: string) {
   const select = page.getByRole('combobox', { name: label, exact: true })
   await expect(select).toBeEnabled()
-  const searchable = (await select.getAttribute('aria-autocomplete')) !== null
-  const shown = searchable ? await select.inputValue() : await select.innerText()
-  if (/^Select|^$/.test(shown.trim())) {
+  if (/^Select|^$/.test((await select.innerText()).trim())) {
     await select.click()
     await page.getByRole('option').first().click()
   }
@@ -54,8 +52,8 @@ test('a C1 average-data entry is saved, listed with its emission and deleted', a
   await expect(page).toHaveURL(
     new RegExp(`/ghg-emission/${siteId}/scope-3/purchased-goods-services/average-data-method`),
   )
-  await expect(page.getByRole('tab', { name: /GHG Protocol/ })).toHaveAttribute(
-    'aria-selected',
+  await expect(page.getByRole('button', { name: /^Scope 3 \(GHG Protocol\)/ })).toHaveAttribute(
+    'aria-expanded',
     'true',
   )
   // The methodology is chosen by the page, so its select is not shown.
@@ -80,10 +78,10 @@ test('a C1 average-data entry is saved, listed with its emission and deleted', a
   ).toBeVisible()
 
   // Next walks to the category's next methodology.
-  await page.getByRole('link', { name: 'Next question' }).click()
+  await page.getByRole('link', { name: 'Next', exact: true }).click()
   await expect(page).toHaveURL(/\/purchased-goods-services\/spend-based-method/)
   await expect(row).toHaveCount(0)
-  await page.getByRole('link', { name: 'Previous question' }).click()
+  await page.getByRole('link', { name: 'Previous', exact: true }).click()
   await expect(page).toHaveURL(/\/purchased-goods-services\/average-data-method/)
 
   await row.getByRole('button', { name: 'Delete' }).click()

@@ -12,8 +12,7 @@
     "month": "Månad",
     "locations": "Platser",
     "allSite": "Alla anläggningar",
-    "baseline": "Baslinje",
-    "noComparison": "Ingen jämförelse"
+    "baseline": "Baslinje"
   },
   "periods": {
     "current": "Innevarande period",

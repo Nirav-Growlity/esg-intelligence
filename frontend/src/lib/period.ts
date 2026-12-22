@@ -3,6 +3,9 @@
 
 const TIME_ZONE = 'Asia/Kolkata'
 
+/** The month picker's value for a whole year, on the screens that offer one. */
+export const ALL_MONTHS = 'all'
+
 export interface PeriodSearch {
   month?: string
   year?: string

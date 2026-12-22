@@ -151,7 +151,9 @@
     "noQuestions": "इस विषय के लिए कोई मूल्यांकन प्रश्न उपलब्ध नहीं हैं।",
     "locked": "इस सुविधा को सक्रिय करने के लिए अपने प्रशासक से संपर्क करें।",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "क्रियाविधियाँ"
+    "methodologiesLabel": "क्रियाविधियाँ",
+    "more": "{count} और",
+    "backToTop": "ऊपर जाएं"
   },
   "methodologies": {
     "average_data_method": "औसत - डेटा विधि",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "साइट्स",
     "progress": "{total} में से {answered}",
-    "progressLabel": "उत्तर दिए गए प्रश्न",
     "bulkImport": "थोक आयात",
     "bulkImportLocked": "बल्क इंपोर्ट को सक्षम करने के लिए अपने एडमिनिस्ट्रेटर से संपर्क करें।",
     "viewHistory": "इतिहास देखें",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "{name} से उत्सर्जन",
     "avoided": "{name} से टाला गया उत्सर्जन",
-    "unit": "tCO₂e",
-    "previousLabel": "पिछला प्रश्न",
-    "nextLabel": "अगला सवाल"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "संपूर्ण प्रश्न इतिहास",

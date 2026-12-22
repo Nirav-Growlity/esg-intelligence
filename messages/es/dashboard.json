@@ -12,8 +12,7 @@
     "month": "Mes",
     "locations": "Ubicaciones",
     "allSite": "Todos los sitios",
-    "baseline": "Línea base",
-    "noComparison": "Sin comparación"
+    "baseline": "Línea base"
   },
   "periods": {
     "current": "Periodo actual",

@@ -5,12 +5,13 @@ import { useTranslations } from 'use-intl'
 import { useApprovalsGhgPendingReview } from '@/api/generated/approvals/approvals'
 import type { SiteListRow } from '@/api/generated/model'
 import { useSitesList } from '@/api/generated/sites/sites'
+import { type ScopeColors, useChartTheme } from '@/components/charts/theme'
 import { PageHeader } from '@/components/page-header'
 import { PeriodPicker } from '@/components/period-picker'
+import { ScopeTowers } from '@/components/sites/scope-towers'
 import { SiteSearch, SiteTable } from '@/components/sites/site-table'
 import { buttonVariants } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { Progress } from '@/components/ui/progress'
 import { useFormatDate } from '@/lib/format'
 import { useAmount } from '@/lib/ghg/api'
 import { entryTarget, METHODOLOGY_ROUTE, QUESTION_ROUTE, siteEntry } from '@/lib/ghg/questions'
@@ -46,6 +47,7 @@ function scopeKeys(selection: string): ScopeKey[] {
 function SitesPage() {
   const t = useTranslations('sites')
   const session = useSession()
+  const scopes = useChartTheme().scopes
   const features = useFeatures()
   const formatDate = useFormatDate()
   const navigate = useNavigate({ from: Route.fullPath })
@@ -108,6 +110,7 @@ function SitesPage() {
         }
       />
       <SiteTable
+        cards
         rows={search.rows}
         loading={list.isPending}
         error={list.isError}
@@ -116,19 +119,21 @@ function SitesPage() {
           {
             header: t('columns.completion'),
             cell: (site) => (
-              <ScopeCells site={site} selection={session.org?.scope3Selection ?? ''} />
+              <ScopeCells
+                site={site}
+                selection={session.org?.scope3Selection ?? ''}
+                scopes={scopes}
+              />
             ),
           },
           {
             header: t('columns.total'),
-            cell: (site) => <Totals site={site} selection={session.org?.scope3Selection ?? ''} />,
-          },
-          {
-            header: t('columns.expiryDate'),
-            cell: () => (
-              <span className="whitespace-nowrap tabular-nums">
-                {formatDate(session.org?.expiryDate)}
-              </span>
+            cell: (site) => (
+              <Totals
+                site={site}
+                selection={session.org?.scope3Selection ?? ''}
+                expiry={formatDate(session.org?.expiryDate)}
+              />
             ),
           },
         ]}
@@ -186,7 +191,18 @@ function SitesPage() {
 const percent = (progress: { answered: number; total: number } | undefined) =>
   progress && progress.total ? ((progress.answered / progress.total) * 100).toFixed(2) : '0.00'
 
-function ScopeCells({ site, selection }: { site: SiteListRow; selection: string }) {
+// Each scope's tower in its dashboard hue (ADR 0031); both Scope 3 methods are Scope 3.
+const SCOPE_HUE = { '1': 'scope1', '2': 'scope2', '3': 'scope3', '3-ghg': 'scope3' } as const
+
+function ScopeCells({
+  site,
+  selection,
+  scopes,
+}: {
+  site: SiteListRow
+  selection: string
+  scopes: ScopeColors
+}) {
   const t = useTranslations('sites.scopeColumns')
   const amount = useAmount()
   const keys = scopeKeys(selection)
@@ -197,46 +213,74 @@ function ScopeCells({ site, selection }: { site: SiteListRow; selection: string 
         ? t(key === '3' ? '3-defra' : '3-ghg')
         : t('3')
   return (
-    <div className="grid min-w-72 auto-cols-fr grid-flow-col gap-3">
-      {keys.map((key) => {
-        const pct = percent(site.completion[key])
-        return (
-          <div key={key} className="grid min-w-0 content-start gap-1 text-xs">
-            <span className="truncate text-muted-foreground">{label(key)}</span>
-            <Progress value={Number(pct)} aria-label={label(key)} />
-            <span className="tabular-nums">{pct}%</span>
-            <span className="whitespace-nowrap tabular-nums">
+    <div className="flex items-center gap-5">
+      <ScopeTowers
+        towers={keys.map((key) => ({
+          key,
+          label: label(key),
+          color: scopes[SCOPE_HUE[key]],
+          ...site.completion[key],
+        }))}
+      />
+      <ul className="grid flex-1 grid-cols-[1fr_auto_auto] gap-x-3 gap-y-2 text-xs whitespace-nowrap">
+        {keys.map((key) => (
+          <li key={key} className="col-span-3 grid grid-cols-subgrid items-center">
+            <span className="flex items-center gap-2 text-muted-foreground">
+              <span
+                aria-hidden
+                className="size-2 rounded-xs"
+                style={{ backgroundColor: scopes[SCOPE_HUE[key]] }}
+              />
+              {label(key)}
+            </span>
+            <span className="text-right tabular-nums">
               {amount(Number(site.emission[key] ?? 0))}{' '}
               <span className="text-muted-foreground">{t('unit')}</span>
             </span>
-          </div>
-        )
-      })}
+            <span className="text-right font-medium tabular-nums">
+              {percent(site.completion[key])}%
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
 
-function Totals({ site, selection }: { site: SiteListRow; selection: string }) {
+function Totals({
+  site,
+  selection,
+  expiry,
+}: {
+  site: SiteListRow
+  selection: string
+  expiry: string
+}) {
   const t = useTranslations('sites.scopeColumns')
+  const tc = useTranslations('sites.columns')
   const amount = useAmount()
   const value = (key: ScopeKey) => Number(site.emission[key] ?? 0)
   const base = value('1') + value('2')
-  if (selection === 'defra' || selection === 'ghg_protocol') {
-    return (
-      <span className="whitespace-nowrap tabular-nums">
-        {amount(base + value(selection === 'defra' ? '3' : '3-ghg'))}
+  const figure = (amountValue: number, label?: string) => (
+    <span className="grid gap-0.5">
+      {label && <span className="text-xs text-muted-foreground">{label}</span>}
+      <span className="text-base leading-tight font-medium tabular-nums">
+        {amount(amountValue)}
       </span>
-    )
-  }
+    </span>
+  )
   return (
-    <div className="grid gap-0.5 text-xs whitespace-nowrap tabular-nums">
-      <span>
-        <span className="text-muted-foreground">{t('totalDefra')}: </span>
-        {amount(base + value('3'))}
-      </span>
-      <span>
-        <span className="text-muted-foreground">{t('totalGhgProtocol')}: </span>
-        {amount(base + value('3-ghg'))}
+    <div className="grid min-w-48 gap-2.5 whitespace-nowrap">
+      {selection === 'defra' || selection === 'ghg_protocol' ? (
+        figure(base + value(selection === 'defra' ? '3' : '3-ghg'))
+      ) : (
+        <>
+          {figure(base + value('3'), t('totalDefra'))}
+          {figure(base + value('3-ghg'), t('totalGhgProtocol'))}
+        </>
+      )}
+      <span className="text-xs text-muted-foreground">
+        {tc('expiryDate')}: <span className="text-foreground tabular-nums">{expiry}</span>
       </span>
     </div>
   )
