@@ -4,7 +4,7 @@ import { RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type Control, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
-import { useTranslations } from 'use-intl'
+import { useFormatter, useTranslations } from 'use-intl'
 import { z } from 'zod'
 
 import { ApiError } from '@/api/fetcher'
@@ -75,6 +75,7 @@ export function EntryForm({
 }) {
   const t = useTranslations('ghg.form')
   const tc = useTranslations('app.common')
+  const intl = useFormatter()
   const goTo = useGoToEntry()
   const refresh = useRefreshEntries()
   const { code, methodology } = step
@@ -189,8 +190,8 @@ export function EntryForm({
     }
   }
 
+  const next = nextMonth(month, year)
   const toNextMonth = () => {
-    const next = nextMonth(month, year)
     if (next.future) {
       toast.error(t('future'))
       return
@@ -288,7 +289,13 @@ export function EntryForm({
           disabled={isSubmitting || uploading}
           onClick={() => void saveAndContinue()}
         >
-          {t('saveContinue')}
+          {t('saveContinue', {
+            month: intl.dateTime(new Date(Date.UTC(next.year, next.month - 1, 1)), {
+              month: 'short',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }),
+          })}
         </Button>
         <Button ref={saveButton} type="submit" disabled={uploading} pending={isSubmitting}>
           {t('save')}

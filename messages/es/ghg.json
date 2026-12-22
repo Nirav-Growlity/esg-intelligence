@@ -183,7 +183,7 @@
     "bulkImport": "Importación masiva",
     "bulkImportLocked": "Póngase en contacto con su administrador para habilitar la importación masiva.",
     "viewHistory": "Ver historial",
-    "skipNext": "Saltar y siguiente",
+    "skipNext": "Saltar, siguiente pregunta",
     "skipped": "Evaluación omitida correctamente",
     "loadFailed": "No se pudo cargar la evaluación de GEI de la pregunta {code}",
     "protocolLoadFailed": "No se pudo cargar la evaluación GHG Protocol de la pregunta {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Guardar",
-    "saveContinue": "Guardar y continuar",
+    "saveContinue": "Guardar → {month}",
     "reset": "Restablecer",
     "saved": "Guardado correctamente",
     "future": "No se pueden introducir entradas futuras.",

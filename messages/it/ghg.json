@@ -183,7 +183,7 @@
     "bulkImport": "Importazione all'ingrosso",
     "bulkImportLocked": "Contatta il tuo amministratore per abilitare l'importazione in blocco",
     "viewHistory": "Visualizza la cronologia",
-    "skipNext": "Salta e Avanti",
+    "skipNext": "Salta, domanda successiva",
     "skipped": "Valutazione saltata con successo",
     "loadFailed": "Caricamento della valutazione GHG non riuscito per la domanda {code}",
     "protocolLoadFailed": "Caricamento della valutazione GHG Protocol non riuscito per la domanda {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Salva",
-    "saveContinue": "Salva e continua",
+    "saveContinue": "Salva → {month}",
     "reset": "Reset",
     "saved": "Salvataggio completato con successo",
     "future": "Non è possibile inserire voci future",

@@ -183,7 +183,7 @@
     "bulkImport": "Massenimport",
     "bulkImportLocked": "Wenden Sie sich an Ihren Administrator, um den Massenimport zu aktivieren.",
     "viewHistory": "Verlauf anzeigen",
-    "skipNext": "Überspringen & Weiter",
+    "skipNext": "Überspringen, nächste Frage",
     "skipped": "Erfassung erfolgreich übersprungen",
     "loadFailed": "Die THG-Erfassung für Frage {code} konnte nicht geladen werden",
     "protocolLoadFailed": "Die GHG-Protocol-Erfassung für Frage {code} konnte nicht geladen werden",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Speichern",
-    "saveContinue": "Speichern & Weiter",
+    "saveContinue": "Speichern → {month}",
     "reset": "Zurücksetzen",
     "saved": "Erfolgreich gespeichert",
     "future": "Zukünftige Einträge können nicht erfasst werden",

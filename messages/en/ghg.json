@@ -183,7 +183,7 @@
     "bulkImport": "Bulk Import",
     "bulkImportLocked": "Contact your administrator to enable Bulk Import",
     "viewHistory": "View History",
-    "skipNext": "Skip & Next",
+    "skipNext": "Skip, Next Question",
     "skipped": "Assessment skipped successfully",
     "loadFailed": "GHG Assessment load failed for question {code}",
     "protocolLoadFailed": "GHG Protocol Assessment load failed for question {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Save",
-    "saveContinue": "Save & Continue",
+    "saveContinue": "Save → {month}",
     "reset": "Reset",
     "saved": "Saved successfully",
     "future": "Future entries are not available to enter",

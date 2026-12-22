@@ -183,7 +183,7 @@
     "bulkImport": "Importation en masse",
     "bulkImportLocked": "Contactez votre administrateur pour activer l'importation en masse",
     "viewHistory": "Consulter l'historique",
-    "skipNext": "Passer à la suite",
+    "skipNext": "Passer, question suivante",
     "skipped": "Évaluation ignorée avec succès",
     "loadFailed": "Échec du chargement de l'évaluation GES pour la question {code}",
     "protocolLoadFailed": "Échec du chargement de l'évaluation GHG Protocol pour la question {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Enregistrer",
-    "saveContinue": "Enregistrer et continuer",
+    "saveContinue": "Enregistrer → {month}",
     "reset": "Réinitialiser",
     "saved": "Enregistré avec succès",
     "future": "Les entrées futures ne peuvent pas être saisies.",

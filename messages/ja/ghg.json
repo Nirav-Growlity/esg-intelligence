@@ -183,7 +183,7 @@
     "bulkImport": "一括インポート",
     "bulkImportLocked": "一括インポートを有効にするには、管理者にお問い合わせください。",
     "viewHistory": "履歴を表示",
-    "skipNext": "スキップ＆次へ",
+    "skipNext": "スキップして次の質問へ",
     "skipped": "評価は正常にスキップされました",
     "loadFailed": "質問{code}のGHGアセスメントを読み込めませんでした",
     "protocolLoadFailed": "質問{code}のGHGプロトコルアセスメントを読み込めませんでした",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "保存",
-    "saveContinue": "保存して続行",
+    "saveContinue": "保存 → {month}",
     "reset": "リセット",
     "saved": "正常に保存されました",
     "future": "今後のエントリーは受け付けておりません",
