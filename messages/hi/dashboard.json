@@ -12,8 +12,7 @@
     "month": "महीना",
     "locations": "स्थानों",
     "allSite": "सभी साइट",
-    "baseline": "बेसलाइन",
-    "noComparison": "कोई तुलना नहीं"
+    "baseline": "बेसलाइन"
   },
   "periods": {
     "current": "वर्तमान अवधि",
@@ -50,11 +49,15 @@
     "totalScope2": "कुल Scope 2",
     "monthly": "{title}, मासिक उत्सर्जन (TCO2Eq में)",
     "share": "{title}, श्रेणी के अनुसार उत्सर्जन",
-    "other": "अन्य",
     "noData": "कोई डेटा नहीं",
     "category": "श्रेणी",
     "emissions": "TCO2Eq",
-    "percent": "शेयर करना"
+    "percent": "शेयर करना",
+    "totalGhg": "कुल GHG उत्सर्जन",
+    "flow": "उत्सर्जन विवरण",
+    "flowLabel": "{title}, प्रत्येक Scope से उसके स्रोतों तक उत्सर्जन",
+    "trend": "{title}, माह के अनुसार",
+    "otherOf": "{scope}, अन्य"
   },
   "empty": {
     "title": "आपके ESG डैशबोर्ड में आपका स्वागत है",

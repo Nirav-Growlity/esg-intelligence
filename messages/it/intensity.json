@@ -51,7 +51,8 @@
     "saved": "Metriche operative salvate con successo!",
     "failed": "Impossibile salvare le metriche operative",
     "invalid": "Inserisci un numero pari o superiore a 0.",
-    "wholeNumber": "Inserisci un numero intero pari o superiore a 0."
+    "wholeNumber": "Inserisci un numero intero pari o superiore a 0.",
+    "millions": "{currency} mln"
   },
   "productionUnits": {
     "Unit": "Unità",

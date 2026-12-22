@@ -51,7 +51,8 @@
     "saved": "¡Métricas operativas guardadas correctamente!",
     "failed": "No se pudieron guardar las métricas operativas.",
     "invalid": "Introduzca un número igual o mayor que 0.",
-    "wholeNumber": "Introduzca un número entero igual o mayor que 0."
+    "wholeNumber": "Introduzca un número entero igual o mayor que 0.",
+    "millions": "{currency} mill."
   },
   "productionUnits": {
     "Unit": "Unidad",

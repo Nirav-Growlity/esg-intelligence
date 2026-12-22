@@ -13,7 +13,6 @@ import {
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { MultiSearchSelect } from '@/components/search-select'
 import { type Option, SimpleSelect } from '@/components/simple-select'
-import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -31,15 +30,6 @@ import {
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { StatusBadge } from '@/components/users'
 import { errorMessage, showFieldErrors } from '@/lib/errors'
 import { mailFailed } from '@/lib/mail'
 import { useRefreshUsers } from '@/lib/users'
@@ -47,80 +37,8 @@ import { useRefreshUsers } from '@/lib/users'
 // An org admin adds Managers and Owners only (permissions.md, "Org users insert").
 const ORG_USER_ROLES = ['manager', 'owner'] as const
 
-/** "All Sites" for an org admin, the names otherwise, or "No sites assigned". */
-function AssignedSites({ row }: { row: OrgUserRow }) {
-  const t = useTranslations('app.users')
-  if (row.role === 'org_admin') return <span>{t('allSites')}</span>
-  if (!row.sites.length)
-    return <span className="text-muted-foreground">{t('noSitesAssigned')}</span>
-  return <span className="line-clamp-2 max-w-64">{row.sites.map((s) => s.name).join(', ')}</span>
-}
-
-export function OrgUsersTable({
-  rows,
-  loading,
-  error,
-  sites,
-  canManage,
-}: {
-  rows: OrgUserRow[] | undefined
-  loading: boolean
-  error: boolean
-  sites: Option[]
-  canManage: boolean
-}) {
-  const t = useTranslations('app')
-  const columns = 6
-  return (
-    <div className="overflow-x-auto rounded-xl border bg-card">
-      <Table>
-        <TableHeader>
-          <TableRow className="bg-muted/50 hover:bg-muted/50">
-            <TableHead>{t('users.columns.name')}</TableHead>
-            <TableHead>{t('users.columns.email')}</TableHead>
-            <TableHead>{t('users.columns.role')}</TableHead>
-            <TableHead>{t('users.columns.assignedSites')}</TableHead>
-            <TableHead>{t('users.columns.status')}</TableHead>
-            <TableHead className="w-12">
-              <span className="sr-only">{t('common.actions')}</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {loading ? (
-            <TableSkeleton columns={columns} />
-          ) : error ? (
-            <TableMessage columns={columns}>{t('common.loadFailed')}</TableMessage>
-          ) : !rows?.length ? (
-            <TableMessage columns={columns}>{t('users.empty')}</TableMessage>
-          ) : (
-            rows.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell className="font-medium">{row.name}</TableCell>
-                <TableCell className="text-muted-foreground">{row.email}</TableCell>
-                <TableCell>{t(`roles.${row.role}` as 'roles.user')}</TableCell>
-                <TableCell>
-                  <AssignedSites row={row} />
-                </TableCell>
-                <TableCell>
-                  <StatusBadge row={row} />
-                </TableCell>
-                <TableCell className="text-right">
-                  {/* An org admin's own row is view only (permissions.md, org users table). */}
-                  {canManage && row.role !== 'org_admin' && (
-                    <OrgUserActions row={row} sites={sites} />
-                  )}
-                </TableCell>
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-    </div>
-  )
-}
-
-function OrgUserActions({ row, sites }: { row: OrgUserRow; sites: Option[] }) {
+/** Edit and delete; not for an org admin's row, which is view only (permissions.md). */
+export function OrgUserActions({ row, sites }: { row: OrgUserRow; sites: Option[] }) {
   const t = useTranslations('app')
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -143,8 +61,8 @@ function OrgUserActions({ row, sites }: { row: OrgUserRow; sites: Option[] }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon-sm" />}
-          aria-label={t('common.actions')}
+          render={<Button variant="ghost" size="icon" />}
+          aria-label={`${t('common.actions')}: ${row.name}`}
         >
           <MoreHorizontal />
         </DropdownMenuTrigger>
@@ -307,20 +225,23 @@ const NEW_USER: CreateValues = {
   siteIds: [],
 }
 
-/** An org admin invites a Manager or Owner with at least one site (ADR 0010: no password). */
+/** An org admin invites a Manager or Owner with at least one site (ADR 0010: no password);
+ * the site they were looking at is filled in. */
 export function CreateOrgUserDialog({
   open,
   onOpenChange,
   sites,
+  siteId,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   sites: Option[]
+  siteId: string
 }) {
   const t = useTranslations('app')
   const create = useOrgUsersCreate()
   const refresh = useRefreshUsers()
-  const form = useForm<CreateValues>({ defaultValues: NEW_USER })
+  const form = useForm<CreateValues>({ defaultValues: { ...NEW_USER, siteIds: [siteId] } })
   const { errors, isSubmitting } = form.formState
   const roleOptions = ORG_USER_ROLES.map((role) => ({ value: role, label: t(`roles.${role}`) }))
 

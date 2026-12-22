@@ -151,7 +151,9 @@
     "noQuestions": "此范围内没有可用的评估题。",
     "locked": "请联系管理员启用此功能",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "方法论"
+    "methodologiesLabel": "方法论",
+    "more": "还有 {count} 项",
+    "backToTop": "返回顶部"
   },
   "methodologies": {
     "average_data_method": "平均值 - 数据方法",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "站点",
     "progress": "已回答 {answered}/{total}",
-    "progressLabel": "已回答的问题",
     "bulkImport": "批量导入",
     "bulkImportLocked": "请联系管理员启用批量导入功能",
     "viewHistory": "查看历史记录",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "来自{name}的排放",
     "avoided": "来自{name}的避免排放",
-    "unit": "tCO₂e",
-    "previousLabel": "上一题",
-    "nextLabel": "下一个问题"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "完整问题历史记录",

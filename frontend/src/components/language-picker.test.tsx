@@ -1,14 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { toast } from 'sonner'
 import { IntlProvider } from 'use-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { messagesFor } from '@/lib/messages'
+import { useEnglishUnless } from '@/lib/use-english-unless'
 
-import { LanguagePicker, LanguageSwitch } from './language-picker'
-
-vi.mock('sonner', () => ({ toast: { info: vi.fn(), error: vi.fn(), success: vi.fn() } }))
+import { LanguageList } from './language-picker'
 
 const fetchMock = vi.fn()
 
@@ -28,22 +26,21 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function show(locked = false) {
+const picked = vi.fn()
+
+function show() {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <IntlProvider locale="en" messages={messagesFor('en')} timeZone="UTC">
-        <LanguagePicker locked={locked} />
+        <LanguageList onPicked={picked} />
       </IntlProvider>
     </QueryClientProvider>,
   )
 }
 
-const open = () => fireEvent.click(screen.getByRole('button', { name: 'Language' }))
-
-describe('LanguagePicker', () => {
+describe('LanguageList', () => {
   it('lists the fourteen languages by English and native name, the current one marked', () => {
     show()
-    open()
 
     const options = screen.getAllByRole('option')
     expect(options).toHaveLength(14)
@@ -56,7 +53,6 @@ describe('LanguagePicker', () => {
 
   it('filters by English name, native name or code', () => {
     show()
-    open()
     const search = screen.getByRole('combobox')
 
     fireEvent.change(search, { target: { value: 'deu' } })
@@ -80,7 +76,6 @@ describe('LanguagePicker', () => {
 
   it('posts the chosen language', async () => {
     show()
-    open()
 
     fireEvent.click(screen.getByRole('option', { name: /German/ }))
 
@@ -94,57 +89,44 @@ describe('LanguagePicker', () => {
 
   it('choosing the current language does nothing', () => {
     show()
-    open()
 
     fireEvent.click(screen.getByRole('option', { name: /English/ }))
 
     expect(fetchMock).not.toHaveBeenCalled()
-  })
-
-  it('locked, it only says who can turn it on', () => {
-    show(true)
-    open()
-
-    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    expect(toast.info).toHaveBeenCalledWith(
-      'Contact your administrator or account manager to enable this feature.',
-    )
+    expect(picked).toHaveBeenCalled()
   })
 })
 
-describe('LanguageSwitch', () => {
-  function showSwitch(state: 'enabled' | 'locked' | 'hidden', locale = 'en') {
+describe('useEnglishUnless', () => {
+  function Org({ state }: { state: 'enabled' | 'locked' | 'hidden' }) {
+    useEnglishUnless(state)
+    return null
+  }
+  function showOrg(state: 'enabled' | 'locked' | 'hidden', locale: string) {
     render(
       <QueryClientProvider client={new QueryClient()}>
         <IntlProvider locale={locale} messages={messagesFor('en')} timeZone="UTC">
-          <LanguageSwitch state={state} />
+          <Org state={state} />
         </IntlProvider>
       </QueryClientProvider>,
     )
   }
 
-  it('is gone when Language Translation is hidden', () => {
-    showSwitch('hidden')
-
-    expect(screen.queryByRole('button', { name: 'Language' })).not.toBeInTheDocument()
-    expect(fetchMock).not.toHaveBeenCalled()
-  })
-
-  it('switches back to English when the feature is not on, as today', async () => {
-    showSwitch('locked', 'de')
-
-    expect(screen.getByRole('button', { name: 'Language' })).toBeInTheDocument()
-    await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        '/api/v1/accounts/locale',
-        expect.objectContaining({ body: JSON.stringify({ locale: 'en' }) }),
-      ),
-    )
-  })
+  it.each(['locked', 'hidden'] as const)(
+    'switches back to English when the feature is %s, as today',
+    async (state) => {
+      showOrg(state, 'de')
+      await waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith(
+          '/api/v1/accounts/locale',
+          expect.objectContaining({ body: JSON.stringify({ locale: 'en' }) }),
+        ),
+      )
+    },
+  )
 
   it('keeps the chosen language while the feature is on', () => {
-    showSwitch('enabled', 'de')
-
+    showOrg('enabled', 'de')
     expect(fetchMock).not.toHaveBeenCalled()
   })
 })

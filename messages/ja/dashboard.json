@@ -12,8 +12,7 @@
     "month": "月",
     "locations": "場所",
     "allSite": "全サイト",
-    "baseline": "基準年",
-    "noComparison": "比較にならない"
+    "baseline": "基準年"
   },
   "periods": {
     "current": "当期",
@@ -50,11 +49,15 @@
     "totalScope2": "合計Scope 2",
     "monthly": "{title}、月別排出量（TCO2Eq）",
     "share": "{title}、カテゴリ別排出量",
-    "other": "その他",
     "noData": "データなし",
     "category": "カテゴリ",
     "emissions": "TCO2Eq",
-    "percent": "共有"
+    "percent": "共有",
+    "totalGhg": "総温室効果ガス排出量",
+    "flow": "排出量の内訳",
+    "flowLabel": "{title}、各Scopeから排出源への排出量",
+    "trend": "{title}、月別",
+    "otherOf": "{scope}、その他"
   },
   "empty": {
     "title": "ESGダッシュボードへようこそ",

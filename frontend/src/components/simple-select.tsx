@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { useFieldErrorId } from '@/components/ui/field'
 import {
   Select,
@@ -23,6 +25,8 @@ export function SimpleSelect({
   disabled,
   invalid,
   className,
+  icon,
+  raised,
   'aria-label': ariaLabel,
 }: {
   id?: string
@@ -33,6 +37,9 @@ export function SimpleSelect({
   disabled?: boolean
   invalid?: boolean
   className?: string
+  icon?: ReactNode
+  /** Standing on its own, away from other fields. */
+  raised?: boolean
   'aria-label'?: string
 }) {
   const errorId = useFieldErrorId()
@@ -49,8 +56,10 @@ export function SimpleSelect({
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
+        variant={raised ? 'raised' : 'field'}
         className={cn('w-full', className)}
       >
+        {icon}
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

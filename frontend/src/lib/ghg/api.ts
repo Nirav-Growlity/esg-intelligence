@@ -82,13 +82,14 @@ export const useProtocolMetadata = (year: number, enabled = true) =>
   useQuery({ ...protocolMetadataQuery(year), enabled })
 
 /** The scope's questions with their filled markers, and the progress bar's counts (E11). */
-export function useScopeQuestions({
-  siteId,
-  scope,
-  month,
-  year,
-}: Omit<EntryPeriod, 'code'> & { scope: string }) {
-  return useGhgScopeQuestions({ scope, siteId, month: String(month), year: String(year) })
+export function useScopeQuestions(
+  { siteId, scope, month, year }: Omit<EntryPeriod, 'code'> & { scope: string },
+  enabled = true,
+) {
+  return useGhgScopeQuestions(
+    { scope, siteId, month: String(month), year: String(year) },
+    { query: { enabled } },
+  )
 }
 
 /** The month's rows; a category's only those of the methodology. */

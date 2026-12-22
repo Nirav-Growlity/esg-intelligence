@@ -51,7 +51,8 @@
     "saved": "Métricas operacionais salvas com sucesso!",
     "failed": "Falha ao salvar as métricas operacionais",
     "invalid": "Insira um número igual ou maior que 0.",
-    "wholeNumber": "Insira um número inteiro igual ou maior que 0."
+    "wholeNumber": "Insira um número inteiro igual ou maior que 0.",
+    "millions": "{currency} mi"
   },
   "productionUnits": {
     "Unit": "Unidade",

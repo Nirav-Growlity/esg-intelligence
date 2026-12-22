@@ -8,6 +8,7 @@ import {
   type LucideIcon,
   ScrollText,
   ShieldCheck,
+  UserRound,
   Users,
 } from 'lucide-react'
 import { useTranslations } from 'use-intl'
@@ -55,6 +56,7 @@ export const Route = createFileRoute('/admin')({
 })
 
 function AdminLayout() {
+  const tu = useTranslations('app.userMenu')
   const t = useTranslations('app.nav')
   const ta = useTranslations('approvals.nav')
   const session = useSession()
@@ -95,8 +97,8 @@ function AdminLayout() {
       session={session}
       nav={nav}
       homeHref={firstAdminPath(grants)}
-      profileHref="/admin/user/setting"
-      showThemeToggle
+      accountLinks={[{ to: '/admin/user/setting', label: tu('profile'), icon: UserRound }]}
+      showTheme
       headerActions={approvalsPath === '/admin/approvals' ? <AdminNotificationBell /> : undefined}
     >
       <Outlet />

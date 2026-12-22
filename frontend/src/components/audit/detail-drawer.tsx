@@ -30,10 +30,14 @@ interface Props {
   onFilter: (patch: AuditSearch) => void
 }
 
-export function DetailDrawer({ variant, log, onClose, onFilter }: Props) {
+export function DetailDrawer({
+  variant,
+  log,
+  onClose,
+  onFilter,
+  children,
+}: Props & { children?: ReactNode }) {
   const t = useTranslations('audit.drawer')
-  const tc = useTranslations('app.common')
-  const { data, error, isPending } = useLog(variant, log)
   return (
     <Sheet open={log !== null} onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-xl">
@@ -41,29 +45,39 @@ export function DetailDrawer({ variant, log, onClose, onFilter }: Props) {
           <SheetTitle>{t('title')}</SheetTitle>
         </SheetHeader>
         <div className="p-4">
-          {isPending ? (
-            <div className="grid gap-3">
-              <Skeleton className="h-5 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
-              <Skeleton className="h-32 w-full" />
-            </div>
-          ) : error ? (
-            <p className="text-destructive">{errorMessage(error, tc('loadFailed'))}</p>
-          ) : (
-            <div className="animate-reveal">
-              <DetailBody
-                log={data}
-                platform={variant !== 'org'}
-                onFilter={(patch) => {
-                  onClose()
-                  onFilter(patch)
-                }}
-              />
-            </div>
-          )}
+          {children}
+          <LogDetails
+            variant={variant}
+            log={log}
+            onFilter={(patch) => {
+              onClose()
+              onFilter(patch)
+            }}
+          />
         </div>
       </SheetContent>
     </Sheet>
+  )
+}
+
+/** One log in full, in the drawer or beside the list. */
+export function LogDetails({ variant, log, onFilter }: Omit<Props, 'onClose'>) {
+  const tc = useTranslations('app.common')
+  const { data, error, isPending } = useLog(variant, log)
+  if (isPending) {
+    return (
+      <div className="grid gap-3">
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    )
+  }
+  if (error) return <p className="text-destructive">{errorMessage(error, tc('loadFailed'))}</p>
+  return (
+    <div className="animate-reveal">
+      <DetailBody log={data} platform={variant !== 'org'} onFilter={onFilter} />
+    </div>
   )
 }
 

@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. Alle Rechte vorbehalten.",
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen"
+  },
   "nav": {
     "label": "Hauptnavigation",
+    "ghgEmission": "GHG-Emissionen",
+    "ghgReport": "GHG-Bericht",
     "skipToContent": "Zum Inhalt springen",
     "settings": "Einstellungen",
     "auditLogs": "Audit-Protokolle",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Identitätswechsel zum Benutzer fehlgeschlagen"
   },
   "theme": {
-    "system": "Systemdesign",
-    "light": "Helles Design",
-    "dark": "Dunkles Design"
+    "label": "Design",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
   },
   "language": {
     "label": "Sprache",
@@ -75,6 +83,7 @@
     "holdTo": "Gedrückt halten: {label}",
     "edit": "Bearbeiten",
     "close": "Schließen",
+    "clear": "Leeren",
     "search": "Suchen",
     "all": "Alle",
     "actions": "Aktionen",
@@ -90,7 +99,9 @@
     "inactive": "Inaktiv",
     "invited": "Eingeladen",
     "yes": "Ja",
-    "no": "Nein"
+    "no": "Nein",
+    "add": "Hinzufügen",
+    "remove": "Entfernen"
   },
   "roles": {
     "org_admin": "Organisations-Admin",
@@ -118,13 +129,14 @@
       "currentRequired": "Das aktuelle Passwort ist erforderlich.",
       "currentMax": "Das Passwort darf die maximal zulässige Länge nicht überschreiten.",
       "mismatch": "Passwörter müssen übereinstimmen"
-    }
+    },
+    "change": "Ändern"
   },
   "orgSettings": {
     "title": "Einstellungen",
     "tabs": {
-      "organization": "Organisationseinstellungen",
-      "measurement-details": "Messdetails",
+      "profile": "Profil",
+      "organization": "Organisation",
       "sites-users": "Standorte & Benutzer",
       "activity-logs": "Aktivitätsprotokolle"
     },
@@ -135,7 +147,10 @@
     "financialYear": "Geschäftsjahr",
     "measurementUpdated": "Messjahr aktualisiert",
     "measurementUnchanged": "Das Messjahr ist unverändert",
-    "listOfSites": "Liste der Standorte"
+    "listOfSites": "Liste der Standorte",
+    "you": "Sie",
+    "company": "Unternehmen",
+    "business": "Geschäft"
   },
   "orgFields": {
     "orgCode": "Organisationscode",

@@ -7,7 +7,9 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { Kbd } from '@/components/ui/kbd'
 
 export interface PaletteLink {
-  to: string
+  /** A page, or something that opens over the current one. */
+  to?: string
+  onOpen?: () => void
   label: string
   icon?: LucideIcon
 }
@@ -17,7 +19,8 @@ export interface PaletteGroup {
   items: PaletteLink[]
 }
 
-/** Ctrl/⌘K: jump to any page the sidebar shows (ADR 0023 G4). It lists nothing else. */
+/** Ctrl/⌘K: jump to any page the sidebar or the account menu shows (ADR 0023 G4). It
+ * lists nothing else. */
 export function CommandPalette({
   open,
   onOpenChange,
@@ -29,9 +32,10 @@ export function CommandPalette({
 }) {
   const t = useTranslations('app.nav')
   const navigate = useNavigate()
-  const go = (to: string) => {
+  const go = ({ to, onOpen }: PaletteLink) => {
     onOpenChange(false)
-    void navigate({ to })
+    if (to) void navigate({ to })
+    else onOpen?.()
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -69,9 +73,9 @@ export function CommandPalette({
                 <Autocomplete.Collection>
                   {(item: PaletteLink) => (
                     <Autocomplete.Item
-                      key={item.to}
+                      key={item.label}
                       value={item}
-                      onClick={() => go(item.to)}
+                      onClick={() => go(item)}
                       className="group/item flex h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
                     >
                       {item.icon && (

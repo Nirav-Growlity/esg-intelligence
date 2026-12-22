@@ -51,7 +51,8 @@
     "saved": "Metryki operacyjne zostały pomyślnie zapisane!",
     "failed": "Nie udało się zapisać metryk operacyjnych",
     "invalid": "Wprowadź liczbę 0 lub większą.",
-    "wholeNumber": "Wprowadź liczbę całkowitą 0 lub większą."
+    "wholeNumber": "Wprowadź liczbę całkowitą 0 lub większą.",
+    "millions": "{currency} mln"
   },
   "productionUnits": {
     "Unit": "Jednostka",

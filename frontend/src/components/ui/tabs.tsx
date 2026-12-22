@@ -20,7 +20,7 @@ const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-muted',
+        default: 'bg-well shadow-well',
         line: 'gap-1 bg-transparent',
       },
     },
@@ -47,7 +47,7 @@ function TabsList({
         // The selected pill glides to the chosen tab instead of jumping.
         <TabsPrimitive.Indicator
           data-slot="tabs-indicator"
-          className="absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-md bg-background shadow-sm transition-[translate,width,height] duration-200 ease-in-out dark:border dark:border-input dark:bg-input/30"
+          className="absolute top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-md bg-linear-to-b from-raised-top to-raised shadow-raised transition-[translate,width,height] duration-200 ease-in-out"
         />
       )}
       {children}

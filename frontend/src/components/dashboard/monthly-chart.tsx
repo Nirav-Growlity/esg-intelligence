@@ -3,13 +3,12 @@ import { useFormatter, useTranslations } from 'use-intl'
 
 import type { DashboardPeriod } from '@/api/generated/model'
 import { EChart } from '@/components/charts/echart'
-import { useChartTheme } from '@/components/charts/theme'
+import { scopeTheme, useChartTheme } from '@/components/charts/theme'
 import { SimpleSelect } from '@/components/simple-select'
 import {
   monthIndexes,
-  isEmpty,
   monthlyOption,
-  rankedColors,
+  questionColors,
   scopeSeries,
   sharedMax,
   slotYear,
@@ -55,7 +54,9 @@ export function MonthlyCard({
   const t = useTranslations('dashboard.charts')
   const format = useDashboardFormat()
   const intl = useFormatter()
-  const theme = useChartTheme()
+  const base = useChartTheme()
+  // The largest series leads in the scope's own hue (ADR 0031).
+  const theme = useMemo(() => scopeTheme(base, scope === 1 ? 'scope1' : 'scope2'), [base, scope])
   const mode = scope === 1 ? filters.scope1 : filters.scope2
   const modes: readonly Mode[] = scope === 1 ? SCOPE1_MODES : SCOPE2_MODES
   const title = scope === 1 ? t('scope1') : t('scope2')
@@ -86,11 +87,7 @@ export function MonthlyCard({
       : null
     const yMax = baselineSeries ? sharedMax(currentSeries, baselineSeries) : undefined
     const kind = scope === 1 ? 'bar' : 'area'
-    // The baseline takes the current chart's colours, so a series keeps one colour (ADR 0028).
-    const colors = rankedColors(
-      isEmpty(currentSeries) && baselineSeries ? baselineSeries : currentSeries,
-      theme,
-    )
+    const colors = questionColors(scope, current.monthly, baseline?.monthly ?? null, theme)
     const build = (series: typeof currentSeries, titleList: string[]) =>
       monthlyOption({ kind, series, names, months, titles: titleList, theme, format, yMax, colors })
     return {
@@ -109,6 +106,7 @@ export function MonthlyCard({
       actions={
         <>
           <SimpleSelect
+            raised
             aria-label={t('view')}
             className="w-56"
             value={mode}

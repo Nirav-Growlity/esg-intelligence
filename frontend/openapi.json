@@ -2584,6 +2584,16 @@
             "title": "Protocolcategories",
             "type": "array"
           },
+          "scopeMonthly": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Scopemonthly",
+            "type": "object"
+          },
           "year": {
             "title": "Year",
             "type": "integer"
@@ -2592,6 +2602,7 @@
         "required": [
           "year",
           "monthly",
+          "scopeMonthly",
           "defraCategories",
           "protocolCategories"
         ],

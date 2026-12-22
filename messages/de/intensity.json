@@ -51,7 +51,8 @@
     "saved": "Betriebsdaten erfolgreich gespeichert!",
     "failed": "Fehler beim Speichern der Betriebsdaten",
     "invalid": "Geben Sie eine Zahl ab 0 ein.",
-    "wholeNumber": "Geben Sie eine ganze Zahl ab 0 ein."
+    "wholeNumber": "Geben Sie eine ganze Zahl ab 0 ein.",
+    "millions": "{currency} Mio."
   },
   "productionUnits": {
     "Unit": "Einheit",

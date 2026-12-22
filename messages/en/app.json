@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service"
+  },
   "nav": {
     "label": "Main",
+    "ghgEmission": "GHG Emission",
+    "ghgReport": "GHG Report",
     "skipToContent": "Skip to content",
     "settings": "Settings",
     "auditLogs": "Audit Logs",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Failed to impersonate user"
   },
   "theme": {
-    "system": "System theme",
-    "light": "Light theme",
-    "dark": "Dark theme"
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   },
   "language": {
     "label": "Language",
@@ -75,6 +83,7 @@
     "holdTo": "Hold to {label}",
     "edit": "Edit",
     "close": "Close",
+    "clear": "Clear",
     "search": "Search",
     "all": "All",
     "actions": "Actions",
@@ -90,7 +99,9 @@
     "inactive": "Inactive",
     "invited": "Invited",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "add": "Add",
+    "remove": "Remove"
   },
   "roles": {
     "org_admin": "Org Admin",
@@ -118,13 +129,14 @@
       "currentRequired": "Current password is required.",
       "currentMax": "Password cannot exceed the maximum allowed length.",
       "mismatch": "Passwords must match"
-    }
+    },
+    "change": "Change"
   },
   "orgSettings": {
     "title": "Settings",
     "tabs": {
-      "organization": "Organization Settings",
-      "measurement-details": "Measurement Details",
+      "profile": "Profile",
+      "organization": "Organization",
       "sites-users": "Sites & Users",
       "activity-logs": "Activity Logs"
     },
@@ -135,7 +147,10 @@
     "financialYear": "Financial Year",
     "measurementUpdated": "Measurement year updated",
     "measurementUnchanged": "Measurement year is unchanged",
-    "listOfSites": "List of Sites"
+    "listOfSites": "List of Sites",
+    "you": "You",
+    "company": "Company",
+    "business": "Business"
   },
   "orgFields": {
     "orgCode": "Organization Code",

@@ -14,7 +14,7 @@ import { EntryForm } from '@/components/ghg/entry-form'
 import { EntryGrid } from '@/components/ghg/entry-grid'
 import { useGoToEntry } from '@/lib/ghg/use-go-to-entry'
 import { QuestionHistory, RowHistory } from '@/components/ghg/history'
-import { QuestionMenu, ScopeTabs } from '@/components/ghg/scope-nav'
+import { JumpBar, QuestionList } from '@/components/ghg/scope-nav'
 import { PeriodPicker } from '@/components/period-picker'
 import {
   Breadcrumb,
@@ -27,15 +27,16 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Empty, EmptyDescription } from '@/components/ui/empty'
-import { Progress } from '@/components/ui/progress'
 import { Skeleton } from '@/components/ui/skeleton'
 import { effectiveState } from '@/lib/access'
 import { errorMessage } from '@/lib/errors'
-import { useEntryRows, useFormConfig, useScopeQuestions } from '@/lib/ghg/api'
+import { useEntryRows, useFormConfig } from '@/lib/ghg/api'
 import { hasBulkImport } from '@/lib/ghg/protocol'
 import { isProtocol, nextWrapping, scopeOf, type Step } from '@/lib/ghg/questions'
+import { useQuestionList } from '@/lib/ghg/question-list'
 import { useStepNames } from '@/lib/ghg/use-step-names'
 import { useFeatures } from '@/lib/session'
+import { cn } from '@/lib/utils'
 
 // Entries go back to the year the old picker starts at.
 const FIRST_YEAR = 2015
@@ -64,7 +65,7 @@ export function EntryPage({
   const site = sites.data?.items.find((s) => s.id === siteId)
   const config = useFormConfig(code, year, month)
   const rows = useEntryRows({ siteId, code, month, year, methodology })
-  const progress = useScopeQuestions({ siteId, scope, month, year }).data?.progress
+  const folded = useQuestionList((s) => s.folded)
   const [editing, setEditing] = useState<EntryRow | null>(null)
   const [confirmEdit, setConfirmEdit] = useState<EntryRow | null>(null)
   const [questionHistory, setQuestionHistory] = useState(false)
@@ -133,28 +134,18 @@ export function EntryPage({
         />
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <ScopeTabs siteId={siteId} scope={scope} month={month} year={year} />
-        {progress && progress.total > 0 && (
-          <div className="flex w-full items-center gap-3 sm:w-64">
-            <Progress
-              value={(progress.answered / progress.total) * 100}
-              aria-label={t('page.progressLabel')}
-              className="flex-1"
-            />
-            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
-              {t('page.progress', { answered: progress.answered, total: progress.total })}
-            </span>
-          </div>
-        )}
+      <div className={cn('mb-4', !folded && 'lg:hidden')}>
+        <JumpBar siteId={siteId} step={step} month={month} year={year} />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <aside className="hidden lg:block">
-          <div className="sticky top-20">
-            <QuestionMenu siteId={siteId} step={step} scope={scope} month={month} year={year} />
-          </div>
-        </aside>
+      <div className={cn('mb-6 grid gap-6', !folded && 'lg:grid-cols-[16rem_minmax(0,1fr)]')}>
+        {!folded && (
+          <aside className="hidden lg:block">
+            <div className="sticky top-20">
+              <QuestionList key={scope} siteId={siteId} step={step} month={month} year={year} />
+            </div>
+          </aside>
+        )}
 
         <div className="grid min-w-0 content-start gap-6">
           <Card ref={formRef} className="scroll-mt-20">

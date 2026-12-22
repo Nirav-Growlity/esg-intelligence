@@ -12,8 +12,7 @@
     "month": "Månad",
     "locations": "Platser",
     "allSite": "Alla anläggningar",
-    "baseline": "Baslinje",
-    "noComparison": "Ingen jämförelse"
+    "baseline": "Baslinje"
   },
   "periods": {
     "current": "Innevarande period",
@@ -50,11 +49,15 @@
     "totalScope2": "Totalt Scope 2",
     "monthly": "{title}, månatliga utsläpp i TCO2Eq",
     "share": "{title}, utsläpp per kategori",
-    "other": "Andra",
     "noData": "Inga data",
     "category": "Kategori",
     "emissions": "TCO2Eq",
-    "percent": "Andel"
+    "percent": "Andel",
+    "totalGhg": "Totala GHG utsläpp",
+    "flow": "Utsläppsfördelning",
+    "flowLabel": "{title}, utsläpp från varje scope till dess källor",
+    "trend": "{title}, per månad",
+    "otherOf": "{scope}, övrigt"
   },
   "empty": {
     "title": "Välkommen till din ESG instrumentpanel",

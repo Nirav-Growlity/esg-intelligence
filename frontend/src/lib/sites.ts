@@ -23,9 +23,9 @@ export const SITE_TYPES = {
   'Branch Office': 'branchOffice',
 } as const
 
-type StoredType = keyof typeof SITE_TYPES
+export type StoredType = keyof typeof SITE_TYPES
 
-const isKnownType = (value: string): value is StoredType => value in SITE_TYPES
+export const isKnownType = (value: string): value is StoredType => value in SITE_TYPES
 
 /** The label for a stored type; a value outside the list shows as stored. */
 export function useSiteTypeLabel(): (stored: string) => string {

@@ -7,6 +7,7 @@ import { getIntensityOrgQueryOptions } from '@/api/generated/intensity/intensity
 import { DeadEnd } from '@/components/dead-end'
 import { MetricGroups, MetricGroupsSkeleton } from '@/components/intensity/metric-groups'
 import { PageHeader } from '@/components/page-header'
+import { YearPicker } from '@/components/period-panel'
 import { SimpleSelect } from '@/components/simple-select'
 import { Button } from '@/components/ui/button'
 import { DASHBOARD_HOME, effectiveState } from '@/lib/access'
@@ -20,7 +21,7 @@ import {
   scope3For,
   yearOptions,
 } from '@/lib/intensity/metrics'
-import { featuresQuery, loadSession, useSession } from '@/lib/session'
+import { loadFeatures, loadSession, useSession } from '@/lib/session'
 
 /** Intensity Metrics (intensity.md S1, O2): the whole org for one measurement year. Org admins
  * only; everyone else lands on the GHG dashboard, as today. */
@@ -29,7 +30,7 @@ export const Route = createFileRoute('/_org/intensity-metrics')({
   beforeLoad: async ({ context }) => {
     const session = await loadSession(context.queryClient)
     if (session?.user.role !== 'org_admin') throw redirect({ href: DASHBOARD_HOME })
-    const features = await context.queryClient.query(featuresQuery)
+    const features = await loadFeatures(context.queryClient)
     if (effectiveState(features, 'ghg.intensity') !== 'enabled') {
       throw redirect({ to: '/feature-unavailable' })
     }
@@ -62,20 +63,17 @@ function IntensityMetricsPage() {
 
   const years = yearOptions(kind === 'fy')
   const yearSelect = (
-    <div className="flex items-center gap-2">
-      <span className="text-sm text-muted-foreground">{t('reportingYear')}</span>
-      <SimpleSelect
-        aria-label={t('reportingYear')}
-        value={String(year)}
-        onChange={(value) => setSearch({ year: Number(value) })}
-        options={years}
-        className="w-32"
-      />
-    </div>
+    <YearPicker
+      label={t('reportingYear')}
+      value={String(year)}
+      onChange={(value) => setSearch({ year: Number(value) })}
+      options={years}
+    />
   )
   const scope3Select =
     selection === 'both' ? (
       <SimpleSelect
+        raised
         aria-label={t('scope3Method')}
         value={scope3}
         onChange={(value) => setSearch({ scope3Methodology: value })}

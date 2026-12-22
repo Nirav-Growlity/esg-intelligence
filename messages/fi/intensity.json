@@ -51,7 +51,8 @@
     "saved": "Toimintamittarit tallennettu onnistuneesti!",
     "failed": "Toimintatietojen tallentaminen epäonnistui",
     "invalid": "Anna luku, joka on 0 tai suurempi.",
-    "wholeNumber": "Anna kokonaisluku, joka on 0 tai suurempi."
+    "wholeNumber": "Anna kokonaisluku, joka on 0 tai suurempi.",
+    "millions": "{currency} milj."
   },
   "productionUnits": {
     "Unit": "Yksikkö",

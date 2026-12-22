@@ -51,7 +51,8 @@
     "saved": "運用指標が正常に保存されました！",
     "failed": "運用指標の保存に失敗しました",
     "invalid": "0以上の数値を入力してください。",
-    "wholeNumber": "0以上の整数を入力してください。"
+    "wholeNumber": "0以上の整数を入力してください。",
+    "millions": "{currency} 百万"
   },
   "productionUnits": {
     "Unit": "ユニット",

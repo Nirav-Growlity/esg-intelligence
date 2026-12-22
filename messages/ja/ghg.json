@@ -151,7 +151,9 @@
     "noQuestions": "この範囲に関する評価問題は用意されていません。",
     "locked": "この機能を有効にするには、管理者にお問い合わせください。",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "方法論"
+    "methodologiesLabel": "方法論",
+    "more": "他{count}件",
+    "backToTop": "先頭へ戻る"
   },
   "methodologies": {
     "average_data_method": "平均 - データ手法",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "拠点",
     "progress": "{total}件中{answered}件",
-    "progressLabel": "回答済みの質問",
     "bulkImport": "一括インポート",
     "bulkImportLocked": "一括インポートを有効にするには、管理者にお問い合わせください。",
     "viewHistory": "履歴を表示",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "{name}からの排出量",
     "avoided": "{name}による回避排出量",
-    "unit": "tCO₂e",
-    "previousLabel": "前の質問",
-    "nextLabel": "次の質問"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "質問履歴全体",

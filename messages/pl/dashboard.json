@@ -12,8 +12,7 @@
     "month": "Miesiąc",
     "locations": "Lokalizacje",
     "allSite": "Wszystkie obiekty",
-    "baseline": "Wartość bazowa",
-    "noComparison": "Bez porównania"
+    "baseline": "Wartość bazowa"
   },
   "periods": {
     "current": "Bieżący okres",
@@ -50,11 +49,15 @@
     "totalScope2": "Razem Scope 2",
     "monthly": "{title}, emisje miesięczne w TCO2Eq",
     "share": "{title}, emisje według kategorii",
-    "other": "Inny",
     "noData": "Brak danych",
     "category": "Kategoria",
     "emissions": "TCO2Eq",
-    "percent": "Udział"
+    "percent": "Udział",
+    "totalGhg": "Całkowita emisja GHG",
+    "flow": "Struktura emisji",
+    "flowLabel": "{title}, emisje z każdego Scope według źródeł",
+    "trend": "{title}, według miesięcy",
+    "otherOf": "{scope}, inne"
   },
   "empty": {
     "title": "Witamy w Twoim panelu ESG",

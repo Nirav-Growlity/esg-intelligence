@@ -12,8 +12,7 @@
     "month": "Maand",
     "locations": "Locaties",
     "allSite": "Alle locaties",
-    "baseline": "Nulmeting",
-    "noComparison": "Geen vergelijking mogelijk"
+    "baseline": "Nulmeting"
   },
   "periods": {
     "current": "Huidige periode",
@@ -50,11 +49,15 @@
     "totalScope2": "Totaal Scope 2",
     "monthly": "{title}, maandelijkse emissies in TCO2Eq",
     "share": "{title}, emissies per categorie",
-    "other": "Overig",
     "noData": "Geen gegevens",
     "category": "Categorie",
     "emissions": "TCO2Eq",
-    "percent": "Aandeel"
+    "percent": "Aandeel",
+    "totalGhg": "Totale GHG emissies",
+    "flow": "Uitsplitsing van emissies",
+    "flowLabel": "{title}, emissies van elke scope naar de bronnen",
+    "trend": "{title}, per maand",
+    "otherOf": "{scope}, overig"
   },
   "empty": {
     "title": "Welkom bij uw ESG dashboard",

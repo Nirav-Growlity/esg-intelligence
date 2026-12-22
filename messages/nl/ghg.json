@@ -151,7 +151,9 @@
     "noQuestions": "Er zijn geen beoordelingsvragen beschikbaar voor dit onderwerp.",
     "locked": "Neem contact op met uw beheerder om deze functie in te schakelen.",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "Methodologieën"
+    "methodologiesLabel": "Methodologieën",
+    "more": "Nog {count}",
+    "backToTop": "Terug naar boven"
   },
   "methodologies": {
     "average_data_method": "Gemiddelde - Gegevensmethode",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "Locaties",
     "progress": "{answered} van {total}",
-    "progressLabel": "Beantwoorde vragen",
     "bulkImport": "Bulkimport",
     "bulkImportLocked": "Neem contact op met uw beheerder om bulkimport in te schakelen.",
     "viewHistory": "Geschiedenis bekijken",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "Emissies van {name}",
     "avoided": "Vermeden emissies van {name}",
-    "unit": "tCO₂e",
-    "previousLabel": "Vorige vraag",
-    "nextLabel": "Volgende vraag"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "Volledige vraaggeschiedenis",

@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. Wszelkie prawa zastrzeżone.",
+    "privacy": "Polityka prywatności",
+    "terms": "Warunki korzystania z usługi"
+  },
   "nav": {
     "label": "Główne",
+    "ghgEmission": "GHG Emisja",
+    "ghgReport": "Raport GHG",
     "skipToContent": "Przejdź do treści",
     "settings": "Ustawienia",
     "auditLogs": "Dzienniki audytu",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Nie udało się wejść w konto użytkownika"
   },
   "theme": {
-    "system": "Motyw systemowy",
-    "light": "Jasny motyw",
-    "dark": "Ciemny motyw"
+    "label": "Motyw",
+    "light": "Jasny",
+    "dark": "Ciemny",
+    "system": "System"
   },
   "language": {
     "label": "Język",
@@ -75,6 +83,7 @@
     "holdTo": "Przytrzymaj: {label}",
     "edit": "Edytuj",
     "close": "Zamknij",
+    "clear": "Wyczyść",
     "search": "Szukaj",
     "all": "Wszystkie",
     "actions": "Akcje",
@@ -90,7 +99,9 @@
     "inactive": "Nieaktywny",
     "invited": "Zaproszono",
     "yes": "Tak",
-    "no": "Nie"
+    "no": "Nie",
+    "add": "Dodaj",
+    "remove": "Usuń"
   },
   "roles": {
     "org_admin": "Administrator organizacji",
@@ -118,13 +129,14 @@
       "currentRequired": "Obecne hasło jest wymagane.",
       "currentMax": "Hasło nie może przekraczać maksymalnej dozwolonej długości.",
       "mismatch": "Hasła muszą być zgodne"
-    }
+    },
+    "change": "Zmień"
   },
   "orgSettings": {
     "title": "Ustawienia",
     "tabs": {
-      "organization": "Ustawienia organizacji",
-      "measurement-details": "Szczegóły pomiarów",
+      "profile": "Profil",
+      "organization": "Organizacja",
       "sites-users": "Obiekty i użytkownicy",
       "activity-logs": "Dzienniki aktywności"
     },
@@ -135,7 +147,10 @@
     "financialYear": "Rok finansowy",
     "measurementUpdated": "Rok pomiarowy został zaktualizowany",
     "measurementUnchanged": "Rok pomiarowy nie został zmieniony",
-    "listOfSites": "Lista obiektów"
+    "listOfSites": "Lista obiektów",
+    "you": "Ty",
+    "company": "Firma",
+    "business": "Działalność"
   },
   "orgFields": {
     "orgCode": "Kod organizacji",

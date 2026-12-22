@@ -151,7 +151,9 @@
     "noQuestions": "Für diesen Bereich sind keine Bewertungsfragen verfügbar.",
     "locked": "Wenden Sie sich an Ihren Administrator, um diese Funktion zu aktivieren.",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "Methodiken"
+    "methodologiesLabel": "Methodiken",
+    "more": "{count} weitere",
+    "backToTop": "Nach oben"
   },
   "methodologies": {
     "average_data_method": "Durchschnittsdaten-Methode",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "Standorte",
     "progress": "{answered} von {total}",
-    "progressLabel": "Beantwortete Fragen",
     "bulkImport": "Massenimport",
     "bulkImportLocked": "Wenden Sie sich an Ihren Administrator, um den Massenimport zu aktivieren.",
     "viewHistory": "Verlauf anzeigen",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "Emissionen aus {name}",
     "avoided": "Vermiedene Emissionen aus {name}",
-    "unit": "tCO₂e",
-    "previousLabel": "Vorherige Frage",
-    "nextLabel": "Nächste Frage"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "Vollständiger Frageverlauf",

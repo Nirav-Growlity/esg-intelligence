@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. Alla rättigheter förbehållna.",
+    "privacy": "Integritetspolicy",
+    "terms": "Användarvillkor"
+  },
   "nav": {
     "label": "Huvudmeny",
+    "ghgEmission": "GHG Utsläpp",
+    "ghgReport": "GHG-rapport",
     "skipToContent": "Hoppa till innehållet",
     "settings": "Inställningar",
     "auditLogs": "Granskningsloggar",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Det gick inte att ta över användaren"
   },
   "theme": {
-    "system": "Systemtema",
-    "light": "Ljust tema",
-    "dark": "Mörkt tema"
+    "label": "Tema",
+    "light": "Ljust",
+    "dark": "Mörkt",
+    "system": "System"
   },
   "language": {
     "label": "Språk",
@@ -75,6 +83,7 @@
     "holdTo": "Håll in för att {label}",
     "edit": "Redigera",
     "close": "Stäng",
+    "clear": "Rensa",
     "search": "Sök",
     "all": "Alla",
     "actions": "Åtgärder",
@@ -90,7 +99,9 @@
     "inactive": "Inaktiv",
     "invited": "Inbjuden",
     "yes": "Ja",
-    "no": "Nej"
+    "no": "Nej",
+    "add": "Lägg till",
+    "remove": "Ta bort"
   },
   "roles": {
     "org_admin": "Organisationsadministratör",
@@ -118,13 +129,14 @@
       "currentRequired": "Nuvarande lösenord krävs.",
       "currentMax": "Lösenordet får inte överskrida den högsta tillåtna längden.",
       "mismatch": "Lösenorden måste matcha"
-    }
+    },
+    "change": "Ändra"
   },
   "orgSettings": {
     "title": "Inställningar",
     "tabs": {
-      "organization": "Organisationsinställningar",
-      "measurement-details": "Mätdetaljer",
+      "profile": "Profil",
+      "organization": "Organisation",
       "sites-users": "Anläggningar och användare",
       "activity-logs": "Aktivitetsloggar"
     },
@@ -135,7 +147,10 @@
     "financialYear": "Räkenskapsår",
     "measurementUpdated": "Mätåret har uppdaterats",
     "measurementUnchanged": "Mätåret är oförändrat",
-    "listOfSites": "Lista över anläggningar"
+    "listOfSites": "Lista över anläggningar",
+    "you": "Du",
+    "company": "Företag",
+    "business": "Verksamhet"
   },
   "orgFields": {
     "orgCode": "Organisationskod",

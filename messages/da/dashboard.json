@@ -12,8 +12,7 @@
     "month": "Måned",
     "locations": "Lokationer",
     "allSite": "Alle lokationer",
-    "baseline": "Basislinje",
-    "noComparison": "Ingen sammenligning"
+    "baseline": "Basislinje"
   },
   "periods": {
     "current": "Indeværende periode",
@@ -50,11 +49,15 @@
     "totalScope2": "I alt Scope 2",
     "monthly": "{title}, månedlige emissioner i TCO2Eq",
     "share": "{title}, emissioner pr. kategori",
-    "other": "Andre",
     "noData": "Ingen data",
     "category": "Kategori",
     "emissions": "TCO2Eq",
-    "percent": "Andel"
+    "percent": "Andel",
+    "totalGhg": "Samlede GHG emissioner",
+    "flow": "Emissionsfordeling",
+    "flowLabel": "{title}, emissioner fra hvert scope til dets kilder",
+    "trend": "{title}, pr. måned",
+    "otherOf": "{scope}, andre"
   },
   "empty": {
     "title": "Velkommen til dit ESG dashboard",
