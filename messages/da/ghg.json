@@ -183,7 +183,7 @@
     "bulkImport": "Masseimport",
     "bulkImportLocked": "Kontakt din administrator for at aktivere masseimport",
     "viewHistory": "Vis historik",
-    "skipNext": "Spring over og næste",
+    "skipNext": "Spring over, næste spørgsmål",
     "skipped": "Vurderingen er sprunget over",
     "loadFailed": "GHG-vurderingen kunne ikke indlæses for spørgsmål {code}",
     "protocolLoadFailed": "GHG Protocol-vurderingen kunne ikke indlæses for spørgsmål {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Gem",
-    "saveContinue": "Gem og fortsæt",
+    "saveContinue": "Gem → {month}",
     "reset": "Nulstil",
     "saved": "Gemt",
     "future": "Fremtidige bidrag er ikke tilgængelige",

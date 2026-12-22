@@ -183,7 +183,7 @@
     "bulkImport": "Importação em massa",
     "bulkImportLocked": "Contate seu administrador para habilitar a Importação em Massa.",
     "viewHistory": "Ver histórico",
-    "skipNext": "Pular e Próximo",
+    "skipNext": "Pular, próxima pergunta",
     "skipped": "Avaliação ignorada com sucesso",
     "loadFailed": "Falha ao carregar a avaliação GHG da pergunta {code}",
     "protocolLoadFailed": "Falha ao carregar a avaliação GHG Protocol da pergunta {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Salvar",
-    "saveContinue": "Salvar e continuar",
+    "saveContinue": "Salvar → {month}",
     "reset": "Reiniciar",
     "saved": "Salvo com sucesso",
     "future": "Não é possível inserir entradas futuras",

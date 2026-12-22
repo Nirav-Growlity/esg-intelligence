@@ -183,7 +183,7 @@
     "bulkImport": "Bulkimport",
     "bulkImportLocked": "Neem contact op met uw beheerder om bulkimport in te schakelen.",
     "viewHistory": "Geschiedenis bekijken",
-    "skipNext": "Overslaan & Volgende",
+    "skipNext": "Overslaan, volgende vraag",
     "skipped": "Beoordeling succesvol overgeslagen",
     "loadFailed": "Laden van de GHG-beoordeling mislukt voor vraag {code}",
     "protocolLoadFailed": "Laden van de GHG Protocol-beoordeling mislukt voor vraag {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Opslaan",
-    "saveContinue": "Opslaan en verdergaan",
+    "saveContinue": "Opslaan → {month}",
     "reset": "Reset",
     "saved": "Succesvol opgeslagen",
     "future": "Toekomstige invoeren kunnen niet worden toegevoegd",

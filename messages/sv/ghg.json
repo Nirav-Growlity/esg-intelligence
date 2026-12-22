@@ -183,7 +183,7 @@
     "bulkImport": "Massimport",
     "bulkImportLocked": "Kontakta din administratör för att aktivera massimport",
     "viewHistory": "Visa historik",
-    "skipNext": "Hoppa över och nästa",
+    "skipNext": "Hoppa över, nästa fråga",
     "skipped": "Bedömningen hoppades över",
     "loadFailed": "Det gick inte att läsa in GHG-bedömningen för fråga {code}",
     "protocolLoadFailed": "Det gick inte att läsa in GHG Protocol-bedömningen för fråga {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Spara",
-    "saveContinue": "Spara och fortsätt",
+    "saveContinue": "Spara → {month}",
     "reset": "Återställa",
     "saved": "Sparad",
     "future": "Framtida bidrag är inte tillgängliga att delta i",
