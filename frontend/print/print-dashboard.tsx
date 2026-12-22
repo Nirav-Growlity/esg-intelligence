@@ -22,11 +22,9 @@ import {
   donutData,
   donutOption,
   monthIndexes,
-  type ChartSeries,
   donutColors,
-  isEmpty,
   monthlyOption,
-  rankedColors,
+  questionColors,
   scopeSeries,
   sharedMax,
   slotYear,
@@ -207,19 +205,7 @@ function MonthlyPrint({
       ].some((s) => s.values.some((v) => v > 0))
       return any ? [{ year, series: scopeSeries(scope, cells, mode, filters.yearType) }] : []
     })
-    // One ranking over the whole window, so a series keeps its colour on every chart (ADR 0028).
-    const summed = new Map<string, ChartSeries>()
-    for (const { series } of drawn)
-      for (const s of series) {
-        const total = s.values.reduce((sum, v) => sum + v, 0)
-        const seen = summed.get(s.key)
-        summed.set(s.key, { ...s, values: [(seen?.values[0] ?? 0) + total] })
-      }
-    const windowSeries = [...summed.values()]
-    const colors = rankedColors(
-      isEmpty(windowSeries) && baselineSeries ? baselineSeries : windowSeries,
-      theme,
-    )
+    const colors = questionColors(scope, current.monthly, baseline?.monthly ?? null, theme)
     const build = (series: ReturnType<typeof scopeSeries>, list: string[], yMax?: number) =>
       monthlyOption({ kind, series, names, months, titles: list, theme, format, yMax, colors })
     // The current charts and the baseline share one scale, as on the screen.
@@ -363,12 +349,12 @@ function Donut({
   const data = useMemo(() => {
     const name = (code: string) =>
       questions.has(`${code}.name`) ? questions(`${code}.name`) : code
-    return donutData(categories, name, t('charts.other'), theme, colors)
-  }, [categories, theme, t, questions, colors])
+    return donutData(categories, name, theme, colors)
+  }, [categories, theme, questions, colors])
   const option = useMemo(
     () =>
       donutOption({
-        slices: data.slices,
+        slices: data.rows,
         total: data.total,
         unit: t('kpis.unit'),
         noData: t('charts.noData'),
@@ -406,7 +392,7 @@ function CategoryTable({ rows, total }: { rows: DonutRow[]; total: number }) {
       </TableHeader>
       <TableBody>
         {rows.map((row) => (
-          <TableRow key={row.code ?? ''}>
+          <TableRow key={row.code}>
             <TableCell className="max-w-0 min-w-40 whitespace-normal">
               <span className="flex items-center gap-2">
                 <span

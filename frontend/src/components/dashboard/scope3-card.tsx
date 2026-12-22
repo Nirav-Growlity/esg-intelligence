@@ -65,11 +65,12 @@ export function Scope3Card({
   const positive = (categories: Category[]) => categories.some((c) => toNumber(c.emission) > 0)
   const folded = !positive(pick(currentYear)) && !(baseline && positive(pick(baseline)))
   const base = useChartTheme()
-  // The largest category leads in Scope 3's own hue (ADR 0031).
+  // The largest category leads in Scope 3's own hue, the others take one each (ADR 0031).
   const theme = useMemo(() => scopeTheme(base, 'scope3'), [base])
   const months = useScope3Months({ current, baseline, protocol, title, yearType, year, theme })
-  // Both donuts colour a category alike, ranked on the current period (ADR 0028).
-  const currentCategories = pick(currentYear)
+  // Ranked on the whole current period (ADR 0028), so a category keeps its colour in both donuts,
+  // in every year and in the breakdown chart.
+  const currentCategories = pick(current)
   const baselineCategories = baseline ? pick(baseline) : null
   const colors = useMemo(
     () => donutColors([currentCategories], baselineCategories, theme),
@@ -206,12 +207,12 @@ function Donut({
   const data = useMemo(() => {
     const name = (code: string) =>
       questions.has(`${code}.name`) ? questions(`${code}.name`) : code
-    return donutData(categories, name, t('charts.other'), theme, colors)
-  }, [categories, theme, t, questions, colors])
+    return donutData(categories, name, theme, colors)
+  }, [categories, theme, questions, colors])
   const option = useMemo(
     () =>
       donutOption({
-        slices: data.slices,
+        slices: data.rows,
         total: data.total,
         unit: t('kpis.unit'),
         noData: t('charts.noData'),
@@ -249,7 +250,7 @@ function CategoryTable({ rows, total }: { rows: DonutRow[]; total: number }) {
       </TableHeader>
       <TableBody>
         {rows.map((row) => (
-          <TableRow key={row.code ?? ''}>
+          <TableRow key={row.code}>
             <TableCell className="max-w-0 min-w-40 whitespace-normal">
               <span className="flex items-center gap-2">
                 <span

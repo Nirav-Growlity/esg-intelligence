@@ -7,9 +7,8 @@ import { scopeTheme, useChartTheme } from '@/components/charts/theme'
 import { SimpleSelect } from '@/components/simple-select'
 import {
   monthIndexes,
-  isEmpty,
   monthlyOption,
-  rankedColors,
+  questionColors,
   scopeSeries,
   sharedMax,
   slotYear,
@@ -88,11 +87,7 @@ export function MonthlyCard({
       : null
     const yMax = baselineSeries ? sharedMax(currentSeries, baselineSeries) : undefined
     const kind = scope === 1 ? 'bar' : 'area'
-    // The baseline takes the current chart's colours, so a series keeps one colour (ADR 0028).
-    const colors = rankedColors(
-      isEmpty(currentSeries) && baselineSeries ? baselineSeries : currentSeries,
-      theme,
-    )
+    const colors = questionColors(scope, current.monthly, baseline?.monthly ?? null, theme)
     const build = (series: typeof currentSeries, titleList: string[]) =>
       monthlyOption({ kind, series, names, months, titles: titleList, theme, format, yMax, colors })
     return {
@@ -111,6 +106,7 @@ export function MonthlyCard({
       actions={
         <>
           <SimpleSelect
+            raised
             aria-label={t('view')}
             className="w-56"
             value={mode}

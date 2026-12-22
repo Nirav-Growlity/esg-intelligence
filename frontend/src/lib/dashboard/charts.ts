@@ -79,7 +79,7 @@ export function isEmpty(series: ChartSeries[]): boolean {
   return series.every((s) => s.values.every((v) => v === 0))
 }
 
-/** ADR 0028: the series with the largest total leads in the accent, the rest take the neutral
+/** ADR 0028: the series with the largest total leads in the accent, the rest take the theme's
  * steps by size; equal totals keep their order. Nothing above 0 never leads. */
 export function rankedColors(series: ChartSeries[], theme: ChartTheme): Record<string, string> {
   const total = (s: ChartSeries) => s.values.reduce((sum, v) => sum + v, 0)
@@ -93,6 +93,20 @@ export function rankedColors(series: ChartSeries[], theme: ChartTheme): Record<s
       return [s.key, step < 0 ? theme.lead : (theme.steps[step] ?? theme.other)]
     }),
   )
+}
+
+/** One colour per question of a scope for every chart on the page and in the PDF, ranked over the
+ * whole period, or over the baseline when the period is empty (ADR 0031). */
+export function questionColors(
+  scope: 1 | 2,
+  current: Cells,
+  baseline: Cells | null,
+  theme: ChartTheme,
+): Record<string, string> {
+  const series = (cells: Cells) => scopeSeries(scope, cells, 'breakdown', 'CY')
+  const now = series(current)
+  const ranked = rankedColors(isEmpty(now) && baseline ? series(baseline) : now, theme)
+  return { ...ranked, total: theme.lead }
 }
 
 /** A clean upper bound, so a current chart and its baseline share one scale. */
@@ -277,57 +291,32 @@ export interface Category {
 }
 
 export interface DonutRow {
-  /** Null for the folded "Other" slice. */
-  code: string | null
+  code: string
   name: string
   value: number
   color: string
 }
 
-// Eight hues at most (dataviz): past eight categories the smallest fold into "Other".
-const MAX_SLICES = 8
-
-/** C9: categories with a value above 0, largest first, each with its colour; the slices fold the
- * tail into "Other" when there are more than eight. */
+/** C9: categories with a value above 0, largest first, each with a colour of its own. */
 export function donutData(
   categories: Category[],
   name: (code: string) => string,
-  otherName: string,
   theme: ChartTheme,
   /** Colours by code from the current period, so a baseline donut matches it (ADR 0028). */
-  given?: Record<string, string>,
-): { rows: DonutRow[]; slices: DonutRow[]; total: number } {
-  const positive = categories
+  given: Partial<Record<string, string>> = {},
+): { rows: DonutRow[]; total: number } {
+  // A category the current period lacks takes the next colour nobody uses.
+  const spare = [theme.lead, ...theme.steps].filter((c) => !Object.values(given).includes(c))
+  const rows: DonutRow[] = categories
     .map((c) => ({ code: c.code, value: toNumber(c.emission) }))
     .filter((c) => c.value > 0)
     .sort((a, b) => b.value - a.value)
-  const kept = positive.length > MAX_SLICES ? MAX_SLICES - 1 : positive.length
-  const own = (i: number) =>
-    i === 0 ? theme.lead : i < kept ? (theme.steps[i - 1] ?? theme.other) : theme.other
-  // A category the current period lacks, or folded into "Other", takes the next step nobody uses.
-  const spare = theme.steps.filter((c) => !Object.values(given ?? {}).includes(c))
-  const rows: DonutRow[] = positive.map((c, i) => ({
-    code: c.code,
-    name: name(c.code),
-    value: c.value,
-    color: !given
-      ? own(i)
-      : i >= kept
-        ? theme.other
-        : c.code in given && given[c.code] !== theme.other
-          ? given[c.code]
-          : (spare.shift() ?? theme.other),
-  }))
-  const slices = rows.slice(0, kept)
-  if (rows.length > kept) {
-    slices.push({
-      code: null,
-      name: otherName,
-      value: rows.slice(kept).reduce((sum, r) => sum + r.value, 0),
-      color: theme.other,
-    })
-  }
-  return { rows, slices, total: rows.reduce((sum, r) => sum + r.value, 0) }
+    .map((c) => ({
+      ...c,
+      name: name(c.code),
+      color: given[c.code] ?? spare.shift() ?? theme.other,
+    }))
+  return { rows, total: rows.reduce((sum, r) => sum + r.value, 0) }
 }
 
 /** One colour per category for every donut of a card (ADR 0028), ranked over the current
@@ -342,8 +331,13 @@ export function donutColors(
     for (const c of list) summed.set(c.code, (summed.get(c.code) ?? 0) + toNumber(c.emission))
   const merged = [...summed].map(([code, value]) => ({ code, emission: String(value) }))
   const source = merged.some((c) => toNumber(c.emission) > 0) ? merged : (baseline ?? [])
-  const { rows } = donutData(source, (code) => code, '', theme)
-  return Object.fromEntries(rows.map((r) => [r.code ?? '', r.color]))
+  const colors = (list: Category[], given?: Record<string, string>) =>
+    Object.fromEntries(
+      donutData(list, (code) => code, theme, given).rows.map((r) => [r.code, r.color]),
+    )
+  const ranked = colors(source)
+  // A category only the baseline has gets its own colour too.
+  return { ...colors(baseline ?? [], ranked), ...ranked }
 }
 
 interface ItemParam {
@@ -397,8 +391,9 @@ export function donutOption(input: {
         avoidLabelOverlap: false,
         label: { show: false },
         labelLine: { show: false },
-        // A gap between slices splits them where neighbouring steps are close in lightness.
         padAngle: empty ? 0 : 1.5,
+        // Small categories stay visible beside a dominant one; the list has the exact shares.
+        minAngle: empty ? 0 : 4,
         itemStyle: { borderWidth: 0, borderRadius: 6 },
         emphasis: { scale: true, scaleSize: 4 },
         data: empty
@@ -594,7 +589,7 @@ export interface FlowScope {
   /** The scope's own total, as the KPI card shows it. */
   total: number
   /** Questions or categories by code; only those above 0 are drawn. */
-  parts: { code: string; name: string; value: number }[]
+  parts: { code: string; name: string; value: number; color?: string }[]
   /** Names what the parts leave out of the total, if anything above 0. */
   otherName: string
 }
@@ -603,7 +598,7 @@ export interface FlowScope {
  * its total (C5 cells skip other codes) flow into its own "Other". Node ids are scope and code, so
  * names that repeat never merge two nodes. */
 export function sankeyData(scopes: FlowScope[]): {
-  nodes: { id: string; name: string; scope: FlowScope['key']; total?: number }[]
+  nodes: { id: string; name: string; scope: FlowScope['key']; total?: number; color?: string }[]
   links: { source: string; target: string; value: number; sourceName: string; targetName: string }[]
 } {
   const nodes: ReturnType<typeof sankeyData>['nodes'] = []
@@ -618,7 +613,7 @@ export function sankeyData(scopes: FlowScope[]): {
     if (rest >= 0.005) parts.push({ code: 'other', name: scope.otherName, value: rest })
     for (const part of parts) {
       const target = `${scope.key}:${part.code}`
-      nodes.push({ id: target, name: part.name, scope: scope.key })
+      nodes.push({ id: target, name: part.name, scope: scope.key, color: part.color })
       links.push({
         source,
         target,
@@ -696,12 +691,16 @@ export function sankeyOption(input: {
               // ECharts labels a node with its id when it has one.
               formatter: (p: SankeyParam) => p.data.name ?? p.name,
             },
-            lineStyle: { color: 'source', opacity: 0.28, curveness: 0.5 },
+            lineStyle: { color: 'gradient', opacity: 0.35, curveness: 0.5 },
             data: data.nodes.map((n) => ({
               id: n.id,
               name: n.name,
               total: n.total,
-              itemStyle: { color: theme.scopes[n.scope], borderWidth: 0, borderRadius: 3 },
+              itemStyle: {
+                color: n.color ?? theme.scopes[n.scope],
+                borderWidth: 0,
+                borderRadius: 3,
+              },
               label:
                 n.total === undefined
                   ? undefined

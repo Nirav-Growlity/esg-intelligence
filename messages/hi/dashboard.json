@@ -49,7 +49,6 @@
     "totalScope2": "कुल Scope 2",
     "monthly": "{title}, मासिक उत्सर्जन (TCO2Eq में)",
     "share": "{title}, श्रेणी के अनुसार उत्सर्जन",
-    "other": "अन्य",
     "noData": "कोई डेटा नहीं",
     "category": "श्रेणी",
     "emissions": "TCO2Eq",

@@ -26,6 +26,13 @@
 | Fills | Bars fade from the hue to 60 % at the axis, areas from 22 % to clear | The reference's depth without a new token |
 | API | `scopeMonthly` on each `DashboardYear`: `scope1`, `scope2`, `scope3Defra`, `scope3Protocol`, twelve cells each, built as `totals` of each month's rows (`engine.scope_cells`) | Cells add up to the period's totals exactly; the protocol pick never spans two site-months, so picking per month changes nothing. `monthly` (C5) is unchanged |
 
+**Amended 2026-12-22 (the owner): a colour for every question and category.** This replaces ADR 0028 D1's neutral steps and its grey "Other" slice, from the owner's reference.
+
+- The largest still leads in its scope's hue. The others take one of 14 hues by size (`STEPS` in `charts/theme.ts`), enough for the 15 GHG Protocol categories, so nothing folds into "Other". It applies to the Scope 3 donut and list, the Scope 1 and 2 breakdowns, the Emission Breakdown chart and the PDF.
+- Colours are ranked over the whole period, so a category keeps its colour in every year, in the baseline and in the Emission Breakdown chart, whose flows fade from the scope's hue into the category's.
+- Slices have a minimum size, so a small category stays visible beside a dominant one. The list beside the donut has the exact figures.
+- The order passes the dataviz validator for neighbours on both card surfaces (colour-blind ΔE 8.2 at worst, contrast at least 3:1). This many hues can't all differ from each other: some are close to another category's or another scope's, so the list, the legends and the labels name each one.
+
 The new charts follow ADR 0028's merged updates: each series has an id, so it morphs when the filters change, and each builder sets every key it uses.
 
 ## Not changed

@@ -3,9 +3,11 @@ import { useFormatter, useTranslations } from 'use-intl'
 
 import type { DashboardPeriod } from '@/api/generated/model'
 import { EChart } from '@/components/charts/echart'
-import { useChartTheme } from '@/components/charts/theme'
+import { scopeTheme, useChartTheme } from '@/components/charts/theme'
 import {
+  donutColors,
   type FlowScope,
+  questionColors,
   sankeyData,
   sankeyOption,
   scopeTrends,
@@ -107,6 +109,26 @@ export function BreakdownCard({
       (period.monthly[code] ?? []).reduce((total, cell) => total + toNumber(cell), 0)
     const name = (code: string) =>
       questions.has(`${code}.name`) ? questions(`${code}.name`) : code
+    const categories = (period: DashboardPeriod) =>
+      protocol ? period.protocolCategories : period.defraCategories
+    // The scope's own card takes its colours the same way, so a question or category has one
+    // colour on the page.
+    const questionsOf = (scope: 1 | 2) =>
+      questionColors(
+        scope,
+        current.monthly,
+        baseline?.monthly ?? null,
+        scopeTheme(theme, `scope${scope}`),
+      )
+    const colors: Record<string, string> = {
+      ...questionsOf(1),
+      ...questionsOf(2),
+      ...donutColors(
+        [categories(current)],
+        baseline ? categories(baseline) : null,
+        scopeTheme(theme, 'scope3'),
+      ),
+    }
     const build = (period: DashboardPeriod) => {
       const scope = (
         key: FlowScope['key'],
@@ -129,6 +151,7 @@ export function BreakdownCard({
             code,
             name: t(`charts.${code}`),
             value: sum(period, code),
+            color: colors[code],
           })),
         ),
         scope(
@@ -139,16 +162,18 @@ export function BreakdownCard({
             code,
             name: t(`charts.${code}`),
             value: sum(period, code),
+            color: colors[code],
           })),
         ),
         scope(
           'scope3',
           scope3Title,
           protocol ? period.scope3Protocol : period.scope3Defra,
-          (protocol ? period.protocolCategories : period.defraCategories).map((c) => ({
+          categories(period).map((c) => ({
             code: c.code,
             name: name(c.code),
             value: toNumber(c.emission),
+            color: colors[c.code],
           })),
         ),
       ]

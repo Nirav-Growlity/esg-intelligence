@@ -49,7 +49,6 @@
     "totalScope2": "Yhteensä Scope 2",
     "monthly": "{title}, kuukausittaiset päästöt yksikössä TCO2Eq",
     "share": "{title}, päästöt kategorioittain",
-    "other": "Muu",
     "noData": "Ei tietoja",
     "category": "Luokka",
     "emissions": "TCO2Eq",

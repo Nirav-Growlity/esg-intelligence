@@ -49,7 +49,6 @@
     "totalScope2": "I alt Scope 2",
     "monthly": "{title}, månedlige emissioner i TCO2Eq",
     "share": "{title}, emissioner pr. kategori",
-    "other": "Andre",
     "noData": "Ingen data",
     "category": "Kategori",
     "emissions": "TCO2Eq",

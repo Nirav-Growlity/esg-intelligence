@@ -15,9 +15,9 @@ export interface ChartTheme {
   tooltip: { background: string; border: string; ink: string }
   /** The largest series or slice: brand blue (ADR 0028). */
   lead: string
-  /** The rest, by size: neutral steps from strong to faint, never cycled. */
+  /** The rest, by size: a hue each, never cycled (ADR 0031). */
   steps: readonly string[]
-  /** The "Other" slice, fainter than every step. */
+  /** A series past the last step. */
   other: string
   /** The ring drawn when there is nothing to show. */
   empty: string
@@ -39,18 +39,48 @@ const SCOPES: Record<ChartMode, ScopeColors> = {
 }
 
 /** The theme with a scope's hue as the lead, so inside that scope's charts the largest series
- * leads in the scope's colour and the rest keep the neutral steps (ADR 0031 on ADR 0028 D1). */
+ * leads in the scope's colour and the rest take a hue each (ADR 0031). */
 export function scopeTheme(theme: ChartTheme, scope: keyof ScopeColors): ChartTheme {
   return { ...theme, lead: theme.scopes[scope] }
 }
 
-// ADR 0028: one accent per chart. The largest series takes brand blue; the others step down a
-// neutral ramp tinted like the page, so the eye lands on what drives the footprint. Adjacent
-// steps sit about 8 % apart in lightness, slices are split by the surface colour and the table
-// beside each donut names them, so they stay apart without hue.
+// ADR 0031: a hue for every question and category after the largest, enough for the 15 GHG
+// Protocol categories. The order keeps neighbours apart for colour-blind readers, after Scope 3's
+// violet and, for the first two, beside each scope's hue (dataviz validator, both card surfaces):
+// re-run it before changing one.
 const STEPS: Record<ChartMode, readonly string[]> = {
-  light: ['#41454f', '#575b66', '#6d717c', '#838792', '#989ca6', '#abaeb7', '#bcbfc7'],
-  dark: ['#c3c6cf', '#a9acb7', '#90939f', '#7a7d89', '#666975', '#575a65', '#4b4e58'],
+  light: [
+    '#059669',
+    '#4f46e5',
+    '#5f8f0a',
+    '#db2777',
+    '#b58100',
+    '#e0476b',
+    '#c026d3',
+    '#dd5a16',
+    '#0d9488',
+    '#a0522d',
+    '#0891b2',
+    '#d9363e',
+    '#257de0',
+    '#2f8a1f',
+  ],
+  dark: [
+    '#10b07a',
+    '#6366f1',
+    '#72a814',
+    '#ec4899',
+    '#c78f00',
+    '#f2607a',
+    '#d946ef',
+    '#ee6a14',
+    '#10a394',
+    '#b8754a',
+    '#08a2c0',
+    '#ef4444',
+    '#338ced',
+    '#3eac5c',
+  ],
 }
 
 const FALLBACK: Record<ChartMode, Record<string, string>> = {

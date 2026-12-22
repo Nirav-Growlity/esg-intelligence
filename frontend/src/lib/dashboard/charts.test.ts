@@ -1,7 +1,8 @@
-import { type ChartTheme, scopeTheme } from '@/components/charts/theme'
+import { type ChartTheme, readChartTheme, scopeTheme } from '@/components/charts/theme'
 
 import {
   donutColors,
+  questionColors,
   donutData,
   donutOption,
   monthIndexes,
@@ -229,7 +230,7 @@ describe('monthlyOption', () => {
 })
 
 describe('rankedColors', () => {
-  it('gives the largest total the lead and the rest neutral steps, ties in order', () => {
+  it('gives the largest total the lead and the rest the steps, ties in order', () => {
     const colors = rankedColors(
       [
         { key: 'a', slot: 0, values: [1, 1] },
@@ -283,7 +284,6 @@ describe('donutData (C9)', () => {
         { code: 'Q9', emission: '5' },
       ],
       name,
-      'Other',
       THEME,
     )
     expect(data.rows.map((r) => [r.code, r.value, r.color])).toEqual([
@@ -301,7 +301,6 @@ describe('donutData (C9)', () => {
         { code: 'Q7', emission: '1' },
       ],
       name,
-      'Other',
       THEME,
       { Q6: '#0000ff', Q9: '#000001' },
     )
@@ -326,21 +325,17 @@ describe('donutData (C9)', () => {
     })
   })
 
-  it('never draws a slice in the "Other" grey because it was folded in the current period', () => {
-    const data = donutData([{ code: 'Q7', emission: '1' }], name, 'Other', THEME, { Q7: '#808080' })
-    expect(data.rows[0].color).toBe('#000001')
-  })
-
-  it('folds the smallest into "Other" past eight categories', () => {
-    const categories = Array.from({ length: 10 }, (_, i) => ({
-      code: `C${i + 1}`,
-      emission: String(10 - i),
-    }))
-    const data = donutData(categories, name, 'Other', THEME)
-    expect(data.rows).toHaveLength(10)
-    expect(data.slices).toHaveLength(8)
-    expect(data.slices[7]).toEqual({ code: null, name: 'Other', value: 6, color: '#808080' })
-    expect(data.rows[9].color).toBe('#808080')
+  it('gives a category only the baseline has the colour its donut shows', () => {
+    const baseline = [
+      { code: 'Q6', emission: '1' },
+      { code: 'Q7', emission: '9' },
+    ]
+    const colors = donutColors([[{ code: 'Q6', emission: '1' }]], baseline, THEME)
+    expect(colors).toEqual({ Q6: '#0000ff', Q7: '#000001' })
+    expect(donutData(baseline, (code) => code, THEME, colors).rows.map((r) => r.color)).toEqual([
+      '#000001',
+      '#0000ff',
+    ])
   })
 })
 
@@ -535,14 +530,14 @@ describe('sankeyOption (ADR 0031)', () => {
     expect(empty.series).toEqual([])
   })
 
-  it('hides the title again once there is a flow, and colours nodes by scope', () => {
+  it('hides the title again once there is a flow, and colours a part in its own hue', () => {
     const option = sankeyOption({
       data: sankeyData([
         {
           key: 'scope2',
           name: 'Scope 2',
           total: 3,
-          parts: [{ code: 'Q4', name: 'Electricity', value: 3 }],
+          parts: [{ code: 'Q4', name: 'Electricity', value: 3, color: '#123456' }],
           otherName: '',
         },
       ]),
@@ -555,7 +550,7 @@ describe('sankeyOption (ADR 0031)', () => {
     }
     expect(option.title.show).toBe(false)
     expect(option.series[0].id).toBe('flow')
-    expect(option.series[0].data.map((n) => n.itemStyle.color)).toEqual(['#00aa00', '#00aa00'])
+    expect(option.series[0].data.map((n) => n.itemStyle.color)).toEqual(['#00aa00', '#123456'])
   })
 })
 
@@ -581,11 +576,46 @@ describe('sparklineOption (ADR 0031)', () => {
 })
 
 describe('scopeTheme (ADR 0031)', () => {
-  it("leads a scope's charts in its hue and keeps the neutral steps", () => {
+  it("leads a scope's charts in its hue and keeps the steps", () => {
     const theme = scopeTheme(THEME, 'scope1')
     expect(theme.lead).toBe('#aa0000')
     expect(theme.steps).toBe(THEME.steps)
     const colors = rankedColors(scopeSeries(1, CELLS, 'breakdown', 'CY'), theme)
     expect(colors).toEqual({ Q3: '#aa0000', Q1: '#000001', Q2: '#000002' })
+  })
+})
+
+describe('the chart palette (ADR 0031)', () => {
+  it('gives each of the 15 GHG Protocol categories a colour of its own, in both modes', () => {
+    const categories = Array.from({ length: 15 }, (_, i) => ({
+      code: `C${i + 1}`,
+      emission: String(15 - i),
+    }))
+    for (const dark of [false, true]) {
+      const root = document.createElement('div')
+      root.classList.toggle('dark', dark)
+      const theme = scopeTheme(readChartTheme(root), 'scope3')
+      const colors = donutColors([categories], null, theme)
+      expect(colors.C1).toBe(theme.scopes.scope3)
+      expect(new Set(Object.values(colors)).size).toBe(15)
+      expect(Object.values(colors)).not.toContain(theme.other)
+    }
+  })
+})
+
+describe('questionColors', () => {
+  const year = (value: string) => Array.from({ length: 12 }, () => value)
+
+  it('ranks the whole period, so one year or one question keeps its colour', () => {
+    const cells = { Q1: year('1'), Q2: year('3'), Q3: year('0') }
+    expect(questionColors(1, cells, null, THEME)).toMatchObject({
+      Q2: THEME.lead,
+      Q1: THEME.steps[0],
+      total: THEME.lead,
+    })
+  })
+
+  it('ranks the baseline when the period is empty', () => {
+    expect(questionColors(1, {}, { Q3: year('1') }, THEME)).toMatchObject({ Q3: THEME.lead })
   })
 })

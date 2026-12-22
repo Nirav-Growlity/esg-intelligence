@@ -49,7 +49,6 @@
     "totalScope2": "Gesamt Scope 2",
     "monthly": "{title}, monatliche Emissionen in TCO2Eq",
     "share": "{title}, Emissionen nach Kategorie",
-    "other": "Sonstiges",
     "noData": "Keine Daten",
     "category": "Kategorie",
     "emissions": "TCO2Eq",
