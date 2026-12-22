@@ -20,6 +20,7 @@
 | Long scopes | Only the open scope's rows scroll, so the other scopes stay in sight. A button at the foot says how many rows are further down and goes there, then back to the top. In the list and on its jump button a GHG Protocol category goes by its name alone, without "Category N:"; the form's title, the breadcrumb and the bottom bar keep the number | Picked by the owner from eight working mockups; 15 categories and their methodologies took too much scrolling |
 | Scopes | Opening a scope's section shows its questions and no longer goes to the scope's landing question | The list shows where to go, so the jump isn't needed |
 | Bottom bar | The emission total in two lines, with labelled Previous and Next beside it. They walk the scope as before and stop at its ends | The owner's request |
+| Button names | "Skip, Next Question" for Skip & Next, and "Save → Dec 2026", with the month it opens, for Save & Continue. Both work as before; when that month is in the future, the save goes through and the page stays | The owner's request (2026-12-22); the button says where it goes |
 
 ## Not changed
 

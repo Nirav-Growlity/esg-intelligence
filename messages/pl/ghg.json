@@ -183,7 +183,7 @@
     "bulkImport": "Import zbiorczy",
     "bulkImportLocked": "Skontaktuj się z administratorem, aby włączyć import zbiorczy",
     "viewHistory": "Wyświetl historię",
-    "skipNext": "Pomiń i przejdź dalej",
+    "skipNext": "Pomiń, następne pytanie",
     "skipped": "Ocena pomyślnie pominięta",
     "loadFailed": "Nie udało się wczytać oceny GHG dla pytania {code}",
     "protocolLoadFailed": "Nie udało się wczytać oceny GHG Protocol dla pytania {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Zapisz",
-    "saveContinue": "Zapisz i kontynuuj",
+    "saveContinue": "Zapisz → {month}",
     "reset": "Resetuj",
     "saved": "Zapisano pomyślnie",
     "future": "Przyszłe wpisy nie są dostępne do wprowadzenia",

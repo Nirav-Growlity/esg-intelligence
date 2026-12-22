@@ -183,7 +183,7 @@
     "bulkImport": "Joukkotuonti",
     "bulkImportLocked": "Ota yhteyttä järjestelmänvalvojaan ottaaksesi käyttöön joukkotuonnin",
     "viewHistory": "Näytä historia",
-    "skipNext": "Ohita ja seuraava",
+    "skipNext": "Ohita, seuraava kysymys",
     "skipped": "Arviointi ohitettu onnistuneesti",
     "loadFailed": "GHG-arvioinnin lataus epäonnistui kysymykselle {code}",
     "protocolLoadFailed": "GHG Protocol -arvioinnin lataus epäonnistui kysymykselle {code}",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "Tallenna",
-    "saveContinue": "Tallenna ja jatka",
+    "saveContinue": "Tallenna → {month}",
     "reset": "Nollaa",
     "saved": "Tallennettu onnistuneesti",
     "future": "Tulevia osallistumisia ei voi enää tehdä",

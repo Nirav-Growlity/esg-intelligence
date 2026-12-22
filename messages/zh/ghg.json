@@ -183,7 +183,7 @@
     "bulkImport": "批量导入",
     "bulkImportLocked": "请联系管理员启用批量导入功能",
     "viewHistory": "查看历史记录",
-    "skipNext": "跳过 & 下一个",
+    "skipNext": "跳过，下一题",
     "skipped": "已成功跳过评估",
     "loadFailed": "问题 {code} 的 GHG 评估加载失败",
     "protocolLoadFailed": "问题 {code} 的 GHG Protocol 评估加载失败",
@@ -191,7 +191,7 @@
   },
   "form": {
     "save": "保存",
-    "saveContinue": "保存并继续",
+    "saveContinue": "保存 → {month}",
     "reset": "重置",
     "saved": "保存成功",
     "future": "未来参赛资格将不再开放。",
