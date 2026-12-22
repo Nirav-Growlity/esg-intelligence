@@ -151,7 +151,9 @@
     "noQuestions": "Dla tego zakresu nie ma pytań oceniających.",
     "locked": "Aby włączyć tę funkcję, skontaktuj się z administratorem",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "Metodyki"
+    "methodologiesLabel": "Metodyki",
+    "more": "Jeszcze {count}",
+    "backToTop": "Wróć na górę"
   },
   "methodologies": {
     "average_data_method": "Średnia - Metoda danych",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "Obiekty",
     "progress": "{answered} z {total}",
-    "progressLabel": "Udzielone odpowiedzi",
     "bulkImport": "Import zbiorczy",
     "bulkImportLocked": "Skontaktuj się z administratorem, aby włączyć import zbiorczy",
     "viewHistory": "Wyświetl historię",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "Emisje z: {name}",
     "avoided": "Emisje uniknięte dzięki: {name}",
-    "unit": "tCO₂e",
-    "previousLabel": "Poprzednie pytanie",
-    "nextLabel": "Następne pytanie"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "Pełna historia pytań",

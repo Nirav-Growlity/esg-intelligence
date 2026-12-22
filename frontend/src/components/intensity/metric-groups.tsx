@@ -64,6 +64,7 @@ export function MetricGroups({
     if (category !== 'Waste') return null
     return (
       <SimpleSelect
+        raised
         aria-label={t('wasteMethod')}
         value={wasteMethod}
         onChange={onWasteMethod}

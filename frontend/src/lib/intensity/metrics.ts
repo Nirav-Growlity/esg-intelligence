@@ -65,6 +65,9 @@ export interface YearOption {
   label: string
 }
 
+export const yearLabel = (year: number, financial: boolean) =>
+  financial ? `${year - 1}-${String(year).slice(2)}` : String(year)
+
 /** getYearOptions: newest first down to 2015, never before 2026. A financial year is named by
  * the year it ends in and labelled "2025-26"; the list then reaches one year further. */
 export function yearOptions(financial: boolean, now: Date = new Date()): YearOption[] {
@@ -73,7 +76,7 @@ export function yearOptions(financial: boolean, now: Date = new Date()): YearOpt
   for (let year = newest; year >= 2015; year--) {
     options.push({
       value: String(year),
-      label: financial ? `${year - 1}-${String(year).slice(2)}` : String(year),
+      label: yearLabel(year, financial),
     })
   }
   return options

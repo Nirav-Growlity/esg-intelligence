@@ -1,21 +1,12 @@
 import { Link, useRouterState } from '@tanstack/react-router'
-import {
-  ChevronDown,
-  ChevronsUpDown,
-  Eye,
-  LogOut,
-  type LucideIcon,
-  Search,
-  UserRound,
-} from 'lucide-react'
+import { ChevronDown, Eye, type LucideIcon, Search } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { SessionOut } from '@/api/generated/model'
+import { AccountMenu, type AccountLink } from '@/components/account-menu'
 import { CommandPalette, type PaletteGroup } from '@/components/command-palette'
 import { SwapIcon } from '@/components/swap-icon'
-import { ThemeToggle } from '@/components/theme-toggle'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -24,21 +15,12 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Kbd } from '@/components/ui/kbd'
 import { Separator } from '@/components/ui/separator'
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -48,15 +30,20 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar'
-import { useSignOut, useStopLoginAs } from '@/lib/account-actions'
+import type { FeatureState } from '@/lib/access'
+import { useStopLoginAs } from '@/lib/account-actions'
 import { cn } from '@/lib/utils'
 
-/** A sidebar link, or a group of links ("More"), in the order and with the gates of today's header. */
+/** A sidebar link, a module with its pages (a group with an icon, ADR 0033), or a labelled group
+ * of links ("More"). */
 export interface NavItem {
   to: string
   label: string
@@ -65,21 +52,24 @@ export interface NavItem {
   badge?: ReactNode
   /** What the badge says, read as part of the link's name and shown in its tooltip. */
   badgeLabel?: string
-  /** Other paths that belong to this section (the GHG report under Reports). */
+  /** Other paths that belong to this section (the Reports page under GHG Report). */
   activeFor?: string[]
-  items?: { to: string; label: string; icon?: LucideIcon }[]
+  items?: Omit<NavItem, 'items'>[]
 }
 
 interface ShellProps {
   session: SessionOut
   nav: NavItem[]
   homeHref: string
-  profileHref: string
-  showThemeToggle: boolean
-  /** Links above the user menu (the org's settings). */
-  footerNav?: NavItem[]
-  /** Beside the theme switch (the notification bell). */
+  /** The account menu's pages: the profile, and the org's settings. */
+  accountLinks: AccountLink[]
+  showTheme: boolean
+  /** The `translation` feature; the admin panel has no language choice. */
+  language?: FeatureState
+  /** Before the account menu (the notification bell). */
   headerActions?: ReactNode
+  /** Under the page (the org's site footer). */
+  footer?: ReactNode
   children: ReactNode
 }
 
@@ -109,28 +99,40 @@ export function AppShell({
   session,
   nav,
   homeHref,
-  profileHref,
-  showThemeToggle,
-  footerNav = [],
+  accountLinks,
+  showTheme,
+  language,
   headerActions,
+  footer,
   children,
 }: ShellProps) {
   const t = useTranslations('app.nav')
-  const tu = useTranslations('app.userMenu')
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const [paletteOpen, setPaletteOpen] = useState(false)
 
   // The profile page lives under /admin/user but belongs to no section.
+  const accountPage = accountLinks.find((link) => link.to === pathname)
   const isActive = (to: string, also: string[] = []) =>
-    pathname !== profileHref &&
+    !accountPage &&
     [to, ...also].some((path) => pathname === path || pathname.startsWith(`${path}/`))
 
   const links = nav.filter((item) => !item.items)
-  const groups = nav.filter((item) => item.items)
-  const flat: NavItem[] = [...nav.flatMap((item) => item.items ?? [item]), ...footerNav]
+  const modules = nav.filter((item) => item.items && item.icon)
+  const groups = nav.filter((item) => item.items && !item.icon)
+  const flat: NavItem[] = nav.flatMap((item) => item.items ?? [item])
+  const currentModule = modules.find((module) =>
+    module.items?.some((page) => isActive(page.to, page.activeFor)),
+  )?.to
+  // One module open at a time: the one the page is in, until the person opens another. Held
+  // here so it survives the sidebar collapsing and opening again.
+  const [openModule, setOpenModule] = useState(currentModule ?? modules.at(0)?.to)
+  const [lastModule, setLastModule] = useState(currentModule)
+  if (currentModule !== lastModule) {
+    setLastModule(currentModule)
+    if (currentModule) setOpenModule(currentModule)
+  }
   const section =
-    flat.find((item) => isActive(item.to, item.activeFor))?.label ??
-    (pathname === profileHref ? tu('profile') : undefined)
+    flat.find((item) => isActive(item.to, item.activeFor))?.label ?? accountPage?.label
 
   const paletteGroups: PaletteGroup[] = [
     {
@@ -141,10 +143,7 @@ export function AppShell({
     },
     {
       value: t('account'),
-      items: [
-        ...footerNav.map(({ to, label, icon }) => ({ to, label, icon })),
-        { to: profileHref, label: tu('profile'), icon: UserRound },
-      ],
+      items: accountLinks,
     },
   ].filter((group) => group.items.length > 0)
 
@@ -175,6 +174,19 @@ export function AppShell({
           <Brand href={homeHref} />
         </SidebarHeader>
         <SidebarContent role="navigation" aria-label={t('label')}>
+          {modules.map((module) => (
+            <SidebarGroup key={module.to}>
+              <SidebarGroupContent>
+                <NavModule
+                  module={module}
+                  isActive={isActive}
+                  current={module.to === currentModule}
+                  open={module.to === openModule}
+                  onOpenChange={(open) => setOpenModule(open ? module.to : undefined)}
+                />
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
           {links.length > 0 && (
             <SidebarGroup>
               <SidebarGroupContent>
@@ -191,10 +203,6 @@ export function AppShell({
             </SidebarGroup>
           ))}
         </SidebarContent>
-        <SidebarFooter>
-          {footerNav.length > 0 && <NavLinks items={footerNav} isActive={isActive} />}
-          <UserMenu session={session} profileHref={profileHref} />
-        </SidebarFooter>
         <SidebarRail aria-label={t('toggleSidebar')} title={t('toggleSidebar')} />
       </Sidebar>
       <SidebarInset id="main" tabIndex={-1} className="min-w-0 outline-none">
@@ -236,10 +244,20 @@ export function AppShell({
               </Kbd>
             </button>
             {headerActions}
-            {showThemeToggle && <ThemeToggle />}
+            <AccountMenu
+              session={session}
+              links={accountLinks}
+              theme={showTheme}
+              language={language}
+            />
           </div>
         </header>
-        <div className="w-full flex-1 px-4 py-6 md:px-6 lg:px-8">{children}</div>
+        {/* A page with its own bottom bar becomes a column, so the bar reaches the bottom of a
+            short page too. */}
+        <div className="w-full flex-1 px-4 py-6 has-data-page-bar:flex has-data-page-bar:flex-col md:px-6 lg:px-8">
+          {children}
+        </div>
+        {footer}
       </SidebarInset>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} groups={paletteGroups} />
       {session.impersonation && session.org && (
@@ -253,9 +271,22 @@ function Brand({ href }: { href: string }) {
   return (
     <Link
       to={href}
-      className="flex h-10 shrink-0 items-center rounded-md px-2 outline-none group-data-[collapsible=icon]:invisible focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+      className="flex h-10 shrink-0 items-center rounded-md px-2 outline-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring"
     >
-      <img src="/growlity-logo.svg" alt="Growlity" width={94} height={28} className="h-7 w-auto" />
+      <img
+        src="/growlity-logo.svg"
+        alt="Growlity"
+        width={94}
+        height={28}
+        className="h-7 w-auto group-data-[collapsible=icon]:hidden"
+      />
+      <img
+        src="/growlity-g.svg"
+        alt="Growlity"
+        width={24}
+        height={24}
+        className="hidden size-6 group-data-[collapsible=icon]:block"
+      />
     </Link>
   )
 }
@@ -304,75 +335,66 @@ function NavLinks({
   )
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/)
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')).toUpperCase()
-}
-
-function UserMenu({ session, profileHref }: { session: SessionOut; profileHref: string }) {
-  const t = useTranslations('app.userMenu')
-  const signOut = useSignOut()
-  const stopLoginAs = useStopLoginAs()
-  const { isMobile } = useSidebar()
-  const { user } = session
+/** A module and its pages. The one the page is in wears the brand colour, and the tint too while
+ * it is folded and hides the page's own row. Collapsed to icons, its pages stand on their own so
+ * each stays one click away. */
+function NavModule({
+  module,
+  isActive,
+  current,
+  open,
+  onOpenChange,
+}: {
+  module: NavItem
+  isActive: (to: string, also?: string[]) => boolean
+  current: boolean
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const { state, isMobile, setOpenMobile } = useSidebar()
+  const pages = module.items ?? []
+  if (state === 'collapsed' && !isMobile) return <NavLinks items={pages} isActive={isActive} />
+  const Icon = module.icon
   return (
     <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={t('open')}
-            render={
-              <SidebarMenuButton
-                size="lg"
-                className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
-              />
-            }
-          >
-            <Avatar className="size-8 rounded-lg">
-              <AvatarFallback className="rounded-lg bg-accent text-xs font-medium text-accent-foreground">
-                {initials(user.name || user.email) || <UserRound className="size-4" />}
-              </AvatarFallback>
-            </Avatar>
-            <span className="grid min-w-0 flex-1 text-left leading-tight">
-              <span className="truncate text-sm font-medium text-sidebar-accent-foreground">
-                {user.name}
-              </span>
-              <span className="truncate text-xs">{user.email}</span>
-            </span>
-            <ChevronsUpDown className="ml-auto size-4" aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            side={isMobile ? 'top' : 'right'}
-            align="end"
-            sideOffset={8}
-            className="w-60"
-          >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="grid gap-0.5">
-                <span className="truncate text-sm font-medium text-foreground">{user.name}</span>
-                <span className="truncate font-normal">{user.email}</span>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem render={<Link to={profileHref} />}>
-              <UserRound />
-              {t('profile')}
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            {session.impersonation ? (
-              <DropdownMenuItem onClick={() => void stopLoginAs('/')}>
-                <LogOut />
-                {t('stopImpersonating')}
-              </DropdownMenuItem>
-            ) : (
-              <DropdownMenuItem onClick={() => void signOut()}>
-                <LogOut />
-                {t('signOut')}
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
+      <Collapsible open={open} onOpenChange={onOpenChange} render={<SidebarMenuItem />}>
+        <CollapsibleTrigger
+          render={
+            <SidebarMenuButton
+              isActive={current && !open}
+              className={cn('font-medium', ACTIVE, current && 'text-accent-foreground')}
+            />
+          }
+        >
+          {Icon && <Icon aria-hidden />}
+          <span className="truncate">{module.label}</span>
+          <ChevronDown
+            aria-hidden
+            className="ml-auto text-muted-foreground transition-transform duration-200 group-data-panel-open/menu-button:rotate-180 motion-reduce:transition-none"
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <SidebarMenuSub className="mt-1">
+            {pages.map((page) => {
+              const PageIcon = page.icon
+              const active = isActive(page.to, page.activeFor)
+              return (
+                <SidebarMenuSubItem key={page.to}>
+                  <SidebarMenuSubButton
+                    isActive={active}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn('h-8 [&>svg]:text-current', ACTIVE)}
+                    render={<Link to={page.to} onClick={() => isMobile && setOpenMobile(false)} />}
+                  >
+                    {PageIcon && <PageIcon aria-hidden />}
+                    <span>{page.label}</span>
+                  </SidebarMenuSubButton>
+                </SidebarMenuSubItem>
+              )
+            })}
+          </SidebarMenuSub>
+        </CollapsibleContent>
+      </Collapsible>
     </SidebarMenu>
   )
 }

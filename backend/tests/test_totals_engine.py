@@ -239,6 +239,42 @@ def test_monthly_cells_by_year_keep_each_calendar_year_apart() -> None:
     assert [cells[y]["Q1"][3] for y in (2024, 2025, 2026)] == [0, 1, 2]
 
 
+def test_scope_cells_follow_the_totals_rules_month_by_month() -> None:
+    rows = [
+        detail("Q1", "1", month=1),
+        detail("Q6", "32", scope="1", month=1),
+        detail("Q4", "4", month=2),
+        detail("Q4", "-1", month=2),
+        detail("Q19", "8", month=2),
+        detail("Q9", "5", month=3),
+        detail("C1", "8", month=3, method="x"),
+        detail("C1", "6", month=3, method="y"),
+        detail("C1", "5", month=4, method="x"),
+    ]
+
+    cells = engine.scope_cells(rows)
+    whole = engine.totals(rows)
+
+    assert set(cells) == {"scope1", "scope2", "scope3Defra", "scope3Protocol"}
+    # Every code of the scope counts, Q19 none, negatives sum, the lowest method per month.
+    assert cells["scope1"][0] == 33
+    assert cells["scope2"][1] == 3
+    assert cells["scope3Defra"][2] == 5
+    assert cells["scope3Protocol"][2:4] == [6, 5]
+    assert sum(cells["scope1"]) == whole.scope1
+    assert sum(cells["scope2"]) == whole.scope2
+    assert sum(cells["scope3Defra"]) == whole.scope3_defra
+    assert sum(cells["scope3Protocol"]) == whole.scope3_protocol
+
+
+def test_scope_cells_by_year_keep_each_calendar_year_apart() -> None:
+    rows = [detail("Q1", "1", year=2025, month=4), detail("Q1", "2", year=2026, month=4)]
+
+    cells = engine.scope_cells_by_year(rows, [2024, 2025, 2026])
+
+    assert [cells[y]["scope1"][3] for y in (2024, 2025, 2026)] == [0, 1, 2]
+
+
 # Which rows reach the engine
 
 

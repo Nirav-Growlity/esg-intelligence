@@ -4,6 +4,11 @@ import { useProtocolMetadata } from './api'
 import { methodologyTitle } from './protocol'
 import type { Step } from './questions'
 
+/** "Category 2: Capital Goods" as "Capital Goods" (ADR 0034). Every language puts the number
+ * before a colon, some of them a full-width one. */
+export const withoutCategoryNumber = (name: string) =>
+  name.replace(/^[^:：]*\d+[^:：]*[:：]\s*/, '')
+
 /** A step's names: the question's, or the category's with its methodology, which the
  * messages name, else the form's option, else the key in title case. */
 export function useStepNames(year: number, protocol: boolean) {
@@ -20,6 +25,8 @@ export function useStepNames(year: number, protocol: boolean) {
     methodology ? `${text} - ${methodologyName(code, methodology)}` : text
   return {
     methodologyName,
+    // The question list and its jump button say the scope beside the name.
+    listName: (code: string) => withoutCategoryNumber(t(`questions.${code}.name`)),
     name: (step: Step) => withMethodology(t(`questions.${step.code}.name`), step),
     title: (step: Step) => withMethodology(t(`questions.${step.code}.title`), step),
     // The footer names the question or category alone (AssessmentFooterV2.tsx:153).

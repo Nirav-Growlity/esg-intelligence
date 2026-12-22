@@ -51,7 +51,8 @@
     "saved": "Operational metrics saved successfully!",
     "failed": "Failed to save operational metrics",
     "invalid": "Enter a number of 0 or more.",
-    "wholeNumber": "Enter a whole number of 0 or more."
+    "wholeNumber": "Enter a whole number of 0 or more.",
+    "millions": "{currency} Mn"
   },
   "productionUnits": {
     "Unit": "Unit",

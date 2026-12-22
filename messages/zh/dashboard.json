@@ -12,8 +12,7 @@
     "month": "月",
     "locations": "地点",
     "allSite": "所有网站",
-    "baseline": "基准期",
-    "noComparison": "毫无可比性"
+    "baseline": "基准期"
   },
   "periods": {
     "current": "本期",
@@ -50,11 +49,15 @@
     "totalScope2": "总计Scope 2",
     "monthly": "{title}，月度排放量（TCO2Eq）",
     "share": "{title}，按类别划分的排放量",
-    "other": "其他",
     "noData": "无数据",
     "category": "类别",
     "emissions": "TCO2Eq",
-    "percent": "分享"
+    "percent": "分享",
+    "totalGhg": "温室气体总排放量",
+    "flow": "排放明细",
+    "flowLabel": "{title}，各Scope到其排放源的排放量",
+    "trend": "{title}，按月",
+    "otherOf": "{scope}，其他"
   },
   "empty": {
     "title": "欢迎来到您的ESG控制面板",

@@ -10,7 +10,7 @@ import {
 import type { SessionOutSiteGate } from '@/api/generated/model'
 import { getOrgsFeaturesQueryKey, orgsFeatures } from '@/api/generated/orgs/orgs'
 
-import { type Destination, landingFor } from './access'
+import { type Destination, type FeatureStates, landingFor } from './access'
 
 export const sessionQuery = queryOptions({
   queryKey: getAccountsSessionQueryKey(),
@@ -25,27 +25,44 @@ export const featuresQuery = queryOptions({
   staleTime: 60_000,
 })
 
+/** No answer came, or the server failed to give one; anything else is its answer. */
+const isDown = (error: unknown) => !(error instanceof ApiError) || error.status >= 500
+
 /** The signed-in session, or null when nobody is (any 401). `fresh` asks the server again
- * instead of trusting the cached minute, for checks today's app ran on every page load. */
+ * instead of trusting the cached minute, for checks today's app ran on every page load. When
+ * the server is down, the last answer stands: opening Settings re-runs this check, and an error
+ * screen would take the half-filled form behind it. A refusal always counts. */
 export async function loadSession(queryClient: QueryClient, { fresh = false } = {}) {
   try {
     return await queryClient.query(fresh ? { ...sessionQuery, staleTime: 0 } : sessionQuery)
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null
+    const last = queryClient.getQueryData(sessionQuery.queryKey)
+    if (last && isDown(error)) return last
     throw error
   }
 }
 
-/** Follows a guard's answer. Login as reaching a place it may not be ends, as today's
- * exit route does: errors are ignored and the staff member lands in the admin panel. */
+/** The org's feature states, with the last answer standing in as for the session. */
+export async function loadFeatures(queryClient: QueryClient): Promise<FeatureStates> {
+  try {
+    return await queryClient.query(featuresQuery)
+  } catch (error) {
+    const last = queryClient.getQueryData<FeatureStates>([...featuresQuery.queryKey])
+    if (last && isDown(error)) return last
+    throw error
+  }
+}
+
 /** Where `/` sends the visitor (accounts.md, "Landing for a signed-in user"). */
 export async function landing(queryClient: QueryClient, panel?: string): Promise<Destination> {
   const session = await loadSession(queryClient)
-  const features =
-    session?.org && !session.impersonation ? await queryClient.query(featuresQuery) : null
+  const features = session?.org && !session.impersonation ? await loadFeatures(queryClient) : null
   return landingFor(session, features, panel)
 }
 
+/** Follows a guard's answer. Login as reaching a place it may not be ends, as today's
+ * exit route does: errors are ignored and the staff member lands in the admin panel. */
 export async function goTo(destination: Destination, queryClient: QueryClient): Promise<never> {
   if (destination === 'stop-login-as') {
     await accountsStopLoginAs({}).catch(() => undefined)

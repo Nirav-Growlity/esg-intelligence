@@ -1,4 +1,4 @@
-import { BarChart, LineChart, PieChart } from 'echarts/charts'
+import { BarChart, LineChart, PieChart, SankeyChart } from 'echarts/charts'
 import {
   GraphicComponent,
   GridComponent,
@@ -15,6 +15,7 @@ echarts.use([
   BarChart,
   LineChart,
   PieChart,
+  SankeyChart,
   GraphicComponent,
   GridComponent,
   LegendComponent,

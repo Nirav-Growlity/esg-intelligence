@@ -151,7 +151,9 @@
     "noQuestions": "Der er ingen vurderingsspørgsmål tilgængelige for dette omfang.",
     "locked": "Kontakt din administrator for at aktivere denne funktion",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "Metoder"
+    "methodologiesLabel": "Metoder",
+    "more": "{count} mere",
+    "backToTop": "Til toppen"
   },
   "methodologies": {
     "average_data_method": "Gennemsnit - Datametode",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "Lokationer",
     "progress": "{answered} af {total}",
-    "progressLabel": "Besvarede spørgsmål",
     "bulkImport": "Masseimport",
     "bulkImportLocked": "Kontakt din administrator for at aktivere masseimport",
     "viewHistory": "Vis historik",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "Emissioner fra {name}",
     "avoided": "Emissioner undgået ved {name}",
-    "unit": "tCO₂e",
-    "previousLabel": "Forrige spørgsmål",
-    "nextLabel": "Næste spørgsmål"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "Komplet spørgsmålshistorik",

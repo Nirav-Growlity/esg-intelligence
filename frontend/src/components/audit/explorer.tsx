@@ -5,7 +5,6 @@ import { useFormatter, useNow, useTranslations } from 'use-intl'
 import type { LogFilters, LogRow } from '@/api/generated/model'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -28,6 +27,8 @@ import { type Chip, useChips } from './chips'
 import { AuditFilters, FilterChips, QuickViews } from './filters'
 import { type AuditLabels, useAuditLabels } from './labels'
 import { PersonPanel } from './person-panel'
+import { LogSplit } from './split'
+import { Tag } from './tag'
 
 const MAX_FIELDS = 4
 // Text-sized link buttons inside table cells: the registry link variant without its box.
@@ -41,7 +42,7 @@ const TONE = {
 
 interface Props {
   variant: Variant
-  /** Left out where the page already has a title (the settings tab). */
+  /** Left out where the page already has a title (the Settings window). */
   title?: string
   search: AuditSearch
   onSearch: (next: AuditSearch) => void
@@ -87,7 +88,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
     else addFilter({ actorId: [row.actorId] })
   }
 
-  const columns = variant === 'org' ? 6 : 7
+  const columns = 7
 
   return (
     <div>
@@ -102,51 +103,64 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
         onPickYear={(patch) => onSearch({ ...search, ...patch })}
       />
 
-      <div className="rounded-xl border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-28">{t('tableHeaders.when')}</TableHead>
-              <TableHead>{t('tableHeaders.who')}</TableHead>
-              <TableHead>{t('tableHeaders.action')}</TableHead>
-              <TableHead className="min-w-64">{t('tableHeaders.summary')}</TableHead>
-              {variant !== 'org' && <TableHead>{t('tableHeaders.organization')}</TableHead>}
-              <TableHead>{t('tableHeaders.site')}</TableHead>
-              <TableHead>{t('tableHeaders.changed')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody
-            className={cn(
-              'transition-opacity',
-              logs.isPlaceholderData && logs.isFetching && 'opacity-60',
-            )}
-          >
-            {logs.isPending ? (
-              <TableSkeleton columns={columns} rows={8} plain />
-            ) : logs.error ? (
-              <TableMessage columns={columns}>
-                {errorMessage(logs.error, tc('loadFailed'))}
-              </TableMessage>
-            ) : !rows.length ? (
-              <TableMessage columns={columns}>
-                <EmptyState chips={chips} onRemove={removeChip} onClear={() => onSearch({})} />
-              </TableMessage>
-            ) : (
-              groups.map((group, index) => (
-                <GroupRows
-                  key={group.rows[0].id}
-                  variant={variant}
-                  group={group}
-                  fetchWhole={lastMayContinue && index === groups.length - 1}
-                  onOpen={(row) => setOpenLog({ id: row.id, archiveId: row.archiveId ?? null })}
-                  onPerson={onPerson}
-                  onFilter={addFilter}
-                />
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      {variant === 'org' ? (
+        // The org's log keeps a list on the left and the chosen change beside it (ADR 0035).
+        <LogSplit
+          view={JSON.stringify(params)}
+          logs={logs}
+          groups={groups}
+          lastMayContinue={lastMayContinue}
+          empty={<EmptyState chips={chips} onRemove={removeChip} onClear={() => onSearch({})} />}
+          onPerson={onPerson}
+          onFilter={addFilter}
+        />
+      ) : (
+        <div className="rounded-xl border bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-28">{t('tableHeaders.when')}</TableHead>
+                <TableHead>{t('tableHeaders.who')}</TableHead>
+                <TableHead>{t('tableHeaders.action')}</TableHead>
+                <TableHead className="min-w-64">{t('tableHeaders.summary')}</TableHead>
+                <TableHead>{t('tableHeaders.organization')}</TableHead>
+                <TableHead>{t('tableHeaders.site')}</TableHead>
+                <TableHead>{t('tableHeaders.changed')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody
+              className={cn(
+                'transition-opacity',
+                logs.isPlaceholderData && logs.isFetching && 'opacity-60',
+              )}
+            >
+              {logs.isPending ? (
+                <TableSkeleton columns={columns} rows={8} plain />
+              ) : logs.error ? (
+                <TableMessage columns={columns}>
+                  {errorMessage(logs.error, tc('loadFailed'))}
+                </TableMessage>
+              ) : !rows.length ? (
+                <TableMessage columns={columns}>
+                  <EmptyState chips={chips} onRemove={removeChip} onClear={() => onSearch({})} />
+                </TableMessage>
+              ) : (
+                groups.map((group, index) => (
+                  <GroupRows
+                    key={group.rows[0].id}
+                    variant={variant}
+                    group={group}
+                    fetchWhole={lastMayContinue && index === groups.length - 1}
+                    onOpen={(row) => setOpenLog({ id: row.id, archiveId: row.archiveId ?? null })}
+                    onPerson={onPerson}
+                    onFilter={addFilter}
+                  />
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      )}
       <Pager
         page={page}
         pages={pages}
@@ -223,12 +237,11 @@ function GroupRows({
   const [first, ...rest] = group.rows
 
   if (!group.requestId || (group.rows.length === 1 && !fetchWhole)) {
-    return <LogLine variant={variant} row={first} {...handlers} />
+    return <LogLine row={first} {...handlers} />
   }
   return (
     <>
       <LogLine
-        variant={variant}
         row={first}
         {...handlers}
         toggle={
@@ -259,13 +272,12 @@ function GroupRows({
       {open &&
         rows
           .filter((row) => row.id !== first.id)
-          .map((row) => <LogLine key={row.id} variant={variant} row={row} nested {...handlers} />)}
+          .map((row) => <LogLine key={row.id} row={row} nested {...handlers} />)}
     </>
   )
 }
 
 function LogLine({
-  variant,
   row,
   nested,
   toggle,
@@ -273,7 +285,6 @@ function LogLine({
   onPerson,
   onFilter,
 }: RowHandlers & {
-  variant: Variant
   row: LogRow
   nested?: boolean
   toggle?: React.ReactNode
@@ -332,11 +343,9 @@ function LogLine({
           )}
         </div>
       </TableCell>
-      {variant !== 'org' && (
-        <TableCell className="max-w-40 truncate">
-          {row.orgName ?? <span className="text-muted-foreground">{t('platform')}</span>}
-        </TableCell>
-      )}
+      <TableCell className="max-w-40 truncate">
+        {row.orgName ?? <span className="text-muted-foreground">{t('platform')}</span>}
+      </TableCell>
       <TableCell className="max-w-40 truncate">{row.siteName ?? ''}</TableCell>
       <TableCell className="max-w-56 text-muted-foreground">
         <ChangedFields fields={row.changedFields ?? []} labels={labels} />
@@ -383,21 +392,6 @@ function Who({
         </span>
       )}
     </div>
-  )
-}
-
-function Tag({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
-  return (
-    <Badge
-      render={<button type="button" />}
-      onClick={(e) => {
-        e.stopPropagation()
-        onClick()
-      }}
-      className="max-w-56 cursor-pointer truncate bg-accent font-normal text-accent-foreground hover:bg-accent/70"
-    >
-      {children}
-    </Badge>
   )
 }
 

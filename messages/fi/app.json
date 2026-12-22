@@ -1,6 +1,13 @@
 {
+  "footer": {
+    "copyright": "© {year} Growlity Private Limited. Kaikki oikeudet pidätetään.",
+    "privacy": "Tietosuojaseloste",
+    "terms": "Käyttöehdot"
+  },
   "nav": {
     "label": "Päävalikko",
+    "ghgEmission": "GHG Päästö",
+    "ghgReport": "GHG-raportti",
     "skipToContent": "Siirry sisältöön",
     "settings": "Asetukset",
     "auditLogs": "Tarkastuslokit",
@@ -31,9 +38,10 @@
     "impersonateFailed": "Käyttäjänä esiintyminen epäonnistui"
   },
   "theme": {
-    "system": "Järjestelmän teema",
-    "light": "Vaalea teema",
-    "dark": "Tumma teema"
+    "label": "Teema",
+    "light": "Vaalea",
+    "dark": "Tumma",
+    "system": "Järjestelmä"
   },
   "language": {
     "label": "Kieli",
@@ -75,6 +83,7 @@
     "holdTo": "Pidä painettuna: {label}",
     "edit": "Muokkaa",
     "close": "Sulje",
+    "clear": "Tyhjennä",
     "search": "Haku",
     "all": "Kaikki",
     "actions": "Toiminnot",
@@ -90,7 +99,9 @@
     "inactive": "Passiivinen",
     "invited": "Kutsuttu",
     "yes": "Kyllä",
-    "no": "Ei"
+    "no": "Ei",
+    "add": "Lisää",
+    "remove": "Poista"
   },
   "roles": {
     "org_admin": "Organisaation ylläpitäjä",
@@ -118,13 +129,14 @@
       "currentRequired": "Nykyinen salasana vaaditaan.",
       "currentMax": "Salasana ei saa ylittää sallittua enimmäispituutta.",
       "mismatch": "Salasanojen on oltava samat"
-    }
+    },
+    "change": "Vaihda"
   },
   "orgSettings": {
     "title": "Asetukset",
     "tabs": {
-      "organization": "Organisaatioasetukset",
-      "measurement-details": "Mittaustiedot",
+      "profile": "Profiili",
+      "organization": "Organisaatio",
       "sites-users": "Toimipaikat ja käyttäjät",
       "activity-logs": "Toimintalokit"
     },
@@ -135,7 +147,10 @@
     "financialYear": "tilikausi",
     "measurementUpdated": "Mittausvuosi päivitetty",
     "measurementUnchanged": "Mittausvuosi ei muuttunut",
-    "listOfSites": "Toimipaikkojen luettelo"
+    "listOfSites": "Toimipaikkojen luettelo",
+    "you": "Sinä",
+    "company": "Yritys",
+    "business": "Liiketoiminta"
   },
   "orgFields": {
     "orgCode": "Organisaatiokoodi",

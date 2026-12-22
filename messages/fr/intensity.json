@@ -51,7 +51,8 @@
     "saved": "Indicateurs opérationnels enregistrés avec succès !",
     "failed": "Échec de la sauvegarde des indicateurs opérationnels",
     "invalid": "Saisissez un nombre supérieur ou égal à 0.",
-    "wholeNumber": "Saisissez un nombre entier supérieur ou égal à 0."
+    "wholeNumber": "Saisissez un nombre entier supérieur ou égal à 0.",
+    "millions": "{currency} M"
   },
   "productionUnits": {
     "Unit": "Unité",

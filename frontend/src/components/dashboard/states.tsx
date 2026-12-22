@@ -1,28 +1,23 @@
-import { Link } from '@tanstack/react-router'
 import { Building2, ShieldX, TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
 import { DeadEnd } from '@/components/dead-end'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useOpenSettings } from '@/lib/settings'
 
 /** The org has no live site yet (O1 rule 3, EmptyDashboard.tsx). */
 export function EmptyDashboard() {
   const t = useTranslations('dashboard.empty')
+  const openSettings = useOpenSettings()
   return (
     <DeadEnd
       icon={Building2}
       title={t('title')}
       body={t('body')}
       action={
-        <Link
-          to="/setting/$tab"
-          params={{ tab: 'sites-users' }}
-          className={buttonVariants({ variant: 'default' })}
-        >
-          {t('action')}
-        </Link>
+        <Button onClick={() => openSettings({ section: 'sites-users' })}>{t('action')}</Button>
       }
     />
   )
@@ -50,19 +45,10 @@ export function DashboardError({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-/** The filters, KPI cards and charts it stands for, in their grids (filters-bar.tsx,
- * kpi-cards.tsx, chart-card.tsx). */
+/** The KPI cards and charts it stands for, in their grids (kpi-cards.tsx, chart-card.tsx). */
 export function DashboardSkeleton() {
   return (
     <div className="grid gap-6" aria-hidden>
-      <div className="flex flex-wrap items-end gap-3">
-        {['w-56', 'w-32', 'w-44'].map((width) => (
-          <div key={width} className="grid gap-1.5">
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className={`h-8 ${width}`} />
-          </div>
-        ))}
-      </div>
       <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
         <Card size="sm" className="gap-3 px-4 sm:col-span-3 xl:col-span-2">
           <Skeleton className="h-5 w-28" />

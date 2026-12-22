@@ -57,7 +57,8 @@ export function ExpandingSearch({
         className={cn(
           'size-full pl-9 transition-opacity duration-150',
           clearLabel && 'pr-9 [&::-webkit-search-cancel-button]:hidden',
-          !expanded && 'pointer-events-none opacity-0',
+          // The icon's padding alone is wider than the closed box, and would stick out of it.
+          !expanded && 'pointer-events-none px-0 opacity-0',
         )}
       />
       {clearLabel && value !== '' && (

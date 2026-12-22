@@ -50,6 +50,9 @@ class DashboardYear(Schema):
 
     year: int
     monthly: dict[str, list[Amount]]
+    # scope1, scope2, scope3Defra, scope3Protocol: twelve cells each, January first, that add up
+    # to the scope totals (ADR 0031). Months outside the window hold 0.
+    scope_monthly: dict[str, list[Amount]]
     defra_categories: list[DashboardDefraCategory]
     protocol_categories: list[DashboardProtocolCategory]
 

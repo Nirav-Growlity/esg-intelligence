@@ -71,6 +71,7 @@ export function ChartYear({
   if (years.length <= 1) return null
   return (
     <SimpleSelect
+      raised
       aria-label={t('year')}
       className="w-24"
       value={String(value)}

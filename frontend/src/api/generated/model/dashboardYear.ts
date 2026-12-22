@@ -7,6 +7,7 @@
 import type { DashboardDefraCategory } from './dashboardDefraCategory'
 import type { DashboardProtocolCategory } from './dashboardProtocolCategory'
 import type { DashboardYearMonthly } from './dashboardYearMonthly'
+import type { DashboardYearScopeMonthly } from './dashboardYearScopeMonthly'
 
 /**
  * One calendar year of the window, for the charts' year picker (C6).
@@ -15,5 +16,6 @@ export interface DashboardYear {
   defraCategories: DashboardDefraCategory[]
   monthly: DashboardYearMonthly
   protocolCategories: DashboardProtocolCategory[]
+  scopeMonthly: DashboardYearScopeMonthly
   year: number
 }

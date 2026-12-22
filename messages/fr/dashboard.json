@@ -12,8 +12,7 @@
     "month": "Mois",
     "locations": "Sites",
     "allSite": "Tous les sites",
-    "baseline": "Référence",
-    "noComparison": "Aucune comparaison"
+    "baseline": "Référence"
   },
   "periods": {
     "current": "Période en cours",
@@ -50,11 +49,15 @@
     "totalScope2": "Total Scope 2",
     "monthly": "{title}, émissions mensuelles en TCO2Eq",
     "share": "{title}, émissions par catégorie",
-    "other": "Autre",
     "noData": "Aucune donnée",
     "category": "Catégorie",
     "emissions": "TCO2Eq",
-    "percent": "Part"
+    "percent": "Part",
+    "totalGhg": "Émissions totales GHG",
+    "flow": "Répartition des émissions",
+    "flowLabel": "{title}, émissions de chaque scope vers ses sources",
+    "trend": "{title}, par mois",
+    "otherOf": "{scope}, autre"
   },
   "empty": {
     "title": "Bienvenue sur votre tableau de bord ESG",

@@ -1,13 +1,16 @@
+import { ArrowLeftRight, MapPin } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useFormatter, useTranslations } from 'use-intl'
 
 import type { DashboardSite } from '@/api/generated/model'
+import { PeriodGrid, PeriodKinds, PeriodPanel } from '@/components/period-panel'
 import { SimpleSelect } from '@/components/simple-select'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { Switch } from '@/components/ui/switch'
 import {
   baselineOptions,
   clampYearMonth,
   type Filters,
+  fyLabel,
   monthsBetween,
   periodFor,
   switchYearType,
@@ -27,9 +30,8 @@ const TYPES: { value: YearType; key: 'cy' | 'fy' | 'timeframe' }[] = [
   { value: 'TIMEFRAME', key: 'timeframe' },
 ]
 
-const NO_BASELINE = 'none'
-
-/** The filter row (S1): reporting year type, year or From/To, location, baseline. */
+/** The filters (S1) beside the title: location, then one panel for the reporting year type,
+ * the year or From/To, and the baseline (ADR 0034). */
 export function FiltersBar({
   filters,
   site,
@@ -46,117 +48,122 @@ export function FiltersBar({
   onSite: (site: string) => void
 }) {
   const t = useTranslations('dashboard.filters')
-  const timeframe = filters.yearType === 'TIMEFRAME'
+  const tk = useTranslations('dashboard.kpis')
+  const format = useFormatter()
+  const { yearType, baselineYear } = filters
   const bounds = timeframeBounds(filters)
   const siteOptions = [
     ...(allSites ? [{ value: ALL_SITES, label: t('allSite') }] : []),
     ...sites.map((s) => ({ value: s.id, label: s.name })),
   ]
+  const month = (year: number, m: number) => new Date(Date.UTC(year, m - 1, 15))
 
   return (
-    <div className="flex flex-wrap items-end gap-x-3 gap-y-3">
-      <Labelled label={t('reportingYear')}>
-        <ToggleGroup
-          aria-label={t('reportingYear')}
-          variant="outline"
-          spacing={0}
-          value={[filters.yearType]}
-          onValueChange={(next) => {
-            const picked = TYPES.find((type) => type.value === next[0])
-            if (picked) onFilters(switchYearType(filters, picked.value))
-          }}
-        >
-          {TYPES.map((type) => (
-            <ToggleGroupItem key={type.value} value={type.value} className="px-3">
-              {t(type.key)}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </Labelled>
-
-      {filters.yearType === 'TIMEFRAME' ? (
-        <>
-          <Labelled label={t('from')}>
-            <MonthYear
-              label={t('from')}
-              value={{ year: filters.fromYear, month: filters.fromMonth }}
-              min={bounds.from.min}
-              max={bounds.from.max}
-              onChange={(v) => onFilters({ ...filters, fromYear: v.year, fromMonth: v.month })}
-            />
-          </Labelled>
-          <Labelled label={t('to')}>
-            <MonthYear
-              label={t('to')}
-              value={{ year: filters.toYear, month: filters.toMonth }}
-              min={bounds.to.min}
-              max={bounds.to.max}
-              onChange={(v) => onFilters({ ...filters, toYear: v.year, toMonth: v.month })}
-            />
-          </Labelled>
-        </>
-      ) : (
-        <Labelled label={t('year')}>
-          <SimpleSelect
-            aria-label={t('year')}
-            className="w-28"
-            value={String(filters.fromYear)}
-            options={withValue(yearOptions(filters.yearType), filters.fromYear, filters.yearType)}
-            onChange={(year) => {
-              const type = filters.yearType === 'FY' ? 'FY' : 'CY'
-              onFilters({ ...filters, ...periodFor(type, Number(year)) })
-            }}
-          />
-        </Labelled>
-      )}
-
-      <Labelled label={t('locations')}>
-        <SimpleSelect
-          aria-label={t('locations')}
-          className="w-52"
-          value={site}
-          options={siteOptions}
-          onChange={onSite}
+    <>
+      <SimpleSelect
+        raised
+        aria-label={t('locations')}
+        className="w-auto max-w-56"
+        icon={<MapPin className="text-muted-foreground" />}
+        value={site}
+        options={siteOptions}
+        onChange={onSite}
+      />
+      <PeriodPanel
+        label={t('reportingYear')}
+        value={
+          yearType === 'TIMEFRAME'
+            ? format.dateTimeRange(
+                month(filters.fromYear, filters.fromMonth),
+                month(filters.toYear, filters.toMonth),
+                { month: 'short', year: 'numeric', timeZone: 'UTC' },
+              )
+            : yearLabel(filters.fromYear, yearType)
+        }
+        note={
+          yearType !== 'TIMEFRAME' && baselineYear !== null
+            ? tk('versus', { period: yearLabel(baselineYear, yearType) })
+            : undefined
+        }
+      >
+        <PeriodKinds
+          label={t('reportingYear')}
+          value={yearType}
+          kinds={TYPES.map((type) => ({ value: type.value, label: t(type.key) }))}
+          onChange={(type) => onFilters(switchYearType(filters, type))}
         />
-      </Labelled>
-
-      {!timeframe && (
-        <Labelled label={t('baseline')}>
-          <SimpleSelect
-            aria-label={t('baseline')}
-            className="w-36"
-            value={filters.baselineYear === null ? NO_BASELINE : String(filters.baselineYear)}
-            options={[
-              { value: NO_BASELINE, label: t('noComparison') },
-              ...withValue(
-                baselineOptions(filters.yearType),
-                filters.baselineYear,
-                filters.yearType,
-              ),
-            ]}
-            onChange={(value) =>
-              onFilters({ ...filters, baselineYear: value === NO_BASELINE ? null : Number(value) })
-            }
-          />
-        </Labelled>
-      )}
-
-      <div className="ml-auto">
-        <ExportPdfButton filters={filters} site={site} />
-      </div>
-    </div>
+        {yearType === 'TIMEFRAME' ? (
+          <div className="grid gap-3">
+            <Labelled label={t('from')}>
+              <MonthYear
+                label={t('from')}
+                value={{ year: filters.fromYear, month: filters.fromMonth }}
+                min={bounds.from.min}
+                max={bounds.from.max}
+                onChange={(v) => onFilters({ ...filters, fromYear: v.year, fromMonth: v.month })}
+              />
+            </Labelled>
+            <Labelled label={t('to')}>
+              <MonthYear
+                label={t('to')}
+                value={{ year: filters.toYear, month: filters.toMonth }}
+                min={bounds.to.min}
+                max={bounds.to.max}
+                onChange={(v) => onFilters({ ...filters, toYear: v.year, toMonth: v.month })}
+              />
+            </Labelled>
+          </div>
+        ) : (
+          <>
+            <PeriodGrid
+              label={t('year')}
+              columns={5}
+              value={String(filters.fromYear)}
+              options={withValue(yearOptions(yearType), filters.fromYear, yearType)}
+              onPick={(year) => onFilters({ ...filters, ...periodFor(yearType, Number(year)) })}
+            />
+            <label className="-mx-3 flex min-h-8 items-center gap-2 border-t px-3 pt-3">
+              <ArrowLeftRight className="size-4 text-muted-foreground" aria-hidden />
+              <span className="flex-1 font-medium">{t('baseline')}</span>
+              <Switch
+                checked={baselineYear !== null}
+                onCheckedChange={(on) =>
+                  onFilters({ ...filters, baselineYear: on ? filters.fromYear - 1 : null })
+                }
+              />
+            </label>
+            {baselineYear !== null && (
+              <PeriodGrid
+                label={t('baseline')}
+                columns={5}
+                outlined
+                value={String(baselineYear)}
+                options={withValue(baselineOptions(yearType), baselineYear, yearType)}
+                onPick={(year) => onFilters({ ...filters, baselineYear: Number(year) })}
+              />
+            )}
+          </>
+        )}
+      </PeriodPanel>
+      <ExportPdfButton filters={filters} site={site} />
+    </>
   )
 }
 
-/** An older year from a shared link stays selectable instead of showing blank. */
+const yearLabel = (year: number, yearType: YearType) =>
+  yearType === 'FY' ? fyLabel(year) : String(year)
+
+/** Oldest first; an older year from a shared link stays selectable instead of showing blank. */
 function withValue(
   options: { value: string; label: string }[],
-  year: number | null,
-  yearType: YearType,
+  year: number,
+  yearType: 'CY' | 'FY',
 ) {
-  if (year === null || options.some((o) => o.value === String(year))) return options
-  const label = yearType === 'FY' ? `${year}-${String(year + 1).slice(-2)}` : String(year)
-  return [...options, { value: String(year), label }]
+  const known = options.some((o) => o.value === String(year))
+  const all = known
+    ? options
+    : [...options, { value: String(year), label: yearLabel(year, yearType) }]
+  return all.toSorted((a, b) => Number(a.value) - Number(b.value))
 }
 
 export function Labelled({ label, children }: { label: string; children: ReactNode }) {
@@ -191,6 +198,7 @@ export function MonthYear({
   return (
     <div className="flex gap-1.5" role="group" aria-label={label}>
       <SimpleSelect
+        raised
         aria-label={`${label} ${t('month')}`}
         className="w-32"
         value={String(value.month)}
@@ -204,6 +212,7 @@ export function MonthYear({
         onChange={(m) => onChange({ year: value.year, month: Number(m) })}
       />
       <SimpleSelect
+        raised
         aria-label={`${label} ${t('year')}`}
         className="w-24"
         value={String(value.year)}

@@ -171,3 +171,26 @@ def monthly_cells_by_year(
     for r in rows:
         parts.setdefault(r.year, []).append(r)
     return {y: monthly_cells(v) for y, v in parts.items()}
+
+
+def scope_cells(rows: Iterable[DetailRow]) -> dict[str, list[Decimal]]:
+    """Twelve calendar-month cells per scope total (ADR 0031). Unlike the C5 cells, each month is
+    `totals` of that month's rows, so the cells add up to the scope totals exactly; the protocol
+    pick never spans two site-months, so picking per month changes nothing."""
+    months = grouped(rows, lambda r: r.month, range(1, 13))
+    ordered = [months[m] for m in range(1, 13)]
+    return {
+        "scope1": [t.scope1 for t in ordered],
+        "scope2": [t.scope2 for t in ordered],
+        "scope3Defra": [t.scope3_defra for t in ordered],
+        "scope3Protocol": [t.scope3_protocol for t in ordered],
+    }
+
+
+def scope_cells_by_year(
+    rows: Iterable[DetailRow], years: Iterable[int] = ()
+) -> dict[int, dict[str, list[Decimal]]]:
+    parts: dict[int, list[DetailRow]] = {y: [] for y in years}
+    for r in rows:
+        parts.setdefault(r.year, []).append(r)
+    return {y: scope_cells(v) for y, v in parts.items()}

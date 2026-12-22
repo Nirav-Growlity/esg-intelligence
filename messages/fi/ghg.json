@@ -151,7 +151,9 @@
     "noQuestions": "Tälle aihealueelle ei ole saatavilla arviointikysymyksiä.",
     "locked": "Ota yhteyttä järjestelmänvalvojaan ottaaksesi tämän ominaisuuden käyttöön",
     "3-ghg": "Scope 3 (GHG Protocol)",
-    "methodologiesLabel": "Metodologiat"
+    "methodologiesLabel": "Metodologiat",
+    "more": "{count} lisää",
+    "backToTop": "Takaisin ylös"
   },
   "methodologies": {
     "average_data_method": "Keskiarvo - Datamenetelmä",
@@ -178,7 +180,6 @@
   "page": {
     "sites": "Toimipaikat",
     "progress": "{answered} / {total}",
-    "progressLabel": "Vastatut kysymykset",
     "bulkImport": "Joukkotuonti",
     "bulkImportLocked": "Ota yhteyttä järjestelmänvalvojaan ottaaksesi käyttöön joukkotuonnin",
     "viewHistory": "Näytä historia",
@@ -260,9 +261,7 @@
   "footer": {
     "from": "Päästöt: {name}",
     "avoided": "Vältetyt päästöt: {name}",
-    "unit": "tCO₂e",
-    "previousLabel": "Edellinen kysymys",
-    "nextLabel": "Seuraava kysymys"
+    "unit": "tCO₂e"
   },
   "history": {
     "questionTitle": "Täydellinen kysymyshistoria",

@@ -67,13 +67,15 @@ export function ExportPdfButton({ filters, site }: { filters: Filters; site: str
   }
 
   return (
-    <Button variant="outline" disabled={busy} onClick={() => void start()}>
-      {busy ? (
-        <LoaderCircle data-icon="inline-start" className="animate-spin" />
-      ) : (
-        <Download data-icon="inline-start" />
-      )}
-      {busy ? t('exporting') : t('export')}
+    <Button
+      variant="outline"
+      size="icon"
+      aria-label={busy ? t('exporting') : t('export')}
+      title={busy ? t('exporting') : t('export')}
+      disabled={busy}
+      onClick={() => void start()}
+    >
+      {busy ? <LoaderCircle className="animate-spin" /> : <Download />}
     </Button>
   )
 }

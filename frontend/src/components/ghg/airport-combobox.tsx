@@ -2,19 +2,18 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslations } from 'use-intl'
 
+import { SearchTrigger } from '@/components/search-select'
 import {
   Combobox,
   ComboboxContent,
   ComboboxEmpty,
-  ComboboxInput,
   ComboboxItem,
   ComboboxList,
+  ComboboxSearch,
 } from '@/components/ui/combobox'
-import { useFieldErrorId } from '@/components/ui/field'
 import { useCountryName } from '@/lib/geo'
 import { type Airport, findAirport, searchAirports } from '@/lib/ghg/airports'
 import { useDebounced } from '@/lib/use-debounced'
-import { cn } from '@/lib/utils'
 
 const FOREVER = { staleTime: Infinity, gcTime: Infinity }
 
@@ -39,7 +38,6 @@ export function AirportCombobox({
   className?: string
 }) {
   const t = useTranslations('ghg.airports')
-  const errorId = useFieldErrorId()
   const countryName = useCountryName()
   const [query, setQuery] = useState('')
   const settled = useDebounced(query, 300)
@@ -69,6 +67,7 @@ export function AirportCombobox({
 
   return (
     <Combobox<Airport>
+      autoHighlight
       items={items}
       filter={null}
       value={selected}
@@ -80,17 +79,18 @@ export function AirportCombobox({
       isItemEqualToValue={(a, b) => a.code === b.code}
       disabled={disabled}
     >
-      <ComboboxInput
+      <SearchTrigger
         id={id}
+        label={selected ? label(selected) : ''}
         placeholder={placeholder ?? t('search')}
+        invalid={invalid}
+        clearable
         disabled={disabled}
-        showClear={selected !== null && !disabled}
-        aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
-        className={cn('w-full', className)}
+        className={className}
       />
-      <ComboboxContent className={cn(!searched && 'data-empty:hidden')}>
-        <ComboboxEmpty>{t('noResults')}</ComboboxEmpty>
+      <ComboboxContent className="min-w-(--anchor-width)">
+        <ComboboxSearch aria-label={t('search')} placeholder={t('search')} />
+        {searched && <ComboboxEmpty>{t('noResults')}</ComboboxEmpty>}
         <ComboboxList>
           {(airport: Airport) => (
             <ComboboxItem key={airport.code} value={airport}>

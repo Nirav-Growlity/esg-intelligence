@@ -7,13 +7,13 @@ import { CvSettings } from '@/components/intensity/cv-settings'
 import { PageHeader } from '@/components/page-header'
 import { buttonVariants } from '@/components/ui/button'
 import { effectiveState } from '@/lib/access'
-import { featuresQuery } from '@/lib/session'
+import { loadFeatures } from '@/lib/session'
 
 /** A site's own calorific values (today's CV settings on the site's energy page, which is
  * outside the first release): GHG and the energy dashboard must be on, as today. */
 export const Route = createFileRoute('/_org/ghg-emission/$siteId/calorific-values')({
   beforeLoad: async ({ context }) => {
-    const features = await context.queryClient.query(featuresQuery)
+    const features = await loadFeatures(context.queryClient)
     const on = (key: string) => effectiveState(features, key) === 'enabled'
     if (!on('ghg') || !on('dashboards.environment.energy')) {
       throw redirect({ to: '/feature-unavailable' })

@@ -51,7 +51,8 @@
     "saved": "Driftsmålinger gemt!",
     "failed": "Kunne ikke gemme operationelle målinger",
     "invalid": "Angiv et tal på 0 eller derover.",
-    "wholeNumber": "Angiv et heltal på 0 eller derover."
+    "wholeNumber": "Angiv et heltal på 0 eller derover.",
+    "millions": "{currency} mio."
   },
   "productionUnits": {
     "Unit": "Enhed",
