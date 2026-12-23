@@ -67,7 +67,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 
 ## Dashboard
 
-- `/ghg-emission/dashboard/$site` (`allsites` or a site id; `/ghg-emission/dashboard` is all sites). Every filter lives in the URL (`src/lib/dashboard/filters.ts`); `/dashboard` redirects its old parameters here. `landingFor` sends people who see it here first (`showsGhgDashboard`, `src/lib/access.ts`).
+- `/ghg-emission/dashboard/$site` (`allsites` or a site id; `/ghg-emission/dashboard` is all sites). Every filter lives in the URL (`src/lib/dashboard/filters.ts`); `/dashboard` redirects its old parameters here. A filter or view kept in the address navigates with `resetScroll: false`, here and on every screen where it sits beside what it changes: the router otherwise sends the page to the top (`e2e/filters-keep-place.spec.ts`). `landingFor` sends people who see it here first (`showsGhgDashboard`, `src/lib/access.ts`).
 - `src/lib/dashboard/`: filters, site choice, number formats and the ECharts option builders. `src/components/charts/echart.tsx` is the one ECharts wrapper. ECharts loads lazily through `load-echarts.ts` from `echarts-library.ts`, which registers only the charts the screens draw, with the SVG renderer. The print bundle aliases `load-echarts` to `print/load-echarts.ts` (static), since a lazy import leaves Vite's preload placeholder in its inlined script; `print/ready.tsx` waits for it before signalling.
 - A single site's view adds `SiteIntensityPanel` (`src/components/intensity`).
 

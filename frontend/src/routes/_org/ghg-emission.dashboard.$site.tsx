@@ -58,7 +58,9 @@ function DashboardPage() {
     placeholderData: keepPreviousData,
   })
 
-  const setFilters = (next: Filters) => void navigate({ search: toSearch(next) })
+  // The filters sit beside their charts, so choosing one leaves the page where it is.
+  const setFilters = (next: Filters) =>
+    void navigate({ search: toSearch(next), resetScroll: false })
   const setSite = (next: string) =>
     void navigate({
       to: '/ghg-emission/dashboard/$site',

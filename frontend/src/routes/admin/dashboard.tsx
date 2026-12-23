@@ -13,5 +13,10 @@ export const Route = createFileRoute('/admin/dashboard')({
 function AdminDashboard() {
   const search = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
-  return <StaffDashboard search={search} onSearch={(next) => void navigate({ search: next })} />
+  return (
+    <StaffDashboard
+      search={search}
+      onSearch={(next) => void navigate({ search: next, resetScroll: false })}
+    />
+  )
 }
