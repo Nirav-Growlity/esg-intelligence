@@ -97,7 +97,7 @@ class PickedFactor:
     unit_label: str | None
 
 
-def _is_empty(value: Any) -> bool:
+def is_empty(value: Any) -> bool:
     return value is None or value == ""
 
 
@@ -236,7 +236,7 @@ def _resolve_options(
     if not result:
         return []
 
-    if depends_on and not all(not _is_empty(payload.get(dep)) for dep in depends_on):
+    if depends_on and not all(not is_empty(payload.get(dep)) for dep in depends_on):
         return []
 
     for dep in depends_on:
@@ -419,7 +419,7 @@ def _evaluate_conditions(
             if not isinstance(target, (list, tuple, set)) or field_value in target:
                 return False
         elif operator == "isNotEmpty":
-            if _is_empty(field_value):
+            if is_empty(field_value):
                 return False
         elif operator == "notEquals":
             if field_value == target:
@@ -511,7 +511,7 @@ def is_field_visible(
     return condition_result and resolver_result
 
 
-def _is_field_required(
+def is_field_required(
     config: Mapping[str, Any],
     field: Mapping[str, Any],
     payload: Mapping[str, Any],
@@ -592,7 +592,7 @@ def validate(
 
         value = payload.get(field_id)
         validation = field.get("validation")
-        is_required = _is_field_required(config, field, payload, year=year, context=context)
+        is_required = is_field_required(config, field, payload, year=year, context=context)
 
         if field_type == "number":
             if value is None:
@@ -615,12 +615,12 @@ def validate(
                     errors[field_id] = msg
             continue
 
-        if is_required and _is_empty(value):
+        if is_required and is_empty(value):
             msg = (validation or {}).get("requiredMessage") or f"{label} is required"
             errors[field_id] = msg
             continue
 
-        if _is_empty(value):
+        if is_empty(value):
             continue
 
         if field_type == "text" and isinstance(validation, Mapping) and validation.get("pattern"):

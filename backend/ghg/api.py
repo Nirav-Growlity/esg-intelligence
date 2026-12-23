@@ -19,6 +19,7 @@ from core.schema import Schema
 from factors.lookup import Factors, Resolved, resolve
 from factors.models import Method
 from ghg import calc
+from ghg.brief import brief
 from ghg.entries_api import router as entries_router
 from ghg.forms import load_form
 from ghg.labels import translate_form_schema
@@ -84,6 +85,14 @@ class FormValidateIn(Schema):
     month: Month | None = None
     bulk: bool = False
     values: dict[str, Scalar]
+
+
+class FormBriefIn(Schema):
+    year: Year
+    month: Month | None = None
+    values: dict[str, Scalar] = Field(default_factory=dict)
+    # {field id: words}, for a list longer than one page of options.
+    search: dict[str, str] = Field(default_factory=dict)
 
 
 class PickedFactorOut(Schema):
@@ -216,6 +225,21 @@ def form_validate(
     except (FactorLookupError, calc.CalculationError) as err:
         return FormValidateOut(errors={}, factor=None, factor_error=str(err))
     return FormValidateOut(errors={}, factor=_picked(picked), factor_error=None)
+
+
+def form_brief(
+    request: HttpRequest, method: str, code: str, payload: FormBriefIn
+) -> dict[str, Any]:
+    """The form for an agent, one step at a time (`ghg.brief`). Not a route: only the MCP tool
+    reads it."""
+    form, resolved = _load(method, code, payload.year, payload.month, bulk=False)
+    form = translate_form_schema(form, request_locale(request))
+    return brief(
+        _config(form, resolved.factors, payload.year),
+        payload.values,
+        year=payload.year,
+        search=payload.search,
+    )
 
 
 def _entry_month(payload: FormValidateIn) -> int | None:

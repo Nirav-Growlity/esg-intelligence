@@ -125,6 +125,15 @@ def _form(request: HttpRequest, principal: Principal, args: dict[str, Any]) -> A
     )
 
 
+def _form_fields(request: HttpRequest, principal: Principal, args: dict[str, Any]) -> Any:
+    from ghg.api import FormBriefIn, form_brief
+
+    payload = FormBriefIn.model_validate(
+        {k: args[k] for k in ("year", "month", "values", "search") if args.get(k) is not None}
+    )
+    return form_brief(_as(request, principal), args["method"], args["code"], payload)
+
+
 def _validate(request: HttpRequest, principal: Principal, args: dict[str, Any]) -> Any:
     from ghg.api import FormValidateIn, form_validate
 
@@ -247,9 +256,33 @@ def tools() -> list[Tool]:
             _questions,
         ),
         Tool(
+            "get_form_fields",
+            "Get form fields",
+            "The fields of a question's entry form to fill next, without emission factors. "
+            "method is defra or ghgp. Send the values so far each time: an answer can show more "
+            "fields, and waitingFor names the fields to answer first. Send an option's value, not "
+            "its label. When optionCount is more than the options listed, send search with words "
+            'for that field, such as {"type": "glass"}. A field with calculate holds the result '
+            "of that formula over the other fields. When errors is empty, check the whole entry "
+            "with preview_create_entry before proposing it.",
+            _obj(
+                {
+                    "method": STR,
+                    "code": STR,
+                    **period,
+                    "values": {"type": "object"},
+                    "search": {"type": "object", "additionalProperties": STR},
+                },
+                ["method", "code", "year"],
+            ),
+            READ,
+            _form_fields,
+        ),
+        Tool(
             "get_form",
             "Get form",
-            "The entry form and emission factors of a question. method is defra or ghgp.",
+            "The whole entry form with every option and emission factor of a question. This can "
+            "be very long; use get_form_fields to fill an entry. method is defra or ghgp.",
             _obj({"method": STR, "code": STR, **period}, ["method", "code", "year"]),
             READ,
             _form,

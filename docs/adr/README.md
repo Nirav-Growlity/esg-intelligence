@@ -40,6 +40,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0034](0034-controls-period-panel-and-question-list.md) | Raised controls, the period panel and the question list | Pressed controls raised, fields sunken; one period button and panel on every screen; the entry page's scopes as one list that folds into a button (amends 0023, 0028, `dashboard.md` S1, `entries.md`) |
 | [0035](0035-settings-window-and-account-menu.md) | Settings window and account menu | Theme, language and account in one header menu; Settings as a window over the current page; Organization read first, figures as tiles, users by site, activity log beside its details (amends 0023, 0033) |
 | [0036](0036-scope-summaries-energy-and-site-summary.md) | Scope summaries, Energy Analytics and Site Summary | Accepted. Per-site summaries in the question list, from the totals engine; Data Completion counts the period's answered questions; the energy page joins the first release (amends 0034, `v1-ghg-decisions.md`) |
+| [0037](0037-built-in-data-entry-agent.md) | Built-in data entry agent and compact forms | Claude Haiku 5.5 on our worker under 100k tokens; compact forms without factors (`get_form_fields`); bills proposed for a person, spreadsheets mapped into the bulk grid; own per-org switch; ERP rows wait for a person (amends 0021, 0025) |
 
 ## Open for later milestones
 
