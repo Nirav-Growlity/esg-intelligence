@@ -217,7 +217,7 @@ def _readable(value: str) -> str:
 
 def classification(org: CoverOrganization) -> tuple[str, str, str]:
     """Sector, sub-sector and industry as the brief shows them. Today resolves codes through its
-    sector and ISIC lists first; the rebuild has none yet, so the stored values are shown when
+    sector and ISIC lists first; that isn't built yet, so the stored values are shown when
     readable."""
     return _readable(org.sector), _readable(org.sub_sector), _readable(org.industry)
 

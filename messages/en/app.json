@@ -178,6 +178,12 @@
     "adminMobile": "Admin mobile",
     "adminDesignation": "Admin designation"
   },
+  "orgSelect": {
+    "sector": "Select Sector",
+    "subSector": "Select Sub Sector",
+    "industry": "Select Industry",
+    "employee": "Select Number of Employees"
+  },
   "plans": {
     "basic": "Basic",
     "pro": "Pro",

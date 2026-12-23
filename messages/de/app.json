@@ -178,6 +178,12 @@
     "adminMobile": "Mobiltelefon des Administrators",
     "adminDesignation": "Funktionsbezeichnung des Administrators"
   },
+  "orgSelect": {
+    "sector": "Sektor auswählen",
+    "subSector": "Teilsektor auswählen",
+    "industry": "Branche auswählen",
+    "employee": "Mitarbeiteranzahl auswählen"
+  },
   "plans": {
     "basic": "Basis",
     "pro": "Pro",

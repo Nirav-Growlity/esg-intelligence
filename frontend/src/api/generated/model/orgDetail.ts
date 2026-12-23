@@ -4,6 +4,7 @@
  * Growlity ESG Intelligence API
  * OpenAPI spec version: 1
  */
+import type { ClassificationOut } from './classificationOut'
 
 export interface OrgDetail {
   about: string
@@ -11,6 +12,7 @@ export interface OrgDetail {
   canEdit: boolean
   canReplaceLogo: boolean
   city: string
+  classification: ClassificationOut
   companyName: string
   country: string
   employee: string

@@ -1,0 +1,3951 @@
+[
+ {
+  "id": 1,
+  "code": "A",
+  "value": "Agriculture, forestry and fishing",
+  "name": "Agriculture, forestry and fishing",
+  "slug": "a_agriculture_forestry_and_fishing",
+  "sub_sectors": [
+   {
+    "id": 1,
+    "code": "01",
+    "name": "Crop and animal production, hunting and related service activities",
+    "slug": "01_crop_and_animal_production_hunting_and_r",
+    "industries": [
+     {
+      "code": "011",
+      "name": "Growing of non-perennial crops",
+      "slug": "011_growing_of_non_perennial_crops"
+     },
+     {
+      "code": "0111",
+      "name": "Growing of cereals (except rice), leguminous crops and oil seeds",
+      "slug": "0111_growing_of_cereals_except_rice_leguminou"
+     },
+     {
+      "code": "0112",
+      "name": "Growing of rice",
+      "slug": "0112_growing_of_rice"
+     },
+     {
+      "code": "0113",
+      "name": "Growing of vegetables and melons, roots and tubers",
+      "slug": "0113_growing_of_vegetables_and_melons_roots_a"
+     },
+     {
+      "code": "0114",
+      "name": "Growing of sugar cane",
+      "slug": "0114_growing_of_sugar_cane"
+     },
+     {
+      "code": "0115",
+      "name": "Growing of tobacco",
+      "slug": "0115_growing_of_tobacco"
+     },
+     {
+      "code": "0116",
+      "name": "Growing of fibre crops",
+      "slug": "0116_growing_of_fibre_crops"
+     },
+     {
+      "code": "0119",
+      "name": "Growing of other non-perennial crops",
+      "slug": "0119_growing_of_other_non_perennial_crops"
+     },
+     {
+      "code": "012",
+      "name": "Growing of perennial crops",
+      "slug": "012_growing_of_perennial_crops"
+     },
+     {
+      "code": "0121",
+      "name": "Growing of grapes",
+      "slug": "0121_growing_of_grapes"
+     },
+     {
+      "code": "0122",
+      "name": "Growing of tropical and subtropical fruits",
+      "slug": "0122_growing_of_tropical_and_subtropical_frui"
+     },
+     {
+      "code": "0123",
+      "name": "Growing of citrus fruits",
+      "slug": "0123_growing_of_citrus_fruits"
+     },
+     {
+      "code": "0124",
+      "name": "Growing of pome fruits and stone fruits",
+      "slug": "0124_growing_of_pome_fruits_and_stone_fruits"
+     },
+     {
+      "code": "0125",
+      "name": "Growing of other tree and bush fruits and nuts",
+      "slug": "0125_growing_of_other_tree_and_bush_fruits_an"
+     },
+     {
+      "code": "0126",
+      "name": "Growing of oleaginous fruits",
+      "slug": "0126_growing_of_oleaginous_fruits"
+     },
+     {
+      "code": "0127",
+      "name": "Growing of beverage crops",
+      "slug": "0127_growing_of_beverage_crops"
+     },
+     {
+      "code": "0128",
+      "name": "Growing of spices, aromatic, drug and pharmaceutical crops",
+      "slug": "0128_growing_of_spices_aromatic_drug_and_phar"
+     },
+     {
+      "code": "0129",
+      "name": "Growing of other perennial crops",
+      "slug": "0129_growing_of_other_perennial_crops"
+     },
+     {
+      "code": "0130",
+      "name": "Plant propagation",
+      "slug": "0130_plant_propagation"
+     },
+     {
+      "code": "014",
+      "name": "Animal production",
+      "slug": "014_animal_production"
+     },
+     {
+      "code": "0141",
+      "name": "Raising of cattle and buffaloes",
+      "slug": "0141_raising_of_cattle_and_buffaloes"
+     },
+     {
+      "code": "0142",
+      "name": "Raising of horses and other equines",
+      "slug": "0142_raising_of_horses_and_other_equines"
+     },
+     {
+      "code": "0143",
+      "name": "Raising of camels and camelids",
+      "slug": "0143_raising_of_camels_and_camelids"
+     },
+     {
+      "code": "0144",
+      "name": "Raising of sheep and goats",
+      "slug": "0144_raising_of_sheep_and_goats"
+     },
+     {
+      "code": "0145",
+      "name": "Raising of swine and pigs",
+      "slug": "0145_raising_of_swine_and_pigs"
+     },
+     {
+      "code": "0146",
+      "name": "Raising of poultry",
+      "slug": "0146_raising_of_poultry"
+     },
+     {
+      "code": "0149",
+      "name": "Raising of other animals",
+      "slug": "0149_raising_of_other_animals"
+     },
+     {
+      "code": "0150",
+      "name": "Mixed farming",
+      "slug": "0150_mixed_farming"
+     },
+     {
+      "code": "016",
+      "name": "Support activities to agriculture and post-harvest crop activities",
+      "slug": "016_support_activities_to_agriculture_and_po"
+     },
+     {
+      "code": "0161",
+      "name": "Support activities for crop production",
+      "slug": "0161_support_activities_for_crop_production"
+     },
+     {
+      "code": "0162",
+      "name": "Support activities for animal production",
+      "slug": "0162_support_activities_for_animal_production"
+     },
+     {
+      "code": "0163",
+      "name": "Post-harvest crop activities",
+      "slug": "0163_post_harvest_crop_activities"
+     },
+     {
+      "code": "0164",
+      "name": "Seed processing for propagation",
+      "slug": "0164_seed_processing_for_propagation"
+     },
+     {
+      "code": "0170",
+      "name": "Hunting, trapping and related service activities",
+      "slug": "0170_hunting_trapping_and_related_service_act"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "code": "02",
+    "name": "Forestry and logging",
+    "slug": "02_forestry_and_logging",
+    "industries": [
+     {
+      "code": "0210",
+      "name": "Silviculture and other forestry activities",
+      "slug": "0210_silviculture_and_other_forestry_activiti"
+     },
+     {
+      "code": "0220",
+      "name": "Logging",
+      "slug": "0220_logging"
+     },
+     {
+      "code": "0230",
+      "name": "Gathering of non-wood forest products",
+      "slug": "0230_gathering_of_non_wood_forest_products"
+     },
+     {
+      "code": "0240",
+      "name": "Support services to forestry",
+      "slug": "0240_support_services_to_forestry"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "code": "03",
+    "name": "Fishing and aquaculture",
+    "slug": "03_fishing_and_aquaculture",
+    "industries": [
+     {
+      "code": "031",
+      "name": "Fishing",
+      "slug": "031_fishing"
+     },
+     {
+      "code": "0311",
+      "name": "Marine fishing",
+      "slug": "0311_marine_fishing"
+     },
+     {
+      "code": "0312",
+      "name": "Freshwater fishing",
+      "slug": "0312_freshwater_fishing"
+     },
+     {
+      "code": "032",
+      "name": "Aquaculture",
+      "slug": "032_aquaculture"
+     },
+     {
+      "code": "0321",
+      "name": "Marine aquaculture",
+      "slug": "0321_marine_aquaculture"
+     },
+     {
+      "code": "0322",
+      "name": "Freshwater aquaculture",
+      "slug": "0322_freshwater_aquaculture"
+     },
+     {
+      "code": "0330",
+      "name": "Support activities for fishing and aquaculture",
+      "slug": "0330_support_activities_for_fishing_and_aquac"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "code": "B",
+  "value": "Mining and quarrying",
+  "name": "Mining and quarrying",
+  "slug": "b_mining_and_quarrying",
+  "sub_sectors": [
+   {
+    "id": 4,
+    "code": "05",
+    "name": "Mining of coal and lignite",
+    "slug": "05_mining_of_coal_and_lignite",
+    "industries": [
+     {
+      "code": "0510",
+      "name": "Mining of hard coal",
+      "slug": "0510_mining_of_hard_coal"
+     },
+     {
+      "code": "0520",
+      "name": "Mining of lignite",
+      "slug": "0520_mining_of_lignite"
+     }
+    ]
+   },
+   {
+    "id": 5,
+    "code": "06",
+    "name": "Extraction of crude petroleum and natural gas",
+    "slug": "06_extraction_of_crude_petroleum_and_natura",
+    "industries": [
+     {
+      "code": "0610",
+      "name": "Extraction of crude petroleum",
+      "slug": "0610_extraction_of_crude_petroleum"
+     },
+     {
+      "code": "0620",
+      "name": "Extraction of natural gas",
+      "slug": "0620_extraction_of_natural_gas"
+     }
+    ]
+   },
+   {
+    "id": 6,
+    "code": "07",
+    "name": "Mining of metal ores",
+    "slug": "07_mining_of_metal_ores",
+    "industries": [
+     {
+      "code": "0710",
+      "name": "Mining of iron ores",
+      "slug": "0710_mining_of_iron_ores"
+     },
+     {
+      "code": "072",
+      "name": "Mining of non-ferrous metal ores",
+      "slug": "072_mining_of_non_ferrous_metal_ores"
+     },
+     {
+      "code": "0721",
+      "name": "Mining of uranium and thorium ores",
+      "slug": "0721_mining_of_uranium_and_thorium_ores"
+     },
+     {
+      "code": "0729",
+      "name": "Mining of other non-ferrous metal ores",
+      "slug": "0729_mining_of_other_non_ferrous_metal_ores"
+     }
+    ]
+   },
+   {
+    "id": 7,
+    "code": "08",
+    "name": "Other mining and quarrying",
+    "slug": "08_other_mining_and_quarrying",
+    "industries": [
+     {
+      "code": "0810",
+      "name": "Quarrying of stone, sand and clay",
+      "slug": "0810_quarrying_of_stone_sand_and_clay"
+     },
+     {
+      "code": "089",
+      "name": "Mining and quarrying n.e.c.",
+      "slug": "089_mining_and_quarrying_n_e_c"
+     },
+     {
+      "code": "0891",
+      "name": "Mining of chemical and fertilizer minerals",
+      "slug": "0891_mining_of_chemical_and_fertilizer_minera"
+     },
+     {
+      "code": "0892",
+      "name": "Extraction of peat",
+      "slug": "0892_extraction_of_peat"
+     },
+     {
+      "code": "0893",
+      "name": "Extraction of salt",
+      "slug": "0893_extraction_of_salt"
+     },
+     {
+      "code": "0899",
+      "name": "Other mining and quarrying n.e.c.",
+      "slug": "0899_other_mining_and_quarrying_n_e_c"
+     }
+    ]
+   },
+   {
+    "id": 8,
+    "code": "09",
+    "name": "Mining support service activities",
+    "slug": "09_mining_support_service_activities",
+    "industries": [
+     {
+      "code": "0910",
+      "name": "Support activities for petroleum and natural gas extraction",
+      "slug": "0910_support_activities_for_petroleum_and_nat"
+     },
+     {
+      "code": "0990",
+      "name": "Support activities for other mining and quarrying",
+      "slug": "0990_support_activities_for_other_mining_and_"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "code": "C",
+  "value": "Manufacturing",
+  "name": "Manufacturing",
+  "slug": "c_manufacturing",
+  "sub_sectors": [
+   {
+    "id": 9,
+    "code": "10",
+    "name": "Manufacture of food products",
+    "slug": "10_manufacture_of_food_products",
+    "industries": [
+     {
+      "code": "1010",
+      "name": "Processing and preserving of meat",
+      "slug": "1010_processing_and_preserving_of_meat"
+     },
+     {
+      "code": "1020",
+      "name": "Processing and preserving of fish, crustaceans and molluscs",
+      "slug": "1020_processing_and_preserving_of_fish_crusta"
+     },
+     {
+      "code": "1030",
+      "name": "Processing and preserving of fruit and vegetables",
+      "slug": "1030_processing_and_preserving_of_fruit_and_v"
+     },
+     {
+      "code": "1040",
+      "name": "Manufacture of vegetable and animal oils and fats",
+      "slug": "1040_manufacture_of_vegetable_and_animal_oils"
+     },
+     {
+      "code": "1050",
+      "name": "Manufacture of dairy products",
+      "slug": "1050_manufacture_of_dairy_products"
+     },
+     {
+      "code": "106",
+      "name": "Manufacture of grain mill products, starches and starch products",
+      "slug": "106_manufacture_of_grain_mill_products_starc"
+     },
+     {
+      "code": "1061",
+      "name": "Manufacture of grain mill products",
+      "slug": "1061_manufacture_of_grain_mill_products"
+     },
+     {
+      "code": "1062",
+      "name": "Manufacture of starches and starch products",
+      "slug": "1062_manufacture_of_starches_and_starch_produ"
+     },
+     {
+      "code": "107",
+      "name": "Manufacture of other food products",
+      "slug": "107_manufacture_of_other_food_products"
+     },
+     {
+      "code": "1071",
+      "name": "Manufacture of bakery products",
+      "slug": "1071_manufacture_of_bakery_products"
+     },
+     {
+      "code": "1072",
+      "name": "Manufacture of sugar",
+      "slug": "1072_manufacture_of_sugar"
+     },
+     {
+      "code": "1073",
+      "name": "Manufacture of cocoa, chocolate and sugar confectionery",
+      "slug": "1073_manufacture_of_cocoa_chocolate_and_sugar"
+     },
+     {
+      "code": "1074",
+      "name": "Manufacture of macaroni, noodles, couscous and similar farinaceous products",
+      "slug": "1074_manufacture_of_macaroni_noodles_couscous"
+     },
+     {
+      "code": "1075",
+      "name": "Manufacture of prepared meals and dishes",
+      "slug": "1075_manufacture_of_prepared_meals_and_dishes"
+     },
+     {
+      "code": "1076",
+      "name": "Processing of coffee and tea",
+      "slug": "1076_processing_of_coffee_and_tea"
+     },
+     {
+      "code": "1079",
+      "name": "Manufacture of other food products n.e.c.",
+      "slug": "1079_manufacture_of_other_food_products_n_e_c"
+     },
+     {
+      "code": "1080",
+      "name": "Manufacture of prepared animal feeds",
+      "slug": "1080_manufacture_of_prepared_animal_feeds"
+     }
+    ]
+   },
+   {
+    "id": 10,
+    "code": "11",
+    "name": "Manufacture of beverages",
+    "slug": "11_manufacture_of_beverages",
+    "industries": [
+     {
+      "code": "110",
+      "name": "Manufacture of beverages",
+      "slug": "110_manufacture_of_beverages"
+     },
+     {
+      "code": "1101",
+      "name": "Distilling, rectifying and blending of spirits",
+      "slug": "1101_distilling_rectifying_and_blending_of_sp"
+     },
+     {
+      "code": "1102",
+      "name": "Manufacture of wines",
+      "slug": "1102_manufacture_of_wines"
+     },
+     {
+      "code": "1103",
+      "name": "Manufacture of beer",
+      "slug": "1103_manufacture_of_beer"
+     },
+     {
+      "code": "1104",
+      "name": "Manufacture of malt",
+      "slug": "1104_manufacture_of_malt"
+     },
+     {
+      "code": "1105",
+      "name": "Manufacture of soft drinks; production of mineral waters and other bottled waters",
+      "slug": "1105_manufacture_of_soft_drinks_production_of"
+     }
+    ]
+   },
+   {
+    "id": 11,
+    "code": "12",
+    "name": "Manufacture of tobacco products",
+    "slug": "12_manufacture_of_tobacco_products",
+    "industries": [
+     {
+      "code": "1200",
+      "name": "Manufacture of tobacco products",
+      "slug": "1200_manufacture_of_tobacco_products"
+     }
+    ]
+   },
+   {
+    "id": 12,
+    "code": "13",
+    "name": "Manufacture of textiles",
+    "slug": "13_manufacture_of_textiles",
+    "industries": [
+     {
+      "code": "131",
+      "name": "Spinning, weaving and finishing of textiles",
+      "slug": "131_spinning_weaving_and_finishing_of_textil"
+     },
+     {
+      "code": "1311",
+      "name": "Preparation and spinning of textile fibres",
+      "slug": "1311_preparation_and_spinning_of_textile_fibr"
+     },
+     {
+      "code": "1312",
+      "name": "Weaving of textiles",
+      "slug": "1312_weaving_of_textiles"
+     },
+     {
+      "code": "1313",
+      "name": "Finishing of textiles",
+      "slug": "1313_finishing_of_textiles"
+     },
+     {
+      "code": "139",
+      "name": "Manufacture of other textiles",
+      "slug": "139_manufacture_of_other_textiles"
+     },
+     {
+      "code": "1391",
+      "name": "Manufacture of knitted and crocheted fabrics",
+      "slug": "1391_manufacture_of_knitted_and_crocheted_fab"
+     },
+     {
+      "code": "1392",
+      "name": "Manufacture of made-up textile articles, except apparel",
+      "slug": "1392_manufacture_of_made_up_textile_articles_"
+     },
+     {
+      "code": "1393",
+      "name": "Manufacture of carpets and rugs",
+      "slug": "1393_manufacture_of_carpets_and_rugs"
+     },
+     {
+      "code": "1394",
+      "name": "Manufacture of cordage, rope, twine and netting",
+      "slug": "1394_manufacture_of_cordage_rope_twine_and_ne"
+     },
+     {
+      "code": "1399",
+      "name": "Manufacture of other textiles n.e.c.",
+      "slug": "1399_manufacture_of_other_textiles_n_e_c"
+     }
+    ]
+   },
+   {
+    "id": 13,
+    "code": "14",
+    "name": "Manufacture of wearing apparel",
+    "slug": "14_manufacture_of_wearing_apparel",
+    "industries": [
+     {
+      "code": "1410",
+      "name": "Manufacture of wearing apparel, except fur apparel",
+      "slug": "1410_manufacture_of_wearing_apparel_except_fu"
+     },
+     {
+      "code": "1420",
+      "name": "Manufacture of articles of fur",
+      "slug": "1420_manufacture_of_articles_of_fur"
+     },
+     {
+      "code": "1430",
+      "name": "Manufacture of knitted and crocheted apparel",
+      "slug": "1430_manufacture_of_knitted_and_crocheted_app"
+     }
+    ]
+   },
+   {
+    "id": 14,
+    "code": "15",
+    "name": "Manufacture of leather and related products",
+    "slug": "15_manufacture_of_leather_and_related_produ",
+    "industries": [
+     {
+      "code": "151",
+      "name": "Tanning, dyeing, dressing of leather and fur; manufacture of luggage, handbags, saddlery and harness",
+      "slug": "151_tanning_dyeing_dressing_of_leather_and_f"
+     },
+     {
+      "code": "1511",
+      "name": "Tanning and dressing of leather; dressing and dyeing of fur",
+      "slug": "1511_tanning_and_dressing_of_leather_dressing"
+     },
+     {
+      "code": "1512",
+      "name": "Manufacture of luggage, handbags and the like, saddlery and harness of any material",
+      "slug": "1512_manufacture_of_luggage_handbags_and_the_"
+     },
+     {
+      "code": "1520",
+      "name": "Manufacture of footwear",
+      "slug": "1520_manufacture_of_footwear"
+     }
+    ]
+   },
+   {
+    "id": 15,
+    "code": "16",
+    "name": "Manufacture of wood and of products of wood and cork, except furniture; manufacture of articles of straw and plaiting materials",
+    "slug": "16_manufacture_of_wood_and_of_products_of_w",
+    "industries": [
+     {
+      "code": "1610",
+      "name": "Sawmilling and planing of wood",
+      "slug": "1610_sawmilling_and_planing_of_wood"
+     },
+     {
+      "code": "162",
+      "name": "Manufacture of products of wood, cork, straw and plaiting materials",
+      "slug": "162_manufacture_of_products_of_wood_cork_str"
+     },
+     {
+      "code": "1621",
+      "name": "Manufacture of veneer sheets and wood-based panels",
+      "slug": "1621_manufacture_of_veneer_sheets_and_wood_ba"
+     },
+     {
+      "code": "1622",
+      "name": "Manufacture of builders' carpentry and joinery",
+      "slug": "1622_manufacture_of_builders_carpentry_and_jo"
+     },
+     {
+      "code": "1623",
+      "name": "Manufacture of wooden containers",
+      "slug": "1623_manufacture_of_wooden_containers"
+     },
+     {
+      "code": "1629",
+      "name": "Manufacture of other products of wood; manufacture of articles of cork, straw and plaiting materials",
+      "slug": "1629_manufacture_of_other_products_of_wood_ma"
+     }
+    ]
+   },
+   {
+    "id": 16,
+    "code": "17",
+    "name": "Manufacture of paper and paper products",
+    "slug": "17_manufacture_of_paper_and_paper_products",
+    "industries": [
+     {
+      "code": "170",
+      "name": "Manufacture of paper and paper products",
+      "slug": "170_manufacture_of_paper_and_paper_products"
+     },
+     {
+      "code": "1701",
+      "name": "Manufacture of pulp, paper and paperboard",
+      "slug": "1701_manufacture_of_pulp_paper_and_paperboard"
+     },
+     {
+      "code": "1702",
+      "name": "Manufacture of corrugated paper and paperboard and of containers of paper and paperboard",
+      "slug": "1702_manufacture_of_corrugated_paper_and_pape"
+     },
+     {
+      "code": "1709",
+      "name": "Manufacture of other articles of paper and paperboard",
+      "slug": "1709_manufacture_of_other_articles_of_paper_a"
+     }
+    ]
+   },
+   {
+    "id": 17,
+    "code": "18",
+    "name": "Printing and reproduction of recorded media",
+    "slug": "18_printing_and_reproduction_of_recorded_me",
+    "industries": [
+     {
+      "code": "181",
+      "name": "Printing and service activities related to printing",
+      "slug": "181_printing_and_service_activities_related_"
+     },
+     {
+      "code": "1811",
+      "name": "Printing",
+      "slug": "1811_printing"
+     },
+     {
+      "code": "1812",
+      "name": "Service activities related to printing",
+      "slug": "1812_service_activities_related_to_printing"
+     },
+     {
+      "code": "1820",
+      "name": "Reproduction of recorded media",
+      "slug": "1820_reproduction_of_recorded_media"
+     }
+    ]
+   },
+   {
+    "id": 18,
+    "code": "19",
+    "name": "Manufacture of coke and refined petroleum products",
+    "slug": "19_manufacture_of_coke_and_refined_petroleu",
+    "industries": [
+     {
+      "code": "1910",
+      "name": "Manufacture of coke oven products",
+      "slug": "1910_manufacture_of_coke_oven_products"
+     },
+     {
+      "code": "1920",
+      "name": "Manufacture of refined petroleum products; manufacture of fossil fuel products",
+      "slug": "1920_manufacture_of_refined_petroleum_product"
+     }
+    ]
+   },
+   {
+    "id": 19,
+    "code": "20",
+    "name": "Manufacture of chemicals and chemical products",
+    "slug": "20_manufacture_of_chemicals_and_chemical_pr",
+    "industries": [
+     {
+      "code": "201",
+      "name": "Manufacture of basic chemicals, fertilizers and nitrogen compounds, plastics and synthetic rubber in primary forms",
+      "slug": "201_manufacture_of_basic_chemicals_fertilize"
+     },
+     {
+      "code": "2011",
+      "name": "Manufacture of basic chemicals",
+      "slug": "2011_manufacture_of_basic_chemicals"
+     },
+     {
+      "code": "2012",
+      "name": "Manufacture of fertilizers and nitrogen compounds",
+      "slug": "2012_manufacture_of_fertilizers_and_nitrogen_"
+     },
+     {
+      "code": "2013",
+      "name": "Manufacture of plastics and synthetic rubber in primary forms",
+      "slug": "2013_manufacture_of_plastics_and_synthetic_ru"
+     },
+     {
+      "code": "202",
+      "name": "Manufacture of other chemical products",
+      "slug": "202_manufacture_of_other_chemical_products"
+     },
+     {
+      "code": "2021",
+      "name": "Manufacture of pesticides and other agrochemical products",
+      "slug": "2021_manufacture_of_pesticides_and_other_agro"
+     },
+     {
+      "code": "2022",
+      "name": "Manufacture of paints, varnishes and similar coatings, printing ink and mastics",
+      "slug": "2022_manufacture_of_paints_varnishes_and_simi"
+     },
+     {
+      "code": "2023",
+      "name": "Manufacture of soap and detergents, cleaning and polishing preparations, perfumes and toilet preparations",
+      "slug": "2023_manufacture_of_soap_and_detergents_clean"
+     },
+     {
+      "code": "2029",
+      "name": "Manufacture of other chemical products n.e.c.",
+      "slug": "2029_manufacture_of_other_chemical_products_n"
+     },
+     {
+      "code": "2030",
+      "name": "Manufacture of man-made fibres",
+      "slug": "2030_manufacture_of_man_made_fibres"
+     }
+    ]
+   },
+   {
+    "id": 20,
+    "code": "21",
+    "name": "Manufacture of basic pharmaceutical products and pharmaceutical preparations",
+    "slug": "21_manufacture_of_basic_pharmaceutical_prod",
+    "industries": [
+     {
+      "code": "2100",
+      "name": "Manufacture of pharmaceuticals, medicinal chemical and botanical products",
+      "slug": "2100_manufacture_of_pharmaceuticals_medicinal"
+     }
+    ]
+   },
+   {
+    "id": 21,
+    "code": "22",
+    "name": "Manufacture of rubber and plastic products",
+    "slug": "22_manufacture_of_rubber_and_plastic_produc",
+    "industries": [
+     {
+      "code": "221",
+      "name": "Manufacture of rubber products",
+      "slug": "221_manufacture_of_rubber_products"
+     },
+     {
+      "code": "2211",
+      "name": "Manufacture of rubber tyres and tubes; retreading and rebuilding of rubber tyres",
+      "slug": "2211_manufacture_of_rubber_tyres_and_tubes_re"
+     },
+     {
+      "code": "2219",
+      "name": "Manufacture of other rubber products",
+      "slug": "2219_manufacture_of_other_rubber_products"
+     },
+     {
+      "code": "2220",
+      "name": "Manufacture of plastics products",
+      "slug": "2220_manufacture_of_plastics_products"
+     }
+    ]
+   },
+   {
+    "id": 22,
+    "code": "23",
+    "name": "Manufacture of other non-metallic mineral products",
+    "slug": "23_manufacture_of_other_non_metallic_minera",
+    "industries": [
+     {
+      "code": "2310",
+      "name": "Manufacture of glass and glass products",
+      "slug": "2310_manufacture_of_glass_and_glass_products"
+     },
+     {
+      "code": "239",
+      "name": "Manufacture of non-metallic mineral products n.e.c.",
+      "slug": "239_manufacture_of_non_metallic_mineral_prod"
+     },
+     {
+      "code": "2391",
+      "name": "Manufacture of refractory products",
+      "slug": "2391_manufacture_of_refractory_products"
+     },
+     {
+      "code": "2392",
+      "name": "Manufacture of clay building materials",
+      "slug": "2392_manufacture_of_clay_building_materials"
+     },
+     {
+      "code": "2393",
+      "name": "Manufacture of other porcelain and ceramic products",
+      "slug": "2393_manufacture_of_other_porcelain_and_ceram"
+     },
+     {
+      "code": "2394",
+      "name": "Manufacture of cement, lime and plaster",
+      "slug": "2394_manufacture_of_cement_lime_and_plaster"
+     },
+     {
+      "code": "2395",
+      "name": "Manufacture of articles of concrete, cement and plaster",
+      "slug": "2395_manufacture_of_articles_of_concrete_ceme"
+     },
+     {
+      "code": "2396",
+      "name": "Cutting, shaping and finishing of stone",
+      "slug": "2396_cutting_shaping_and_finishing_of_stone"
+     },
+     {
+      "code": "2399",
+      "name": "Manufacture of other non-metallic mineral products n.e.c.",
+      "slug": "2399_manufacture_of_other_non_metallic_minera"
+     }
+    ]
+   },
+   {
+    "id": 23,
+    "code": "24",
+    "name": "Manufacture of basic metals",
+    "slug": "24_manufacture_of_basic_metals",
+    "industries": [
+     {
+      "code": "2410",
+      "name": "Manufacture of basic iron and steel",
+      "slug": "2410_manufacture_of_basic_iron_and_steel"
+     },
+     {
+      "code": "2420",
+      "name": "Manufacture of basic precious and other non-ferrous metals",
+      "slug": "2420_manufacture_of_basic_precious_and_other_"
+     },
+     {
+      "code": "243",
+      "name": "Casting of metals",
+      "slug": "243_casting_of_metals"
+     },
+     {
+      "code": "2431",
+      "name": "Casting of iron and steel",
+      "slug": "2431_casting_of_iron_and_steel"
+     },
+     {
+      "code": "2432",
+      "name": "Casting of non-ferrous metals",
+      "slug": "2432_casting_of_non_ferrous_metals"
+     }
+    ]
+   },
+   {
+    "id": 24,
+    "code": "25",
+    "name": "Manufacture of fabricated metal products, except machinery and equipment",
+    "slug": "25_manufacture_of_fabricated_metal_products",
+    "industries": [
+     {
+      "code": "251",
+      "name": "Manufacture of structural metal products, tanks, reservoirs and steam generators",
+      "slug": "251_manufacture_of_structural_metal_products"
+     },
+     {
+      "code": "2511",
+      "name": "Manufacture of structural metal products",
+      "slug": "2511_manufacture_of_structural_metal_products"
+     },
+     {
+      "code": "2512",
+      "name": "Manufacture of tanks, reservoirs and containers of metal",
+      "slug": "2512_manufacture_of_tanks_reservoirs_and_cont"
+     },
+     {
+      "code": "2513",
+      "name": "Manufacture of steam generators, except central heating hot water boilers",
+      "slug": "2513_manufacture_of_steam_generators_except_c"
+     },
+     {
+      "code": "2520",
+      "name": "Manufacture of weapons and ammunition",
+      "slug": "2520_manufacture_of_weapons_and_ammunition"
+     },
+     {
+      "code": "259",
+      "name": "Manufacture of other fabricated metal products; metalworking service activities",
+      "slug": "259_manufacture_of_other_fabricated_metal_pr"
+     },
+     {
+      "code": "2591",
+      "name": "Forging, pressing, stamping and roll-forming of metal; powder metallurgy",
+      "slug": "2591_forging_pressing_stamping_and_roll_formi"
+     },
+     {
+      "code": "2592",
+      "name": "Treatment and coating of metals; machining",
+      "slug": "2592_treatment_and_coating_of_metals_machinin"
+     },
+     {
+      "code": "2593",
+      "name": "Manufacture of cutlery, hand tools and general hardware",
+      "slug": "2593_manufacture_of_cutlery_hand_tools_and_ge"
+     },
+     {
+      "code": "2599",
+      "name": "Manufacture of other fabricated metal products n.e.c.",
+      "slug": "2599_manufacture_of_other_fabricated_metal_pr"
+     }
+    ]
+   },
+   {
+    "id": 25,
+    "code": "26",
+    "name": "Manufacture of computer, electronic and optical products",
+    "slug": "26_manufacture_of_computer_electronic_and_o",
+    "industries": [
+     {
+      "code": "261",
+      "name": "Manufacture of electronic components and boards",
+      "slug": "261_manufacture_of_electronic_components_and"
+     },
+     {
+      "code": "2611",
+      "name": "Manufacture of solar cells, solar panels and photovoltaic inverters",
+      "slug": "2611_manufacture_of_solar_cells_solar_panels_"
+     },
+     {
+      "code": "2619",
+      "name": "Manufacture of other electronic components and boards",
+      "slug": "2619_manufacture_of_other_electronic_componen"
+     },
+     {
+      "code": "2620",
+      "name": "Manufacture of computers and peripheral equipment",
+      "slug": "2620_manufacture_of_computers_and_peripheral_"
+     },
+     {
+      "code": "2630",
+      "name": "Manufacture of communication equipment",
+      "slug": "2630_manufacture_of_communication_equipment"
+     },
+     {
+      "code": "2640",
+      "name": "Manufacture of consumer electronics",
+      "slug": "2640_manufacture_of_consumer_electronics"
+     },
+     {
+      "code": "265",
+      "name": "Manufacture of measuring, testing, navigating and control equipment; watches and clocks",
+      "slug": "265_manufacture_of_measuring_testing_navigat"
+     },
+     {
+      "code": "2651",
+      "name": "Manufacture of measuring, testing, navigating and control equipment",
+      "slug": "2651_manufacture_of_measuring_testing_navigat"
+     },
+     {
+      "code": "2652",
+      "name": "Manufacture of watches and clocks",
+      "slug": "2652_manufacture_of_watches_and_clocks"
+     },
+     {
+      "code": "2660",
+      "name": "Manufacture of irradiation, electromedical and electrotherapeutic equipment",
+      "slug": "2660_manufacture_of_irradiation_electromedica"
+     },
+     {
+      "code": "2670",
+      "name": "Manufacture of optical instruments and photographic equipment",
+      "slug": "2670_manufacture_of_optical_instruments_and_p"
+     },
+     {
+      "code": "2680",
+      "name": "Manufacture of magnetic and optical media",
+      "slug": "2680_manufacture_of_magnetic_and_optical_medi"
+     }
+    ]
+   },
+   {
+    "id": 26,
+    "code": "27",
+    "name": "Manufacture of electrical equipment",
+    "slug": "27_manufacture_of_electrical_equipment",
+    "industries": [
+     {
+      "code": "2710",
+      "name": "Manufacture of electric motors, generators, transformers and electricity distribution and control apparatus",
+      "slug": "2710_manufacture_of_electric_motors_generator"
+     },
+     {
+      "code": "2720",
+      "name": "Manufacture of batteries and accumulators",
+      "slug": "2720_manufacture_of_batteries_and_accumulator"
+     },
+     {
+      "code": "273",
+      "name": "Manufacture of wiring and wiring devices",
+      "slug": "273_manufacture_of_wiring_and_wiring_devices"
+     },
+     {
+      "code": "2731",
+      "name": "Manufacture of fibre optic cables",
+      "slug": "2731_manufacture_of_fibre_optic_cables"
+     },
+     {
+      "code": "2732",
+      "name": "Manufacture of other electronic and electric wires and cables",
+      "slug": "2732_manufacture_of_other_electronic_and_elec"
+     },
+     {
+      "code": "2733",
+      "name": "Manufacture of wiring devices",
+      "slug": "2733_manufacture_of_wiring_devices"
+     },
+     {
+      "code": "2740",
+      "name": "Manufacture of lighting equipment",
+      "slug": "2740_manufacture_of_lighting_equipment"
+     },
+     {
+      "code": "2750",
+      "name": "Manufacture of domestic appliances",
+      "slug": "2750_manufacture_of_domestic_appliances"
+     },
+     {
+      "code": "2790",
+      "name": "Manufacture of other electrical equipment",
+      "slug": "2790_manufacture_of_other_electrical_equipmen"
+     }
+    ]
+   },
+   {
+    "id": 27,
+    "code": "28",
+    "name": "Manufacture of machinery and equipment n.e.c.",
+    "slug": "28_manufacture_of_machinery_and_equipment_n",
+    "industries": [
+     {
+      "code": "281",
+      "name": "Manufacture of general-purpose machinery",
+      "slug": "281_manufacture_of_general_purpose_machinery"
+     },
+     {
+      "code": "2811",
+      "name": "Manufacture of engines and turbines, except aircraft, vehicle and cycle engines",
+      "slug": "2811_manufacture_of_engines_and_turbines_exce"
+     },
+     {
+      "code": "2812",
+      "name": "Manufacture of fluid power equipment",
+      "slug": "2812_manufacture_of_fluid_power_equipment"
+     },
+     {
+      "code": "2813",
+      "name": "Manufacture of other pumps, compressors, taps and valves",
+      "slug": "2813_manufacture_of_other_pumps_compressors_t"
+     },
+     {
+      "code": "2814",
+      "name": "Manufacture of bearings, gears, gearing and driving elements",
+      "slug": "2814_manufacture_of_bearings_gears_gearing_an"
+     },
+     {
+      "code": "2815",
+      "name": "Manufacture of ovens, furnaces and permanent household heating equipment",
+      "slug": "2815_manufacture_of_ovens_furnaces_and_perman"
+     },
+     {
+      "code": "2816",
+      "name": "Manufacture of lifting and handling equipment",
+      "slug": "2816_manufacture_of_lifting_and_handling_equi"
+     },
+     {
+      "code": "2817",
+      "name": "Manufacture of office machinery and equipment (except computers and peripheral equipment)",
+      "slug": "2817_manufacture_of_office_machinery_and_equi"
+     },
+     {
+      "code": "2818",
+      "name": "Manufacture of power-driven hand tools",
+      "slug": "2818_manufacture_of_power_driven_hand_tools"
+     },
+     {
+      "code": "2819",
+      "name": "Manufacture of other general-purpose machinery",
+      "slug": "2819_manufacture_of_other_general_purpose_mac"
+     },
+     {
+      "code": "282",
+      "name": "Manufacture of special-purpose machinery",
+      "slug": "282_manufacture_of_special_purpose_machinery"
+     },
+     {
+      "code": "2821",
+      "name": "Manufacture of agricultural and forestry machinery",
+      "slug": "2821_manufacture_of_agricultural_and_forestry"
+     },
+     {
+      "code": "2822",
+      "name": "Manufacture of metal-forming machinery and machine tools",
+      "slug": "2822_manufacture_of_metal_forming_machinery_a"
+     },
+     {
+      "code": "2823",
+      "name": "Manufacture of machinery for metallurgy",
+      "slug": "2823_manufacture_of_machinery_for_metallurgy"
+     },
+     {
+      "code": "2824",
+      "name": "Manufacture of machinery for mining, quarrying and construction",
+      "slug": "2824_manufacture_of_machinery_for_mining_quar"
+     },
+     {
+      "code": "2825",
+      "name": "Manufacture of machinery for food, beverage and tobacco processing",
+      "slug": "2825_manufacture_of_machinery_for_food_bevera"
+     },
+     {
+      "code": "2826",
+      "name": "Manufacture of machinery for textile, apparel and leather production",
+      "slug": "2826_manufacture_of_machinery_for_textile_app"
+     },
+     {
+      "code": "2829",
+      "name": "Manufacture of other special-purpose machinery",
+      "slug": "2829_manufacture_of_other_special_purpose_mac"
+     }
+    ]
+   },
+   {
+    "id": 28,
+    "code": "29",
+    "name": "Manufacture of motor vehicles, trailers and semi-trailers",
+    "slug": "29_manufacture_of_motor_vehicles_trailers_a",
+    "industries": [
+     {
+      "code": "2910",
+      "name": "Manufacture of motor vehicles",
+      "slug": "2910_manufacture_of_motor_vehicles"
+     },
+     {
+      "code": "2920",
+      "name": "Manufacture of bodies (coachwork) for motor vehicles; manufacture of trailers and semi-trailers",
+      "slug": "2920_manufacture_of_bodies_coachwork_for_moto"
+     },
+     {
+      "code": "2930",
+      "name": "Manufacture of parts and accessories for motor vehicles",
+      "slug": "2930_manufacture_of_parts_and_accessories_for"
+     }
+    ]
+   },
+   {
+    "id": 29,
+    "code": "30",
+    "name": "Manufacture of other transport equipment",
+    "slug": "30_manufacture_of_other_transport_equipment",
+    "industries": [
+     {
+      "code": "301",
+      "name": "Building of ships and boats",
+      "slug": "301_building_of_ships_and_boats"
+     },
+     {
+      "code": "3011",
+      "name": "Building of ships and floating structures",
+      "slug": "3011_building_of_ships_and_floating_structure"
+     },
+     {
+      "code": "3012",
+      "name": "Building of pleasure and sporting boats",
+      "slug": "3012_building_of_pleasure_and_sporting_boats"
+     },
+     {
+      "code": "3020",
+      "name": "Manufacture of railway locomotives and rolling stock",
+      "slug": "3020_manufacture_of_railway_locomotives_and_r"
+     },
+     {
+      "code": "3030",
+      "name": "Manufacture of air and spacecraft and related machinery",
+      "slug": "3030_manufacture_of_air_and_spacecraft_and_re"
+     },
+     {
+      "code": "3040",
+      "name": "Manufacture of military fighting vehicles",
+      "slug": "3040_manufacture_of_military_fighting_vehicle"
+     },
+     {
+      "code": "309",
+      "name": "Manufacture of transport equipment n.e.c.",
+      "slug": "309_manufacture_of_transport_equipment_n_e_c"
+     },
+     {
+      "code": "3091",
+      "name": "Manufacture of motorcycles",
+      "slug": "3091_manufacture_of_motorcycles"
+     },
+     {
+      "code": "3092",
+      "name": "Manufacture of bicycles and invalid carriages",
+      "slug": "3092_manufacture_of_bicycles_and_invalid_carr"
+     },
+     {
+      "code": "3099",
+      "name": "Manufacture of other transport equipment n.e.c.",
+      "slug": "3099_manufacture_of_other_transport_equipment"
+     }
+    ]
+   },
+   {
+    "id": 30,
+    "code": "31",
+    "name": "Manufacture of furniture",
+    "slug": "31_manufacture_of_furniture",
+    "industries": [
+     {
+      "code": "310",
+      "name": "Manufacture of furniture",
+      "slug": "310_manufacture_of_furniture"
+     },
+     {
+      "code": "3101",
+      "name": "Manufacture of wooden furniture",
+      "slug": "3101_manufacture_of_wooden_furniture"
+     },
+     {
+      "code": "3102",
+      "name": "Manufacture of other furniture",
+      "slug": "3102_manufacture_of_other_furniture"
+     }
+    ]
+   },
+   {
+    "id": 31,
+    "code": "32",
+    "name": "Other manufacturing",
+    "slug": "32_other_manufacturing",
+    "industries": [
+     {
+      "code": "321",
+      "name": "Manufacture of jewellery, bijouterie and related articles",
+      "slug": "321_manufacture_of_jewellery_bijouterie_and_"
+     },
+     {
+      "code": "3211",
+      "name": "Manufacture of jewellery and related articles",
+      "slug": "3211_manufacture_of_jewellery_and_related_art"
+     },
+     {
+      "code": "3212",
+      "name": "Manufacture of imitation jewellery and related articles",
+      "slug": "3212_manufacture_of_imitation_jewellery_and_r"
+     },
+     {
+      "code": "3220",
+      "name": "Manufacture of musical instruments",
+      "slug": "3220_manufacture_of_musical_instruments"
+     },
+     {
+      "code": "3230",
+      "name": "Manufacture of sports goods",
+      "slug": "3230_manufacture_of_sports_goods"
+     },
+     {
+      "code": "3240",
+      "name": "Manufacture of games and toys",
+      "slug": "3240_manufacture_of_games_and_toys"
+     },
+     {
+      "code": "3250",
+      "name": "Manufacture of medical and dental instruments and supplies",
+      "slug": "3250_manufacture_of_medical_and_dental_instru"
+     },
+     {
+      "code": "3290",
+      "name": "Other manufacturing n.e.c.",
+      "slug": "3290_other_manufacturing_n_e_c"
+     }
+    ]
+   },
+   {
+    "id": 32,
+    "code": "33",
+    "name": "Repair, maintenance and installation of machinery and equipment",
+    "slug": "33_repair_maintenance_and_installation_of_m",
+    "industries": [
+     {
+      "code": "331",
+      "name": "Repair and maintenance of fabricated metal products, machinery and equipment",
+      "slug": "331_repair_and_maintenance_of_fabricated_met"
+     },
+     {
+      "code": "3311",
+      "name": "Repair and maintenance of fabricated metal products",
+      "slug": "3311_repair_and_maintenance_of_fabricated_met"
+     },
+     {
+      "code": "3312",
+      "name": "Repair and maintenance of machinery",
+      "slug": "3312_repair_and_maintenance_of_machinery"
+     },
+     {
+      "code": "3313",
+      "name": "Repair and maintenance of electronic and optical equipment",
+      "slug": "3313_repair_and_maintenance_of_electronic_and"
+     },
+     {
+      "code": "3314",
+      "name": "Repair and maintenance of electrical equipment",
+      "slug": "3314_repair_and_maintenance_of_electrical_equ"
+     },
+     {
+      "code": "3315",
+      "name": "Repair and maintenance of transport equipment, except motor vehicles",
+      "slug": "3315_repair_and_maintenance_of_transport_equi"
+     },
+     {
+      "code": "3319",
+      "name": "Repair and maintenance of other equipment",
+      "slug": "3319_repair_and_maintenance_of_other_equipmen"
+     },
+     {
+      "code": "3320",
+      "name": "Installation of industrial machinery and equipment",
+      "slug": "3320_installation_of_industrial_machinery_and"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "code": "D",
+  "value": "Electricity, gas, steam and air conditioning supply",
+  "name": "Electricity, gas, steam and air conditioning supply",
+  "slug": "d_electricity_gas_steam_and_air_conditioni",
+  "sub_sectors": [
+   {
+    "id": 33,
+    "code": "35",
+    "name": "Electricity, gas, steam and air conditioning supply",
+    "slug": "35_electricity_gas_steam_and_air_conditioni",
+    "industries": [
+     {
+      "code": "351",
+      "name": "Electric power generation, transmission and distribution activities",
+      "slug": "351_electric_power_generation_transmission_a"
+     },
+     {
+      "code": "3511",
+      "name": "Electric power generation activities from non-renewable sources",
+      "slug": "3511_electric_power_generation_activities_fro"
+     },
+     {
+      "code": "3512",
+      "name": "Electric power generation activities from renewable sources",
+      "slug": "3512_electric_power_generation_activities_fro"
+     },
+     {
+      "code": "3513",
+      "name": "Electric power transmission and distribution activities",
+      "slug": "3513_electric_power_transmission_and_distribu"
+     },
+     {
+      "code": "3520",
+      "name": "Manufacture of gas; distribution of gaseous fuels through mains",
+      "slug": "3520_manufacture_of_gas_distribution_of_gaseo"
+     },
+     {
+      "code": "3530",
+      "name": "Steam and air conditioning supply",
+      "slug": "3530_steam_and_air_conditioning_supply"
+     },
+     {
+      "code": "3540",
+      "name": "Activities of brokers and agents for electric power and natural gas",
+      "slug": "3540_activities_of_brokers_and_agents_for_ele"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "code": "E",
+  "value": "Water supply; sewerage, waste management and remediation activities",
+  "name": "Water supply; sewerage, waste management and remediation activities",
+  "slug": "e_water_supply_sewerage_waste_management_a",
+  "sub_sectors": [
+   {
+    "id": 34,
+    "code": "36",
+    "name": "Water collection, treatment and supply",
+    "slug": "36_water_collection_treatment_and_supply",
+    "industries": [
+     {
+      "code": "3600",
+      "name": "Water collection, treatment and supply",
+      "slug": "3600_water_collection_treatment_and_supply"
+     }
+    ]
+   },
+   {
+    "id": 35,
+    "code": "37",
+    "name": "Sewerage",
+    "slug": "37_sewerage",
+    "industries": [
+     {
+      "code": "3700",
+      "name": "Sewerage",
+      "slug": "3700_sewerage"
+     }
+    ]
+   },
+   {
+    "id": 36,
+    "code": "38",
+    "name": "Waste collection, treatment and disposal, and recovery activities",
+    "slug": "38_waste_collection_treatment_and_disposal_",
+    "industries": [
+     {
+      "code": "381",
+      "name": "Waste collection activities",
+      "slug": "381_waste_collection_activities"
+     },
+     {
+      "code": "3811",
+      "name": "Collection of non-hazardous waste",
+      "slug": "3811_collection_of_non_hazardous_waste"
+     },
+     {
+      "code": "3812",
+      "name": "Collection of hazardous waste",
+      "slug": "3812_collection_of_hazardous_waste"
+     },
+     {
+      "code": "382",
+      "name": "Waste treatment and disposal",
+      "slug": "382_waste_treatment_and_disposal"
+     },
+     {
+      "code": "3821",
+      "name": "Treatment and disposal of non-hazardous waste",
+      "slug": "3821_treatment_and_disposal_of_non_hazardous_"
+     },
+     {
+      "code": "3822",
+      "name": "Treatment and disposal of hazardous waste",
+      "slug": "3822_treatment_and_disposal_of_hazardous_wast"
+     },
+     {
+      "code": "3830",
+      "name": "Materials and other waste recovery",
+      "slug": "3830_materials_and_other_waste_recovery"
+     }
+    ]
+   },
+   {
+    "id": 37,
+    "code": "39",
+    "name": "Remediation and other waste management service activities",
+    "slug": "39_remediation_and_other_waste_management_s",
+    "industries": [
+     {
+      "code": "3900",
+      "name": "Remediation and other waste management service activities",
+      "slug": "3900_remediation_and_other_waste_management_s"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "code": "F",
+  "value": "Construction",
+  "name": "Construction",
+  "slug": "f_construction",
+  "sub_sectors": [
+   {
+    "id": 38,
+    "code": "41",
+    "name": "Construction of residential and non-residential buildings",
+    "slug": "41_construction_of_residential_and_non_resi",
+    "industries": [
+     {
+      "code": "4100",
+      "name": "Construction of residential and non-residential buildings",
+      "slug": "4100_construction_of_residential_and_non_resi"
+     }
+    ]
+   },
+   {
+    "id": 39,
+    "code": "42",
+    "name": "Civil engineering",
+    "slug": "42_civil_engineering",
+    "industries": [
+     {
+      "code": "4210",
+      "name": "Construction of roads and railways",
+      "slug": "4210_construction_of_roads_and_railways"
+     },
+     {
+      "code": "4220",
+      "name": "Construction of utility projects",
+      "slug": "4220_construction_of_utility_projects"
+     },
+     {
+      "code": "4290",
+      "name": "Construction of other civil engineering projects",
+      "slug": "4290_construction_of_other_civil_engineering_"
+     }
+    ]
+   },
+   {
+    "id": 40,
+    "code": "43",
+    "name": "Specialized construction activities",
+    "slug": "43_specialized_construction_activities",
+    "industries": [
+     {
+      "code": "431",
+      "name": "Demolition and site preparation",
+      "slug": "431_demolition_and_site_preparation"
+     },
+     {
+      "code": "4311",
+      "name": "Demolition",
+      "slug": "4311_demolition"
+     },
+     {
+      "code": "4312",
+      "name": "Site preparation",
+      "slug": "4312_site_preparation"
+     },
+     {
+      "code": "432",
+      "name": "Electrical, plumbing and other construction installation activities",
+      "slug": "432_electrical_plumbing_and_other_constructi"
+     },
+     {
+      "code": "4321",
+      "name": "Electrical installation",
+      "slug": "4321_electrical_installation"
+     },
+     {
+      "code": "4322",
+      "name": "Plumbing, heat and air-conditioning installation",
+      "slug": "4322_plumbing_heat_and_air_conditioning_insta"
+     },
+     {
+      "code": "4329",
+      "name": "Other construction installation",
+      "slug": "4329_other_construction_installation"
+     },
+     {
+      "code": "4330",
+      "name": "Building completion and finishing",
+      "slug": "4330_building_completion_and_finishing"
+     },
+     {
+      "code": "4340",
+      "name": "Intermediation service activities for specialized construction services",
+      "slug": "4340_intermediation_service_activities_for_sp"
+     },
+     {
+      "code": "4390",
+      "name": "Other specialized construction activities",
+      "slug": "4390_other_specialized_construction_activitie"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "code": "G",
+  "value": "Wholesale and retail trade",
+  "name": "Wholesale and retail trade",
+  "slug": "g_wholesale_and_retail_trade",
+  "sub_sectors": [
+   {
+    "id": 41,
+    "code": "46",
+    "name": "Wholesale trade",
+    "slug": "46_wholesale_trade",
+    "industries": [
+     {
+      "code": "4610",
+      "name": "Wholesale on a fee or contract basis",
+      "slug": "4610_wholesale_on_a_fee_or_contract_basis"
+     },
+     {
+      "code": "4620",
+      "name": "Wholesale of agricultural raw materials and live animals",
+      "slug": "4620_wholesale_of_agricultural_raw_materials_"
+     },
+     {
+      "code": "4630",
+      "name": "Wholesale of food, beverages and tobacco",
+      "slug": "4630_wholesale_of_food_beverages_and_tobacco"
+     },
+     {
+      "code": "464",
+      "name": "Wholesale of household goods",
+      "slug": "464_wholesale_of_household_goods"
+     },
+     {
+      "code": "4641",
+      "name": "Wholesale of textiles, clothing and footwear",
+      "slug": "4641_wholesale_of_textiles_clothing_and_footw"
+     },
+     {
+      "code": "4642",
+      "name": "Wholesale of household, office and shop furniture, carpets and lighting equipment",
+      "slug": "4642_wholesale_of_household_office_and_shop_f"
+     },
+     {
+      "code": "4649",
+      "name": "Wholesale of other household goods",
+      "slug": "4649_wholesale_of_other_household_goods"
+     },
+     {
+      "code": "465",
+      "name": "Wholesale of machinery, equipment and supplies",
+      "slug": "465_wholesale_of_machinery_equipment_and_sup"
+     },
+     {
+      "code": "4651",
+      "name": "Wholesale of computers, computer peripheral equipment and software",
+      "slug": "4651_wholesale_of_computers_computer_peripher"
+     },
+     {
+      "code": "4652",
+      "name": "Wholesale of electronic and telecommunications equipment and parts",
+      "slug": "4652_wholesale_of_electronic_and_telecommunic"
+     },
+     {
+      "code": "4653",
+      "name": "Wholesale of agricultural machinery, equipment and supplies",
+      "slug": "4653_wholesale_of_agricultural_machinery_equi"
+     },
+     {
+      "code": "4659",
+      "name": "Wholesale of other machinery and equipment",
+      "slug": "4659_wholesale_of_other_machinery_and_equipme"
+     },
+     {
+      "code": "466",
+      "name": "Wholesale of motor vehicles, motorcycles and related parts and accessories",
+      "slug": "466_wholesale_of_motor_vehicles_motorcycles_"
+     },
+     {
+      "code": "4661",
+      "name": "Wholesale of motor vehicles",
+      "slug": "4661_wholesale_of_motor_vehicles"
+     },
+     {
+      "code": "4662",
+      "name": "Wholesale of motor vehicle parts and accessories",
+      "slug": "4662_wholesale_of_motor_vehicle_parts_and_acc"
+     },
+     {
+      "code": "4663",
+      "name": "Wholesale of motorcycles, motorcycle parts and accessories",
+      "slug": "4663_wholesale_of_motorcycles_motorcycle_part"
+     },
+     {
+      "code": "467",
+      "name": "Other specialized wholesale",
+      "slug": "467_other_specialized_wholesale"
+     },
+     {
+      "code": "4671",
+      "name": "Wholesale of solid, liquid and gaseous fuels and related products",
+      "slug": "4671_wholesale_of_solid_liquid_and_gaseous_fu"
+     },
+     {
+      "code": "4672",
+      "name": "Wholesale of metals and metal ores",
+      "slug": "4672_wholesale_of_metals_and_metal_ores"
+     },
+     {
+      "code": "4673",
+      "name": "Wholesale of construction materials, hardware, plumbing and heating equipment and supplies",
+      "slug": "4673_wholesale_of_construction_materials_hard"
+     },
+     {
+      "code": "4679",
+      "name": "Wholesale of chemicals, waste and scrap and other products n.e.c.",
+      "slug": "4679_wholesale_of_chemicals_waste_and_scrap_a"
+     },
+     {
+      "code": "4690",
+      "name": "Non-specialized wholesale trade",
+      "slug": "4690_non_specialized_wholesale_trade"
+     }
+    ]
+   },
+   {
+    "id": 42,
+    "code": "47",
+    "name": "Retail trade",
+    "slug": "47_retail_trade",
+    "industries": [
+     {
+      "code": "471",
+      "name": "Non-specialized retail sale",
+      "slug": "471_non_specialized_retail_sale"
+     },
+     {
+      "code": "4711",
+      "name": "Non-specialized retail sale with food, beverages or tobacco predominating",
+      "slug": "4711_non_specialized_retail_sale_with_food_be"
+     },
+     {
+      "code": "4719",
+      "name": "Other non-specialized retail sale",
+      "slug": "4719_other_non_specialized_retail_sale"
+     },
+     {
+      "code": "472",
+      "name": "Retail sale of food, beverages and tobacco",
+      "slug": "472_retail_sale_of_food_beverages_and_tobacc"
+     },
+     {
+      "code": "4721",
+      "name": "Retail sale of food",
+      "slug": "4721_retail_sale_of_food"
+     },
+     {
+      "code": "4722",
+      "name": "Retail sale of beverages",
+      "slug": "4722_retail_sale_of_beverages"
+     },
+     {
+      "code": "4723",
+      "name": "Retail sale of tobacco products",
+      "slug": "4723_retail_sale_of_tobacco_products"
+     },
+     {
+      "code": "4730",
+      "name": "Retail sale of automotive fuel",
+      "slug": "4730_retail_sale_of_automotive_fuel"
+     },
+     {
+      "code": "4740",
+      "name": "Retail sale of information and communication equipment",
+      "slug": "4740_retail_sale_of_information_and_communica"
+     },
+     {
+      "code": "475",
+      "name": "Retail sale of other household equipment",
+      "slug": "475_retail_sale_of_other_household_equipment"
+     },
+     {
+      "code": "4751",
+      "name": "Retail sale of textiles",
+      "slug": "4751_retail_sale_of_textiles"
+     },
+     {
+      "code": "4752",
+      "name": "Retail sale of hardware, building materials, paints and glass",
+      "slug": "4752_retail_sale_of_hardware_building_materia"
+     },
+     {
+      "code": "4753",
+      "name": "Retail sale of carpets, rugs, wall and floor coverings",
+      "slug": "4753_retail_sale_of_carpets_rugs_wall_and_flo"
+     },
+     {
+      "code": "4759",
+      "name": "Retail sale of electrical household appliances, furniture, lighting equipment and other household articles",
+      "slug": "4759_retail_sale_of_electrical_household_appl"
+     },
+     {
+      "code": "476",
+      "name": "Retail sale of cultural and recreational goods",
+      "slug": "476_retail_sale_of_cultural_and_recreational"
+     },
+     {
+      "code": "4761",
+      "name": "Retail sale of books, newspapers, stationery and office supplies",
+      "slug": "4761_retail_sale_of_books_newspapers_statione"
+     },
+     {
+      "code": "4762",
+      "name": "Retail sale of sporting equipment",
+      "slug": "4762_retail_sale_of_sporting_equipment"
+     },
+     {
+      "code": "4763",
+      "name": "Retail sale of games and toys",
+      "slug": "4763_retail_sale_of_games_and_toys"
+     },
+     {
+      "code": "4769",
+      "name": "Retail sale of cultural and recreational goods n.e.c.",
+      "slug": "4769_retail_sale_of_cultural_and_recreational"
+     },
+     {
+      "code": "477",
+      "name": "Retail sale of other goods, except motor vehicles and motorcycles",
+      "slug": "477_retail_sale_of_other_goods_except_motor_"
+     },
+     {
+      "code": "4771",
+      "name": "Retail sale of clothing, footwear and leather articles",
+      "slug": "4771_retail_sale_of_clothing_footwear_and_lea"
+     },
+     {
+      "code": "4772",
+      "name": "Retail sale of pharmaceutical and medical goods, cosmetic and toilet articles",
+      "slug": "4772_retail_sale_of_pharmaceutical_and_medica"
+     },
+     {
+      "code": "4773",
+      "name": "Retail sale of other new goods n.e.c.",
+      "slug": "4773_retail_sale_of_other_new_goods_n_e_c"
+     },
+     {
+      "code": "4774",
+      "name": "Retail sale of second-hand goods",
+      "slug": "4774_retail_sale_of_second_hand_goods"
+     },
+     {
+      "code": "478",
+      "name": "Retail sale of motor vehicles, motorcycles and related parts and accessories",
+      "slug": "478_retail_sale_of_motor_vehicles_motorcycle"
+     },
+     {
+      "code": "4781",
+      "name": "Retail sale of motor vehicles",
+      "slug": "4781_retail_sale_of_motor_vehicles"
+     },
+     {
+      "code": "4782",
+      "name": "Retail sale of motor vehicle parts and accessories",
+      "slug": "4782_retail_sale_of_motor_vehicle_parts_and_a"
+     },
+     {
+      "code": "4783",
+      "name": "Retail sale of motorcycles, motorcycles parts and accessories",
+      "slug": "4783_retail_sale_of_motorcycles_motorcycles_p"
+     },
+     {
+      "code": "4790",
+      "name": "Intermediation service activities for retail sale",
+      "slug": "4790_intermediation_service_activities_for_re"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "code": "H",
+  "value": "Transportation and storage",
+  "name": "Transportation and storage",
+  "slug": "h_transportation_and_storage",
+  "sub_sectors": [
+   {
+    "id": 43,
+    "code": "49",
+    "name": "Land transport and transport via pipelines",
+    "slug": "49_land_transport_and_transport_via_pipelin",
+    "industries": [
+     {
+      "code": "491",
+      "name": "Transport via railways",
+      "slug": "491_transport_via_railways"
+     },
+     {
+      "code": "4911",
+      "name": "Passenger rail transport, interurban",
+      "slug": "4911_passenger_rail_transport_interurban"
+     },
+     {
+      "code": "4912",
+      "name": "Freight rail transport",
+      "slug": "4912_freight_rail_transport"
+     },
+     {
+      "code": "492",
+      "name": "Other land transport",
+      "slug": "492_other_land_transport"
+     },
+     {
+      "code": "4921",
+      "name": "Urban and suburban passenger land transport",
+      "slug": "4921_urban_and_suburban_passenger_land_transp"
+     },
+     {
+      "code": "4922",
+      "name": "Other passenger land transport",
+      "slug": "4922_other_passenger_land_transport"
+     },
+     {
+      "code": "4923",
+      "name": "Freight transport by road",
+      "slug": "4923_freight_transport_by_road"
+     },
+     {
+      "code": "4930",
+      "name": "Transport via pipeline",
+      "slug": "4930_transport_via_pipeline"
+     }
+    ]
+   },
+   {
+    "id": 44,
+    "code": "50",
+    "name": "Water transport",
+    "slug": "50_water_transport",
+    "industries": [
+     {
+      "code": "501",
+      "name": "Sea and coastal water transport",
+      "slug": "501_sea_and_coastal_water_transport"
+     },
+     {
+      "code": "5011",
+      "name": "Sea and coastal passenger water transport",
+      "slug": "5011_sea_and_coastal_passenger_water_transpor"
+     },
+     {
+      "code": "5012",
+      "name": "Sea and coastal freight water transport",
+      "slug": "5012_sea_and_coastal_freight_water_transport"
+     },
+     {
+      "code": "502",
+      "name": "Inland water transport",
+      "slug": "502_inland_water_transport"
+     },
+     {
+      "code": "5021",
+      "name": "Inland passenger water transport",
+      "slug": "5021_inland_passenger_water_transport"
+     },
+     {
+      "code": "5022",
+      "name": "Inland freight water transport",
+      "slug": "5022_inland_freight_water_transport"
+     }
+    ]
+   },
+   {
+    "id": 45,
+    "code": "51",
+    "name": "Air transport",
+    "slug": "51_air_transport",
+    "industries": [
+     {
+      "code": "5110",
+      "name": "Passenger air transport",
+      "slug": "5110_passenger_air_transport"
+     },
+     {
+      "code": "5120",
+      "name": "Freight air transport",
+      "slug": "5120_freight_air_transport"
+     }
+    ]
+   },
+   {
+    "id": 46,
+    "code": "52",
+    "name": "Warehousing and support activities for transportation",
+    "slug": "52_warehousing_and_support_activities_for_t",
+    "industries": [
+     {
+      "code": "5210",
+      "name": "Warehousing and storage",
+      "slug": "5210_warehousing_and_storage"
+     },
+     {
+      "code": "522",
+      "name": "Support activities for transportation",
+      "slug": "522_support_activities_for_transportation"
+     },
+     {
+      "code": "5221",
+      "name": "Service activities incidental to land transportation",
+      "slug": "5221_service_activities_incidental_to_land_tr"
+     },
+     {
+      "code": "5222",
+      "name": "Service activities incidental to water transportation",
+      "slug": "5222_service_activities_incidental_to_water_t"
+     },
+     {
+      "code": "5223",
+      "name": "Service activities incidental to air transportation",
+      "slug": "5223_service_activities_incidental_to_air_tra"
+     },
+     {
+      "code": "5224",
+      "name": "Cargo handling",
+      "slug": "5224_cargo_handling"
+     },
+     {
+      "code": "5229",
+      "name": "Other support activities for transportation",
+      "slug": "5229_other_support_activities_for_transportat"
+     },
+     {
+      "code": "523",
+      "name": "Intermediation service activities for transportation",
+      "slug": "523_intermediation_service_activities_for_tr"
+     },
+     {
+      "code": "5231",
+      "name": "Intermediation service activities for freight transportation",
+      "slug": "5231_intermediation_service_activities_for_fr"
+     },
+     {
+      "code": "5232",
+      "name": "Intermediation service activities for passenger transportation",
+      "slug": "5232_intermediation_service_activities_for_pa"
+     }
+    ]
+   },
+   {
+    "id": 47,
+    "code": "53",
+    "name": "Postal and courier activities",
+    "slug": "53_postal_and_courier_activities",
+    "industries": [
+     {
+      "code": "5310",
+      "name": "Postal activities",
+      "slug": "5310_postal_activities"
+     },
+     {
+      "code": "5320",
+      "name": "Courier activities",
+      "slug": "5320_courier_activities"
+     },
+     {
+      "code": "5330",
+      "name": "Intermediation service activities for postal and courier activities",
+      "slug": "5330_intermediation_service_activities_for_po"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "code": "I",
+  "value": "Accommodation and food service activities",
+  "name": "Accommodation and food service activities",
+  "slug": "i_accommodation_and_food_service_activitie",
+  "sub_sectors": [
+   {
+    "id": 48,
+    "code": "55",
+    "name": "Accommodation",
+    "slug": "55_accommodation",
+    "industries": [
+     {
+      "code": "5510",
+      "name": "Hotels and similar accommodation activities",
+      "slug": "5510_hotels_and_similar_accommodation_activit"
+     },
+     {
+      "code": "5520",
+      "name": "Other short term accommodation activities",
+      "slug": "5520_other_short_term_accommodation_activitie"
+     },
+     {
+      "code": "5530",
+      "name": "Camping grounds, recreational vehicle parks and trailer parks",
+      "slug": "5530_camping_grounds_recreational_vehicle_par"
+     },
+     {
+      "code": "5540",
+      "name": "Intermediation service activities for accommodation",
+      "slug": "5540_intermediation_service_activities_for_ac"
+     },
+     {
+      "code": "5590",
+      "name": "Other accommodation n.e.c.",
+      "slug": "5590_other_accommodation_n_e_c"
+     }
+    ]
+   },
+   {
+    "id": 49,
+    "code": "56",
+    "name": "Food and beverage service activities",
+    "slug": "56_food_and_beverage_service_activities",
+    "industries": [
+     {
+      "code": "5610",
+      "name": "Restaurants and mobile food service activities",
+      "slug": "5610_restaurants_and_mobile_food_service_acti"
+     },
+     {
+      "code": "562",
+      "name": "Event catering and other food service activities",
+      "slug": "562_event_catering_and_other_food_service_ac"
+     },
+     {
+      "code": "5621",
+      "name": "Event catering activities",
+      "slug": "5621_event_catering_activities"
+     },
+     {
+      "code": "5629",
+      "name": "Other food service activities",
+      "slug": "5629_other_food_service_activities"
+     },
+     {
+      "code": "5630",
+      "name": "Beverage serving activities",
+      "slug": "5630_beverage_serving_activities"
+     },
+     {
+      "code": "5640",
+      "name": "Intermediation service activities for food and beverage services activities",
+      "slug": "5640_intermediation_service_activities_for_fo"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "code": "J",
+  "value": "Publishing, broadcasting, and content production and distribution activities",
+  "name": "Publishing, broadcasting, and content production and distribution activities",
+  "slug": "j_publishing_broadcasting_and_content_prod",
+  "sub_sectors": [
+   {
+    "id": 50,
+    "code": "58",
+    "name": "Publishing activities",
+    "slug": "58_publishing_activities",
+    "industries": [
+     {
+      "code": "581",
+      "name": "Publishing of books, newspapers, periodicals and other publishing activities",
+      "slug": "581_publishing_of_books_newspapers_periodica"
+     },
+     {
+      "code": "5811",
+      "name": "Publishing of books",
+      "slug": "5811_publishing_of_books"
+     },
+     {
+      "code": "5812",
+      "name": "Publishing of newspapers",
+      "slug": "5812_publishing_of_newspapers"
+     },
+     {
+      "code": "5813",
+      "name": "Publishing of journals and periodicals",
+      "slug": "5813_publishing_of_journals_and_periodicals"
+     },
+     {
+      "code": "5819",
+      "name": "Other publishing activities",
+      "slug": "5819_other_publishing_activities"
+     },
+     {
+      "code": "582",
+      "name": "Software publishing",
+      "slug": "582_software_publishing"
+     },
+     {
+      "code": "5821",
+      "name": "Publishing of video games",
+      "slug": "5821_publishing_of_video_games"
+     },
+     {
+      "code": "5829",
+      "name": "Other software publishing",
+      "slug": "5829_other_software_publishing"
+     }
+    ]
+   },
+   {
+    "id": 51,
+    "code": "59",
+    "name": "Motion picture, video and television programme production, sound recording and music publishing activities",
+    "slug": "59_motion_picture_video_and_television_prog",
+    "industries": [
+     {
+      "code": "591",
+      "name": "Motion picture, video and television programme activities",
+      "slug": "591_motion_picture_video_and_television_prog"
+     },
+     {
+      "code": "5911",
+      "name": "Motion picture, video and television programme production activities",
+      "slug": "5911_motion_picture_video_and_television_prog"
+     },
+     {
+      "code": "5912",
+      "name": "Motion picture, video and television programme post-production activities",
+      "slug": "5912_motion_picture_video_and_television_prog"
+     },
+     {
+      "code": "5913",
+      "name": "Motion picture, video and television programme distribution activities",
+      "slug": "5913_motion_picture_video_and_television_prog"
+     },
+     {
+      "code": "5914",
+      "name": "Motion picture projection activities",
+      "slug": "5914_motion_picture_projection_activities"
+     },
+     {
+      "code": "5920",
+      "name": "Sound recording and music publishing activities",
+      "slug": "5920_sound_recording_and_music_publishing_act"
+     }
+    ]
+   },
+   {
+    "id": 52,
+    "code": "60",
+    "name": "Programming, broadcasting, news agency and other content distribution activities",
+    "slug": "60_programming_broadcasting_news_agency_and",
+    "industries": [
+     {
+      "code": "6010",
+      "name": "Radio broadcasting and audio distribution activities",
+      "slug": "6010_radio_broadcasting_and_audio_distributio"
+     },
+     {
+      "code": "6020",
+      "name": "Television programming, broadcasting and video distribution activities",
+      "slug": "6020_television_programming_broadcasting_and_"
+     },
+     {
+      "code": "603",
+      "name": "News agency and other content distribution activities",
+      "slug": "603_news_agency_and_other_content_distributi"
+     },
+     {
+      "code": "6031",
+      "name": "News agency activities",
+      "slug": "6031_news_agency_activities"
+     },
+     {
+      "code": "6039",
+      "name": "Social network sites and other content distribution activities",
+      "slug": "6039_social_network_sites_and_other_content_d"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "code": "K",
+  "value": "Telecommunications, computer programming, consultancy, computing infrastructure, and other information service activities",
+  "name": "Telecommunications, computer programming, consultancy, computing infrastructure, and other information service activities",
+  "slug": "k_telecommunications_computer_programming_",
+  "sub_sectors": [
+   {
+    "id": 53,
+    "code": "61",
+    "name": "Telecommunications",
+    "slug": "61_telecommunications",
+    "industries": [
+     {
+      "code": "6110",
+      "name": "Wired, wireless, and satellite telecommunication activities",
+      "slug": "6110_wired_wireless_and_satellite_telecommuni"
+     },
+     {
+      "code": "6120",
+      "name": "Telecommunication reselling activities and intermediation service activities for telecommunication",
+      "slug": "6120_telecommunication_reselling_activities_a"
+     },
+     {
+      "code": "6190",
+      "name": "Other telecommunication activities",
+      "slug": "6190_other_telecommunication_activities"
+     }
+    ]
+   },
+   {
+    "id": 54,
+    "code": "62",
+    "name": "Computer programming, consultancy and related activities",
+    "slug": "62_computer_programming_consultancy_and_rel",
+    "industries": [
+     {
+      "code": "621",
+      "name": "Computer programming activities",
+      "slug": "621_computer_programming_activities"
+     },
+     {
+      "code": "6211",
+      "name": "Development of video games, video game software, and video game software tools",
+      "slug": "6211_development_of_video_games_video_game_so"
+     },
+     {
+      "code": "6219",
+      "name": "Other computer programming activities",
+      "slug": "6219_other_computer_programming_activities"
+     },
+     {
+      "code": "6220",
+      "name": "Computer consultancy and computer facilities management activities",
+      "slug": "6220_computer_consultancy_and_computer_facili"
+     },
+     {
+      "code": "6290",
+      "name": "Other information technology and computer service activities",
+      "slug": "6290_other_information_technology_and_compute"
+     }
+    ]
+   },
+   {
+    "id": 55,
+    "code": "63",
+    "name": "Computing infrastructure, data processing, hosting, and other information service activities",
+    "slug": "63_computing_infrastructure_data_processing",
+    "industries": [
+     {
+      "code": "6310",
+      "name": "Computing infrastructure, data processing, hosting and related activities",
+      "slug": "6310_computing_infrastructure_data_processing"
+     },
+     {
+      "code": "6390",
+      "name": "Web search portals activities and other information service activities",
+      "slug": "6390_web_search_portals_activities_and_other_"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "code": "L",
+  "value": "Financial and insurance activities",
+  "name": "Financial and insurance activities",
+  "slug": "l_financial_and_insurance_activities",
+  "sub_sectors": [
+   {
+    "id": 56,
+    "code": "64",
+    "name": "Financial service activities, except insurance and pension funding",
+    "slug": "64_financial_service_activities_except_insu",
+    "industries": [
+     {
+      "code": "641",
+      "name": "Monetary intermediation",
+      "slug": "641_monetary_intermediation"
+     },
+     {
+      "code": "6411",
+      "name": "Central banking",
+      "slug": "6411_central_banking"
+     },
+     {
+      "code": "6419",
+      "name": "Other monetary intermediation",
+      "slug": "6419_other_monetary_intermediation"
+     },
+     {
+      "code": "642",
+      "name": "Activities of holding companies and financing conduits",
+      "slug": "642_activities_of_holding_companies_and_fina"
+     },
+     {
+      "code": "6421",
+      "name": "Activities of holding companies",
+      "slug": "6421_activities_of_holding_companies"
+     },
+     {
+      "code": "6422",
+      "name": "Activities of financing conduits",
+      "slug": "6422_activities_of_financing_conduits"
+     },
+     {
+      "code": "643",
+      "name": "Activities of trusts, funds and similar financial entities",
+      "slug": "643_activities_of_trusts_funds_and_similar_f"
+     },
+     {
+      "code": "6431",
+      "name": "Activities of money market funds",
+      "slug": "6431_activities_of_money_market_funds"
+     },
+     {
+      "code": "6432",
+      "name": "Activities of non-money market investments funds",
+      "slug": "6432_activities_of_non_money_market_investmen"
+     },
+     {
+      "code": "6433",
+      "name": "Activities of trust, estate and agency accounts",
+      "slug": "6433_activities_of_trust_estate_and_agency_ac"
+     },
+     {
+      "code": "649",
+      "name": "Other financial service activities, except insurance and pension funding activities",
+      "slug": "649_other_financial_service_activities_excep"
+     },
+     {
+      "code": "6491",
+      "name": "Financial leasing activities",
+      "slug": "6491_financial_leasing_activities"
+     },
+     {
+      "code": "6492",
+      "name": "International trade financing activities",
+      "slug": "6492_international_trade_financing_activities"
+     },
+     {
+      "code": "6493",
+      "name": "Factoring activities",
+      "slug": "6493_factoring_activities"
+     },
+     {
+      "code": "6494",
+      "name": "Securitisation activities",
+      "slug": "6494_securitisation_activities"
+     },
+     {
+      "code": "6495",
+      "name": "Other credit granting activities",
+      "slug": "6495_other_credit_granting_activities"
+     },
+     {
+      "code": "6499",
+      "name": "Other financial service activities n.e.c., except insurance and pension funding activities",
+      "slug": "6499_other_financial_service_activities_n_e_c"
+     }
+    ]
+   },
+   {
+    "id": 57,
+    "code": "65",
+    "name": "Insurance, reinsurance and pension funding, except compulsory social security",
+    "slug": "65_insurance_reinsurance_and_pension_fundin",
+    "industries": [
+     {
+      "code": "651",
+      "name": "Insurance",
+      "slug": "651_insurance"
+     },
+     {
+      "code": "6511",
+      "name": "Life insurance",
+      "slug": "6511_life_insurance"
+     },
+     {
+      "code": "6512",
+      "name": "Non-life insurance",
+      "slug": "6512_non_life_insurance"
+     },
+     {
+      "code": "6520",
+      "name": "Reinsurance",
+      "slug": "6520_reinsurance"
+     },
+     {
+      "code": "6530",
+      "name": "Pension funding",
+      "slug": "6530_pension_funding"
+     }
+    ]
+   },
+   {
+    "id": 58,
+    "code": "66",
+    "name": "Activities auxiliary to financial service and insurance activities",
+    "slug": "66_activities_auxiliary_to_financial_servic",
+    "industries": [
+     {
+      "code": "661",
+      "name": "Activities auxiliary to financial services, except insurance and pension funding",
+      "slug": "661_activities_auxiliary_to_financial_servic"
+     },
+     {
+      "code": "6611",
+      "name": "Administration of financial markets",
+      "slug": "6611_administration_of_financial_markets"
+     },
+     {
+      "code": "6612",
+      "name": "Security and commodity contracts brokerage",
+      "slug": "6612_security_and_commodity_contracts_brokera"
+     },
+     {
+      "code": "6619",
+      "name": "Other activities auxiliary to financial service activities, except insurance and pension funding",
+      "slug": "6619_other_activities_auxiliary_to_financial_"
+     },
+     {
+      "code": "662",
+      "name": "Activities auxiliary to insurance and pension funding",
+      "slug": "662_activities_auxiliary_to_insurance_and_pe"
+     },
+     {
+      "code": "6621",
+      "name": "Risk and damage evaluation",
+      "slug": "6621_risk_and_damage_evaluation"
+     },
+     {
+      "code": "6622",
+      "name": "Activities of insurance agents and brokers",
+      "slug": "6622_activities_of_insurance_agents_and_broke"
+     },
+     {
+      "code": "6629",
+      "name": "Other activities auxiliary to insurance and pension funding",
+      "slug": "6629_other_activities_auxiliary_to_insurance_"
+     },
+     {
+      "code": "6630",
+      "name": "Fund management activities",
+      "slug": "6630_fund_management_activities"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "code": "M",
+  "value": "Real estate activities",
+  "name": "Real estate activities",
+  "slug": "m_real_estate_activities",
+  "sub_sectors": [
+   {
+    "id": 59,
+    "code": "68",
+    "name": "Real estate activities",
+    "slug": "68_real_estate_activities",
+    "industries": [
+     {
+      "code": "6810",
+      "name": "Real estate activities with own or leased property",
+      "slug": "6810_real_estate_activities_with_own_or_lease"
+     },
+     {
+      "code": "682",
+      "name": "Real estate activities on a fee or contract basis",
+      "slug": "682_real_estate_activities_on_a_fee_or_contr"
+     },
+     {
+      "code": "6821",
+      "name": "Intermediation service activities for real estate",
+      "slug": "6821_intermediation_service_activities_for_re"
+     },
+     {
+      "code": "6829",
+      "name": "Other real estate activities on a fee or contract basis",
+      "slug": "6829_other_real_estate_activities_on_a_fee_or"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "code": "N",
+  "value": "Professional, scientific and technical activities",
+  "name": "Professional, scientific and technical activities",
+  "slug": "n_professional_scientific_and_technical_ac",
+  "sub_sectors": [
+   {
+    "id": 60,
+    "code": "69",
+    "name": "Legal and accounting activities",
+    "slug": "69_legal_and_accounting_activities",
+    "industries": [
+     {
+      "code": "6910",
+      "name": "Legal activities",
+      "slug": "6910_legal_activities"
+     },
+     {
+      "code": "6920",
+      "name": "Accounting, bookkeeping and auditing activities; tax consultancy",
+      "slug": "6920_accounting_bookkeeping_and_auditing_acti"
+     }
+    ]
+   },
+   {
+    "id": 61,
+    "code": "70",
+    "name": "Activities of head offices; management consultancy activities",
+    "slug": "70_activities_of_head_offices_management_co",
+    "industries": [
+     {
+      "code": "7010",
+      "name": "Activities of head offices",
+      "slug": "7010_activities_of_head_offices"
+     },
+     {
+      "code": "7020",
+      "name": "Business and other management consultancy activities",
+      "slug": "7020_business_and_other_management_consultanc"
+     }
+    ]
+   },
+   {
+    "id": 62,
+    "code": "71",
+    "name": "Architectural and engineering activities; technical testing and analysis",
+    "slug": "71_architectural_and_engineering_activities",
+    "industries": [
+     {
+      "code": "7110",
+      "name": "Architectural and engineering, and related technical consultancy activities",
+      "slug": "7110_architectural_and_engineering_and_relate"
+     },
+     {
+      "code": "7120",
+      "name": "Technical testing and analysis",
+      "slug": "7120_technical_testing_and_analysis"
+     }
+    ]
+   },
+   {
+    "id": 63,
+    "code": "72",
+    "name": "Scientific research and development",
+    "slug": "72_scientific_research_and_development",
+    "industries": [
+     {
+      "code": "7210",
+      "name": "Research and experimental development on natural sciences and engineering",
+      "slug": "7210_research_and_experimental_development_on"
+     },
+     {
+      "code": "7220",
+      "name": "Research and experimental development on social sciences and humanities",
+      "slug": "7220_research_and_experimental_development_on"
+     }
+    ]
+   },
+   {
+    "id": 64,
+    "code": "73",
+    "name": "Activities of advertising, market research and public relations",
+    "slug": "73_activities_of_advertising_market_researc",
+    "industries": [
+     {
+      "code": "7310",
+      "name": "Advertising activities",
+      "slug": "7310_advertising_activities"
+     },
+     {
+      "code": "7320",
+      "name": "Market research and public opinion polling activities",
+      "slug": "7320_market_research_and_public_opinion_polli"
+     },
+     {
+      "code": "7330",
+      "name": "Public relations activities",
+      "slug": "7330_public_relations_activities"
+     }
+    ]
+   },
+   {
+    "id": 65,
+    "code": "74",
+    "name": "Other professional, scientific and technical activities",
+    "slug": "74_other_professional_scientific_and_techni",
+    "industries": [
+     {
+      "code": "7410",
+      "name": "Specialized design activities",
+      "slug": "7410_specialized_design_activities"
+     },
+     {
+      "code": "7420",
+      "name": "Photographic activities",
+      "slug": "7420_photographic_activities"
+     },
+     {
+      "code": "7430",
+      "name": "Translation and interpretation activities",
+      "slug": "7430_translation_and_interpretation_activitie"
+     },
+     {
+      "code": "749",
+      "name": "Other professional, scientific and technical activities n.e.c.",
+      "slug": "749_other_professional_scientific_and_techni"
+     },
+     {
+      "code": "7491",
+      "name": "Patent brokering and marketing service activities",
+      "slug": "7491_patent_brokering_and_marketing_service_a"
+     },
+     {
+      "code": "7499",
+      "name": "All other professional, scientific and technical activities n.e.c.",
+      "slug": "7499_all_other_professional_scientific_and_te"
+     }
+    ]
+   },
+   {
+    "id": 66,
+    "code": "75",
+    "name": "Veterinary activities",
+    "slug": "75_veterinary_activities",
+    "industries": [
+     {
+      "code": "7500",
+      "name": "Veterinary activities",
+      "slug": "7500_veterinary_activities"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "code": "O",
+  "value": "Administrative and support service activities",
+  "name": "Administrative and support service activities",
+  "slug": "o_administrative_and_support_service_activ",
+  "sub_sectors": [
+   {
+    "id": 67,
+    "code": "77",
+    "name": "Rental and leasing activities",
+    "slug": "77_rental_and_leasing_activities",
+    "industries": [
+     {
+      "code": "7710",
+      "name": "Rental and leasing of motor vehicles",
+      "slug": "7710_rental_and_leasing_of_motor_vehicles"
+     },
+     {
+      "code": "772",
+      "name": "Rental and leasing of personal and household goods",
+      "slug": "772_rental_and_leasing_of_personal_and_house"
+     },
+     {
+      "code": "7721",
+      "name": "Rental and leasing of recreational and sports goods",
+      "slug": "7721_rental_and_leasing_of_recreational_and_s"
+     },
+     {
+      "code": "7729",
+      "name": "Rental and leasing of other personal and household goods",
+      "slug": "7729_rental_and_leasing_of_other_personal_and"
+     },
+     {
+      "code": "7730",
+      "name": "Rental and leasing of other machinery, equipment and tangible goods",
+      "slug": "7730_rental_and_leasing_of_other_machinery_eq"
+     },
+     {
+      "code": "7740",
+      "name": "Leasing of intellectual property and similar products, except copyrighted works",
+      "slug": "7740_leasing_of_intellectual_property_and_sim"
+     },
+     {
+      "code": "775",
+      "name": "Intermediation service activities for rental and leasing of tangible goods and non-financial intangible assets",
+      "slug": "775_intermediation_service_activities_for_re"
+     },
+     {
+      "code": "7751",
+      "name": "Intermediation service activities for rental and leasing of cars, motorhomes and trailers",
+      "slug": "7751_intermediation_service_activities_for_re"
+     },
+     {
+      "code": "7752",
+      "name": "Intermediation service activities for rental and leasing of other tangible goods and non-financial intangible assets",
+      "slug": "7752_intermediation_service_activities_for_re"
+     }
+    ]
+   },
+   {
+    "id": 68,
+    "code": "78",
+    "name": "Employment activities",
+    "slug": "78_employment_activities",
+    "industries": [
+     {
+      "code": "7810",
+      "name": "Activities of employment placement agencies",
+      "slug": "7810_activities_of_employment_placement_agenc"
+     },
+     {
+      "code": "7820",
+      "name": "Temporary employment agency activities and other human resource provisions",
+      "slug": "7820_temporary_employment_agency_activities_a"
+     }
+    ]
+   },
+   {
+    "id": 69,
+    "code": "79",
+    "name": "Travel agency, tour operator, and other travel related activities",
+    "slug": "79_travel_agency_tour_operator_and_other_tr",
+    "industries": [
+     {
+      "code": "791",
+      "name": "Travel agency and tour operator activities",
+      "slug": "791_travel_agency_and_tour_operator_activiti"
+     },
+     {
+      "code": "7911",
+      "name": "Travel agency activities",
+      "slug": "7911_travel_agency_activities"
+     },
+     {
+      "code": "7912",
+      "name": "Tour operator activities",
+      "slug": "7912_tour_operator_activities"
+     },
+     {
+      "code": "7990",
+      "name": "Other travel related activities",
+      "slug": "7990_other_travel_related_activities"
+     }
+    ]
+   },
+   {
+    "id": 70,
+    "code": "80",
+    "name": "Investigation and security activities",
+    "slug": "80_investigation_and_security_activities",
+    "industries": [
+     {
+      "code": "801",
+      "name": "Investigation and security activities",
+      "slug": "801_investigation_and_security_activities"
+     },
+     {
+      "code": "8011",
+      "name": "Investigation and private security activities",
+      "slug": "8011_investigation_and_private_security_activ"
+     },
+     {
+      "code": "8019",
+      "name": "Security activities n.e.c.",
+      "slug": "8019_security_activities_n_e_c"
+     }
+    ]
+   },
+   {
+    "id": 71,
+    "code": "81",
+    "name": "Services to buildings and landscape activities",
+    "slug": "81_services_to_buildings_and_landscape_acti",
+    "industries": [
+     {
+      "code": "8110",
+      "name": "Combined facilities support activities",
+      "slug": "8110_combined_facilities_support_activities"
+     },
+     {
+      "code": "812",
+      "name": "Cleaning activities",
+      "slug": "812_cleaning_activities"
+     },
+     {
+      "code": "8121",
+      "name": "General cleaning of buildings",
+      "slug": "8121_general_cleaning_of_buildings"
+     },
+     {
+      "code": "8129",
+      "name": "Other cleaning activities",
+      "slug": "8129_other_cleaning_activities"
+     },
+     {
+      "code": "8130",
+      "name": "Landscape service activities",
+      "slug": "8130_landscape_service_activities"
+     }
+    ]
+   },
+   {
+    "id": 72,
+    "code": "82",
+    "name": "Office administrative, office support and other business support activities",
+    "slug": "82_office_administrative_office_support_and",
+    "industries": [
+     {
+      "code": "8210",
+      "name": "Office administrative and support activities",
+      "slug": "8210_office_administrative_and_support_activi"
+     },
+     {
+      "code": "8220",
+      "name": "Activities of call centres",
+      "slug": "8220_activities_of_call_centres"
+     },
+     {
+      "code": "8230",
+      "name": "Organization of conventions and trade shows",
+      "slug": "8230_organization_of_conventions_and_trade_sh"
+     },
+     {
+      "code": "8240",
+      "name": "Intermediation service activities for business support activities n.e.c., except financial intermediation",
+      "slug": "8240_intermediation_service_activities_for_bu"
+     },
+     {
+      "code": "829",
+      "name": "Business support service activities n.e.c.",
+      "slug": "829_business_support_service_activities_n_e_"
+     },
+     {
+      "code": "8291",
+      "name": "Activities of collection agencies and credit bureaus",
+      "slug": "8291_activities_of_collection_agencies_and_cr"
+     },
+     {
+      "code": "8292",
+      "name": "Packaging activities",
+      "slug": "8292_packaging_activities"
+     },
+     {
+      "code": "8299",
+      "name": "Other business support service activities n.e.c.",
+      "slug": "8299_other_business_support_service_activitie"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "code": "P",
+  "value": "Public administration and defence; compulsory social security",
+  "name": "Public administration and defence; compulsory social security",
+  "slug": "p_public_administration_and_defence_compul",
+  "sub_sectors": [
+   {
+    "id": 73,
+    "code": "84",
+    "name": "Public administration and defence; compulsory social security",
+    "slug": "84_public_administration_and_defence_compul",
+    "industries": [
+     {
+      "code": "841",
+      "name": "Administration of the State and the economic, social and environmental policies of the community",
+      "slug": "841_administration_of_the_state_and_the_econ"
+     },
+     {
+      "code": "8411",
+      "name": "General public administration activities",
+      "slug": "8411_general_public_administration_activities"
+     },
+     {
+      "code": "8412",
+      "name": "Regulation of the activities of providing health care, education, cultural services and other social services, excluding social security and environment",
+      "slug": "8412_regulation_of_the_activities_of_providin"
+     },
+     {
+      "code": "8413",
+      "name": "Regulation of the activities of providing environmental services",
+      "slug": "8413_regulation_of_the_activities_of_providin"
+     },
+     {
+      "code": "8414",
+      "name": "Regulation of and contribution to more efficient operation of businesses",
+      "slug": "8414_regulation_of_and_contribution_to_more_e"
+     },
+     {
+      "code": "842",
+      "name": "Provision of services to the community as a whole",
+      "slug": "842_provision_of_services_to_the_community_a"
+     },
+     {
+      "code": "8421",
+      "name": "Foreign affairs",
+      "slug": "8421_foreign_affairs"
+     },
+     {
+      "code": "8422",
+      "name": "Defence activities",
+      "slug": "8422_defence_activities"
+     },
+     {
+      "code": "8423",
+      "name": "Public order and safety activities",
+      "slug": "8423_public_order_and_safety_activities"
+     },
+     {
+      "code": "8430",
+      "name": "Compulsory social security activities",
+      "slug": "8430_compulsory_social_security_activities"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "code": "Q",
+  "value": "Education",
+  "name": "Education",
+  "slug": "q_education",
+  "sub_sectors": [
+   {
+    "id": 74,
+    "code": "85",
+    "name": "Education",
+    "slug": "85_education",
+    "industries": [
+     {
+      "code": "8510",
+      "name": "Pre-primary education",
+      "slug": "8510_pre_primary_education"
+     },
+     {
+      "code": "8520",
+      "name": "Primary education",
+      "slug": "8520_primary_education"
+     },
+     {
+      "code": "853",
+      "name": "Secondary and post-secondary non-tertiary education",
+      "slug": "853_secondary_and_post_secondary_non_tertiar"
+     },
+     {
+      "code": "8531",
+      "name": "General secondary education",
+      "slug": "8531_general_secondary_education"
+     },
+     {
+      "code": "8532",
+      "name": "Vocational secondary education",
+      "slug": "8532_vocational_secondary_education"
+     },
+     {
+      "code": "8533",
+      "name": "Post-secondary non-tertiary education",
+      "slug": "8533_post_secondary_non_tertiary_education"
+     },
+     {
+      "code": "8540",
+      "name": "Tertiary education",
+      "slug": "8540_tertiary_education"
+     },
+     {
+      "code": "855",
+      "name": "Other education",
+      "slug": "855_other_education"
+     },
+     {
+      "code": "8551",
+      "name": "Sports and recreation education",
+      "slug": "8551_sports_and_recreation_education"
+     },
+     {
+      "code": "8552",
+      "name": "Cultural education",
+      "slug": "8552_cultural_education"
+     },
+     {
+      "code": "8553",
+      "name": "Driving school activities",
+      "slug": "8553_driving_school_activities"
+     },
+     {
+      "code": "8559",
+      "name": "Other education n.e.c.",
+      "slug": "8559_other_education_n_e_c"
+     },
+     {
+      "code": "856",
+      "name": "Educational support activities",
+      "slug": "856_educational_support_activities"
+     },
+     {
+      "code": "8561",
+      "name": "Intermediation service activities for courses and tutors",
+      "slug": "8561_intermediation_service_activities_for_co"
+     },
+     {
+      "code": "8569",
+      "name": "Other educational support activities",
+      "slug": "8569_other_educational_support_activities"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "code": "R",
+  "value": "Human health and social work activities",
+  "name": "Human health and social work activities",
+  "slug": "r_human_health_and_social_work_activities",
+  "sub_sectors": [
+   {
+    "id": 75,
+    "code": "86",
+    "name": "Human health activities",
+    "slug": "86_human_health_activities",
+    "industries": [
+     {
+      "code": "8610",
+      "name": "Hospital activities",
+      "slug": "8610_hospital_activities"
+     },
+     {
+      "code": "8620",
+      "name": "Medical and dental practice activities",
+      "slug": "8620_medical_and_dental_practice_activities"
+     },
+     {
+      "code": "869",
+      "name": "Other human health activities",
+      "slug": "869_other_human_health_activities"
+     },
+     {
+      "code": "8691",
+      "name": "Intermediation service activities for medical, dental, and other human health services",
+      "slug": "8691_intermediation_service_activities_for_me"
+     },
+     {
+      "code": "8699",
+      "name": "Other human health activities n.e.c",
+      "slug": "8699_other_human_health_activities_n_e_c"
+     }
+    ]
+   },
+   {
+    "id": 76,
+    "code": "87",
+    "name": "Residential care activities",
+    "slug": "87_residential_care_activities",
+    "industries": [
+     {
+      "code": "8710",
+      "name": "Residential nursing care activities",
+      "slug": "8710_residential_nursing_care_activities"
+     },
+     {
+      "code": "8720",
+      "name": "Residential care activities for persons living with or having a diagnosis of a mental illness or substance abuse",
+      "slug": "8720_residential_care_activities_for_persons_"
+     },
+     {
+      "code": "8730",
+      "name": "Residential care activities for older persons or persons with physical disabilities",
+      "slug": "8730_residential_care_activities_for_older_pe"
+     },
+     {
+      "code": "879",
+      "name": "Other residential care activities",
+      "slug": "879_other_residential_care_activities"
+     },
+     {
+      "code": "8791",
+      "name": "Intermediation service activities for residential care activities",
+      "slug": "8791_intermediation_service_activities_for_re"
+     },
+     {
+      "code": "8799",
+      "name": "Other residential care activities n.e.c.",
+      "slug": "8799_other_residential_care_activities_n_e_c"
+     }
+    ]
+   },
+   {
+    "id": 77,
+    "code": "88",
+    "name": "Social work activities without accommodation",
+    "slug": "88_social_work_activities_without_accommoda",
+    "industries": [
+     {
+      "code": "8810",
+      "name": "Social work activities without accommodation for older persons or persons with disabilities",
+      "slug": "8810_social_work_activities_without_accommoda"
+     },
+     {
+      "code": "8890",
+      "name": "Other social work activities without accommodation",
+      "slug": "8890_other_social_work_activities_without_acc"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "code": "S",
+  "value": "Arts, sports and recreation",
+  "name": "Arts, sports and recreation",
+  "slug": "s_arts_sports_and_recreation",
+  "sub_sectors": [
+   {
+    "id": 78,
+    "code": "90",
+    "name": "Arts creation and performing arts activities",
+    "slug": "90_arts_creation_and_performing_arts_activi",
+    "industries": [
+     {
+      "code": "901",
+      "name": "Arts creation activities",
+      "slug": "901_arts_creation_activities"
+     },
+     {
+      "code": "9011",
+      "name": "Literary creation and musical composition activities",
+      "slug": "9011_literary_creation_and_musical_compositio"
+     },
+     {
+      "code": "9012",
+      "name": "Visual arts creation activities",
+      "slug": "9012_visual_arts_creation_activities"
+     },
+     {
+      "code": "9013",
+      "name": "Other arts creation activities",
+      "slug": "9013_other_arts_creation_activities"
+     },
+     {
+      "code": "9020",
+      "name": "Activities of performing arts",
+      "slug": "9020_activities_of_performing_arts"
+     },
+     {
+      "code": "903",
+      "name": "Support activities to arts creation and performing arts",
+      "slug": "903_support_activities_to_arts_creation_and_"
+     },
+     {
+      "code": "9031",
+      "name": "Operation of arts facilities and sites",
+      "slug": "9031_operation_of_arts_facilities_and_sites"
+     },
+     {
+      "code": "9039",
+      "name": "Other support activities to arts creation and performing arts",
+      "slug": "9039_other_support_activities_to_arts_creatio"
+     }
+    ]
+   },
+   {
+    "id": 79,
+    "code": "91",
+    "name": "Library, archives, museum and other cultural activities",
+    "slug": "91_library_archives_museum_and_other_cultur",
+    "industries": [
+     {
+      "code": "911",
+      "name": "Library and archive activities",
+      "slug": "911_library_and_archive_activities"
+     },
+     {
+      "code": "9111",
+      "name": "Library activities",
+      "slug": "9111_library_activities"
+     },
+     {
+      "code": "9112",
+      "name": "Archive activities",
+      "slug": "9112_archive_activities"
+     },
+     {
+      "code": "912",
+      "name": "Museum, collection, historical site and monument activities",
+      "slug": "912_museum_collection_historical_site_and_mo"
+     },
+     {
+      "code": "9121",
+      "name": "Museum and collection activities",
+      "slug": "9121_museum_and_collection_activities"
+     },
+     {
+      "code": "9122",
+      "name": "Historical site and monument activities",
+      "slug": "9122_historical_site_and_monument_activities"
+     },
+     {
+      "code": "9130",
+      "name": "Conservation, restoration and other support activities for cultural heritage",
+      "slug": "9130_conservation_restoration_and_other_suppo"
+     },
+     {
+      "code": "914",
+      "name": "Botanical and zoological garden and nature reserve activities",
+      "slug": "914_botanical_and_zoological_garden_and_natu"
+     },
+     {
+      "code": "9141",
+      "name": "Botanical and zoological garden activities",
+      "slug": "9141_botanical_and_zoological_garden_activiti"
+     },
+     {
+      "code": "9142",
+      "name": "Nature reserve activities",
+      "slug": "9142_nature_reserve_activities"
+     }
+    ]
+   },
+   {
+    "id": 80,
+    "code": "92",
+    "name": "Gambling and betting activities",
+    "slug": "92_gambling_and_betting_activities",
+    "industries": [
+     {
+      "code": "9200",
+      "name": "Gambling and betting activities",
+      "slug": "9200_gambling_and_betting_activities"
+     }
+    ]
+   },
+   {
+    "id": 81,
+    "code": "93",
+    "name": "Sports activities and amusement and recreation activities",
+    "slug": "93_sports_activities_and_amusement_and_recr",
+    "industries": [
+     {
+      "code": "931",
+      "name": "Sports activities",
+      "slug": "931_sports_activities"
+     },
+     {
+      "code": "9311",
+      "name": "Operation of sports facilities",
+      "slug": "9311_operation_of_sports_facilities"
+     },
+     {
+      "code": "9312",
+      "name": "Activities of sports clubs",
+      "slug": "9312_activities_of_sports_clubs"
+     },
+     {
+      "code": "9319",
+      "name": "Other sports activities",
+      "slug": "9319_other_sports_activities"
+     },
+     {
+      "code": "932",
+      "name": "Amusement and recreation activities",
+      "slug": "932_amusement_and_recreation_activities"
+     },
+     {
+      "code": "9321",
+      "name": "Activities of amusement parks and theme parks",
+      "slug": "9321_activities_of_amusement_parks_and_theme_"
+     },
+     {
+      "code": "9329",
+      "name": "Other amusement and recreation activities",
+      "slug": "9329_other_amusement_and_recreation_activitie"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "code": "T",
+  "value": "Other service activities",
+  "name": "Other service activities",
+  "slug": "t_other_service_activities",
+  "sub_sectors": [
+   {
+    "id": 82,
+    "code": "94",
+    "name": "Activities of membership organizations",
+    "slug": "94_activities_of_membership_organizations",
+    "industries": [
+     {
+      "code": "941",
+      "name": "Activities of business, employers and professional membership organizations",
+      "slug": "941_activities_of_business_employers_and_pro"
+     },
+     {
+      "code": "9411",
+      "name": "Activities of business and employers membership organizations",
+      "slug": "9411_activities_of_business_and_employers_mem"
+     },
+     {
+      "code": "9412",
+      "name": "Activities of professional membership organizations",
+      "slug": "9412_activities_of_professional_membership_or"
+     },
+     {
+      "code": "9420",
+      "name": "Activities of trade unions",
+      "slug": "9420_activities_of_trade_unions"
+     },
+     {
+      "code": "949",
+      "name": "Activities of other membership organizations",
+      "slug": "949_activities_of_other_membership_organizat"
+     },
+     {
+      "code": "9491",
+      "name": "Activities of religious organizations",
+      "slug": "9491_activities_of_religious_organizations"
+     },
+     {
+      "code": "9492",
+      "name": "Activities of political organizations",
+      "slug": "9492_activities_of_political_organizations"
+     },
+     {
+      "code": "9499",
+      "name": "Activities of other membership organizations n.e.c.",
+      "slug": "9499_activities_of_other_membership_organizat"
+     }
+    ]
+   },
+   {
+    "id": 83,
+    "code": "95",
+    "name": "Repair and maintenance of computers, personal and household goods, and motor vehicles and motorcycles",
+    "slug": "95_repair_and_maintenance_of_computers_pers",
+    "industries": [
+     {
+      "code": "9510",
+      "name": "Repair and maintenance of computers and communication equipment",
+      "slug": "9510_repair_and_maintenance_of_computers_and_"
+     },
+     {
+      "code": "952",
+      "name": "Repair and maintenance of personal and household goods",
+      "slug": "952_repair_and_maintenance_of_personal_and_h"
+     },
+     {
+      "code": "9521",
+      "name": "Repair and maintenance of consumer electronics",
+      "slug": "9521_repair_and_maintenance_of_consumer_elect"
+     },
+     {
+      "code": "9522",
+      "name": "Repair and maintenance of household appliances and home and garden equipment",
+      "slug": "9522_repair_and_maintenance_of_household_appl"
+     },
+     {
+      "code": "9523",
+      "name": "Repair and maintenance of footwear and leather goods",
+      "slug": "9523_repair_and_maintenance_of_footwear_and_l"
+     },
+     {
+      "code": "9524",
+      "name": "Repair and maintenance of furniture and home furnishings",
+      "slug": "9524_repair_and_maintenance_of_furniture_and_"
+     },
+     {
+      "code": "9529",
+      "name": "Repair and maintenance of other personal and household goods",
+      "slug": "9529_repair_and_maintenance_of_other_personal"
+     },
+     {
+      "code": "953",
+      "name": "Repair and maintenance of motor vehicles and motorcycles",
+      "slug": "953_repair_and_maintenance_of_motor_vehicles"
+     },
+     {
+      "code": "9531",
+      "name": "Repair and maintenance of motor vehicles",
+      "slug": "9531_repair_and_maintenance_of_motor_vehicles"
+     },
+     {
+      "code": "9532",
+      "name": "Repair and maintenance of motorcycles",
+      "slug": "9532_repair_and_maintenance_of_motorcycles"
+     },
+     {
+      "code": "9540",
+      "name": "Intermediation service activities for repair and maintenance of computers, personal and household goods, and motor vehicles and motorcycles",
+      "slug": "9540_intermediation_service_activities_for_re"
+     }
+    ]
+   },
+   {
+    "id": 84,
+    "code": "96",
+    "name": "Personal service activities",
+    "slug": "96_personal_service_activities",
+    "industries": [
+     {
+      "code": "9610",
+      "name": "Washing and cleaning of textile and fur products",
+      "slug": "9610_washing_and_cleaning_of_textile_and_fur_"
+     },
+     {
+      "code": "962",
+      "name": "Hairdressing, beauty treatment, day spa and similar activities",
+      "slug": "962_hairdressing_beauty_treatment_day_spa_an"
+     },
+     {
+      "code": "9621",
+      "name": "Hairdressing and barber activities",
+      "slug": "9621_hairdressing_and_barber_activities"
+     },
+     {
+      "code": "9622",
+      "name": "Beauty care and other beauty treatment activities",
+      "slug": "9622_beauty_care_and_other_beauty_treatment_a"
+     },
+     {
+      "code": "9623",
+      "name": "Day spa, sauna and steam bath activities",
+      "slug": "9623_day_spa_sauna_and_steam_bath_activities"
+     },
+     {
+      "code": "9630",
+      "name": "Funeral and related activities",
+      "slug": "9630_funeral_and_related_activities"
+     },
+     {
+      "code": "9640",
+      "name": "Intermediation service activities for personal services",
+      "slug": "9640_intermediation_service_activities_for_pe"
+     },
+     {
+      "code": "9690",
+      "name": "Other personal service activities n.e.c.",
+      "slug": "9690_other_personal_service_activities_n_e_c"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "code": "U",
+  "value": "Activities of households as employers; undifferentiated goods- and services-producing activities of households for own use",
+  "name": "Activities of households as employers; undifferentiated goods- and services-producing activities of households for own use",
+  "slug": "u_activities_of_households_as_employers_un",
+  "sub_sectors": [
+   {
+    "id": 85,
+    "code": "97",
+    "name": "Activities of households as employers of domestic personnel",
+    "slug": "97_activities_of_households_as_employers_of",
+    "industries": [
+     {
+      "code": "9700",
+      "name": "Activities of households as employers of domestic personnel",
+      "slug": "9700_activities_of_households_as_employers_of"
+     }
+    ]
+   },
+   {
+    "id": 86,
+    "code": "98",
+    "name": "Undifferentiated goods- and services-producing activities of private households for own use",
+    "slug": "98_undifferentiated_goods_and_services_prod",
+    "industries": [
+     {
+      "code": "9810",
+      "name": "Undifferentiated goods-producing activities of private households for own use",
+      "slug": "9810_undifferentiated_goods_producing_activit"
+     },
+     {
+      "code": "9820",
+      "name": "Undifferentiated service-producing activities of private households for own use",
+      "slug": "9820_undifferentiated_service_producing_activ"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "code": "V",
+  "value": "Activities of extraterritorial organizations and bodies",
+  "name": "Activities of extraterritorial organizations and bodies",
+  "slug": "v_activities_of_extraterritorial_organizat",
+  "sub_sectors": [
+   {
+    "id": 87,
+    "code": "99",
+    "name": "Activities of extraterritorial organizations and bodies",
+    "slug": "99_activities_of_extraterritorial_organizat",
+    "industries": [
+     {
+      "code": "9900",
+      "name": "Activities of extraterritorial organizations and bodies",
+      "slug": "9900_activities_of_extraterritorial_organizat"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 1001,
+  "code": "LEGACY_FB",
+  "value": "food_and_beverage",
+  "name": "Food & Beverage",
+  "sub_sectors": [
+   {
+    "id": 1,
+    "code": "1101",
+    "name": "Distilling, rectifying and blending of spirits",
+    "industries": []
+   },
+   {
+    "id": 2,
+    "code": "105",
+    "name": "Manufacture of dairy products",
+    "industries": []
+   },
+   {
+    "id": 3,
+    "code": "106",
+    "name": "Manufacture of grain mill products, starches and starch products",
+    "industries": []
+   },
+   {
+    "id": 4,
+    "code": "1103",
+    "name": "Manufacture of malt liquors and malt",
+    "industries": []
+   },
+   {
+    "id": 5,
+    "code": "107",
+    "name": "Manufacture of other food products",
+    "industries": []
+   },
+   {
+    "id": 6,
+    "code": "108",
+    "name": "Manufacture of prepared animal feeds",
+    "industries": []
+   },
+   {
+    "id": 7,
+    "code": "1104",
+    "name": "Manufacture of soft drinks; production of mineral waters and other bottled waters",
+    "industries": []
+   },
+   {
+    "id": 8,
+    "code": "104",
+    "name": "Manufacture of vegetable and animal oils and fats",
+    "industries": []
+   },
+   {
+    "id": 9,
+    "code": "1102",
+    "name": "Manufacture of wines",
+    "industries": []
+   },
+   {
+    "id": 10,
+    "code": "102",
+    "name": "Processing and preserving of fish, crustaceans and molluscs",
+    "industries": []
+   },
+   {
+    "id": 11,
+    "code": "103",
+    "name": "Processing and preserving of fruit and vegetables",
+    "industries": []
+   },
+   {
+    "id": 12,
+    "code": "101",
+    "name": "Processing and preserving of meat",
+    "industries": []
+   }
+  ]
+ },
+ {
+  "id": 1002,
+  "code": "LEGACY_ML",
+  "value": "manufacturing_light",
+  "name": "Manufacturing Light",
+  "sub_sectors": []
+ },
+ {
+  "id": 1003,
+  "code": "LEGACY_MH",
+  "value": "manufacturing_heavy",
+  "name": "Manufacturing Heavy",
+  "sub_sectors": []
+ },
+ {
+  "id": 1004,
+  "code": "LEGACY_MA",
+  "value": "manufacturing_advanced",
+  "name": "Manufacturing Advanced",
+  "sub_sectors": []
+ },
+ {
+  "id": 1005,
+  "code": "LEGACY_C",
+  "value": "construction",
+  "name": "Construction",
+  "sub_sectors": []
+ },
+ {
+  "id": 1006,
+  "code": "LEGACY_WSP",
+  "value": "wholesale_services_professionals",
+  "name": "Wholesale, Services, Professionals",
+  "sub_sectors": []
+ },
+ {
+  "id": 1007,
+  "code": "LEGACY_T",
+  "value": "transport",
+  "name": "Transport",
+  "sub_sectors": []
+ },
+ {
+  "id": 1008,
+  "code": "LEGACY_ICT",
+  "value": "ict",
+  "name": "ICT",
+  "sub_sectors": []
+ },
+ {
+  "id": 1009,
+  "code": "LEGACY_FLC",
+  "value": "finance_legal_consulting",
+  "name": "Finance, Legal, Consulting",
+  "sub_sectors": []
+ },
+ {
+  "id": 1010,
+  "code": "LEGACY_PM",
+  "value": "primary_materials",
+  "name": "Primary materials",
+  "sub_sectors": [
+   {
+    "id": 1,
+    "code": "014",
+    "name": "Animal production",
+    "industries": []
+   },
+   {
+    "id": 2,
+    "code": "032",
+    "name": "Aquaculture",
+    "industries": []
+   },
+   {
+    "id": 3,
+    "code": "06",
+    "name": "Extraction of crude petroleum and natural gas",
+    "industries": []
+   },
+   {
+    "id": 4,
+    "code": "0893",
+    "name": "Extraction of salt",
+    "industries": []
+   },
+   {
+    "id": 5,
+    "code": "031",
+    "name": "Fishing",
+    "industries": []
+   },
+   {
+    "id": 6,
+    "code": "02",
+    "name": "Forestry and logging",
+    "industries": []
+   },
+   {
+    "id": 7,
+    "code": "0127",
+    "name": "Growing of beverage crops",
+    "industries": []
+   },
+   {
+    "id": 8,
+    "code": "011",
+    "name": "Growing of non-perennial crops",
+    "industries": []
+   },
+   {
+    "id": 9,
+    "code": "0129",
+    "name": "Growing of other perennial crops",
+    "industries": []
+   },
+   {
+    "id": 10,
+    "code": "0125",
+    "name": "Growing of other tree and bush fruits and nuts",
+    "industries": []
+   },
+   {
+    "id": 11,
+    "code": "0124",
+    "name": "Growing of pome fruits and stone fruits",
+    "industries": []
+   },
+   {
+    "id": 12,
+    "code": "0891",
+    "name": "Mining of chemical and fertilizer minerals",
+    "industries": []
+   },
+   {
+    "id": 13,
+    "code": "05",
+    "name": "Mining of coal and lignite",
+    "industries": []
+   },
+   {
+    "id": 14,
+    "code": "07",
+    "name": "Mining of metal ores",
+    "industries": []
+   },
+   {
+    "id": 15,
+    "code": "09",
+    "name": "Mining support service activities",
+    "industries": []
+   },
+   {
+    "id": 16,
+    "code": "0899",
+    "name": "Other mining and quarrying n.e.c.",
+    "industries": []
+   },
+   {
+    "id": 17,
+    "code": "0810",
+    "name": "Quarrying of stone, sand and clay",
+    "industries": []
+   },
+   {
+    "id": 18,
+    "code": "0164",
+    "name": "Seed processing for propagation",
+    "industries": []
+   },
+   {
+    "id": 19,
+    "code": "0161",
+    "name": "Support activities for crop production",
+    "industries": []
+   }
+  ]
+ },
+ {
+  "id": 1011,
+  "code": "LEGACY_NC",
+  "value": "non_classified",
+  "name": "Non-classified",
+  "sub_sectors": []
+ }
+]

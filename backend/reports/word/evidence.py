@@ -101,8 +101,8 @@ def _humanize(value: str) -> str:
 
 
 def _profile(org: OrganizationInfo) -> Profile:
-    # Today maps configured sector and sub-sector values to their names first; the rebuild has no
-    # such list yet, so every value takes today's fallback.
+    # Today maps configured sector and sub-sector values to their names first; that isn't built yet
+    # (orgs/classification.py has the list), so every value takes today's fallback.
     sector, sub_sector, country = org.sector.strip(), org.sub_sector.strip(), org.country.strip()
     return Profile(
         sector=_humanize(sector) if sector else None,

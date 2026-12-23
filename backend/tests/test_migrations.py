@@ -35,9 +35,18 @@ def test_every_migration_reverses_and_reapplies() -> None:
     call_command("migrate", verbosity=0)
 
 
+# Checked by hand: the linter flags every change of a column's type, and these only widen a
+# varchar, which Postgres does without rewriting the table and the previous release reads as before.
+WIDENED = ["0005_isic_name_lengths"]
+
+
 @pytest.mark.django_db
 def test_unreleased_migrations_are_backward_compatible() -> None:
-    options: dict[str, object] = {"include_apps": apps_with_migrations(), "no_cache": True}
+    options: dict[str, object] = {
+        "include_apps": apps_with_migrations(),
+        "no_cache": True,
+        "ignore_name": WIDENED,
+    }
     if tag := latest_release_tag():
         options["git_commit_id"] = tag
     try:
