@@ -45,12 +45,12 @@ export function DashboardError({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-/** The KPI cards and charts it stands for, in their grids (kpi-cards.tsx, chart-card.tsx). */
-export function DashboardSkeleton() {
+/** The four KPI cards it stands for (kpi-cards.tsx). */
+export function KpiSkeleton() {
   return (
-    <div className="grid gap-6" aria-hidden>
-      <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        <Card size="sm" className="gap-3 px-4 sm:col-span-3 xl:col-span-2">
+    <div className="@container" aria-hidden>
+      <div className="grid gap-3 @xl:grid-cols-3 @4xl:grid-cols-5">
+        <Card size="sm" className="gap-3 px-4 @xl:col-span-3 @4xl:col-span-2">
           <Skeleton className="h-5 w-28" />
           <Skeleton className="h-9 w-48" />
           <Skeleton className="h-2 w-full rounded-full" />
@@ -63,6 +63,15 @@ export function DashboardSkeleton() {
           </Card>
         ))}
       </div>
+    </div>
+  )
+}
+
+/** The KPI cards and charts it stands for, in their grids (kpi-cards.tsx, chart-card.tsx). */
+export function DashboardSkeleton() {
+  return (
+    <div className="grid gap-6" aria-hidden>
+      <KpiSkeleton />
       <div className="grid gap-4 xl:grid-cols-2">
         {Array.from({ length: 2 }, (_, i) => (
           <Card key={i}>

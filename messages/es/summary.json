@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "Resumen",
+    "energy": "Análisis de energía",
+    "site": "Resumen del sitio"
+  },
+  "error": {
+    "title": "No se pudo cargar el resumen"
+  },
+  "scope": {
+    "emissions": "Emisiones de {scope}",
+    "total": "Total de {scope}",
+    "highestSource": "Fuente principal",
+    "highestContributor": "Mayor contribuyente",
+    "ofScope": "{share} de {scope}",
+    "activeCategories": "Categorías activas",
+    "dataCompletion": "Datos completados",
+    "bySource": "Emisiones por fuente",
+    "byCategory": "Emisiones por categoría",
+    "sort": "Orden",
+    "highest": "Mayor",
+    "lowest": "Menor",
+    "trend": "Tendencia de emisiones de {scope}",
+    "chartType": "Tipo de gráfico",
+    "area": "Área",
+    "bar": "Barras",
+    "inventory": "Inventario de fuentes de emisión de {scope}",
+    "filter": "Filtrar categorías",
+    "exportCsv": "Exportar CSV",
+    "subSources": "Subfuentes",
+    "contribution": "Contribución",
+    "status": "Estado",
+    "sources": "{count, plural, one {# fuente} other {# fuentes}}",
+    "standard": "Estándar",
+    "active": "Datos activos",
+    "none": "Sin emisiones",
+    "noMatch": "Ninguna categoría coincide con el filtro",
+    "counted": "Contabilizado"
+  },
+  "site": {
+    "title": "Resumen de emisiones del sitio",
+    "percentOfScope": "% del Scope",
+    "avoided": "Evitado",
+    "totalGross": "Total bruto del Scope"
+  },
+  "energy": {
+    "title": "Análisis de energía",
+    "cvSettings": "Valores caloríficos",
+    "total": "Energía total (poder calorífico inferior)",
+    "gross": "Poder calorífico superior",
+    "nonRenewable": "Energía no renovable",
+    "renewable": "Energía renovable",
+    "fuelCombustion": "Combustión de combustibles",
+    "purchasedEnergy": "Energía comprada",
+    "renewableElectricity": "Electricidad renovable",
+    "renewableFuels": "Combustión de combustibles renovables",
+    "ofTotal": "{share} del total",
+    "renewableShare": "Cuota renovable",
+    "flow": "Flujo de energía",
+    "flowLabel": "{title}, de cada tipo de energía a sus fuentes",
+    "fuels": "Combustibles por tipo",
+    "netEnergy": "Energía neta (GJ)",
+    "grossEnergy": "Energía bruta (GJ)",
+    "unit": "GJ",
+    "empty": "No hay datos de energía para este período",
+    "categories": {
+      "Gaseous fuels": "Combustibles gaseosos",
+      "Liquid fuels": "Combustibles líquidos",
+      "Solid fuels": "Combustibles sólidos",
+      "Biofuel": "Biocombustible",
+      "Biomass": "Biomasa",
+      "Biogas": "Biogás",
+      "Unknown": "Desconocido"
+    }
+  }
+}

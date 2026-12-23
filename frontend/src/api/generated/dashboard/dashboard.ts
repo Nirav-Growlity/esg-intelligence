@@ -19,12 +19,16 @@ import type {
 
 import type {
   DashboardGhgParams,
+  DashboardScopeSummaryParams,
+  DashboardSiteSummaryParams,
   DashboardStaffLoginsAllParams,
   DashboardStaffLoginsParams,
   GhgDashboard,
   LoginActivity,
   LoginPage,
   Problem,
+  ScopeSummary,
+  SiteSummary,
   StaffDashboard,
 } from '../model'
 
@@ -212,6 +216,358 @@ export function useDashboardGhg<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardGhg>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getDashboardScopeSummaryUrl = (params: DashboardScopeSummaryParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/dashboard/scope-summary?${stringifiedParams}`
+    : `/api/v1/dashboard/scope-summary`
+}
+
+/**
+ * Every question of the scope with its sources or methods, its months, and for Scope 1 and 2
+ * the period before. `timeframe` says the window is a hand-picked one, which moves back by the
+ * calendar years it touches instead of by one.
+ * @summary Scope Summary
+ */
+export const dashboardScopeSummary = async (
+  params: DashboardScopeSummaryParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ScopeSummary> => {
+  return apiFetch<ScopeSummary>(getDashboardScopeSummaryUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getDashboardScopeSummaryQueryKey = (params?: DashboardScopeSummaryParams) => {
+  const queryKey = [`/api/v1/dashboard/scope-summary`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof dashboardScopeSummary>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getDashboardScopeSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof dashboardScopeSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardScopeSummaryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardScopeSummary>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDashboardScopeSummaryQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof dashboardScopeSummary>>> = ({ signal }) =>
+    dashboardScopeSummary(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardScopeSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardScopeSummary>>, TError> }
+}
+
+export type DashboardScopeSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof dashboardScopeSummary>>
+>
+export type DashboardScopeSummaryQueryError = ErrorType<Problem>
+
+/**
+ * Every question of the scope with its sources or methods, its months, and for Scope 1 and 2
+ * the period before. `timeframe` says the window is a hand-picked one, which moves back by the
+ * calendar years it touches instead of by one.
+ * @summary Scope Summary
+ */
+export function useDashboardScopeSummary<
+  TData = Awaited<ReturnType<typeof dashboardScopeSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardScopeSummaryParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardScopeSummary>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardScopeSummary>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardScopeSummary>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardScopeSummary>>, TError>
+}
+/**
+ * Every question of the scope with its sources or methods, its months, and for Scope 1 and 2
+ * the period before. `timeframe` says the window is a hand-picked one, which moves back by the
+ * calendar years it touches instead of by one.
+ * @summary Scope Summary
+ */
+export function useDashboardScopeSummary<
+  TData = Awaited<ReturnType<typeof dashboardScopeSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardScopeSummaryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardScopeSummary>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardScopeSummary>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardScopeSummary>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardScopeSummary>>, TError>
+}
+/**
+ * Every question of the scope with its sources or methods, its months, and for Scope 1 and 2
+ * the period before. `timeframe` says the window is a hand-picked one, which moves back by the
+ * calendar years it touches instead of by one.
+ * @summary Scope Summary
+ */
+export function useDashboardScopeSummary<
+  TData = Awaited<ReturnType<typeof dashboardScopeSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardScopeSummaryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardScopeSummary>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardScopeSummary>>, TError>
+}
+/**
+ * Every question of the scope with its sources or methods, its months, and for Scope 1 and 2
+ * the period before. `timeframe` says the window is a hand-picked one, which moves back by the
+ * calendar years it touches instead of by one.
+ * @summary Scope Summary
+ */
+export function useDashboardScopeSummary<
+  TData = Awaited<ReturnType<typeof dashboardScopeSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardScopeSummaryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardScopeSummary>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardScopeSummary>>, TError>
+} {
+  const queryOptions = getDashboardScopeSummaryQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardScopeSummary>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getDashboardSiteSummaryUrl = (params: DashboardSiteSummaryParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/dashboard/site-summary?${stringifiedParams}`
+    : `/api/v1/dashboard/site-summary`
+}
+
+/**
+ * The dashboard's period figures for one site, with Scope 1 and 2 question by question.
+ * @summary Site Summary
+ */
+export const dashboardSiteSummary = async (
+  params: DashboardSiteSummaryParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SiteSummary> => {
+  return apiFetch<SiteSummary>(getDashboardSiteSummaryUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getDashboardSiteSummaryQueryKey = (params?: DashboardSiteSummaryParams) => {
+  const queryKey = [`/api/v1/dashboard/site-summary`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof dashboardSiteSummary>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getDashboardSiteSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof dashboardSiteSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardSiteSummaryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardSiteSummary>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getDashboardSiteSummaryQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof dashboardSiteSummary>>> = ({ signal }) =>
+    dashboardSiteSummary(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof dashboardSiteSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSiteSummary>>, TError> }
+}
+
+export type DashboardSiteSummaryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof dashboardSiteSummary>>
+>
+export type DashboardSiteSummaryQueryError = ErrorType<Problem>
+
+/**
+ * The dashboard's period figures for one site, with Scope 1 and 2 question by question.
+ * @summary Site Summary
+ */
+export function useDashboardSiteSummary<
+  TData = Awaited<ReturnType<typeof dashboardSiteSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardSiteSummaryParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardSiteSummary>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardSiteSummary>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardSiteSummary>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSiteSummary>>, TError>
+}
+/**
+ * The dashboard's period figures for one site, with Scope 1 and 2 question by question.
+ * @summary Site Summary
+ */
+export function useDashboardSiteSummary<
+  TData = Awaited<ReturnType<typeof dashboardSiteSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardSiteSummaryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardSiteSummary>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof dashboardSiteSummary>>,
+          TError,
+          Awaited<ReturnType<typeof dashboardSiteSummary>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSiteSummary>>, TError>
+}
+/**
+ * The dashboard's period figures for one site, with Scope 1 and 2 question by question.
+ * @summary Site Summary
+ */
+export function useDashboardSiteSummary<
+  TData = Awaited<ReturnType<typeof dashboardSiteSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardSiteSummaryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardSiteSummary>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSiteSummary>>, TError>
+}
+/**
+ * The dashboard's period figures for one site, with Scope 1 and 2 question by question.
+ * @summary Site Summary
+ */
+export function useDashboardSiteSummary<
+  TData = Awaited<ReturnType<typeof dashboardSiteSummary>>,
+  TError = ErrorType<Problem>,
+>(
+  params: DashboardSiteSummaryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof dashboardSiteSummary>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSiteSummary>>, TError>
+} {
+  const queryOptions = getDashboardSiteSummaryQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dashboardSiteSummary>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -58,6 +58,10 @@ test('org admin screens fit a phone', async ({ page }) => {
     ['/intensity-metrics', 'Intensity Metrics'],
     [`/ghg-emission/${site}/operating-figures`, 'Operating figures'],
     [`/ghg-emission/${site}/calorific-values`, 'Calorific values'],
+    [`/ghg-emission/${site}/scope-1/summary?${period}`, 'Scope 1 Emission Source Inventory'],
+    [`/ghg-emission/${site}/scope-3-ghg/summary?${period}`, 'Emissions by Category'],
+    [`/ghg-emission/${site}/energy?${period}`, 'Energy Analytics'],
+    [`/ghg-emission/${site}/summary?${period}`, 'Site Emission Summary'],
   ]
   for (const [path, ready] of screens) await expectNoSidewaysScroll(page, path, ready)
 })

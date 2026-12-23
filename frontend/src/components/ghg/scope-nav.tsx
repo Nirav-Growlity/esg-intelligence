@@ -1,4 +1,7 @@
+import { Link } from '@tanstack/react-router'
 import {
+  ChartColumn,
+  ChartNoAxesCombined,
   Check,
   ChevronDown,
   ChevronRight,
@@ -6,6 +9,7 @@ import {
   Lock,
   PanelLeftClose,
   PanelLeftOpen,
+  Zap,
 } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -23,9 +27,15 @@ import {
   featureFor,
   SCOPE_TABS,
   type ScopeKey,
-  scopeOf,
   type Step,
 } from '@/lib/ghg/questions'
+import { pageScope, type Place, summaryLinkSearch } from '@/lib/ghg/place'
+import {
+  ENERGY_ROUTE,
+  SCOPE_SUMMARY_ROUTE,
+  SITE_SUMMARY_ROUTE,
+  summaryScopeSlug,
+} from '@/lib/ghg/summary'
 import { useStepNames } from '@/lib/ghg/use-step-names'
 import { useFeatures } from '@/lib/session'
 import { cn } from '@/lib/utils'
@@ -33,16 +43,19 @@ import { cn } from '@/lib/utils'
 /** What the "more" button covers at the foot of the rows, in pixels. */
 const BUTTON_ROOM = 48
 
-interface Place {
-  siteId: string
-  step: Step
-  month: number
-  year: number
-}
-
 const searchOf = ({ month, year }: Place) => ({ month: String(month), year: String(year) })
 
-/** The question list as a column beside the form, with the way to fold it (ADR 0034). */
+const ROW =
+  'flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm leading-snug transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+const rowClass = (current: boolean) =>
+  cn(
+    ROW,
+    current
+      ? 'bg-accent font-medium text-accent-foreground'
+      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+  )
+
+/** The question list as a column beside the page, with the way to fold it (ADR 0034). */
 export function QuestionList(place: Place) {
   const t = useTranslations('ghg')
   return (
@@ -59,13 +72,20 @@ export function QuestionList(place: Place) {
 /** The folded list: one button that says where the page is and opens the same list. */
 export function JumpBar(place: Place) {
   const t = useTranslations('ghg')
-  const scope = scopeOf(place.step.code)
-  const names = useStepNames(place.year, scope === '3-ghg')
-  const progress = useScopeQuestions({ ...place, scope }).data?.progress
-  const { code, methodology } = place.step
-  const jumpName = methodology
-    ? `${names.listName(code)} - ${names.methodologyName(code, methodology)}`
-    : names.listName(code)
+  const ts = useTranslations('summary.nav')
+  const { page, siteId, month, year } = place
+  const scope = pageScope(page)
+  const names = useStepNames(year, scope === '3-ghg')
+  const progress = useScopeQuestions({ siteId, month, year, scope: scope ?? '1' }, scope !== null)
+    .data?.progress
+  const stepName = ({ code, methodology }: Step) =>
+    methodology
+      ? `${names.listName(code)} - ${names.methodologyName(code, methodology)}`
+      : names.listName(code)
+  const jumpName =
+    page.kind === 'question'
+      ? stepName(page.step)
+      : ts(page.kind === 'scope' ? 'summary' : page.kind)
   const [open, setOpen] = useState(false)
   return (
     <div className="flex items-center gap-2">
@@ -75,9 +95,11 @@ export function JumpBar(place: Place) {
         <PopoverTrigger
           render={<Button variant="outline" className="min-w-0 flex-1 justify-start" />}
         >
-          <span className="text-muted-foreground max-sm:hidden">{t(`scopes.${scope}`)}</span>
+          {scope && (
+            <span className="text-muted-foreground max-sm:hidden">{t(`scopes.${scope}`)}</span>
+          )}
           <span className="min-w-0 flex-1 truncate text-left">{jumpName}</span>
-          {progress && progress.total > 0 && (
+          {scope && progress && progress.total > 0 && (
             <span className="text-xs font-normal text-muted-foreground tabular-nums">
               {t('page.progress', { answered: progress.answered, total: progress.total })}
             </span>
@@ -195,8 +217,9 @@ function ScrollingRows({ current, children }: { current: string; children: React
   )
 }
 
-/** Every scope with its count, one open at a time. A hidden feature drops its scope, a locked
- * one says so; the GHG Protocol shows from 2020 on (SideNav.tsx). */
+/** Every scope with its count, one open at a time, then the pages about the whole site. A hidden
+ * feature drops its scope or page, a locked one says so; the GHG Protocol shows from 2020 on
+ * (SideNav.tsx). */
 function ScopeSections({
   className,
   onNavigate,
@@ -204,7 +227,7 @@ function ScopeSections({
 }: Place & { className?: string; onNavigate?: () => void }) {
   const t = useTranslations('ghg')
   const features = useFeatures()
-  const [open, setOpen] = useState<ScopeKey | null>(scopeOf(place.step.code))
+  const [open, setOpen] = useState<ScopeKey | null>(pageScope(place.page))
   const scopes = SCOPE_TABS.filter(
     (tab) =>
       effectiveState(features, tab.feature) !== 'hidden' &&
@@ -227,12 +250,71 @@ function ScopeSections({
           onNavigate={onNavigate}
         />
       ))}
+      <SitePages {...place} onNavigate={onNavigate} />
     </nav>
   )
 }
 
+/** Energy Analytics and the Site Summary, under the scopes (ADR 0036). */
+function SitePages({ onNavigate, ...place }: Place & { onNavigate?: () => void }) {
+  const t = useTranslations('summary.nav')
+  const tn = useTranslations('ghg.scopeNav')
+  const energy = effectiveState(useFeatures(), 'dashboards.environment.energy')
+  const { siteId, page } = place
+  const current = (kind: 'energy' | 'site') => (page.kind === kind ? 'page' : undefined)
+  const energyRow = (
+    <>
+      <Zap className="size-4 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">{t('energy')}</span>
+    </>
+  )
+  return (
+    <ul className="grid shrink-0 grid-cols-1 gap-0.5 p-1.5">
+      {energy !== 'hidden' && (
+        <li>
+          {energy === 'locked' ? (
+            <button
+              type="button"
+              className={rowClass(false)}
+              onClick={() => toast.info(tn('locked'))}
+            >
+              {energyRow}
+              <Lock className="size-3.5 shrink-0" aria-hidden />
+            </button>
+          ) : (
+            <Link
+              to={ENERGY_ROUTE}
+              params={{ siteId }}
+              search={searchOf(place)}
+              aria-current={current('energy')}
+              className={rowClass(page.kind === 'energy')}
+              onClick={onNavigate}
+            >
+              {energyRow}
+            </Link>
+          )}
+        </li>
+      )}
+      <li>
+        <Link
+          to={SITE_SUMMARY_ROUTE}
+          params={{ siteId }}
+          search={summaryLinkSearch(place)}
+          aria-current={current('site')}
+          className={rowClass(page.kind === 'site')}
+          onClick={onNavigate}
+        >
+          <ChartNoAxesCombined className="size-4 shrink-0" aria-hidden />
+          <span className="min-w-0 flex-1">{t('site')}</span>
+        </Link>
+      </li>
+    </ul>
+  )
+}
+
 /** One scope: its questions or categories in order, the open one highlighted and the filled
- * ones ticked; the open category lists its form's methodologies (MenuNav.tsx). */
+ * ones ticked, then its summary; the open category lists its form's methodologies
+ * (MenuNav.tsx). */
 function ScopeSection({
   scope,
   locked: scopeLocked,
@@ -247,8 +329,11 @@ function ScopeSection({
   onToggle: () => void
   onNavigate?: () => void
 }) {
-  const { siteId, step, month, year } = place
+  const { siteId, page, month, year } = place
+  const step = page.kind === 'question' ? page.step : null
+  const onSummary = page.kind === 'scope' && page.scope === scope
   const t = useTranslations('ghg')
+  const ts = useTranslations('summary.nav')
   const features = useFeatures()
   const protocol = scope === '3-ghg'
   const names = useStepNames(year, protocol && open)
@@ -265,7 +350,7 @@ function ScopeSection({
     <section
       className={cn(
         'flex flex-col',
-        open && !scopeLocked && items.length > 0 ? 'min-h-34' : 'shrink-0',
+        open && !scopeLocked && items.length > 0 ? 'min-h-47' : 'shrink-0',
       )}
     >
       <button
@@ -302,83 +387,94 @@ function ScopeSection({
         (!items.length ? (
           <p className="px-3 pb-3 text-sm text-muted-foreground">{t('scopeNav.noQuestions')}</p>
         ) : (
-          <ScrollingRows current={`${step.code} ${step.methodology ?? ''}`}>
-            <ol className="grid animate-reveal grid-cols-1 gap-0.5 px-1.5 pb-2">
-              {items.map((code) => {
-                const current = code === step.code
-                const locked = effectiveState(features, featureFor(code)) === 'locked'
-                const options = optionsOf(code)
-                const target: Step = current ? step : { code, methodology: options.at(0)?.value }
-                const content = (
-                  <>
-                    <span className="min-w-0 flex-1">{names.listName(code)}</span>
-                    {locked ? (
-                      <Lock className="size-3.5 shrink-0" aria-hidden />
-                    ) : (
-                      filled.has(code) && (
-                        <Check className="size-4 shrink-0 text-success" aria-hidden />
-                      )
-                    )}
-                  </>
-                )
-                const row = cn(
-                  'flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm leading-snug transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                  current
-                    ? 'bg-accent font-medium text-accent-foreground'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                )
-                return (
-                  <li key={code} data-row>
-                    {locked ? (
-                      <button type="button" className={row} onClick={sayLocked}>
-                        {content}
-                      </button>
-                    ) : (
-                      <EntryLink
-                        siteId={siteId}
-                        step={target}
-                        search={searchOf(place)}
-                        aria-current={current ? 'page' : undefined}
-                        className={row}
-                        onClick={onNavigate}
-                      >
-                        {content}
-                      </EntryLink>
-                    )}
-                    {current && !locked && options.length > 0 && (
-                      <ul
-                        aria-label={t('scopeNav.methodologiesLabel')}
-                        className="mt-0.5 mb-1 ml-4 grid grid-cols-1 gap-0.5 border-l pl-2"
-                      >
-                        {options.map((option) => {
-                          const active = option.value === step.methodology
-                          return (
-                            <li key={option.value}>
-                              <EntryLink
-                                siteId={siteId}
-                                step={{ code, methodology: option.value }}
-                                search={searchOf(place)}
-                                aria-current={active ? 'page' : undefined}
-                                onClick={onNavigate}
-                                className={cn(
-                                  'flex min-h-8 items-center rounded-md px-2 py-1 text-xs transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
-                                  active
-                                    ? 'font-medium text-primary'
-                                    : 'text-muted-foreground hover:text-foreground',
-                                )}
-                              >
-                                {names.methodologyName(code, option.value)}
-                              </EntryLink>
-                            </li>
-                          )
-                        })}
-                      </ul>
-                    )}
-                  </li>
-                )
-              })}
-            </ol>
-          </ScrollingRows>
+          <>
+            <ScrollingRows current={step ? `${step.code} ${step.methodology ?? ''}` : ''}>
+              <ol className="grid animate-reveal grid-cols-1 gap-0.5 px-1.5 pb-2">
+                {items.map((code) => {
+                  const current = code === step?.code
+                  const locked = effectiveState(features, featureFor(code)) === 'locked'
+                  const options = optionsOf(code)
+                  const target: Step =
+                    step && current ? step : { code, methodology: options.at(0)?.value }
+                  const content = (
+                    <>
+                      <span className="min-w-0 flex-1">{names.listName(code)}</span>
+                      {locked ? (
+                        <Lock className="size-3.5 shrink-0" aria-hidden />
+                      ) : (
+                        filled.has(code) && (
+                          <Check className="size-4 shrink-0 text-success" aria-hidden />
+                        )
+                      )}
+                    </>
+                  )
+                  const row = rowClass(current)
+                  return (
+                    <li key={code} data-row>
+                      {locked ? (
+                        <button type="button" className={row} onClick={sayLocked}>
+                          {content}
+                        </button>
+                      ) : (
+                        <EntryLink
+                          siteId={siteId}
+                          step={target}
+                          search={searchOf(place)}
+                          aria-current={current ? 'page' : undefined}
+                          className={row}
+                          onClick={onNavigate}
+                        >
+                          {content}
+                        </EntryLink>
+                      )}
+                      {current && !locked && options.length > 0 && (
+                        <ul
+                          aria-label={t('scopeNav.methodologiesLabel')}
+                          className="mt-0.5 mb-1 ml-4 grid grid-cols-1 gap-0.5 border-l pl-2"
+                        >
+                          {options.map((option) => {
+                            const active = option.value === step.methodology
+                            return (
+                              <li key={option.value}>
+                                <EntryLink
+                                  siteId={siteId}
+                                  step={{ code, methodology: option.value }}
+                                  search={searchOf(place)}
+                                  aria-current={active ? 'page' : undefined}
+                                  onClick={onNavigate}
+                                  className={cn(
+                                    'flex min-h-8 items-center rounded-md px-2 py-1 text-xs transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
+                                    active
+                                      ? 'font-medium text-primary'
+                                      : 'text-muted-foreground hover:text-foreground',
+                                  )}
+                                >
+                                  {names.methodologyName(code, option.value)}
+                                </EntryLink>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                    </li>
+                  )
+                })}
+              </ol>
+            </ScrollingRows>
+            <div className="shrink-0 border-t p-1.5">
+              <Link
+                to={SCOPE_SUMMARY_ROUTE}
+                params={{ siteId, scopeSlug: summaryScopeSlug(scope) }}
+                search={summaryLinkSearch(place)}
+                aria-current={onSummary ? 'page' : undefined}
+                className={rowClass(onSummary)}
+                onClick={onNavigate}
+              >
+                <ChartColumn className="size-4 shrink-0" aria-hidden />
+                <span className="min-w-0 flex-1">{ts('summary')}</span>
+              </Link>
+            </div>
+          </>
         ))}
     </section>
   )

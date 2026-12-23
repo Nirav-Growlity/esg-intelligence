@@ -3478,6 +3478,83 @@
         "title": "EditResult",
         "type": "object"
       },
+      "EnergyAnalyticsOut": {
+        "description": "GJ to three decimals; net except `total_gross`.",
+        "properties": {
+          "customValues": {
+            "title": "Customvalues",
+            "type": "boolean"
+          },
+          "fuelCombustion": {
+            "title": "Fuelcombustion",
+            "type": "string"
+          },
+          "fuels": {
+            "items": {
+              "$ref": "#/components/schemas/FuelEnergyOut"
+            },
+            "title": "Fuels",
+            "type": "array"
+          },
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "nonRenewable": {
+            "title": "Nonrenewable",
+            "type": "string"
+          },
+          "purchasedEnergy": {
+            "title": "Purchasedenergy",
+            "type": "string"
+          },
+          "renewable": {
+            "title": "Renewable",
+            "type": "string"
+          },
+          "renewableElectricity": {
+            "title": "Renewableelectricity",
+            "type": "string"
+          },
+          "renewableFuels": {
+            "title": "Renewablefuels",
+            "type": "string"
+          },
+          "siteName": {
+            "title": "Sitename",
+            "type": "string"
+          },
+          "totalGross": {
+            "title": "Totalgross",
+            "type": "string"
+          },
+          "totalNet": {
+            "title": "Totalnet",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "siteName",
+          "month",
+          "year",
+          "totalNet",
+          "totalGross",
+          "nonRenewable",
+          "fuelCombustion",
+          "purchasedEnergy",
+          "renewable",
+          "renewableElectricity",
+          "renewableFuels",
+          "customValues",
+          "fuels"
+        ],
+        "title": "EnergyAnalyticsOut",
+        "type": "object"
+      },
       "EntryChange": {
         "properties": {
           "changed": {
@@ -4680,6 +4757,49 @@
           "items"
         ],
         "title": "FuelCvSettingsOut",
+        "type": "object"
+      },
+      "FuelEnergyOut": {
+        "properties": {
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "emission": {
+            "title": "Emission",
+            "type": "string"
+          },
+          "fuelKey": {
+            "title": "Fuelkey",
+            "type": "string"
+          },
+          "fuelName": {
+            "title": "Fuelname",
+            "type": "string"
+          },
+          "gross": {
+            "title": "Gross",
+            "type": "string"
+          },
+          "net": {
+            "title": "Net",
+            "type": "string"
+          },
+          "renewable": {
+            "title": "Renewable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fuelKey",
+          "fuelName",
+          "category",
+          "renewable",
+          "net",
+          "gross",
+          "emission"
+        ],
+        "title": "FuelEnergyOut",
         "type": "object"
       },
       "GenerateIn": {
@@ -9544,6 +9664,60 @@
         "title": "ScopeQuestionsOut",
         "type": "object"
       },
+      "ScopeSummary": {
+        "description": "One scope of one site (ADR 0036).",
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryCategory"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SummaryPrevious"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "$ref": "#/components/schemas/SummaryProgress"
+          },
+          "siteName": {
+            "title": "Sitename",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/DashboardWindow"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryYear"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "siteName",
+          "window",
+          "total",
+          "previous",
+          "progress",
+          "categories",
+          "years"
+        ],
+        "title": "ScopeSummary",
+        "type": "object"
+      },
       "SectorOption": {
         "properties": {
           "legacy": {
@@ -10855,6 +11029,45 @@
         "title": "SiteRow",
         "type": "object"
       },
+      "SiteSummary": {
+        "description": "Every scope of one site (ADR 0036).",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/DashboardPeriod"
+          },
+          "scope1": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryCategory"
+            },
+            "title": "Scope1",
+            "type": "array"
+          },
+          "scope2": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryCategory"
+            },
+            "title": "Scope2",
+            "type": "array"
+          },
+          "scope3Selection": {
+            "title": "Scope3Selection",
+            "type": "string"
+          },
+          "siteName": {
+            "title": "Sitename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteName",
+          "scope3Selection",
+          "period",
+          "scope1",
+          "scope2"
+        ],
+        "title": "SiteSummary",
+        "type": "object"
+      },
       "SiteUpdateIn": {
         "properties": {
           "about": {
@@ -11504,6 +11717,132 @@
           "lastActiveAt"
         ],
         "title": "SummaryActor",
+        "type": "object"
+      },
+      "SummaryCategory": {
+        "description": "A question or GHG Protocol category of a scope, listed even with nothing entered.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "emission": {
+            "title": "Emission",
+            "type": "string"
+          },
+          "entryCount": {
+            "title": "Entrycount",
+            "type": "integer"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/DashboardProtocolMethod"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SummarySource"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "emission",
+          "entryCount",
+          "sources",
+          "methods"
+        ],
+        "title": "SummaryCategory",
+        "type": "object"
+      },
+      "SummaryPrevious": {
+        "properties": {
+          "total": {
+            "title": "Total",
+            "type": "string"
+          },
+          "window": {
+            "$ref": "#/components/schemas/DashboardWindow"
+          }
+        },
+        "required": [
+          "window",
+          "total"
+        ],
+        "title": "SummaryPrevious",
+        "type": "object"
+      },
+      "SummaryProgress": {
+        "properties": {
+          "answered": {
+            "title": "Answered",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "answered",
+          "total"
+        ],
+        "title": "SummaryProgress",
+        "type": "object"
+      },
+      "SummarySource": {
+        "properties": {
+          "emission": {
+            "title": "Emission",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "emission"
+        ],
+        "title": "SummarySource",
+        "type": "object"
+      },
+      "SummaryYear": {
+        "description": "One calendar year of the window; months outside the window hold 0.",
+        "properties": {
+          "monthly": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "title": "Monthly",
+            "type": "object"
+          },
+          "total": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Total",
+            "type": "array"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "total",
+          "monthly"
+        ],
+        "title": "SummaryYear",
         "type": "object"
       },
       "TimeRange": {
@@ -18106,6 +18445,311 @@
         ]
       }
     },
+    "/api/v1/dashboard/scope-summary": {
+      "get": {
+        "description": "Every question of the scope with its sources or methods, its months, and for Scope 1 and 2\nthe period before. `timeframe` says the window is a hand-picked one, which moves back by the\ncalendar years it touches instead of by one.",
+        "operationId": "dashboard_scope_summary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "siteId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Siteid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": true,
+            "schema": {
+              "enum": [
+                "1",
+                "2",
+                "3",
+                "3-ghg"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fromYear",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1900,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fromyear"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fromMonth",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Frommonth",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "toYear",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1900,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Toyear"
+            }
+          },
+          {
+            "in": "query",
+            "name": "toMonth",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Tomonth",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Timeframe",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScopeSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Scope Summary",
+        "tags": [
+          "dashboard",
+          "dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/site-summary": {
+      "get": {
+        "description": "The dashboard's period figures for one site, with Scope 1 and 2 question by question.",
+        "operationId": "dashboard_site_summary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "siteId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Siteid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fromYear",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1900,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fromyear"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fromMonth",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Frommonth",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "toYear",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1900,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Toyear"
+            }
+          },
+          {
+            "in": "query",
+            "name": "toMonth",
+            "required": false,
+            "schema": {
+              "default": 12,
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Tomonth",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSummary"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Site Summary",
+        "tags": [
+          "dashboard",
+          "dashboard"
+        ]
+      }
+    },
     "/api/v1/dashboard/staff": {
       "get": {
         "operationId": "dashboard_staff",
@@ -22129,6 +22773,117 @@
           }
         ],
         "summary": "intensity.delete_site_metrics",
+        "tags": [
+          "intensity"
+        ]
+      }
+    },
+    "/api/v1/intensity/energy-analytics": {
+      "get": {
+        "description": "The energy page (ADR 0036). Unlike the calorific value settings it checks that the site is\nassigned to the caller, which today's page left out.",
+        "operationId": "intensity_energy_analytics",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "siteId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Siteid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "schema": {
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Month",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 1900,
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnergyAnalyticsOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Site Energy Analytics",
         "tags": [
           "intensity"
         ]

@@ -2,6 +2,7 @@
 operations (intensity/operations.py)."""
 
 from calendar import monthrange
+from dataclasses import asdict
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Any, Literal
@@ -16,8 +17,11 @@ from ninja.errors import HttpError
 from accounts.http_auth import SessionAuth
 from accounts.models import ClientRole, User
 from accounts.principal import Principal
+from core.locale import request_locale
 from core.problems import Problem
 from core.schema import Schema
+from ghg import entry_rules as rules
+from ghg import labels
 from intensity.calculator import (
     DEFAULT_WASTE,
     Intensity,
@@ -29,6 +33,7 @@ from intensity.calculator import (
     scope3_methodology,
 )
 from intensity.cv_settings import fuel_cv_settings
+from intensity.energy_analytics import energy_analytics
 from intensity.models import OrgIntensityMetric, SiteOperationalMetric
 from intensity.numerators import Period
 from intensity.operations import CV_REFUSED, feature_on
@@ -406,5 +411,82 @@ def fuel_cv_settings_read(
         items=[
             FuelCvSettingOut.model_validate(row, from_attributes=True)
             for row in fuel_cv_settings(site.pk)
+        ],
+    )
+
+
+# A site's energy for a month
+
+
+class FuelEnergyOut(Schema):
+    fuel_key: str
+    fuel_name: str
+    # Gaseous, Liquid or Solid fuels, Biofuel, Biomass, Biogas, or Unknown.
+    category: str
+    renewable: bool
+    net: Decimal
+    gross: Decimal
+    # tCO2e of every entry of the fuel, those without energy included.
+    emission: Decimal
+
+
+class EnergyAnalyticsOut(Schema):
+    """GJ to three decimals; net except `total_gross`."""
+
+    site_name: str
+    month: int
+    year: int
+    total_net: Decimal
+    total_gross: Decimal
+    non_renewable: Decimal
+    fuel_combustion: Decimal
+    purchased_energy: Decimal
+    renewable: Decimal
+    renewable_electricity: Decimal
+    renewable_fuels: Decimal
+    # Whether a fuel the site uses is counted with the site's own calorific value.
+    custom_values: bool
+    fuels: list[FuelEnergyOut]
+
+
+@router.get(
+    "/energy-analytics",
+    response={200: EnergyAnalyticsOut, **ERRORS},
+    operation_id="intensity_energy_analytics",
+)
+def site_energy_analytics(
+    request: HttpRequest,
+    site_id: Annotated[UUID, Query(alias="siteId")],
+    month: Annotated[int, Query(ge=1, le=12)],
+    year: Annotated[int, Query(ge=1900, le=2100)],
+) -> EnergyAnalyticsOut:
+    """The energy page (ADR 0036). Unlike the calorific value settings it checks that the site is
+    assigned to the caller, which today's page left out."""
+    user, org = _client(request)
+    if not (feature_on(org, "ghg") and feature_on(org, "dashboards.environment.energy")):
+        raise HttpError(403, "Feature unavailable")
+    site = rules.live_site(org, site_id)
+    if site is None:
+        raise HttpError(404, "Site not found")
+    if not rules.reaches(user, site.pk):
+        raise HttpError(403, "You do not have access to this site.")
+    found = energy_analytics(org, site.pk, month, year)
+    names = labels.load(request_locale(request))
+    return EnergyAnalyticsOut(
+        site_name=site.name,
+        month=month,
+        year=year,
+        total_net=found.total_net,
+        total_gross=found.total_gross,
+        non_renewable=found.non_renewable,
+        fuel_combustion=found.fuel_combustion,
+        purchased_energy=found.purchased_energy,
+        renewable=found.renewable,
+        renewable_electricity=found.renewable_electricity,
+        renewable_fuels=found.renewable_fuels,
+        custom_values=any(s.is_custom for s in fuel_cv_settings(site.pk)),
+        fuels=[
+            FuelEnergyOut(**{**asdict(f), "fuel_name": names.get(f.fuel_name, f.fuel_name)})
+            for f in found.fuels
         ],
     )

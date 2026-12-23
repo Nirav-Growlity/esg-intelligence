@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useFormatter, useTranslations } from 'use-intl'
+import { useTranslations } from 'use-intl'
 
 import type { DashboardPeriod } from '@/api/generated/model'
 import { EChart } from '@/components/charts/echart'
@@ -13,10 +13,10 @@ import {
   scopeTrends,
   stackedMax,
   stackedOption,
-  windowMonths,
 } from '@/lib/dashboard/charts'
 import type { EmissionType } from '@/lib/dashboard/filters'
 import { toNumber, useDashboardFormat } from '@/lib/dashboard/format'
+import { useWindowLabels } from '@/lib/dashboard/labels'
 
 import { ChartCard } from './chart-card'
 
@@ -33,7 +33,7 @@ export function TotalCard({ current, baseline, baselineTitle, emissionType, scop
   const t = useTranslations('dashboard')
   const theme = useChartTheme()
   const format = useDashboardFormat()
-  const intl = useFormatter()
+  const labels = useWindowLabels()
   const protocol = emissionType === 'ghg_protocol'
 
   const options = useMemo(() => {
@@ -43,32 +43,16 @@ export function TotalCard({ current, baseline, baselineTitle, emissionType, scop
       scope3: scope3Title,
       total: t('kpis.total'),
     }
-    const labels = (period: DashboardPeriod) => {
-      const list = windowMonths(period.window)
-      const date = ({ year, month }: { year: number; month: number }) =>
-        new Date(Date.UTC(year, month - 1, 15))
-      // Past twelve months a month name alone repeats, so the axis names the year too.
-      const short =
-        list.length > 12
-          ? ({ month: 'short', year: '2-digit', timeZone: 'UTC' } as const)
-          : ({ month: 'short', timeZone: 'UTC' } as const)
-      return {
-        months: list.map((m) => intl.dateTime(date(m), short)),
-        titles: list.map((m) =>
-          intl.dateTime(date(m), { month: 'long', year: 'numeric', timeZone: 'UTC' }),
-        ),
-      }
-    }
     const currentTrends = scopeTrends(current, protocol)
     const baselineTrends = baseline ? scopeTrends(baseline, protocol) : null
     const yMax = baselineTrends ? stackedMax(currentTrends, baselineTrends) : undefined
     const build = (period: DashboardPeriod, trends: typeof currentTrends) =>
-      stackedOption({ trends, names, ...labels(period), theme, format, yMax })
+      stackedOption({ trends, names, ...labels(period.window), theme, format, yMax })
     return {
       current: build(current, currentTrends),
       baseline: baseline && baselineTrends ? build(baseline, baselineTrends) : null,
     }
-  }, [current, baseline, protocol, scope3Title, theme, format, intl, t])
+  }, [current, baseline, protocol, scope3Title, theme, format, labels, t])
 
   const title = t('charts.totalGhg')
   const label = t('charts.monthly', { title })

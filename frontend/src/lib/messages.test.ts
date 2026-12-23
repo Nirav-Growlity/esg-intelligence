@@ -35,6 +35,7 @@ describe('messagesFor', () => {
       'notifications',
       'reports',
       'sites',
+      'summary',
     ])
   })
 })

@@ -20,6 +20,7 @@ import {
   yearsBetween,
   type YearType,
 } from '@/lib/dashboard/filters'
+import { usePeriodLabel } from '@/lib/dashboard/labels'
 import { ALL_SITES } from '@/lib/dashboard/sites'
 
 import { ExportPdfButton } from './export-pdf-button'
@@ -30,8 +31,7 @@ const TYPES: { value: YearType; key: 'cy' | 'fy' | 'timeframe' }[] = [
   { value: 'TIMEFRAME', key: 'timeframe' },
 ]
 
-/** The filters (S1) beside the title: location, then one panel for the reporting year type,
- * the year or From/To, and the baseline (ADR 0034). */
+/** The filters (S1) beside the title: location, then the period (ADR 0034). */
 export function FiltersBar({
   filters,
   site,
@@ -48,15 +48,10 @@ export function FiltersBar({
   onSite: (site: string) => void
 }) {
   const t = useTranslations('dashboard.filters')
-  const tk = useTranslations('dashboard.kpis')
-  const format = useFormatter()
-  const { yearType, baselineYear } = filters
-  const bounds = timeframeBounds(filters)
   const siteOptions = [
     ...(allSites ? [{ value: ALL_SITES, label: t('allSite') }] : []),
     ...sites.map((s) => ({ value: s.id, label: s.name })),
   ]
-  const month = (year: number, m: number) => new Date(Date.UTC(year, m - 1, 15))
 
   return (
     <>
@@ -69,84 +64,101 @@ export function FiltersBar({
         options={siteOptions}
         onChange={onSite}
       />
-      <PeriodPanel
-        label={t('reportingYear')}
-        value={
-          yearType === 'TIMEFRAME'
-            ? format.dateTimeRange(
-                month(filters.fromYear, filters.fromMonth),
-                month(filters.toYear, filters.toMonth),
-                { month: 'short', year: 'numeric', timeZone: 'UTC' },
-              )
-            : yearLabel(filters.fromYear, yearType)
-        }
-        note={
-          yearType !== 'TIMEFRAME' && baselineYear !== null
-            ? tk('versus', { period: yearLabel(baselineYear, yearType) })
-            : undefined
-        }
-      >
-        <PeriodKinds
-          label={t('reportingYear')}
-          value={yearType}
-          kinds={TYPES.map((type) => ({ value: type.value, label: t(type.key) }))}
-          onChange={(type) => onFilters(switchYearType(filters, type))}
-        />
-        {yearType === 'TIMEFRAME' ? (
-          <div className="grid gap-3">
-            <Labelled label={t('from')}>
-              <MonthYear
-                label={t('from')}
-                value={{ year: filters.fromYear, month: filters.fromMonth }}
-                min={bounds.from.min}
-                max={bounds.from.max}
-                onChange={(v) => onFilters({ ...filters, fromYear: v.year, fromMonth: v.month })}
-              />
-            </Labelled>
-            <Labelled label={t('to')}>
-              <MonthYear
-                label={t('to')}
-                value={{ year: filters.toYear, month: filters.toMonth }}
-                min={bounds.to.min}
-                max={bounds.to.max}
-                onChange={(v) => onFilters({ ...filters, toYear: v.year, toMonth: v.month })}
-              />
-            </Labelled>
-          </div>
-        ) : (
-          <>
-            <PeriodGrid
-              label={t('year')}
-              columns={5}
-              value={String(filters.fromYear)}
-              options={withValue(yearOptions(yearType), filters.fromYear, yearType)}
-              onPick={(year) => onFilters({ ...filters, ...periodFor(yearType, Number(year)) })}
-            />
-            <label className="-mx-3 flex min-h-8 items-center gap-2 border-t px-3 pt-3">
-              <ArrowLeftRight className="size-4 text-muted-foreground" aria-hidden />
-              <span className="flex-1 font-medium">{t('baseline')}</span>
-              <Switch
-                checked={baselineYear !== null}
-                onCheckedChange={(on) =>
-                  onFilters({ ...filters, baselineYear: on ? filters.fromYear - 1 : null })
-                }
-              />
-            </label>
-            {baselineYear !== null && (
-              <PeriodGrid
-                label={t('baseline')}
-                columns={5}
-                outlined
-                value={String(baselineYear)}
-                options={withValue(baselineOptions(yearType), baselineYear, yearType)}
-                onPick={(year) => onFilters({ ...filters, baselineYear: Number(year) })}
-              />
-            )}
-          </>
-        )}
-      </PeriodPanel>
+      <PeriodFilter filters={filters} onFilters={onFilters} comparable />
       <ExportPdfButton filters={filters} site={site} />
     </>
+  )
+}
+
+/** The period button and its panel: CY, FY or Timeframe, the year or From and To, and the
+ * baseline where the screen compares (ADR 0034). */
+export function PeriodFilter({
+  filters,
+  onFilters,
+  comparable,
+}: {
+  filters: Filters
+  onFilters: (next: Filters) => void
+  comparable?: boolean
+}) {
+  const t = useTranslations('dashboard.filters')
+  const tk = useTranslations('dashboard.kpis')
+  const periodLabel = usePeriodLabel()
+  const { yearType, baselineYear } = filters
+  const bounds = timeframeBounds(filters)
+  return (
+    <PeriodPanel
+      label={t('reportingYear')}
+      value={periodLabel(filters, yearType)}
+      note={
+        yearType !== 'TIMEFRAME' && baselineYear !== null
+          ? tk('versus', { period: yearLabel(baselineYear, yearType) })
+          : undefined
+      }
+    >
+      <PeriodKinds
+        label={t('reportingYear')}
+        value={yearType}
+        kinds={TYPES.map((type) => ({ value: type.value, label: t(type.key) }))}
+        onChange={(type) => onFilters(switchYearType(filters, type))}
+      />
+      {yearType === 'TIMEFRAME' ? (
+        <div className="grid gap-3">
+          <Labelled label={t('from')}>
+            <MonthYear
+              label={t('from')}
+              value={{ year: filters.fromYear, month: filters.fromMonth }}
+              min={bounds.from.min}
+              max={bounds.from.max}
+              onChange={(v) => onFilters({ ...filters, fromYear: v.year, fromMonth: v.month })}
+            />
+          </Labelled>
+          <Labelled label={t('to')}>
+            <MonthYear
+              label={t('to')}
+              value={{ year: filters.toYear, month: filters.toMonth }}
+              min={bounds.to.min}
+              max={bounds.to.max}
+              onChange={(v) => onFilters({ ...filters, toYear: v.year, toMonth: v.month })}
+            />
+          </Labelled>
+        </div>
+      ) : (
+        <>
+          <PeriodGrid
+            label={t('year')}
+            columns={5}
+            value={String(filters.fromYear)}
+            options={withValue(yearOptions(yearType), filters.fromYear, yearType)}
+            onPick={(year) => onFilters({ ...filters, ...periodFor(yearType, Number(year)) })}
+          />
+          {comparable && (
+            <>
+              <label className="-mx-3 flex min-h-8 items-center gap-2 border-t px-3 pt-3">
+                <ArrowLeftRight className="size-4 text-muted-foreground" aria-hidden />
+                <span className="flex-1 font-medium">{t('baseline')}</span>
+                <Switch
+                  checked={baselineYear !== null}
+                  onCheckedChange={(on) =>
+                    onFilters({ ...filters, baselineYear: on ? filters.fromYear - 1 : null })
+                  }
+                />
+              </label>
+              {baselineYear !== null && (
+                <PeriodGrid
+                  label={t('baseline')}
+                  columns={5}
+                  outlined
+                  value={String(baselineYear)}
+                  options={withValue(baselineOptions(yearType), baselineYear, yearType)}
+                  onPick={(year) => onFilters({ ...filters, baselineYear: Number(year) })}
+                />
+              )}
+            </>
+          )}
+        </>
+      )}
+    </PeriodPanel>
   )
 }
 

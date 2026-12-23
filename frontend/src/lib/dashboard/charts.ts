@@ -167,6 +167,7 @@ function tooltipBase(theme: ChartTheme) {
 
 interface AxisParam {
   dataIndex: number
+  seriesId?: string
   seriesName: string
   value: number
   color: string | { colorStops?: { color: string }[] }
@@ -190,46 +191,89 @@ export interface MonthlyChartInput {
   /** Colours by series key; ranked from these series when not given. A baseline chart takes its
    * current chart's colours, so one series keeps one colour across both. */
   colors?: Record<string, string>
+  /** Off for a card that names the series itself; on for two series or more when not given. */
+  legend?: boolean
+  /** Stacks the series, so their top edge is the total, which the tooltip names. The keys in
+   * `apart` stand from zero on their own and are not in it. */
+  stack?: { total: string; apart: readonly string[] }
+}
+
+/** Room for the axis names inside these margins. Without the mode the chart fits them to its
+ * own edge, by a height that leaves out the tails of "May" and "Sep". */
+const plotRoom = (top: number, right = 8) => ({
+  outerBoundsMode: 'same',
+  left: 4,
+  right,
+  top,
+  bottom: 4,
+})
+
+const legendRow = (theme: ChartTheme) => ({
+  show: true,
+  top: 0,
+  left: 0,
+  icon: 'roundRect',
+  itemWidth: 10,
+  itemHeight: 10,
+  itemGap: 16,
+  textStyle: { color: theme.mutedInk, fontSize: 12 },
+})
+
+/** A month's series with their amounts, then their total under a line, then what is in no total. */
+function monthTooltip(
+  params: AxisParam[],
+  titles: string[],
+  theme: ChartTheme,
+  format: DashboardFormat,
+  total?: { name: string; value: number },
+  apart: AxisParam[] = [],
+): string {
+  const row = (color: string, name: string, value: number) =>
+    `<div style="display:flex;align-items:center;gap:12px;justify-content:space-between">` +
+    `<span>${color ? swatch(color) : ''}${escape(name)}</span>` +
+    `<span style="white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500">${escape(format.chart(value))}</span></div>`
+  const rows = (list: AxisParam[]) =>
+    list.map((p) => row(solid(p.color), p.seriesName, p.value)).join('')
+  const divider = `<div style="margin:4px 0;border-top:1px solid ${theme.tooltip.border}"></div>`
+  return (
+    // A phone's width less the page's and the card's edges: a longer name takes a second line.
+    `<div style="max-width:calc(100vw - 88px);white-space:normal">` +
+    `<div style="margin-bottom:4px;color:${theme.mutedInk}">${escape(titles[[...params, ...apart][0]?.dataIndex ?? 0] ?? '')}</div>` +
+    rows(params) +
+    (total && params.length > 0 ? divider + row('', total.name, total.value) : '') +
+    rows(apart) +
+    `</div>`
+  )
 }
 
 /** Scope 1 (bars), Scope 2 (areas) and Scope 3 (bars) by month. */
 export function monthlyOption(input: MonthlyChartInput): EChartsCoreOption {
   const { kind, series, names, months, titles, theme, format, yMax } = input
   const colors = input.colors ?? rankedColors(series, theme)
-  const legend = series.length > 1
+  const legend = input.legend ?? series.length > 1
+  const { stack } = input
+  const stacked = (key: string | undefined) => !!stack && !stack.apart.includes(key ?? '')
+  const top = series.filter((s) => stacked(s.key)).at(-1)?.key
   return {
     textStyle: { fontFamily: theme.font, color: theme.mutedInk },
-    grid: { left: 4, right: 8, top: legend ? 32 : 12, bottom: 4 },
-    legend: legend
-      ? {
-          show: true,
-          top: 0,
-          left: 0,
-          icon: 'roundRect',
-          itemWidth: 10,
-          itemHeight: 10,
-          itemGap: 16,
-          textStyle: { color: theme.mutedInk, fontSize: 12 },
-        }
-      : { show: false },
+    // An area's last month stands on the edge, so half of its name needs the room.
+    grid: plotRoom(legend ? 32 : 12, kind === 'area' ? 16 : 8),
+    legend: legend ? legendRow(theme) : { show: false },
     tooltip: {
       ...tooltipBase(theme),
       trigger: 'axis',
+      // Inside the chart, or a phone's screen cuts it off.
+      confine: true,
       axisPointer:
         kind === 'bar'
           ? { type: 'shadow', shadowStyle: { color: theme.grid, opacity: 0.5 } }
           : { type: 'line', lineStyle: { color: theme.axis, width: 1 } },
       formatter: (params: AxisParam[]) => {
-        const rows = params
-          .map(
-            (p) =>
-              `<div style="display:flex;align-items:center;gap:12px;justify-content:space-between">` +
-              `<span>${swatch(solid(p.color))}${escape(p.seriesName)}</span>` +
-              `<span style="font-variant-numeric:tabular-nums;font-weight:500">${escape(format.chart(p.value))}</span></div>`,
-          )
-          .join('')
-        const title = titles[params[0]?.dataIndex ?? 0] ?? ''
-        return `<div style="margin-bottom:4px;color:${theme.mutedInk}">${escape(title)}</div>${rows}`
+        if (!stack) return monthTooltip(params, titles, theme, format)
+        const parts = params.filter((p) => stacked(p.seriesId))
+        const value = parts.reduce((sum, p) => sum + p.value, 0)
+        const apart = params.filter((p) => !stacked(p.seriesId))
+        return monthTooltip(parts, titles, theme, format, { name: stack.total, value }, apart)
       },
     },
     xAxis: {
@@ -254,26 +298,38 @@ export function monthlyOption(input: MonthlyChartInput): EChartsCoreOption {
     },
     series: series.map((s) => {
       const color = colors[s.key] ?? theme.other
+      const inStack = stacked(s.key)
       // The id lets ECharts morph a series in place when the filters change (ADR 0028).
       return kind === 'bar'
         ? {
             id: s.key,
             type: 'bar',
             name: names[s.key] ?? s.key,
+            stack: inStack ? 'scope' : undefined,
             data: s.values,
             barMaxWidth: 24,
             barGap: '12%',
-            itemStyle: { color: fade(color, 1, 0.6), borderRadius: [4, 4, 0, 0] },
+            itemStyle: inStack
+              ? {
+                  color: fade(color, 1, 0.75),
+                  // A surface hairline between segments keeps them apart.
+                  borderColor: theme.surface,
+                  borderWidth: 1,
+                  borderRadius: s.key === top ? [4, 4, 0, 0] : 0,
+                }
+              : { color: fade(color, 1, 0.6), borderRadius: [4, 4, 0, 0] },
             emphasis: { disabled: true },
           }
         : {
             id: s.key,
             type: 'line',
             name: names[s.key] ?? s.key,
+            stack: inStack ? 'scope' : undefined,
             data: s.values,
             smooth: true,
             smoothMonotone: 'x',
-            showSymbol: false,
+            // One month alone has no line to draw, only its point.
+            showSymbol: s.values.length === 1,
             symbol: 'circle',
             symbolSize: 8,
             itemStyle: { color, borderColor: theme.surface, borderWidth: 2 },
@@ -355,13 +411,15 @@ export function donutOption(input: {
   noData: string
   theme: ChartTheme
   format: DashboardFormat
+  /** What the centre says instead of the total. */
+  centre?: string
 }): EChartsCoreOption {
-  const { slices, total, unit, noData, theme, format } = input
+  const { slices, total, unit, noData, theme, format, centre } = input
   const empty = slices.length === 0
   return {
     textStyle: { fontFamily: theme.font },
     title: {
-      text: empty ? noData : format.pie(total),
+      text: empty ? noData : (centre ?? format.pie(total)),
       subtext: empty ? '' : unit,
       left: 'center',
       top: 'middle',
@@ -508,36 +566,17 @@ export function stackedOption(input: StackedInput): EChartsCoreOption {
   const { trends, names, months, titles, theme, format, yMax } = input
   return {
     textStyle: { fontFamily: theme.font, color: theme.mutedInk },
-    grid: { left: 4, right: 8, top: 32, bottom: 4 },
-    legend: {
-      show: true,
-      top: 0,
-      left: 0,
-      icon: 'roundRect',
-      itemWidth: 10,
-      itemHeight: 10,
-      itemGap: 16,
-      textStyle: { color: theme.mutedInk, fontSize: 12 },
-    },
+    grid: plotRoom(32),
+    legend: legendRow(theme),
     tooltip: {
       ...tooltipBase(theme),
       trigger: 'axis',
+      confine: true,
       axisPointer: { type: 'shadow', shadowStyle: { color: theme.grid, opacity: 0.5 } },
       formatter: (params: AxisParam[]) => {
         const index = params[0]?.dataIndex ?? 0
-        const row = (color: string, name: string, value: number) =>
-          `<div style="display:flex;align-items:center;gap:12px;justify-content:space-between">` +
-          `<span>${color ? swatch(color) : ''}${escape(name)}</span>` +
-          `<span style="font-variant-numeric:tabular-nums;font-weight:500">${escape(format.chart(value))}</span></div>`
-        const rows = params.map((p) => row(solid(p.color), p.seriesName, p.value)).join('')
-        const total = STACK.reduce((sum, k) => sum + (trends[k][index] ?? 0), 0)
-        const divider = `<div style="margin:4px 0;border-top:1px solid ${theme.tooltip.border}"></div>`
-        return (
-          `<div style="margin-bottom:4px;color:${theme.mutedInk}">${escape(titles[index] ?? '')}</div>` +
-          rows +
-          divider +
-          row('', names.total, total)
-        )
+        const value = STACK.reduce((sum, k) => sum + (trends[k][index] ?? 0), 0)
+        return monthTooltip(params, titles, theme, format, { name: names.total, value })
       },
     },
     xAxis: {
@@ -594,15 +633,18 @@ export interface FlowScope {
   otherName: string
 }
 
+/** What a flow chart draws. A node with a total is named beside its bar, with the total. */
+export interface FlowData {
+  nodes: { id: string; name: string; color?: string; total?: number; scope?: FlowScope['key'] }[]
+  links: { source: string; target: string; value: number; sourceName: string; targetName: string }[]
+}
+
 /** Scopes above 0 flowing into their questions or categories. A scope's parts that fall short of
  * its total (C5 cells skip other codes) flow into its own "Other". Node ids are scope and code, so
  * names that repeat never merge two nodes. */
-export function sankeyData(scopes: FlowScope[]): {
-  nodes: { id: string; name: string; scope: FlowScope['key']; total?: number; color?: string }[]
-  links: { source: string; target: string; value: number; sourceName: string; targetName: string }[]
-} {
-  const nodes: ReturnType<typeof sankeyData>['nodes'] = []
-  const links: ReturnType<typeof sankeyData>['links'] = []
+export function sankeyData(scopes: FlowScope[]): FlowData {
+  const nodes: FlowData['nodes'] = []
+  const links: FlowData['links'] = []
   for (const scope of scopes) {
     if (!(scope.total > 0)) continue
     const source = scope.key
@@ -634,7 +676,7 @@ interface SankeyParam {
 }
 
 export function sankeyOption(input: {
-  data: ReturnType<typeof sankeyData>
+  data: FlowData
   noData: string
   theme: ChartTheme
   format: DashboardFormat
@@ -697,7 +739,7 @@ export function sankeyOption(input: {
               name: n.name,
               total: n.total,
               itemStyle: {
-                color: n.color ?? theme.scopes[n.scope],
+                color: n.color ?? (n.scope ? theme.scopes[n.scope] : theme.other),
                 borderWidth: 0,
                 borderRadius: 3,
               },

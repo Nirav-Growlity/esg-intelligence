@@ -110,7 +110,7 @@ def _mysql_text(value: Any) -> str:
     return exact_dumps(value)
 
 
-def _mysql_decimal(value: Any) -> Decimal | None:
+def mysql_decimal(value: Any) -> Decimal | None:
     """CAST(NULLIF(<text>, '') AS DECIMAL(20,4)): None for '', else rounded half away from zero
     to four places and held to the column's range."""
     text = _mysql_text(value)
@@ -136,7 +136,7 @@ def waste(rows: QuerySet[Entry]) -> dict[str, Decimal | None]:
         field = WASTE_FIELDS[method]
         if field not in info:
             continue
-        value = _mysql_decimal(info[field])
+        value = mysql_decimal(info[field])
         if value is not None:
             with localcontext(EXACT):
                 totals[method] = (totals[method] or Decimal(0)) + value

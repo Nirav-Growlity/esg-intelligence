@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "概要",
+    "energy": "エネルギー分析",
+    "site": "サイト概要"
+  },
+  "error": {
+    "title": "概要を読み込めませんでした"
+  },
+  "scope": {
+    "emissions": "{scope}排出量",
+    "total": "{scope}合計",
+    "highestSource": "最大の排出源",
+    "highestContributor": "最大の要因",
+    "ofScope": "{scope}の{share}",
+    "activeCategories": "有効なカテゴリ",
+    "dataCompletion": "データ入力率",
+    "bySource": "排出源別排出量",
+    "byCategory": "カテゴリ別排出量",
+    "sort": "並び順",
+    "highest": "高い順",
+    "lowest": "低い順",
+    "trend": "{scope}排出量の推移",
+    "chartType": "グラフの種類",
+    "area": "面",
+    "bar": "棒",
+    "inventory": "{scope}排出源インベントリ",
+    "filter": "カテゴリを絞り込む",
+    "exportCsv": "CSVをエクスポート",
+    "subSources": "内訳",
+    "contribution": "寄与率",
+    "status": "状態",
+    "sources": "{count, plural, other {#件の排出源}}",
+    "standard": "標準",
+    "active": "データあり",
+    "none": "排出なし",
+    "noMatch": "条件に一致するカテゴリはありません",
+    "counted": "集計対象"
+  },
+  "site": {
+    "title": "サイト排出量概要",
+    "percentOfScope": "スコープ比率",
+    "avoided": "回避",
+    "totalGross": "スコープ総計"
+  },
+  "energy": {
+    "title": "エネルギー分析",
+    "cvSettings": "発熱量設定",
+    "total": "総エネルギー（低位発熱量）",
+    "gross": "高位発熱量",
+    "nonRenewable": "非再生可能エネルギー",
+    "renewable": "再生可能エネルギー",
+    "fuelCombustion": "燃料燃焼",
+    "purchasedEnergy": "購入エネルギー",
+    "renewableElectricity": "再生可能電力",
+    "renewableFuels": "再生可能燃料の燃焼",
+    "ofTotal": "全体の{share}",
+    "renewableShare": "再生可能エネルギー比率",
+    "flow": "エネルギーフロー",
+    "flowLabel": "{title}、エネルギーの種類から供給源まで",
+    "fuels": "燃料種別の内訳",
+    "netEnergy": "正味エネルギー (GJ)",
+    "grossEnergy": "総エネルギー (GJ)",
+    "unit": "GJ",
+    "empty": "この期間のエネルギーデータはありません",
+    "categories": {
+      "Gaseous fuels": "気体燃料",
+      "Liquid fuels": "液体燃料",
+      "Solid fuels": "固体燃料",
+      "Biofuel": "バイオ燃料",
+      "Biomass": "バイオマス",
+      "Biogas": "バイオガス",
+      "Unknown": "不明"
+    }
+  }
+}

@@ -85,3 +85,66 @@ class GhgDashboard(Schema):
     scope3_selection: str
     current: DashboardPeriod
     baseline: DashboardPeriod | None
+
+
+class SummarySource(Schema):
+    # As the entries name it: the factor's source, or what was entered when they name none.
+    name: str
+    emission: Amount
+
+
+class SummaryCategory(Schema):
+    """A question or GHG Protocol category of a scope, listed even with nothing entered."""
+
+    code: str
+    emission: Amount
+    entry_count: int
+    # DEFRA questions, largest first.
+    sources: list[SummarySource]
+    # GHG Protocol categories.
+    methods: list[DashboardProtocolMethod]
+
+
+class SummaryYear(Schema):
+    """One calendar year of the window; months outside the window hold 0."""
+
+    year: int
+    # The scope's total by month, January first; Q19 left out.
+    total: list[Amount]
+    # Scope 1 and 2 questions, Q19 included.
+    monthly: dict[str, list[Amount]]
+
+
+class SummaryPrevious(Schema):
+    window: DashboardWindow
+    total: Amount
+
+
+class SummaryProgress(Schema):
+    # Questions with any live row in the window, skips and rows in review included.
+    answered: int
+    total: int
+
+
+class ScopeSummary(Schema):
+    """One scope of one site (ADR 0036)."""
+
+    site_name: str
+    window: DashboardWindow
+    # Q19 left out.
+    total: Amount
+    # Scope 1 and 2 only, as today.
+    previous: SummaryPrevious | None
+    progress: SummaryProgress
+    categories: list[SummaryCategory]
+    years: list[SummaryYear]
+
+
+class SiteSummary(Schema):
+    """Every scope of one site (ADR 0036)."""
+
+    site_name: str
+    scope3_selection: str
+    period: DashboardPeriod
+    scope1: list[SummaryCategory]
+    scope2: list[SummaryCategory]

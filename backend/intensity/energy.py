@@ -61,17 +61,20 @@ def _round3(x: float) -> float:
     return jsnum.div(jsnum.math_round(jsnum.mul(x, 1000.0)), 1000.0)
 
 
-def _q1(info: Mapping[str, Any], overrides: Mapping[str, Mapping[str, Any]]) -> float | None:
-    """calculateQ1Energy: the net GJ with the site's calorific value when one is stored."""
+def fuel_energy(
+    info: Mapping[str, Any], overrides: Mapping[str, Mapping[str, Any]]
+) -> tuple[float | None, float | None]:
+    """calculateQ1Energy: the net and gross GJ, with the site's calorific value when one is
+    stored."""
     fuel, unit = get(info, "type"), get(info, "unit")
     consumption = parse_float(get(info, "consumption"))
     # NaN passes this check, as today, and makes the whole total null.
     if not truthy(fuel) or not truthy(unit) or consumption <= 0:
-        return None
+        return None, None
     fuel_key, unit_key = jsnum.js_string(fuel), jsnum.js_string(unit)
     custom = overrides.get(f"{fuel_key}:{unit_key}")
-    (net, _), _gross = _with_custom_cv(fuel_key, consumption, unit_key, custom)
-    return net
+    (net, _), (gross, _) = _with_custom_cv(fuel_key, consumption, unit_key, custom)
+    return net, gross
 
 
 def _electricity(info: Mapping[str, Any]) -> float | None:
@@ -85,7 +88,7 @@ def _electricity(info: Mapping[str, Any]) -> float | None:
 def row_energy(code: str, info: Any, overrides: Mapping[str, Mapping[str, Any]]) -> float | None:
     if not isinstance(info, Mapping) or code not in _COUNTED:
         return None
-    return _q1(info, overrides) if code == "Q1" else _electricity(info)
+    return fuel_energy(info, overrides)[0] if code == "Q1" else _electricity(info)
 
 
 def total_energy(

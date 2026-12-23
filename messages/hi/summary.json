@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "सारांश",
+    "energy": "ऊर्जा विश्लेषण",
+    "site": "साइट सारांश"
+  },
+  "error": {
+    "title": "सारांश लोड नहीं हो सका"
+  },
+  "scope": {
+    "emissions": "{scope} उत्सर्जन",
+    "total": "कुल {scope}",
+    "highestSource": "सबसे बड़ा स्रोत",
+    "highestContributor": "सबसे बड़ा योगदानकर्ता",
+    "ofScope": "{scope} का {share}",
+    "activeCategories": "सक्रिय श्रेणियाँ",
+    "dataCompletion": "डेटा पूर्णता",
+    "bySource": "स्रोत के अनुसार उत्सर्जन",
+    "byCategory": "श्रेणी के अनुसार उत्सर्जन",
+    "sort": "क्रम",
+    "highest": "उच्चतम",
+    "lowest": "न्यूनतम",
+    "trend": "{scope} उत्सर्जन प्रवृत्ति",
+    "chartType": "चार्ट प्रकार",
+    "area": "क्षेत्र",
+    "bar": "बार",
+    "inventory": "{scope} उत्सर्जन स्रोत सूची",
+    "filter": "श्रेणियाँ फ़िल्टर करें",
+    "exportCsv": "CSV निर्यात करें",
+    "subSources": "उप-स्रोत",
+    "contribution": "योगदान",
+    "status": "स्थिति",
+    "sources": "{count, plural, one {# स्रोत} other {# स्रोत}}",
+    "standard": "मानक",
+    "active": "सक्रिय डेटा",
+    "none": "कोई उत्सर्जन नहीं",
+    "noMatch": "आपके फ़िल्टर से कोई श्रेणी मेल नहीं खाती",
+    "counted": "गिना गया"
+  },
+  "site": {
+    "title": "साइट उत्सर्जन सारांश",
+    "percentOfScope": "स्कोप का %",
+    "avoided": "टाला गया",
+    "totalGross": "कुल सकल स्कोप"
+  },
+  "energy": {
+    "title": "ऊर्जा विश्लेषण",
+    "cvSettings": "कैलोरी मान",
+    "total": "कुल ऊर्जा (शुद्ध कैलोरी मान)",
+    "gross": "सकल कैलोरी मान",
+    "nonRenewable": "गैर-नवीकरणीय ऊर्जा",
+    "renewable": "नवीकरणीय ऊर्जा",
+    "fuelCombustion": "ईंधन दहन",
+    "purchasedEnergy": "खरीदी गई ऊर्जा",
+    "renewableElectricity": "नवीकरणीय बिजली",
+    "renewableFuels": "नवीकरणीय ईंधन दहन",
+    "ofTotal": "कुल का {share}",
+    "renewableShare": "नवीकरणीय हिस्सा",
+    "flow": "ऊर्जा प्रवाह",
+    "flowLabel": "{title}, हर प्रकार की ऊर्जा से उसके स्रोतों तक",
+    "fuels": "प्रकार के अनुसार ईंधन",
+    "netEnergy": "शुद्ध ऊर्जा (GJ)",
+    "grossEnergy": "सकल ऊर्जा (GJ)",
+    "unit": "GJ",
+    "empty": "इस अवधि के लिए कोई ऊर्जा डेटा उपलब्ध नहीं है",
+    "categories": {
+      "Gaseous fuels": "गैसीय ईंधन",
+      "Liquid fuels": "तरल ईंधन",
+      "Solid fuels": "ठोस ईंधन",
+      "Biofuel": "जैव ईंधन",
+      "Biomass": "बायोमास",
+      "Biogas": "बायोगैस",
+      "Unknown": "अज्ञात"
+    }
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "Podsumowanie",
+    "energy": "Analityka energetyczna",
+    "site": "Podsumowanie obiektu"
+  },
+  "error": {
+    "title": "Nie udało się wczytać podsumowania"
+  },
+  "scope": {
+    "emissions": "Emisje {scope}",
+    "total": "{scope} razem",
+    "highestSource": "Największe źródło",
+    "highestContributor": "Największy udział",
+    "ofScope": "{share} z {scope}",
+    "activeCategories": "Aktywne kategorie",
+    "dataCompletion": "Kompletność danych",
+    "bySource": "Emisje według źródła",
+    "byCategory": "Emisje według kategorii",
+    "sort": "Kolejność",
+    "highest": "Najwyższe",
+    "lowest": "Najniższe",
+    "trend": "Trend emisji {scope}",
+    "chartType": "Typ wykresu",
+    "area": "Obszar",
+    "bar": "Słupki",
+    "inventory": "Wykaz źródeł emisji {scope}",
+    "filter": "Filtruj kategorie",
+    "exportCsv": "Eksportuj CSV",
+    "subSources": "Podźródła",
+    "contribution": "Udział",
+    "status": "Status",
+    "sources": "{count, plural, one {# źródło} few {# źródła} many {# źródeł} other {# źródła}}",
+    "standard": "Standard",
+    "active": "Aktywne dane",
+    "none": "Brak emisji",
+    "noMatch": "Żadna kategoria nie pasuje do filtra",
+    "counted": "Uwzględniono"
+  },
+  "site": {
+    "title": "Podsumowanie emisji obiektu",
+    "percentOfScope": "% zakresu",
+    "avoided": "Uniknięte",
+    "totalGross": "Zakres razem (brutto)"
+  },
+  "energy": {
+    "title": "Analityka energetyczna",
+    "cvSettings": "Wartości opałowe",
+    "total": "Energia łącznie (wartość opałowa)",
+    "gross": "Ciepło spalania",
+    "nonRenewable": "Energia nieodnawialna",
+    "renewable": "Energia odnawialna",
+    "fuelCombustion": "Spalanie paliw",
+    "purchasedEnergy": "Energia zakupiona",
+    "renewableElectricity": "Odnawialna energia elektryczna",
+    "renewableFuels": "Spalanie paliw odnawialnych",
+    "ofTotal": "{share} całości",
+    "renewableShare": "Udział odnawialnych",
+    "flow": "Przepływ energii",
+    "flowLabel": "{title}, od każdego rodzaju energii do jej źródeł",
+    "fuels": "Paliwa według typu",
+    "netEnergy": "Energia netto (GJ)",
+    "grossEnergy": "Energia brutto (GJ)",
+    "unit": "GJ",
+    "empty": "Brak danych o energii za ten okres",
+    "categories": {
+      "Gaseous fuels": "Paliwa gazowe",
+      "Liquid fuels": "Paliwa ciekłe",
+      "Solid fuels": "Paliwa stałe",
+      "Biofuel": "Biopaliwo",
+      "Biomass": "Biomasa",
+      "Biogas": "Biogaz",
+      "Unknown": "Nieznane"
+    }
+  }
+}

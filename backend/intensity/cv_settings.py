@@ -53,6 +53,10 @@ class FuelCvSetting:
     entry_count: int
 
 
+def fuel_name(fuel: str) -> str:
+    return _NAMES.get(fuel, fuel)
+
+
 def _system(fuel: str, unit: str) -> tuple[Decimal | None, Decimal | None, str] | None:
     props = _FUELS.get(fuel)
     column = _UNITS.get(unit)
@@ -91,7 +95,7 @@ def fuel_cv_settings(site_id: UUID) -> list[FuelCvSetting]:
         settings.append(
             FuelCvSetting(
                 fuel_type_key=fuel,
-                fuel_name=_NAMES.get(fuel, fuel),
+                fuel_name=fuel_name(fuel),
                 unit=unit,
                 unit_label=label,
                 system_net_cv=net,
