@@ -172,14 +172,19 @@ describe('AppShell', () => {
     expect([expanded('GHG Emission'), expanded('Reports')]).toEqual(['false', 'true'])
   })
 
-  it('keeps the pages of a module as links when collapsed to icons', () => {
+  it('keeps the same rows and icons when collapsed', () => {
     show('/ghg-emission/report/allsites', MODULES)
+    const icons = () => [...sidebar().querySelectorAll('li svg')].map((svg) => svg.classList.value)
+    const before = icons()
     fireEvent.click(screen.getAllByRole('button', { name: 'Toggle sidebar' })[0])
-    expect(within(sidebar()).queryByRole('button', { name: 'Reports' })).toBeNull()
+    expect(icons()).toEqual(before)
     expect(within(sidebar()).getByRole('link', { name: 'GHG Report' })).toHaveAttribute(
       'aria-current',
       'page',
     )
+    // A module still opens and folds from its icon.
+    fireEvent.click(within(sidebar()).getByRole('button', { name: 'GHG Emission' }))
+    expect(within(sidebar()).getByRole('link', { name: 'Measure' })).toBeInTheDocument()
   })
 
   it('keeps the account in the header, with theme and language inside its menu', () => {
