@@ -178,6 +178,12 @@
     "adminMobile": "Cellulare amministratore",
     "adminDesignation": "Qualifica amministratore"
   },
+  "orgSelect": {
+    "sector": "Seleziona il settore",
+    "subSector": "Seleziona il sottosettore",
+    "industry": "Seleziona l'industria",
+    "employee": "Seleziona il numero di dipendenti"
+  },
   "plans": {
     "basic": "Di base",
     "pro": "Pro",

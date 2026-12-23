@@ -1845,6 +1845,35 @@
         "title": "ChangesOut",
         "type": "object"
       },
+      "ClassificationOut": {
+        "description": "The stored values by their listed names, or as stored when none matches.",
+        "properties": {
+          "industry": {
+            "title": "Industry",
+            "type": "string"
+          },
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "subSector": {
+            "title": "Subsector",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sector",
+          "subSector",
+          "industry",
+          "locked"
+        ],
+        "title": "ClassificationOut",
+        "type": "object"
+      },
       "ClearFuelCvOverrideResult": {
         "properties": {
           "dryRun": {
@@ -5383,6 +5412,24 @@
         "title": "InboxPage",
         "type": "object"
       },
+      "IndustryOption": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "IndustryOption",
+        "type": "object"
+      },
       "IntensityMetricOut": {
         "properties": {
           "calculation": {
@@ -7077,6 +7124,9 @@
             "title": "City",
             "type": "string"
           },
+          "classification": {
+            "$ref": "#/components/schemas/ClassificationOut"
+          },
           "companyName": {
             "title": "Companyname",
             "type": "string"
@@ -7191,6 +7241,7 @@
           "subSector",
           "industry",
           "employee",
+          "classification",
           "about",
           "subscription",
           "siteLimit",
@@ -9493,6 +9544,32 @@
         "title": "ScopeQuestionsOut",
         "type": "object"
       },
+      "SectorOption": {
+        "properties": {
+          "legacy": {
+            "title": "Legacy",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "subSectors": {
+            "items": {
+              "$ref": "#/components/schemas/SubSectorOption"
+            },
+            "title": "Subsectors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "legacy",
+          "subSectors"
+        ],
+        "title": "SectorOption",
+        "type": "object"
+      },
       "SessionOrg": {
         "properties": {
           "agentsEnabled": {
@@ -11369,6 +11446,27 @@
           "result"
         ],
         "title": "StopLoginAsResult",
+        "type": "object"
+      },
+      "SubSectorOption": {
+        "properties": {
+          "industries": {
+            "items": {
+              "$ref": "#/components/schemas/IndustryOption"
+            },
+            "title": "Industries",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "industries"
+        ],
+        "title": "SubSectorOption",
         "type": "object"
       },
       "SummaryActor": {
@@ -24452,6 +24550,38 @@
           }
         ],
         "summary": "Check Logo",
+        "tags": [
+          "orgs"
+        ]
+      }
+    },
+    "/api/v1/orgs/classifications": {
+      "get": {
+        "description": "The ISIC sections with their sub-sectors and industries, and the older sectors still in use.\nEnglish names, as they are saved.",
+        "operationId": "orgs_classifications",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SectorOption"
+                  },
+                  "title": "Response",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Classifications",
         "tags": [
           "orgs"
         ]

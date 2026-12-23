@@ -178,6 +178,12 @@
     "adminMobile": "Ylläpitäjän matkapuhelin",
     "adminDesignation": "Ylläpitäjän asema"
   },
+  "orgSelect": {
+    "sector": "Valitse sektori",
+    "subSector": "Valitse alasektori",
+    "industry": "Valitse toimiala",
+    "employee": "Valitse työntekijämäärä"
+  },
   "plans": {
     "basic": "Perus",
     "pro": "Pro",

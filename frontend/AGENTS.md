@@ -25,7 +25,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
   - `button`, `toggle`: label text wraps and balances instead of clipping, so text sizes set a `min-h` rather than a fixed height (`input-group` buttons reset it with `min-h-0`); the `sm` text is `text-xs`. `button` takes `pending`: disabled, `aria-busy` and a leading spinner (ADR 0030).
   - `toggle-group`: a controlled group draws one selected pill (`data-slot="toggle-group-pill"`) that glides between items with a shared Motion `layoutId`.
   - `switch`: the thumb stretches about 12% while pressed, from the side it leaves.
-  - `dialog`, `alert-dialog`, `popover`, `select`, `combobox`, `dropdown-menu`: open in 200 ms ease-out and close in 160 ms; `tooltip` 150/120 ms; the `sheet` panel 240/190 ms ease-in-out; `sidebar` moves ease-in-out (DESIGN.md motion rules).
+  - `dialog`, `alert-dialog`, `popover`, `select`, `combobox`, `dropdown-menu`: open in 200 ms ease-out and close in 160 ms; `tooltip` 150/120 ms; the `sheet` panel 240/190 ms ease-in-out; `sidebar` opens in 300 ms and closes in 240 ms on `ease-drawer`, all its parts together (DESIGN.md motion rules).
   - `dropdown-menu`: shortcuts without the wide letter spacing.
   - `sidebar`: Ctrl/⌘B does nothing while focus is in a field, so typing keeps its own shortcuts. `Sidebar` takes a `title` for the phone sheet (translated, no description), and the state cookie lasts a year.
 - Restyle through `className` at the call site (for example, the active-link classes on `SidebarMenuButton` in the shell), not by forking the file.

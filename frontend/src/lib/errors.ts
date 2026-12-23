@@ -23,3 +23,8 @@ export function showFieldErrors<T extends FieldValues>(
   }
   return shown
 }
+
+/** Focuses a form's field by its id. The form itself can't: a dropdown isn't registered with it. */
+export function focusField(idPrefix: string, field: string) {
+  document.getElementById(`${idPrefix}-${field}`)?.focus()
+}

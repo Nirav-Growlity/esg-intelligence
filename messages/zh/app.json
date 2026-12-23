@@ -178,6 +178,12 @@
     "adminMobile": "管理员手机",
     "adminDesignation": "管理员职位"
   },
+  "orgSelect": {
+    "sector": "选择领域",
+    "subSector": "选择子行业",
+    "industry": "选择行业",
+    "employee": "选择员工人数"
+  },
   "plans": {
     "basic": "基础版",
     "pro": "专业版",

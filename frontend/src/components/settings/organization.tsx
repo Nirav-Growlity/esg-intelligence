@@ -15,6 +15,7 @@ import {
   useOrgsReplaceLogo,
   useOrgsUpdate,
 } from '@/api/generated/orgs/orgs'
+import { BusinessFields } from '@/components/business-fields'
 import { CountryStateFields } from '@/components/geo-fields'
 import { LogoField } from '@/components/logo-field'
 import { Button } from '@/components/ui/button'
@@ -23,7 +24,8 @@ import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { employeeLabel } from '@/lib/employees'
+import { errorMessage, focusField, showFieldErrors } from '@/lib/errors'
 import { useFormatDate } from '@/lib/format'
 import { useCountryName, useStateOptions } from '@/lib/geo'
 import { onEscape } from '@/lib/keys'
@@ -58,7 +60,7 @@ export function OrganizationSettings() {
   const detail = useOrgsDetail(orgId, { query: { enabled: !!orgId } })
   if (detail.data) {
     return (
-      <div className="grid animate-reveal gap-4">
+      <div className="grid animate-reveal grid-cols-1 gap-4">
         <Identity org={detail.data} />
         <Details org={detail.data} />
       </div>
@@ -225,7 +227,11 @@ function Details({ org }: { org: OrgDetail }) {
   const refresh = useRefreshOrg(org.id)
   const [open, setOpen] = useState<Group[]>([])
   const form = useForm<ProfileValues>({
-    values: Object.fromEntries(PROFILE_FIELDS.map((f) => [f, org[f]])) as ProfileValues,
+    values: {
+      ...(Object.fromEntries(PROFILE_FIELDS.map((f) => [f, org[f]])) as ProfileValues),
+      sector: org.classification.sector,
+      subSector: org.classification.subSector,
+    },
   })
   const { errors, isSubmitting, isDirty } = form.formState
 
@@ -264,7 +270,7 @@ function Details({ org }: { org: OrgDetail }) {
               ),
             ),
           )
-          form.setFocus(refused[0])
+          focusField('org', refused[0])
           toast.error(t('orgSettings.fieldsRequired'))
         } else {
           toast.error(errorMessage(error, t('common.somethingWrong')))
@@ -280,7 +286,7 @@ function Details({ org }: { org: OrgDetail }) {
 
   return (
     <form
-      className="grid gap-4"
+      className="grid grid-cols-1 gap-4"
       onSubmit={(e) => void submit(e)}
       onKeyDown={open.length ? onEscape(cancel) : undefined}
       noValidate
@@ -320,7 +326,12 @@ function Details({ org }: { org: OrgDetail }) {
               )}
             </div>
             {editing ? (
-              <GroupFields group={name} form={form} errors={errors} />
+              <GroupFields
+                group={name}
+                form={form}
+                errors={errors}
+                locked={org.classification.locked}
+              />
             ) : (
               <GroupFacts group={name} org={org} />
             )}
@@ -338,6 +349,10 @@ function GroupFacts({ group, org }: { group: Group; org: OrgDetail }) {
   const shown = (field: ProfileField) => {
     if (field === 'country') return org.country && countryName(org.country)
     if (field === 'state') return states.find((s) => s.value === org.state)?.label ?? org.state
+    if (field === 'sector' || field === 'subSector' || field === 'industry') {
+      return org.classification[field]
+    }
+    if (field === 'employee') return employeeLabel(org.employee)
     return org[field]
   }
   return (
@@ -356,15 +371,36 @@ function GroupFields({
   group,
   form,
   errors,
+  locked,
 }: {
   group: Group
   form: ReturnType<typeof useForm<ProfileValues>>
   errors: ReturnType<typeof useForm<ProfileValues>>['formState']['errors']
+  locked: boolean
 }) {
   const t = useTranslations('app.orgFields')
-  const [country, state] = useWatch({ control: form.control, name: ['country', 'state'] })
+  const values = useWatch({ control: form.control }) as ProfileValues
+  const { country, state } = values
+  const change = (field: ProfileField, value: string) => {
+    form.setValue(field, value, { shouldDirty: true })
+    // The server's refusal was about the value just replaced.
+    form.clearErrors(field)
+  }
+  if (group === 'business') {
+    return (
+      <div className="grid animate-reveal grid-cols-1 gap-4 sm:grid-cols-2">
+        <BusinessFields
+          idPrefix="org"
+          values={values}
+          onChange={change}
+          errors={errors}
+          locked={locked}
+        />
+      </div>
+    )
+  }
   return (
-    <div className="grid animate-reveal gap-4 sm:grid-cols-2">
+    <div className="grid animate-reveal grid-cols-1 gap-4 sm:grid-cols-2">
       {GROUPS[group].map((name) => {
         if (name === 'state') return null
         if (name === 'country') {
@@ -375,7 +411,7 @@ function GroupFields({
               labels={{ country: t('country'), state: t('state') }}
               country={country}
               state={state}
-              onChange={(field, value) => form.setValue(field, value, { shouldDirty: true })}
+              onChange={change}
               errors={errors}
             />
           )

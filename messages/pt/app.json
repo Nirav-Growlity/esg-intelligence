@@ -178,6 +178,12 @@
     "adminMobile": "Celular do administrador",
     "adminDesignation": "Cargo do administrador"
   },
+  "orgSelect": {
+    "sector": "Selecione o setor",
+    "subSector": "Selecione o sub-setor",
+    "industry": "Selecione a indústria",
+    "employee": "Selecione o número de funcionários"
+  },
   "plans": {
     "basic": "Básico",
     "pro": "Pro",

@@ -8,6 +8,7 @@ import { ApiError } from '@/api/fetcher'
 import type { OrgDetail } from '@/api/generated/model'
 import { useOrgsCreate, useOrgsFeatureMatrix, useOrgsUpdate } from '@/api/generated/orgs/orgs'
 import { FeatureMatrix } from '@/components/feature-matrix'
+import { BusinessFields } from '@/components/business-fields'
 import { CountryStateFields } from '@/components/geo-fields'
 import { LogoField } from '@/components/logo-field'
 import { SimpleSelect } from '@/components/simple-select'
@@ -19,7 +20,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
 import { useRefreshUsers } from '@/lib/users'
-import { errorMessage, showFieldErrors } from '@/lib/errors'
+import { errorMessage, focusField, showFieldErrors } from '@/lib/errors'
 import { NO_LOGO_CHANGE } from '@/lib/logo'
 import { mailFailed } from '@/lib/mail'
 import { pulse } from '@/lib/motion'
@@ -92,8 +93,8 @@ function initialValues(org?: OrgDetail): Values {
     city: org?.city ?? '',
     zipCode: org?.zipCode ?? '',
     website: org?.website ?? '',
-    sector: org?.sector ?? '',
-    subSector: org?.subSector ?? '',
+    sector: org?.classification.sector ?? '',
+    subSector: org?.classification.subSector ?? '',
     industry: org?.industry ?? '',
     employee: org?.employee ?? '',
     about: org?.about ?? '',
@@ -129,9 +130,18 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
   const [checkingLogo, setCheckingLogo] = useState(false)
   const [logoError, setLogoError] = useState<string | null>(null)
   const onCheckingLogo = useCallback((on: boolean) => setCheckingLogo(on), [])
-  const [plan, scope3, country, state] = useWatch({
+  const [plan, scope3, country, state, sector, subSector, industry, employee] = useWatch({
     control: form.control,
-    name: ['subscription', 'scope3Selection', 'country', 'state'],
+    name: [
+      'subscription',
+      'scope3Selection',
+      'country',
+      'state',
+      'sector',
+      'subSector',
+      'industry',
+      'employee',
+    ],
   })
 
   const preset = useOrgsFeatureMatrix({
@@ -197,6 +207,8 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
         const logoProblem = error instanceof ApiError ? error.fieldErrors.logo : undefined
         if (logoProblem) setLogoError(logoProblem)
         if (showFieldErrors(error, form.setError, FIELDS)) {
+          const refused = FIELDS.find((field) => form.getFieldState(field).error)
+          if (refused) focusField('org', refused)
           toast.error(t('orgSettings.fieldsRequired'))
         } else {
           toast.error(errorMessage(error, t('common.somethingWrong')))
@@ -248,7 +260,6 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
         {text('orgCode')}
         {text('companyName')}
         {text('website', { type: 'url' })}
-        {text('employee')}
         {text('address', { wide: true })}
         <CountryStateFields
           idPrefix="org"
@@ -260,9 +271,15 @@ export function OrgForm({ org }: { org?: OrgDetail }) {
         />
         {text('city')}
         {text('zipCode')}
-        {text('sector')}
-        {text('subSector')}
-        {text('industry')}
+        <BusinessFields
+          idPrefix="org"
+          values={{ sector, subSector, industry, employee }}
+          onChange={(field, value) => {
+            form.setValue(field, value, { shouldDirty: true })
+            form.clearErrors(field)
+          }}
+          errors={errors}
+        />
         <Field className="sm:col-span-2">
           <FieldLabel htmlFor="org-about">{t('orgFields.about')}</FieldLabel>
           <Textarea id="org-about" rows={3} {...form.register('about')} />
@@ -356,7 +373,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">{children}</CardContent>
+      <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">{children}</CardContent>
     </Card>
   )
 }

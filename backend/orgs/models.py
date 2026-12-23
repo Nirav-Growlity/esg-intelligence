@@ -41,9 +41,10 @@ class Organization(models.Model):
     city = models.CharField(max_length=50)
     zip_code = models.CharField(max_length=20)
     website = models.CharField(max_length=255)
-    sector = models.CharField(max_length=100)
-    sub_sector = models.CharField(max_length=100)
-    industry = models.CharField(max_length=100, blank=True)
+    # ISIC names run to 152 characters.
+    sector = models.CharField(max_length=255)
+    sub_sector = models.CharField(max_length=255)
+    industry = models.CharField(max_length=255, blank=True)
     employee = models.CharField(max_length=50)
     about = models.TextField(blank=True)
     # Storage key of the logo, or None as today (orgs.logo); today's column name.

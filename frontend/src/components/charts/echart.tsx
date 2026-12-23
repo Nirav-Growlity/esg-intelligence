@@ -23,6 +23,10 @@ const apply = (instance: EChartsType, option: EChartsCoreOption, first: boolean)
     first ? { notMerge: true } : { replaceMerge: ['series', 'legend'] },
   )
 
+// A redraw takes several frames' time, so while the box is moving (the sidebar sliding, the window
+// being dragged) the drawing only stretches with it, and it redraws once the box holds still.
+const SETTLE_MS = 80
+
 /** One ECharts instance, sized by its box. The builders in `lib/dashboard/charts.ts` carry the
  * theme and set every key they use, so a merge leaves nothing of the previous option behind. */
 export function EChart({
@@ -45,13 +49,33 @@ export function EChart({
     if (!element) return
     let disposed = false
     let observer: ResizeObserver | undefined
+    let settled: number | undefined
     loadECharts().then(
       (echarts) => {
         if (disposed) return
         const instance = echarts.init(element, null, { renderer: 'svg' })
         chart.current = instance
         apply(instance, latest.current, true)
-        observer = new ResizeObserver(() => instance.resize())
+        observer = new ResizeObserver(() => {
+          clearTimeout(settled)
+          const drawing = instance.getDom().firstElementChild as HTMLElement | null
+          const width = instance.getWidth()
+          // The observer also reports the size the chart was just drawn at, and a redraw there
+          // would cut its entrance short.
+          if (element.clientWidth === width && element.clientHeight === instance.getHeight()) {
+            if (drawing) drawing.style.transform = ''
+            return
+          }
+          if (drawing && width) {
+            drawing.style.transform = `scaleX(${element.clientWidth / width})`
+          }
+          settled = window.setTimeout(() => {
+            if (drawing) drawing.style.transform = ''
+            instance.resize()
+            // Drawn before the next paint, so the old size never shows unstretched.
+            instance.getZr().flush()
+          }, SETTLE_MS)
+        })
         observer.observe(element)
       },
       // The box stays empty; the chart's next mount fetches the library again.
@@ -60,6 +84,7 @@ export function EChart({
     return () => {
       disposed = true
       observer?.disconnect()
+      clearTimeout(settled)
       chart.current?.dispose()
       chart.current = null
     }
@@ -70,5 +95,12 @@ export function EChart({
     if (chart.current) apply(chart.current, option, false)
   }, [option])
 
-  return <div ref={ref} role="img" aria-label={label} className={cn('w-full', className)} />
+  return (
+    <div
+      ref={ref}
+      role="img"
+      aria-label={label}
+      className={cn('w-full *:origin-left', className)}
+    />
+  )
 }
