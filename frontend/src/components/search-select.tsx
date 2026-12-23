@@ -68,6 +68,7 @@ export function SearchTrigger({
 export function SearchSelect({
   id,
   value,
+  label,
   onChange,
   options,
   placeholder,
@@ -79,6 +80,8 @@ export function SearchSelect({
 }: {
   id?: string
   value: string
+  /** How the value reads when the list doesn't offer it. */
+  label?: string
   onChange: (value: string) => void
   options: Option[]
   placeholder?: string
@@ -102,7 +105,7 @@ export function SearchSelect({
     >
       <SearchTrigger
         id={id}
-        label={selected?.label ?? ''}
+        label={selected?.label ?? label ?? ''}
         placeholder={placeholder}
         invalid={invalid}
         clearable={clearable}

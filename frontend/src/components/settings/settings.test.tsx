@@ -30,6 +30,12 @@ const ORG = {
   subSector: '',
   industry: '',
   employee: '',
+  classification: {
+    sector: 'Manufacturing',
+    subSector: '2029_other_chemical',
+    industry: '',
+    locked: false,
+  },
   orgCode: 'DEMO',
   expiryDate: '2027-12-31',
   measurementYear: 'Calendar Year',
@@ -47,6 +53,24 @@ const site = (id: string, name: string) => ({
 })
 const SITES = [site('s1', 'Demo Plant'), site('s2', 'North Depot'), site('s3', 'City Office')]
 
+const SECTORS = [
+  {
+    name: 'Manufacturing',
+    legacy: false,
+    subSectors: [
+      { name: 'Manufacture of textiles', industries: [{ code: '131', name: 'Weaving' }] },
+      { name: 'Manufacture of paper', industries: [{ code: '1701', name: 'Pulp' }] },
+    ],
+  },
+  {
+    name: 'Construction',
+    legacy: false,
+    subSectors: [{ name: 'Civil engineering', industries: [] }],
+  },
+  { name: 'Non-classified', legacy: true, subSectors: [] },
+]
+
+let org: typeof ORG
 let assigned: string[]
 let live: typeof SITES
 let posts: { path: string; body: unknown }[]
@@ -67,7 +91,8 @@ function reply(path: string, init?: RequestInit): [number, unknown] {
     return [200, {}]
   }
   if (path === '/accounts/session') return [200, SESSION]
-  if (path.startsWith('/orgs/')) return [200, ORG]
+  if (path === '/orgs/classifications') return [200, SECTORS]
+  if (path.startsWith('/orgs/')) return [200, org]
   if (path.startsWith('/geo/')) return [200, []]
   if (path === '/sites/list') {
     return [200, { items: live, liveCount: 3, siteLimit: null, canEdit: true }]
@@ -86,6 +111,7 @@ function reply(path: string, init?: RequestInit): [number, unknown] {
 }
 
 beforeEach(() => {
+  org = ORG
   assigned = ['s1']
   live = SITES
   posts = []
@@ -122,6 +148,82 @@ const show = (screenUnderTest: ReactNode) => {
 }
 
 describe('Settings', () => {
+  const field = (name: string) => screen.getByRole('combobox', { name })
+  const pick = async (name: string, option: string) => {
+    fireEvent.click(field(name))
+    const choice = await screen.findByRole('option', { name: option })
+    // A plain select picks on the release that follows a press inside its list.
+    fireEvent.pointerDown(choice)
+    fireEvent.click(choice)
+    await waitFor(() => expect(field(name)).toHaveTextContent(option))
+  }
+
+  it('narrows sub sector and industry, and empties them when the one above changes', async () => {
+    show(<OrganizationSettings />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit: Business' }))
+    await waitFor(() => expect(field('Sector')).toHaveTextContent('Manufacturing'))
+    // An older value no list has is not shown as a choice.
+    await waitFor(() => expect(field('Sub Sector')).toHaveTextContent('Select Sub Sector'))
+    expect(field('Industry')).toBeDisabled()
+
+    await pick('Sub Sector', 'Manufacture of textiles')
+    await pick('Industry', 'Weaving')
+    await pick('Sub Sector', 'Manufacture of paper')
+    expect(field('Industry')).toHaveTextContent('Select Industry')
+    await pick('Industry', 'Pulp')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(posts).toHaveLength(1))
+    expect(posts[0].body).toMatchObject({
+      sector: 'Manufacturing',
+      subSector: 'Manufacture of paper',
+      industry: 'Pulp',
+    })
+  })
+
+  it('shows an older sector by name without offering it', async () => {
+    org = { ...ORG, classification: { ...ORG.classification, sector: 'Non-classified' } }
+    show(<OrganizationSettings />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit: Business' }))
+    await waitFor(() => expect(field('Sector')).toHaveTextContent('Non-classified'))
+    // Open to focus, so a refused sub sector is where the cursor goes.
+    await waitFor(() => expect(field('Sub Sector')).toBeEnabled())
+    fireEvent.click(field('Sector'))
+    expect(await screen.findByRole('option', { name: 'Construction' })).toBeInTheDocument()
+    expect(screen.queryByRole('option', { name: 'Non-classified' })).toBeNull()
+  })
+
+  it('saves again once a refused size is picked', async () => {
+    show(<OrganizationSettings />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit: Business' }))
+    await pick('Sector', 'Construction')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(field('Employees')).toHaveFocus())
+    await pick('Employees', '101–500')
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(posts).toHaveLength(2))
+    expect(posts[1].body).toMatchObject({ employee: '101_500_employee' })
+  })
+
+  it('leaves only the size open once the organization follows the ISIC list', async () => {
+    org = {
+      ...ORG,
+      industry: 'Pulp',
+      employee: '500+_employee',
+      classification: {
+        sector: 'Manufacturing',
+        subSector: 'Manufacture of paper',
+        industry: 'Pulp',
+        locked: true,
+      },
+    }
+    show(<OrganizationSettings />)
+    expect(await screen.findByText('500+')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit: Business' }))
+    await waitFor(() => expect(field('Industry')).toHaveTextContent('Pulp'))
+    for (const name of ['Sector', 'Sub Sector', 'Industry']) expect(field(name)).toBeDisabled()
+    expect(field('Employees')).toBeEnabled()
+  })
+
   it('opens the group of a refused field, keeping what was typed', async () => {
     show(<OrganizationSettings />)
     fireEvent.click(await screen.findByRole('button', { name: 'Edit: Address' }))

@@ -45,6 +45,7 @@ import type {
   OrgsUpdateParams,
   Problem,
   ReplaceLogoResult,
+  SectorOption,
   UpdateOrganizationResult,
 } from '../model'
 
@@ -291,6 +292,156 @@ export const useOrgsCheckLogo = <TError = ErrorType<Problem>, TContext = unknown
 > => {
   return useMutation(getOrgsCheckLogoMutationOptions(options), queryClient)
 }
+export const getOrgsClassificationsUrl = () => {
+  return `/api/v1/orgs/classifications`
+}
+
+/**
+ * The ISIC sections with their sub-sectors and industries, and the older sectors still in use.
+ * English names, as they are saved.
+ * @summary Classifications
+ */
+export const orgsClassifications = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SectorOption[]> => {
+  return apiFetch<SectorOption[]>(getOrgsClassificationsUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getOrgsClassificationsQueryKey = () => {
+  const queryKey = [`/api/v1/orgs/classifications`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof orgsClassifications>>,
+    ErrorType<unknown>
+  >
+}
+
+export const getOrgsClassificationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof orgsClassifications>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof orgsClassifications>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getOrgsClassificationsQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof orgsClassifications>>> = ({ signal }) =>
+    orgsClassifications({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof orgsClassifications>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsClassifications>>, TError> }
+}
+
+export type OrgsClassificationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof orgsClassifications>>
+>
+export type OrgsClassificationsQueryError = ErrorType<unknown>
+
+/**
+ * The ISIC sections with their sub-sectors and industries, and the older sectors still in use.
+ * English names, as they are saved.
+ * @summary Classifications
+ */
+export function useOrgsClassifications<
+  TData = Awaited<ReturnType<typeof orgsClassifications>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof orgsClassifications>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orgsClassifications>>,
+          TError,
+          Awaited<ReturnType<typeof orgsClassifications>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsClassifications>>, TError>
+}
+/**
+ * The ISIC sections with their sub-sectors and industries, and the older sectors still in use.
+ * English names, as they are saved.
+ * @summary Classifications
+ */
+export function useOrgsClassifications<
+  TData = Awaited<ReturnType<typeof orgsClassifications>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof orgsClassifications>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof orgsClassifications>>,
+          TError,
+          Awaited<ReturnType<typeof orgsClassifications>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsClassifications>>, TError>
+}
+/**
+ * The ISIC sections with their sub-sectors and industries, and the older sectors still in use.
+ * English names, as they are saved.
+ * @summary Classifications
+ */
+export function useOrgsClassifications<
+  TData = Awaited<ReturnType<typeof orgsClassifications>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof orgsClassifications>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsClassifications>>, TError>
+}
+/**
+ * The ISIC sections with their sub-sectors and industries, and the older sectors still in use.
+ * English names, as they are saved.
+ * @summary Classifications
+ */
+export function useOrgsClassifications<
+  TData = Awaited<ReturnType<typeof orgsClassifications>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof orgsClassifications>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsClassifications>>, TError>
+} {
+  const queryOptions = getOrgsClassificationsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof orgsClassifications>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getOrgsCreateUrl = (params?: OrgsCreateParams) => {
   const normalizedParams = new URLSearchParams()
 

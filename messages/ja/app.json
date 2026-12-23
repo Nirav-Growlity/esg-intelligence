@@ -178,6 +178,12 @@
     "adminMobile": "管理者の携帯電話番号",
     "adminDesignation": "管理者の役職"
   },
+  "orgSelect": {
+    "sector": "セクターを選択",
+    "subSector": "サブセクターを選択",
+    "industry": "業界を選択",
+    "employee": "従業員数を選択"
+  },
   "plans": {
     "basic": "基本",
     "pro": "Pro",

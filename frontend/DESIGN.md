@@ -66,7 +66,7 @@ A UI change is **done** when it passes every rule below. Run the checklist at th
 ### Easing
 
 - Entrances and exits use `ease-out` (the `--ease-out` token).
-- Movement from one place to another (a pill gliding, a panel sliding, a card reordering) uses `ease-in-out` (the `--ease-in-out` token).
+- Movement from one place to another (a pill gliding, a panel sliding, a card reordering) uses `ease-in-out` (the `--ease-in-out` token). A panel that pushes the page (the sidebar) uses `ease-drawer`, which covers less ground per frame.
 - No spring bounce or overshoot in everyday UI. Reserve it for rare moments of delight, and never on forms, tables or navigation.
 - Objects that travel a long way follow a gentle arc (offset the path on both axes), not a straight line.
 

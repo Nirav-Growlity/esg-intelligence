@@ -21,7 +21,7 @@ from django.core.validators import URLValidator
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from ninja.errors import ValidationError
-from pydantic import AfterValidator, BeforeValidator, ConfigDict, Field
+from pydantic import AfterValidator, BeforeValidator, ConfigDict, Field, ValidationInfo
 from pydantic.alias_generators import to_camel
 from pydantic_core import PydanticCustomError
 
@@ -38,7 +38,7 @@ from geo.fields import CountryCode, StateCode
 from notifications import producers
 from operations.core import Context, FileIn, Operation, OperationError
 from operations.registry import register
-from orgs import features, logo
+from orgs import classification, features, logo
 from orgs.models import MeasurementYear, Organization, Plan, Scope3Method
 from sites.models import Site, SiteStatus
 from tenancy.scope import current, scoped
@@ -47,6 +47,10 @@ NOT_AUTHORIZED = "You are not authorized to update this organization."
 NOT_FOUND = OperationError(404, "not_found", "Organization not found.")
 EMAIL_TAKEN = OperationError(
     409, "user_already_exists", "A user with this email address already exists."
+)
+CLASSIFICATION_FIXED: Final = (
+    "Your sector, sub-sector and industry already follow the ISIC list and can no longer be "
+    "changed here. Contact Growlity to correct them."
 )
 DEFAULT_LIMITS: dict[str, int] = {"premium": 20, "pro": 10, "basic": 5}
 AUDIT_FIELDS = (
@@ -106,6 +110,24 @@ def _website(value: str) -> str:
     except DjangoValidationError:
         raise invalid("Invalid website URL") from None
     return value
+
+
+def _sector(value: str) -> str:
+    if value == "":
+        raise invalid("Sector is required")
+    found = classification.resolve(value).sector
+    if found is None:
+        raise invalid("Select a supported sector")
+    return found.value
+
+
+def _sub_sector(value: str, info: ValidationInfo) -> str:
+    if value == "":
+        raise invalid("Sub Sector is required")
+    found = classification.resolve(info.data.get("sector", ""), value).sub_sector
+    if found is None:
+        raise invalid("Select a supported sub sector belonging to the selected sector")
+    return found.name
 
 
 def _blank_is_none(value: Any) -> Any:
@@ -274,8 +296,10 @@ class ProfileIn(FormSchema):
     city: City = ""
     zip_code: Annotated[str, AfterValidator(_required("Zip Code is required"))] = ""
     website: Website = ""
-    sector: Annotated[str, AfterValidator(_required("Sector is required"))] = ""
-    sub_sector: Annotated[str, AfterValidator(_required("Sub Sector is required"))] = ""
+    # Saved by name; an older name is mapped onto the ISIC list first.
+    sector: Annotated[str, AfterValidator(_sector)] = ""
+    # Checked against `sector`, so it stays after it.
+    sub_sector: Annotated[str, AfterValidator(_sub_sector)] = ""
     industry: Annotated[str, AfterValidator(_required("Industry is required"))] = ""
     employee: Annotated[str, AfterValidator(_required("Employees is required"))] = ""
     about: str = ""
@@ -667,6 +691,14 @@ class UpdateOrganization(Operation[OrgUpdateIn, Done]):
             raise PermissionDenied(
                 "You are not authorized to change the organization's Scope 3 selection."
             )
+        # Staff correct it from here on (organization/update/route.tsx:239-248).
+        stored = (org.sector, org.sub_sector, org.industry)
+        if classification.follows_isic(*stored) and stored != (
+            data.sector,
+            data.sub_sector,
+            data.industry,
+        ):
+            raise PermissionDenied(CLASSIFICATION_FIXED)
         before = snapshot(org)
         org = self._save(org, {**self._profile(data), "scope_3_selection": data.scope_3_selection})
         audit_org("update", org, before, snapshot(org))

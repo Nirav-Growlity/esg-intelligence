@@ -21,7 +21,7 @@ from core.problems import Problem, problem_response
 from core.schema import Schema
 from geo import catalog as geo
 from operations.http import UploadAuth
-from orgs import features, logo
+from orgs import classification, features, logo
 from orgs.models import Organization
 from orgs.operations import may_edit_own_org
 from sites.models import Site, SiteStatus
@@ -220,6 +220,40 @@ def feature_matrix(request: HttpRequest, query: Query[MatrixQuery]) -> FeatureMa
     return FeatureMatrix(catalog=catalog, states=states)
 
 
+class IndustryOption(Schema):
+    code: str
+    name: str
+
+
+class SubSectorOption(Schema):
+    name: str
+    industries: list[IndustryOption]
+
+
+class SectorOption(Schema):
+    name: str
+    # Shown for the organizations that have it, never offered.
+    legacy: bool
+    sub_sectors: list[SubSectorOption]
+
+
+@router.get("/classifications", response=list[SectorOption], operation_id="orgs_classifications")
+def classifications(request: HttpRequest) -> list[classification.Sector]:
+    """The ISIC sections with their sub-sectors and industries, and the older sectors still in use.
+    English names, as they are saved."""
+    return classification.form_sectors()
+
+
+class ClassificationOut(Schema):
+    """The stored values by their listed names, or as stored when none matches."""
+
+    sector: str
+    sub_sector: str
+    industry: str
+    # Set for the organization's own users once all three follow the ISIC list.
+    locked: bool
+
+
 class OrgDetail(Schema):
     id: UUID
     org_code: str
@@ -234,6 +268,7 @@ class OrgDetail(Schema):
     sub_sector: str
     industry: str
     employee: str
+    classification: ClassificationOut
     about: str
     subscription: str
     site_limit: int | None
@@ -260,15 +295,23 @@ def org_detail(request: HttpRequest, org_id: UUID) -> OrgDetail:
         and principal.user.org_id == org.id
         and may_edit_own_org(principal.user)
     )
-    derived = ("can_edit", "logo_url", "can_replace_logo")
+    derived = ("classification", "can_edit", "logo_url", "can_replace_logo")
     fields = {name: getattr(org, name) for name in OrgDetail.model_fields if name not in derived}
     can_replace_logo = (
         not principal.is_impersonating
         and principal.user.org_id == org.id
         and principal.user.role == ClientRole.ORG_ADMIN
     )
+    listed = classification.resolve(org.sector, org.sub_sector)
     return OrgDetail(
         **fields,
+        classification=ClassificationOut(
+            sector=listed.sector.name if listed.sector else org.sector,
+            sub_sector=listed.sub_sector.name if listed.sub_sector else org.sub_sector,
+            industry=classification.industry_name(listed.sub_sector, org.industry),
+            locked=principal.staff is None
+            and classification.follows_isic(org.sector, org.sub_sector, org.industry),
+        ),
         can_edit=can_edit,
         logo_url=logo_url(org),
         can_replace_logo=can_replace_logo,

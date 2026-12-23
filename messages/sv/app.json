@@ -178,6 +178,12 @@
     "adminMobile": "Administratörens mobilnummer",
     "adminDesignation": "Administratörens befattning"
   },
+  "orgSelect": {
+    "sector": "Välj sektor",
+    "subSector": "Välj undersektor",
+    "industry": "Välj bransch",
+    "employee": "Välj antal anställda"
+  },
   "plans": {
     "basic": "Grundläggande",
     "pro": "Pro",

@@ -31,7 +31,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
-  SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarProvider,
   SidebarRail,
@@ -75,6 +74,9 @@ interface ShellProps {
 
 // ADR 0023 G5: active items take the brand tint, hover stays neutral.
 const ACTIVE = 'data-active:bg-accent data-active:text-accent-foreground data-active:font-medium'
+// What only the open sidebar shows: gone before the edge reaches it, back once there is room.
+const FADE =
+  'transition-opacity delay-60 duration-200 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0 group-data-[collapsible=icon]:duration-120'
 
 function readSidebarOpen() {
   try {
@@ -271,21 +273,21 @@ function Brand({ href }: { href: string }) {
   return (
     <Link
       to={href}
-      className="flex h-10 shrink-0 items-center rounded-md px-2 outline-none group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+      className="relative flex h-10 shrink-0 items-center overflow-hidden rounded-md px-2 outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
     >
       <img
         src="/growlity-logo.svg"
         alt="Growlity"
         width={94}
         height={28}
-        className="h-7 w-auto group-data-[collapsible=icon]:hidden"
+        className={cn('h-7 w-auto max-w-none', FADE)}
       />
       <img
         src="/growlity-g.svg"
-        alt="Growlity"
+        alt=""
         width={24}
         height={24}
-        className="hidden size-6 group-data-[collapsible=icon]:block"
+        className="absolute left-1 size-6 opacity-0 transition-opacity duration-200 group-data-[collapsible=icon]:opacity-100"
       />
     </Link>
   )
@@ -314,7 +316,7 @@ function NavLinks({
               render={<Link to={item.to} onClick={() => isMobile && setOpenMobile(false)} />}
             >
               {Icon && <Icon aria-hidden />}
-              <span>{item.label}</span>
+              <span className={FADE}>{item.label}</span>
               {item.badgeLabel && <span className="sr-only">, {item.badgeLabel}</span>}
               {item.badge && (
                 <span
@@ -336,8 +338,8 @@ function NavLinks({
 }
 
 /** A module and its pages. The one the page is in wears the brand colour, and the tint too while
- * it is folded and hides the page's own row. Collapsed to icons, its pages stand on their own so
- * each stays one click away. */
+ * it is folded and hides the page's own row. Collapsed to icons, the same rows stay in the same
+ * places and only their labels go (ADR 0033). */
 function NavModule({
   module,
   isActive,
@@ -351,9 +353,7 @@ function NavModule({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { state, isMobile, setOpenMobile } = useSidebar()
-  const pages = module.items ?? []
-  if (state === 'collapsed' && !isMobile) return <NavLinks items={pages} isActive={isActive} />
+  const { isMobile, setOpenMobile } = useSidebar()
   const Icon = module.icon
   return (
     <SidebarMenu>
@@ -361,34 +361,39 @@ function NavModule({
         <CollapsibleTrigger
           render={
             <SidebarMenuButton
+              tooltip={module.label}
               isActive={current && !open}
               className={cn('font-medium', ACTIVE, current && 'text-accent-foreground')}
             />
           }
         >
           {Icon && <Icon aria-hidden />}
-          <span className="truncate">{module.label}</span>
-          <ChevronDown
-            aria-hidden
-            className="ml-auto text-muted-foreground transition-transform duration-200 group-data-panel-open/menu-button:rotate-180 motion-reduce:transition-none"
-          />
+          <span className={cn('truncate', FADE)}>{module.label}</span>
+          <span className={cn('ml-auto', FADE)}>
+            <ChevronDown
+              aria-hidden
+              className="text-muted-foreground transition-transform duration-200 group-data-panel-open/menu-button:rotate-180"
+            />
+          </span>
         </CollapsibleTrigger>
-        <CollapsibleContent>
-          <SidebarMenuSub className="mt-1">
-            {pages.map((page) => {
+        {/* The side padding leaves room for the focus ring, which the clipping would cut. */}
+        <CollapsibleContent className="-mx-2 h-(--collapsible-panel-height) overflow-hidden px-2 transition-[height,opacity] duration-240 ease-drawer data-ending-style:h-0 data-ending-style:opacity-0 data-ending-style:duration-200 data-starting-style:h-0 data-starting-style:opacity-0">
+          <SidebarMenuSub className="mt-1 transition-[margin,padding,border-color,translate] duration-300 ease-drawer group-data-[collapsible=icon]:mx-0 group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:translate-x-0 group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:duration-240">
+            {(module.items ?? []).map((page) => {
               const PageIcon = page.icon
               const active = isActive(page.to, page.activeFor)
               return (
                 <SidebarMenuSubItem key={page.to}>
-                  <SidebarMenuSubButton
+                  <SidebarMenuButton
                     isActive={active}
                     aria-current={active ? 'page' : undefined}
-                    className={cn('h-8 [&>svg]:text-current', ACTIVE)}
+                    tooltip={page.label}
+                    className={cn('-translate-x-px', ACTIVE)}
                     render={<Link to={page.to} onClick={() => isMobile && setOpenMobile(false)} />}
                   >
                     {PageIcon && <PageIcon aria-hidden />}
-                    <span>{page.label}</span>
-                  </SidebarMenuSubButton>
+                    <span className={FADE}>{page.label}</span>
+                  </SidebarMenuButton>
                 </SidebarMenuSubItem>
               )
             })}

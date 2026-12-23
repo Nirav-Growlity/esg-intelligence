@@ -4,7 +4,21 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest'
 import { EChart } from '@/components/charts/echart'
 
 const setOption = vi.fn()
-const init = vi.fn(() => ({ setOption, resize: vi.fn(), dispose: vi.fn() }))
+const resize = vi.fn()
+const drawing = document.createElement('div')
+const init = vi.fn((element: HTMLElement) => {
+  element.append(drawing)
+  return {
+    setOption,
+    resize,
+    dispose: vi.fn(),
+    getDom: () => element,
+    getWidth: () => 400,
+    getHeight: () => 0,
+    getZr: () => ({ flush: vi.fn() }),
+  }
+})
+let boxChanged = () => {}
 let fail = true
 
 // The chunk is gone on the first load (a deploy removed it, the network dropped), then back.
@@ -19,6 +33,9 @@ beforeAll(() => {
   vi.stubGlobal(
     'ResizeObserver',
     class {
+      constructor(callback: () => void) {
+        boxChanged = callback
+      }
       observe() {}
       disconnect() {}
     },
@@ -54,4 +71,30 @@ test('the first draw replaces the chart; later ones merge and replace the series
   expect(setOption).toHaveBeenCalledTimes(2)
   // The legend is rebuilt too, so a series the reader hid does not stay hidden in a new view.
   expect(setOption.mock.calls[1][1]).toEqual({ replaceMerge: ['series', 'legend'] })
+})
+
+test('while its box moves the drawing stretches with it, then redraws once', async () => {
+  resize.mockClear()
+  init.mockClear()
+  const view = render(<EChart option={{ series: [] }} label="Scope 1" />)
+  await waitFor(() => expect(init).toHaveBeenCalled())
+  const box = view.getByRole('img')
+  vi.useFakeTimers()
+  for (const width of [440, 480, 500]) {
+    Object.defineProperty(box, 'clientWidth', { value: width, configurable: true })
+    boxChanged()
+    vi.advanceTimersByTime(16)
+  }
+  expect(drawing.style.transform).toBe('scaleX(1.25)')
+  expect(resize).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(100)
+  expect(drawing.style.transform).toBe('')
+  expect(resize).toHaveBeenCalledTimes(1)
+
+  // The size it was drawn at needs no redraw, so an entrance plays to its end.
+  Object.defineProperty(box, 'clientWidth', { value: 400, configurable: true })
+  boxChanged()
+  vi.advanceTimersByTime(100)
+  expect(resize).toHaveBeenCalledTimes(1)
+  vi.useRealTimers()
 })

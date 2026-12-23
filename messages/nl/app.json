@@ -178,6 +178,12 @@
     "adminMobile": "Mobiel nummer beheerder",
     "adminDesignation": "Functie beheerder"
   },
+  "orgSelect": {
+    "sector": "Selecteer sector",
+    "subSector": "Selecteer subsector",
+    "industry": "Selecteer branche",
+    "employee": "Selecteer aantal medewerkers"
+  },
   "plans": {
     "basic": "Basis",
     "pro": "Pro",

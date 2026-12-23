@@ -448,7 +448,7 @@ def test_the_workbook_matches_the_engine(signed_in: SignIn, org: Organization, s
     assert _value_after(rows, "Avoided Emissions") == float(totals.avoided) == 0.25
     assert _value_after(rows, "  Scope 1") == 1234.5
     assert _value_after(rows, "  Scope 3 (GHG Protocol)") == 80
-    assert _value_after(rows, "Sector") == "C"
+    assert _value_after(rows, "Sector") == "Manufacturing"
     assert "Total Category Emissions: 200.00000 TCO₂e" in flat
     assert "Total Emissions: 1,234.50000 TCO₂e" in flat
     assert "Methodology: Average Data Method" in flat
