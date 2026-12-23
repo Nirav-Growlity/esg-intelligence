@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "Übersicht",
+    "energy": "Energieanalyse",
+    "site": "Standortübersicht"
+  },
+  "error": {
+    "title": "Die Übersicht konnte nicht geladen werden"
+  },
+  "scope": {
+    "emissions": "{scope} Emissionen",
+    "total": "{scope} gesamt",
+    "highestSource": "Größte Quelle",
+    "highestContributor": "Größter Verursacher",
+    "ofScope": "{share} von {scope}",
+    "activeCategories": "Aktive Kategorien",
+    "dataCompletion": "Datenvollständigkeit",
+    "bySource": "Emissionen nach Quelle",
+    "byCategory": "Emissionen nach Kategorie",
+    "sort": "Reihenfolge",
+    "highest": "Höchste",
+    "lowest": "Niedrigste",
+    "trend": "{scope} Emissionstrend",
+    "chartType": "Diagrammtyp",
+    "area": "Fläche",
+    "bar": "Balken",
+    "inventory": "{scope} Emissionsquellen-Inventar",
+    "filter": "Kategorien filtern",
+    "exportCsv": "CSV exportieren",
+    "subSources": "Unterquellen",
+    "contribution": "Beitrag",
+    "status": "Status",
+    "sources": "{count, plural, one {# Quelle} other {# Quellen}}",
+    "standard": "Standard",
+    "active": "Aktive Daten",
+    "none": "Keine Emissionen",
+    "noMatch": "Keine Kategorie entspricht Ihrem Filter",
+    "counted": "Berücksichtigt"
+  },
+  "site": {
+    "title": "Standort-Emissionsübersicht",
+    "percentOfScope": "% des Scopes",
+    "avoided": "Vermieden",
+    "totalGross": "Scope gesamt (brutto)"
+  },
+  "energy": {
+    "title": "Energieanalyse",
+    "cvSettings": "Heizwerte",
+    "total": "Gesamtenergie (Heizwert)",
+    "gross": "Brennwert",
+    "nonRenewable": "Nicht erneuerbare Energie",
+    "renewable": "Erneuerbare Energie",
+    "fuelCombustion": "Brennstoffverbrennung",
+    "purchasedEnergy": "Eingekaufte Energie",
+    "renewableElectricity": "Erneuerbarer Strom",
+    "renewableFuels": "Verbrennung erneuerbarer Brennstoffe",
+    "ofTotal": "{share} vom Gesamten",
+    "renewableShare": "Anteil erneuerbarer Energien",
+    "flow": "Energiefluss",
+    "flowLabel": "{title}, von jeder Energieart zu ihren Quellen",
+    "fuels": "Brennstoffe nach Typ",
+    "netEnergy": "Nettoenergie (GJ)",
+    "grossEnergy": "Bruttoenergie (GJ)",
+    "unit": "GJ",
+    "empty": "Keine Energiedaten für diesen Zeitraum",
+    "categories": {
+      "Gaseous fuels": "Gasförmige Brennstoffe",
+      "Liquid fuels": "Flüssige Brennstoffe",
+      "Solid fuels": "Feste Brennstoffe",
+      "Biofuel": "Biokraftstoff",
+      "Biomass": "Biomasse",
+      "Biogas": "Biogas",
+      "Unknown": "Unbekannt"
+    }
+  }
+}

@@ -25,8 +25,10 @@ export function useStepNames(year: number, protocol: boolean) {
     methodology ? `${text} - ${methodologyName(code, methodology)}` : text
   return {
     methodologyName,
-    // The question list and its jump button say the scope beside the name.
-    listName: (code: string) => withoutCategoryNumber(t(`questions.${code}.name`)),
+    // The question list and its jump button say the scope beside the name. An imported row can
+    // hold a code the app has no question for.
+    listName: (code: string) =>
+      t.has(`questions.${code}.name`) ? withoutCategoryNumber(t(`questions.${code}.name`)) : code,
     name: (step: Step) => withMethodology(t(`questions.${step.code}.name`), step),
     title: (step: Step) => withMethodology(t(`questions.${step.code}.title`), step),
     // The footer names the question or category alone (AssessmentFooterV2.tsx:153).

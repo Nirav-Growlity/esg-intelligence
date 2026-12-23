@@ -25,6 +25,7 @@ import type {
   CreateOrgMetricsResult,
   CreateSiteMetricsResult,
   DeleteSiteMetricsResult,
+  EnergyAnalyticsOut,
   FuelCvOverrideIn,
   FuelCvOverrideKey,
   FuelCvOverridesOut,
@@ -35,6 +36,7 @@ import type {
   IntensityCreateOrgMetricsParams,
   IntensityCreateSiteMetricsParams,
   IntensityDeleteSiteMetricsParams,
+  IntensityEnergyAnalyticsParams,
   IntensityFuelCvOverridesParams,
   IntensityFuelCvSettingsParams,
   IntensityOrgMetricsParams,
@@ -689,6 +691,183 @@ export const useIntensityDeleteSiteMetrics = <TError = ErrorType<Problem>, TCont
 > => {
   return useMutation(getIntensityDeleteSiteMetricsMutationOptions(options), queryClient)
 }
+export const getIntensityEnergyAnalyticsUrl = (params: IntensityEnergyAnalyticsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/intensity/energy-analytics?${stringifiedParams}`
+    : `/api/v1/intensity/energy-analytics`
+}
+
+/**
+ * The energy page (ADR 0036). Unlike the calorific value settings it checks that the site is
+ * assigned to the caller, which today's page left out.
+ * @summary Site Energy Analytics
+ */
+export const intensityEnergyAnalytics = async (
+  params: IntensityEnergyAnalyticsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<EnergyAnalyticsOut> => {
+  return apiFetch<EnergyAnalyticsOut>(getIntensityEnergyAnalyticsUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getIntensityEnergyAnalyticsQueryKey = (params?: IntensityEnergyAnalyticsParams) => {
+  const queryKey = [`/api/v1/intensity/energy-analytics`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getIntensityEnergyAnalyticsQueryOptions = <
+  TData = Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+  TError = ErrorType<Problem>,
+>(
+  params: IntensityEnergyAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getIntensityEnergyAnalyticsQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof intensityEnergyAnalytics>>> = ({
+    signal,
+  }) => intensityEnergyAnalytics(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError> }
+}
+
+export type IntensityEnergyAnalyticsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof intensityEnergyAnalytics>>
+>
+export type IntensityEnergyAnalyticsQueryError = ErrorType<Problem>
+
+/**
+ * The energy page (ADR 0036). Unlike the calorific value settings it checks that the site is
+ * assigned to the caller, which today's page left out.
+ * @summary Site Energy Analytics
+ */
+export function useIntensityEnergyAnalytics<
+  TData = Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+  TError = ErrorType<Problem>,
+>(
+  params: IntensityEnergyAnalyticsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof intensityEnergyAnalytics>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError>
+}
+/**
+ * The energy page (ADR 0036). Unlike the calorific value settings it checks that the site is
+ * assigned to the caller, which today's page left out.
+ * @summary Site Energy Analytics
+ */
+export function useIntensityEnergyAnalytics<
+  TData = Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+  TError = ErrorType<Problem>,
+>(
+  params: IntensityEnergyAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+          TError,
+          Awaited<ReturnType<typeof intensityEnergyAnalytics>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError>
+}
+/**
+ * The energy page (ADR 0036). Unlike the calorific value settings it checks that the site is
+ * assigned to the caller, which today's page left out.
+ * @summary Site Energy Analytics
+ */
+export function useIntensityEnergyAnalytics<
+  TData = Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+  TError = ErrorType<Problem>,
+>(
+  params: IntensityEnergyAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError>
+}
+/**
+ * The energy page (ADR 0036). Unlike the calorific value settings it checks that the site is
+ * assigned to the caller, which today's page left out.
+ * @summary Site Energy Analytics
+ */
+export function useIntensityEnergyAnalytics<
+  TData = Awaited<ReturnType<typeof intensityEnergyAnalytics>>,
+  TError = ErrorType<Problem>,
+>(
+  params: IntensityEnergyAnalyticsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError>
+} {
+  const queryOptions = getIntensityEnergyAnalyticsQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof intensityEnergyAnalytics>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getIntensityFuelCvOverridesUrl = (params: IntensityFuelCvOverridesParams) => {
   const normalizedParams = new URLSearchParams()
 

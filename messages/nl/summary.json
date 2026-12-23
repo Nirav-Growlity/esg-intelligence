@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "Overzicht",
+    "energy": "Energieanalyse",
+    "site": "Locatieoverzicht"
+  },
+  "error": {
+    "title": "Het overzicht kan niet worden geladen"
+  },
+  "scope": {
+    "emissions": "{scope} emissies",
+    "total": "Totaal {scope}",
+    "highestSource": "Grootste bron",
+    "highestContributor": "Grootste veroorzaker",
+    "ofScope": "{share} van {scope}",
+    "activeCategories": "Actieve categorieën",
+    "dataCompletion": "Volledigheid gegevens",
+    "bySource": "Emissies per bron",
+    "byCategory": "Emissies per categorie",
+    "sort": "Volgorde",
+    "highest": "Hoogste",
+    "lowest": "Laagste",
+    "trend": "{scope} emissietrend",
+    "chartType": "Grafiektype",
+    "area": "Vlak",
+    "bar": "Staven",
+    "inventory": "{scope} inventaris van emissiebronnen",
+    "filter": "Categorieën filteren",
+    "exportCsv": "CSV exporteren",
+    "subSources": "Subbronnen",
+    "contribution": "Bijdrage",
+    "status": "Status",
+    "sources": "{count, plural, one {# bron} other {# bronnen}}",
+    "standard": "Standaard",
+    "active": "Actieve gegevens",
+    "none": "Geen emissies",
+    "noMatch": "Geen categorie komt overeen met uw filter",
+    "counted": "Meegeteld"
+  },
+  "site": {
+    "title": "Overzicht van de locatie-emissies",
+    "percentOfScope": "% van scope",
+    "avoided": "Vermeden",
+    "totalGross": "Totaal bruto scope"
+  },
+  "energy": {
+    "title": "Energieanalyse",
+    "cvSettings": "Calorische waarden",
+    "total": "Totale energie (onderste verbrandingswaarde)",
+    "gross": "Bovenste verbrandingswaarde",
+    "nonRenewable": "Niet-hernieuwbare energie",
+    "renewable": "Hernieuwbare energie",
+    "fuelCombustion": "Brandstofverbranding",
+    "purchasedEnergy": "Ingekochte energie",
+    "renewableElectricity": "Hernieuwbare elektriciteit",
+    "renewableFuels": "Verbranding van hernieuwbare brandstof",
+    "ofTotal": "{share} van totaal",
+    "renewableShare": "Hernieuwbaar aandeel",
+    "flow": "Energiestroom",
+    "flowLabel": "{title}, van elke energiesoort naar de bronnen",
+    "fuels": "Brandstoffen per type",
+    "netEnergy": "Netto-energie (GJ)",
+    "grossEnergy": "Bruto-energie (GJ)",
+    "unit": "GJ",
+    "empty": "Geen energiegegevens voor deze periode",
+    "categories": {
+      "Gaseous fuels": "Gasvormige brandstoffen",
+      "Liquid fuels": "Vloeibare brandstoffen",
+      "Solid fuels": "Vaste brandstoffen",
+      "Biofuel": "Biobrandstof",
+      "Biomass": "Biomassa",
+      "Biogas": "Biogas",
+      "Unknown": "Onbekend"
+    }
+  }
+}

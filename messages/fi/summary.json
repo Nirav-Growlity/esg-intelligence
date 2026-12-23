@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "Yhteenveto",
+    "energy": "Energia-analytiikka",
+    "site": "Toimipaikan yhteenveto"
+  },
+  "error": {
+    "title": "Yhteenvetoa ei voitu ladata"
+  },
+  "scope": {
+    "emissions": "{scope} päästöt",
+    "total": "{scope} yhteensä",
+    "highestSource": "Suurin lähde",
+    "highestContributor": "Suurin aiheuttaja",
+    "ofScope": "{share} / {scope}",
+    "activeCategories": "Aktiiviset luokat",
+    "dataCompletion": "Tietojen kattavuus",
+    "bySource": "Päästöt lähteittäin",
+    "byCategory": "Päästöt luokittain",
+    "sort": "Järjestys",
+    "highest": "Suurin",
+    "lowest": "Pienin",
+    "trend": "{scope} päästökehitys",
+    "chartType": "Kaaviotyyppi",
+    "area": "Alue",
+    "bar": "Pylväät",
+    "inventory": "{scope} päästölähteiden luettelo",
+    "filter": "Suodata luokkia",
+    "exportCsv": "Vie CSV",
+    "subSources": "Alalähteet",
+    "contribution": "Osuus",
+    "status": "Tila",
+    "sources": "{count, plural, one {# lähde} other {# lähdettä}}",
+    "standard": "Vakio",
+    "active": "Aktiivista dataa",
+    "none": "Ei päästöjä",
+    "noMatch": "Mikään luokka ei vastaa suodatinta",
+    "counted": "Laskettu mukaan"
+  },
+  "site": {
+    "title": "Toimipaikan päästöyhteenveto",
+    "percentOfScope": "% scopesta",
+    "avoided": "Vältetty",
+    "totalGross": "Scope yhteensä (brutto)"
+  },
+  "energy": {
+    "title": "Energia-analytiikka",
+    "cvSettings": "Lämpöarvot",
+    "total": "Kokonaisenergia (alempi lämpöarvo)",
+    "gross": "Ylempi lämpöarvo",
+    "nonRenewable": "Uusiutumaton energia",
+    "renewable": "Uusiutuva energia",
+    "fuelCombustion": "Polttoaineiden poltto",
+    "purchasedEnergy": "Ostettu energia",
+    "renewableElectricity": "Uusiutuva sähkö",
+    "renewableFuels": "Uusiutuvien polttoaineiden poltto",
+    "ofTotal": "{share} kokonaismäärästä",
+    "renewableShare": "Uusiutuvien osuus",
+    "flow": "Energiavirta",
+    "flowLabel": "{title}, energialajeista niiden lähteisiin",
+    "fuels": "Polttoaineet tyypeittäin",
+    "netEnergy": "Nettoenergia (GJ)",
+    "grossEnergy": "Bruttoenergia (GJ)",
+    "unit": "GJ",
+    "empty": "Ei energiatietoja tälle jaksolle",
+    "categories": {
+      "Gaseous fuels": "Kaasumaiset polttoaineet",
+      "Liquid fuels": "Nestemäiset polttoaineet",
+      "Solid fuels": "Kiinteät polttoaineet",
+      "Biofuel": "Biopolttoaine",
+      "Biomass": "Biomassa",
+      "Biogas": "Biokaasu",
+      "Unknown": "Tuntematon"
+    }
+  }
+}

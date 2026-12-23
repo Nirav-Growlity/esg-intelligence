@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "Summary",
+    "energy": "Energy Analytics",
+    "site": "Site Summary"
+  },
+  "error": {
+    "title": "The summary could not be loaded"
+  },
+  "scope": {
+    "emissions": "{scope} Emissions",
+    "total": "Total {scope}",
+    "highestSource": "Highest Source",
+    "highestContributor": "Highest Contributor",
+    "ofScope": "{share} of {scope}",
+    "activeCategories": "Active Categories",
+    "dataCompletion": "Data Completion",
+    "bySource": "Emissions by Source",
+    "byCategory": "Emissions by Category",
+    "sort": "Order",
+    "highest": "Highest",
+    "lowest": "Lowest",
+    "trend": "{scope} Emissions Trend",
+    "chartType": "Chart type",
+    "area": "Area",
+    "bar": "Bar",
+    "inventory": "{scope} Emission Source Inventory",
+    "filter": "Filter categories",
+    "exportCsv": "Export CSV",
+    "subSources": "Sub-sources",
+    "contribution": "Contribution",
+    "status": "Status",
+    "sources": "{count, plural, one {# source} other {# sources}}",
+    "standard": "Standard",
+    "active": "Active data",
+    "none": "No emissions",
+    "noMatch": "No categories match your filter",
+    "counted": "Counted"
+  },
+  "site": {
+    "title": "Site Emission Summary",
+    "percentOfScope": "% of Scope",
+    "avoided": "Avoided",
+    "totalGross": "Total Gross Scope"
+  },
+  "energy": {
+    "title": "Energy Analytics",
+    "cvSettings": "CV Settings",
+    "total": "Total Energy (Net CV)",
+    "gross": "Gross CV",
+    "nonRenewable": "Non-Renewable Energy",
+    "renewable": "Renewable Energy",
+    "fuelCombustion": "Fuel Combustion",
+    "purchasedEnergy": "Purchased Energy",
+    "renewableElectricity": "Renewable Electricity",
+    "renewableFuels": "Renewable Fuel Combustion",
+    "ofTotal": "{share} of Total",
+    "renewableShare": "Renewable Share",
+    "flow": "Energy Flow",
+    "flowLabel": "{title}, from each kind of energy to its sources",
+    "fuels": "Fuel Breakdown by Type",
+    "netEnergy": "Net energy (GJ)",
+    "grossEnergy": "Gross energy (GJ)",
+    "unit": "GJ",
+    "empty": "No energy data available for this period",
+    "categories": {
+      "Gaseous fuels": "Gaseous fuels",
+      "Liquid fuels": "Liquid fuels",
+      "Solid fuels": "Solid fuels",
+      "Biofuel": "Biofuel",
+      "Biomass": "Biomass",
+      "Biogas": "Biogas",
+      "Unknown": "Unknown"
+    }
+  }
+}

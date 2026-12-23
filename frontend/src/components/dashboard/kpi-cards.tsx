@@ -65,50 +65,53 @@ export function KpiCards({
       : null
 
   return (
-    <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-5">
-      <Card size="sm" className="gap-3 px-4 sm:col-span-3 xl:col-span-2">
-        <h3 className="text-sm font-medium text-muted-foreground">{t('total')}</h3>
-        <TweenedFigure amount={now.total} unit={t('unit')} large />
-        <Change change={compare('total')} />
-        <SplitBar values={now.scopes} fills={fills} titles={titles} />
-        <Sparkline
-          values={trends.total}
-          color={theme.lead}
-          label={charts('trend', { title: t('total') })}
-        />
-        {onEmissionType && selection === 'both' && (
-          <ToggleGroup
-            aria-label={t('method')}
-            variant="outline"
-            size="sm"
-            spacing={0}
-            className="mt-auto"
-            value={[emissionType]}
-            onValueChange={(next) => {
-              const picked = next[0]
-              if (picked === 'defra' || picked === 'ghg_protocol') onEmissionType(picked)
-            }}
-          >
-            <ToggleGroupItem value="defra" className="px-3 text-xs">
-              {t('defra')}
-            </ToggleGroupItem>
-            <ToggleGroupItem value="ghg_protocol" className="px-3 text-xs">
-              {t('ghgProtocol')}
-            </ToggleGroupItem>
-          </ToggleGroup>
-        )}
-      </Card>
-      {titles.map((title, index) => (
-        <ScopeCard
-          key={title}
-          title={title}
-          amount={now.scopes[index]}
-          total={now.total}
-          fill={fills[index]}
-          trend={[trends.scope1, trends.scope2, trends.scope3][index]}
-          change={compare(index)}
-        />
-      ))}
+    // By the room the cards have, not the window's: the question list can stand beside them.
+    <div className="@container">
+      <div className="grid gap-3 @xl:grid-cols-3 @4xl:grid-cols-5">
+        <Card size="sm" className="gap-3 px-4 @xl:col-span-3 @4xl:col-span-2">
+          <h3 className="text-sm font-medium text-muted-foreground">{t('total')}</h3>
+          <TweenedFigure amount={now.total} unit={t('unit')} large />
+          <Change change={compare('total')} />
+          <SplitBar values={now.scopes} fills={fills} titles={titles} />
+          <Sparkline
+            values={trends.total}
+            color={theme.lead}
+            label={charts('trend', { title: t('total') })}
+          />
+          {onEmissionType && selection === 'both' && (
+            <ToggleGroup
+              aria-label={t('method')}
+              variant="outline"
+              size="sm"
+              spacing={0}
+              className="mt-auto"
+              value={[emissionType]}
+              onValueChange={(next) => {
+                const picked = next[0]
+                if (picked === 'defra' || picked === 'ghg_protocol') onEmissionType(picked)
+              }}
+            >
+              <ToggleGroupItem value="defra" className="px-3 text-xs">
+                {t('defra')}
+              </ToggleGroupItem>
+              <ToggleGroupItem value="ghg_protocol" className="px-3 text-xs">
+                {t('ghgProtocol')}
+              </ToggleGroupItem>
+            </ToggleGroup>
+          )}
+        </Card>
+        {titles.map((title, index) => (
+          <ScopeCard
+            key={title}
+            title={title}
+            amount={now.scopes[index]}
+            total={now.total}
+            fill={fills[index]}
+            trend={[trends.scope1, trends.scope2, trends.scope3][index]}
+            change={compare(index)}
+          />
+        ))}
+      </div>
     </div>
   )
 }
@@ -155,13 +158,21 @@ function ScopeCard({
 }
 
 /** The window's months as one line, oldest first. */
-function Sparkline({ values, color, label }: { values: number[]; color: string; label: string }) {
+export function Sparkline({
+  values,
+  color,
+  label,
+}: {
+  values: number[]
+  color: string
+  label: string
+}) {
   const option = useMemo(() => sparklineOption(values, color), [values, color])
   return <EChart option={option} label={label} className="h-12" />
 }
 
 /** The scope split of the total in one bar; the shares themselves are on the scope cards. */
-function SplitBar({
+export function SplitBar({
   values,
   fills,
   titles,
@@ -195,7 +206,7 @@ interface ChangeInfo {
 }
 
 /** The change against the baseline: down is good for emissions, so it reads green. */
-function Change({ change }: { change: ChangeInfo | null }) {
+export function Change({ change }: { change: ChangeInfo | null }) {
   const t = useTranslations('dashboard.kpis')
   const format = useDashboardFormat()
   if (!change || change.ratio === null) return null

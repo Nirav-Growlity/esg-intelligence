@@ -200,28 +200,14 @@ function Donut({
   label: string
   wide?: boolean
 }) {
-  const t = useTranslations('dashboard')
   // Questions and categories are named from the entry screens' messages (C9).
   const questions = useTranslations('ghg.questions')
-  const format = useDashboardFormat()
   const data = useMemo(() => {
     const name = (code: string) =>
       questions.has(`${code}.name`) ? questions(`${code}.name`) : code
     return donutData(categories, name, theme, colors)
   }, [categories, theme, questions, colors])
-  const option = useMemo(
-    () =>
-      donutOption({
-        slices: data.rows,
-        total: data.total,
-        unit: t('kpis.unit'),
-        noData: t('charts.noData'),
-        theme,
-        format,
-      }),
-    [data, theme, format, t],
-  )
-  const chart = <EChart option={option} label={label} className="mx-auto h-64 max-w-72" />
+  const chart = <DonutChart data={data} theme={theme} label={label} />
   if (data.rows.length === 0) return chart
   return wide ? (
     <div className="grid items-center gap-6 md:grid-cols-[minmax(0,18rem)_minmax(0,40rem)]">
@@ -234,6 +220,33 @@ function Donut({
       <CategoryTable rows={data.rows} total={data.total} />
     </div>
   )
+}
+
+/** The ring alone, with its total in the centre. */
+export function DonutChart({
+  data,
+  theme,
+  label,
+}: {
+  data: { rows: DonutRow[]; total: number }
+  theme: ChartTheme
+  label: string
+}) {
+  const t = useTranslations('dashboard')
+  const format = useDashboardFormat()
+  const option = useMemo(
+    () =>
+      donutOption({
+        slices: data.rows,
+        total: data.total,
+        unit: t('kpis.unit'),
+        noData: t('charts.noData'),
+        theme,
+        format,
+      }),
+    [data, theme, format, t],
+  )
+  return <EChart option={option} label={label} className="mx-auto h-64 max-w-72" />
 }
 
 function CategoryTable({ rows, total }: { rows: DonutRow[]; total: number }) {

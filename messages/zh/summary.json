@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "概要",
+    "energy": "能源分析",
+    "site": "站点概要"
+  },
+  "error": {
+    "title": "无法加载概要"
+  },
+  "scope": {
+    "emissions": "{scope} 排放量",
+    "total": "{scope} 总计",
+    "highestSource": "最大来源",
+    "highestContributor": "最大贡献者",
+    "ofScope": "占 {scope} 的 {share}",
+    "activeCategories": "有数据的类别",
+    "dataCompletion": "数据完成度",
+    "bySource": "按来源划分的排放量",
+    "byCategory": "按类别划分的排放量",
+    "sort": "排序",
+    "highest": "最高",
+    "lowest": "最低",
+    "trend": "{scope} 排放趋势",
+    "chartType": "图表类型",
+    "area": "面积图",
+    "bar": "柱状图",
+    "inventory": "{scope} 排放源清单",
+    "filter": "筛选类别",
+    "exportCsv": "导出 CSV",
+    "subSources": "子来源",
+    "contribution": "贡献占比",
+    "status": "状态",
+    "sources": "{count, plural, other {# 个来源}}",
+    "standard": "标准",
+    "active": "有数据",
+    "none": "无排放",
+    "noMatch": "没有符合筛选条件的类别",
+    "counted": "已计入"
+  },
+  "site": {
+    "title": "站点排放概要",
+    "percentOfScope": "占范围百分比",
+    "avoided": "避免",
+    "totalGross": "范围总量"
+  },
+  "energy": {
+    "title": "能源分析",
+    "cvSettings": "热值设置",
+    "total": "总能量（低位热值）",
+    "gross": "高位热值",
+    "nonRenewable": "不可再生能源",
+    "renewable": "可再生能源",
+    "fuelCombustion": "燃料燃烧",
+    "purchasedEnergy": "外购能源",
+    "renewableElectricity": "可再生电力",
+    "renewableFuels": "可再生燃料燃烧",
+    "ofTotal": "占总量的 {share}",
+    "renewableShare": "可再生能源占比",
+    "flow": "能源流向",
+    "flowLabel": "{title}，从各类能源到其来源",
+    "fuels": "按类型划分的燃料",
+    "netEnergy": "净能量 (GJ)",
+    "grossEnergy": "总能量 (GJ)",
+    "unit": "GJ",
+    "empty": "此期间没有能源数据",
+    "categories": {
+      "Gaseous fuels": "气体燃料",
+      "Liquid fuels": "液体燃料",
+      "Solid fuels": "固体燃料",
+      "Biofuel": "生物燃料",
+      "Biomass": "生物质",
+      "Biogas": "沼气",
+      "Unknown": "未知"
+    }
+  }
+}

@@ -227,6 +227,55 @@ describe('monthlyOption', () => {
       withAlpha('#0000ff', 0),
     ])
   })
+
+  it('stacks a scope into its total, with the avoided emission beside it and under the total', () => {
+    const draw = (kind: 'area' | 'bar') =>
+      monthlyOption({
+        kind,
+        series: [
+          { key: 'Q4', slot: 0, values: [3, 4] },
+          { key: 'Q5', slot: 1, values: [1, 2] },
+          { key: 'Q19', slot: 2, values: [9, 9] },
+        ],
+        names: { Q4: 'Electricity', Q5: 'Steam', Q19: 'Avoided' },
+        months: ['Jan', 'Feb'],
+        titles: ['January (2026)', 'February (2026)'],
+        theme: THEME,
+        format: FORMAT,
+        stack: { total: 'Total Scope 2', apart: ['Q19'] },
+      }) as {
+        series: { id: string; stack?: string }[]
+        tooltip: { confine: boolean; formatter: (p: unknown[]) => string }
+      }
+    for (const kind of ['area', 'bar'] as const) {
+      expect(draw(kind).series.map((s) => s.stack)).toEqual(['scope', 'scope', undefined])
+    }
+    const html = draw('area').tooltip.formatter([
+      { seriesId: 'Q4', seriesName: 'Electricity', value: 4, dataIndex: 1, color: '#000' },
+      { seriesId: 'Q5', seriesName: 'Steam', value: 2, dataIndex: 1, color: '#000' },
+      { seriesId: 'Q19', seriesName: 'Avoided', value: 9, dataIndex: 1, color: '#000' },
+    ])
+    expect(html).toContain('February (2026)')
+    // A long name takes a second line on a phone, where the tooltip would leave the screen.
+    expect(draw('area').tooltip.confine).toBe(true)
+    expect(html).toMatch(/^<div style="max-width:calc\(100vw - \d+px\);white-space:normal">/)
+    expect(html).toMatch(/Steam.*2\.00.*Total Scope 2<\/span>.*6\.00.*Avoided.*9\.00/)
+  })
+
+  it('marks the point when a period has one month, which has no line to draw', () => {
+    const area = (values: number[]) =>
+      monthlyOption({
+        kind: 'area',
+        series: [{ key: 'Q1', slot: 0, values }],
+        names: { Q1: 'Stationary' },
+        months: values.map(() => 'm'),
+        titles: values.map(() => 't'),
+        theme: THEME,
+        format: FORMAT,
+      }) as { series: { showSymbol: boolean }[] }
+    expect(area([4]).series[0].showSymbol).toBe(true)
+    expect(area([4, 5]).series[0].showSymbol).toBe(false)
+  })
 })
 
 describe('rankedColors', () => {

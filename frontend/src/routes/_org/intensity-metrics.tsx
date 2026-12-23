@@ -59,7 +59,11 @@ function IntensityMetricsPage() {
     placeholderData: keepPreviousData,
   })
   const setSearch = (next: IntensitySearch) =>
-    void navigate({ search: (prev) => ({ ...prev, ...next }), replace: true })
+    void navigate({
+      search: (prev) => ({ ...prev, ...next }),
+      replace: true,
+      resetScroll: false,
+    })
 
   const years = yearOptions(kind === 'fy')
   const yearSelect = (

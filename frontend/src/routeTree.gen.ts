@@ -49,13 +49,16 @@ import { Route as AdminUserSettingRouteImport } from './routes/admin/user.settin
 import { Route as OrgApprovalGhgEmissionIndexRouteImport } from './routes/_org/approval.ghg-emission.index'
 import { Route as OrgApprovalGhgEmissionSiteIdRouteImport } from './routes/_org/approval.ghg-emission.$siteId'
 import { Route as OrgGhgEmissionSiteIdCalorificValuesRouteImport } from './routes/_org/ghg-emission.$siteId.calorific-values'
+import { Route as OrgGhgEmissionSiteIdEnergyRouteImport } from './routes/_org/ghg-emission.$siteId.energy'
 import { Route as OrgGhgEmissionSiteIdOperatingFiguresRouteImport } from './routes/_org/ghg-emission.$siteId.operating-figures'
+import { Route as OrgGhgEmissionSiteIdSummaryRouteImport } from './routes/_org/ghg-emission.$siteId.summary'
 import { Route as OrgGhgEmissionDashboardIndexRouteImport } from './routes/_org/ghg-emission.dashboard.index'
 import { Route as OrgGhgEmissionDashboardSiteRouteImport } from './routes/_org/ghg-emission.dashboard.$site'
 import { Route as OrgGhgEmissionReportIndexRouteImport } from './routes/_org/ghg-emission.report.index'
 import { Route as OrgGhgEmissionReportSiteRouteImport } from './routes/_org/ghg-emission.report.$site'
 import { Route as AdminOrganizationOrgIdSitesRouteImport } from './routes/admin/organization.$orgId_.sites'
 import { Route as OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport } from './routes/_org/ghg-emission.$siteId.$scopeSlug.$categorySlug'
+import { Route as OrgGhgEmissionSiteIdScopeSlugSummaryRouteImport } from './routes/_org/ghg-emission.$siteId.$scopeSlug.summary'
 import { Route as OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRouteImport } from './routes/_org/ghg-emission.$siteId.scope-3.$categorySlug.$methodologySlug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -261,10 +264,22 @@ const OrgGhgEmissionSiteIdCalorificValuesRoute =
     path: '/ghg-emission/$siteId/calorific-values',
     getParentRoute: () => OrgRoute,
   } as any)
+const OrgGhgEmissionSiteIdEnergyRoute =
+  OrgGhgEmissionSiteIdEnergyRouteImport.update({
+    id: '/ghg-emission/$siteId/energy',
+    path: '/ghg-emission/$siteId/energy',
+    getParentRoute: () => OrgRoute,
+  } as any)
 const OrgGhgEmissionSiteIdOperatingFiguresRoute =
   OrgGhgEmissionSiteIdOperatingFiguresRouteImport.update({
     id: '/ghg-emission/$siteId/operating-figures',
     path: '/ghg-emission/$siteId/operating-figures',
+    getParentRoute: () => OrgRoute,
+  } as any)
+const OrgGhgEmissionSiteIdSummaryRoute =
+  OrgGhgEmissionSiteIdSummaryRouteImport.update({
+    id: '/ghg-emission/$siteId/summary',
+    path: '/ghg-emission/$siteId/summary',
     getParentRoute: () => OrgRoute,
   } as any)
 const OrgGhgEmissionDashboardIndexRoute =
@@ -301,6 +316,12 @@ const OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute =
   OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport.update({
     id: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
     path: '/ghg-emission/$siteId/$scopeSlug/$categorySlug',
+    getParentRoute: () => OrgRoute,
+  } as any)
+const OrgGhgEmissionSiteIdScopeSlugSummaryRoute =
+  OrgGhgEmissionSiteIdScopeSlugSummaryRouteImport.update({
+    id: '/ghg-emission/$siteId/$scopeSlug/summary',
+    path: '/ghg-emission/$siteId/$scopeSlug/summary',
     getParentRoute: () => OrgRoute,
   } as any)
 const OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute =
@@ -349,7 +370,9 @@ export interface FileRoutesByFullPath {
   '/admin/user/': typeof AdminUserIndexRoute
   '/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
   '/ghg-emission/$siteId/calorific-values': typeof OrgGhgEmissionSiteIdCalorificValuesRoute
+  '/ghg-emission/$siteId/energy': typeof OrgGhgEmissionSiteIdEnergyRoute
   '/ghg-emission/$siteId/operating-figures': typeof OrgGhgEmissionSiteIdOperatingFiguresRoute
+  '/ghg-emission/$siteId/summary': typeof OrgGhgEmissionSiteIdSummaryRoute
   '/ghg-emission/dashboard/$site': typeof OrgGhgEmissionDashboardSiteRoute
   '/ghg-emission/report/$site': typeof OrgGhgEmissionReportSiteRoute
   '/admin/organization/$orgId/sites': typeof AdminOrganizationOrgIdSitesRoute
@@ -357,6 +380,7 @@ export interface FileRoutesByFullPath {
   '/ghg-emission/dashboard/': typeof OrgGhgEmissionDashboardIndexRoute
   '/ghg-emission/report/': typeof OrgGhgEmissionReportIndexRoute
   '/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
+  '/ghg-emission/$siteId/$scopeSlug/summary': typeof OrgGhgEmissionSiteIdScopeSlugSummaryRoute
   '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug': typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute
 }
 export interface FileRoutesByTo {
@@ -397,7 +421,9 @@ export interface FileRoutesByTo {
   '/admin/user': typeof AdminUserIndexRoute
   '/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
   '/ghg-emission/$siteId/calorific-values': typeof OrgGhgEmissionSiteIdCalorificValuesRoute
+  '/ghg-emission/$siteId/energy': typeof OrgGhgEmissionSiteIdEnergyRoute
   '/ghg-emission/$siteId/operating-figures': typeof OrgGhgEmissionSiteIdOperatingFiguresRoute
+  '/ghg-emission/$siteId/summary': typeof OrgGhgEmissionSiteIdSummaryRoute
   '/ghg-emission/dashboard/$site': typeof OrgGhgEmissionDashboardSiteRoute
   '/ghg-emission/report/$site': typeof OrgGhgEmissionReportSiteRoute
   '/admin/organization/$orgId/sites': typeof AdminOrganizationOrgIdSitesRoute
@@ -405,6 +431,7 @@ export interface FileRoutesByTo {
   '/ghg-emission/dashboard': typeof OrgGhgEmissionDashboardIndexRoute
   '/ghg-emission/report': typeof OrgGhgEmissionReportIndexRoute
   '/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
+  '/ghg-emission/$siteId/$scopeSlug/summary': typeof OrgGhgEmissionSiteIdScopeSlugSummaryRoute
   '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug': typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute
 }
 export interface FileRoutesById {
@@ -448,7 +475,9 @@ export interface FileRoutesById {
   '/admin/user/': typeof AdminUserIndexRoute
   '/_org/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
   '/_org/ghg-emission/$siteId/calorific-values': typeof OrgGhgEmissionSiteIdCalorificValuesRoute
+  '/_org/ghg-emission/$siteId/energy': typeof OrgGhgEmissionSiteIdEnergyRoute
   '/_org/ghg-emission/$siteId/operating-figures': typeof OrgGhgEmissionSiteIdOperatingFiguresRoute
+  '/_org/ghg-emission/$siteId/summary': typeof OrgGhgEmissionSiteIdSummaryRoute
   '/_org/ghg-emission/dashboard/$site': typeof OrgGhgEmissionDashboardSiteRoute
   '/_org/ghg-emission/report/$site': typeof OrgGhgEmissionReportSiteRoute
   '/admin/organization/$orgId_/sites': typeof AdminOrganizationOrgIdSitesRoute
@@ -456,6 +485,7 @@ export interface FileRoutesById {
   '/_org/ghg-emission/dashboard/': typeof OrgGhgEmissionDashboardIndexRoute
   '/_org/ghg-emission/report/': typeof OrgGhgEmissionReportIndexRoute
   '/_org/ghg-emission/$siteId/$scopeSlug/$categorySlug': typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
+  '/_org/ghg-emission/$siteId/$scopeSlug/summary': typeof OrgGhgEmissionSiteIdScopeSlugSummaryRoute
   '/_org/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug': typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute
 }
 export interface FileRouteTypes {
@@ -499,7 +529,9 @@ export interface FileRouteTypes {
     | '/admin/user/'
     | '/approval/ghg-emission/$siteId'
     | '/ghg-emission/$siteId/calorific-values'
+    | '/ghg-emission/$siteId/energy'
     | '/ghg-emission/$siteId/operating-figures'
+    | '/ghg-emission/$siteId/summary'
     | '/ghg-emission/dashboard/$site'
     | '/ghg-emission/report/$site'
     | '/admin/organization/$orgId/sites'
@@ -507,6 +539,7 @@ export interface FileRouteTypes {
     | '/ghg-emission/dashboard/'
     | '/ghg-emission/report/'
     | '/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+    | '/ghg-emission/$siteId/$scopeSlug/summary'
     | '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -547,7 +580,9 @@ export interface FileRouteTypes {
     | '/admin/user'
     | '/approval/ghg-emission/$siteId'
     | '/ghg-emission/$siteId/calorific-values'
+    | '/ghg-emission/$siteId/energy'
     | '/ghg-emission/$siteId/operating-figures'
+    | '/ghg-emission/$siteId/summary'
     | '/ghg-emission/dashboard/$site'
     | '/ghg-emission/report/$site'
     | '/admin/organization/$orgId/sites'
@@ -555,6 +590,7 @@ export interface FileRouteTypes {
     | '/ghg-emission/dashboard'
     | '/ghg-emission/report'
     | '/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+    | '/ghg-emission/$siteId/$scopeSlug/summary'
     | '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
   id:
     | '__root__'
@@ -597,7 +633,9 @@ export interface FileRouteTypes {
     | '/admin/user/'
     | '/_org/approval/ghg-emission/$siteId'
     | '/_org/ghg-emission/$siteId/calorific-values'
+    | '/_org/ghg-emission/$siteId/energy'
     | '/_org/ghg-emission/$siteId/operating-figures'
+    | '/_org/ghg-emission/$siteId/summary'
     | '/_org/ghg-emission/dashboard/$site'
     | '/_org/ghg-emission/report/$site'
     | '/admin/organization/$orgId_/sites'
@@ -605,6 +643,7 @@ export interface FileRouteTypes {
     | '/_org/ghg-emission/dashboard/'
     | '/_org/ghg-emission/report/'
     | '/_org/ghg-emission/$siteId/$scopeSlug/$categorySlug'
+    | '/_org/ghg-emission/$siteId/$scopeSlug/summary'
     | '/_org/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
   fileRoutesById: FileRoutesById
 }
@@ -906,11 +945,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgGhgEmissionSiteIdCalorificValuesRouteImport
       parentRoute: typeof OrgRoute
     }
+    '/_org/ghg-emission/$siteId/energy': {
+      id: '/_org/ghg-emission/$siteId/energy'
+      path: '/ghg-emission/$siteId/energy'
+      fullPath: '/ghg-emission/$siteId/energy'
+      preLoaderRoute: typeof OrgGhgEmissionSiteIdEnergyRouteImport
+      parentRoute: typeof OrgRoute
+    }
     '/_org/ghg-emission/$siteId/operating-figures': {
       id: '/_org/ghg-emission/$siteId/operating-figures'
       path: '/ghg-emission/$siteId/operating-figures'
       fullPath: '/ghg-emission/$siteId/operating-figures'
       preLoaderRoute: typeof OrgGhgEmissionSiteIdOperatingFiguresRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/ghg-emission/$siteId/summary': {
+      id: '/_org/ghg-emission/$siteId/summary'
+      path: '/ghg-emission/$siteId/summary'
+      fullPath: '/ghg-emission/$siteId/summary'
+      preLoaderRoute: typeof OrgGhgEmissionSiteIdSummaryRouteImport
       parentRoute: typeof OrgRoute
     }
     '/_org/ghg-emission/dashboard/': {
@@ -955,6 +1008,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRouteImport
       parentRoute: typeof OrgRoute
     }
+    '/_org/ghg-emission/$siteId/$scopeSlug/summary': {
+      id: '/_org/ghg-emission/$siteId/$scopeSlug/summary'
+      path: '/ghg-emission/$siteId/$scopeSlug/summary'
+      fullPath: '/ghg-emission/$siteId/$scopeSlug/summary'
+      preLoaderRoute: typeof OrgGhgEmissionSiteIdScopeSlugSummaryRouteImport
+      parentRoute: typeof OrgRoute
+    }
     '/_org/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug': {
       id: '/_org/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
       path: '/ghg-emission/$siteId/scope-3/$categorySlug/$methodologySlug'
@@ -978,13 +1038,16 @@ interface OrgRouteChildren {
   OrgUserSettingRoute: typeof OrgUserSettingRoute
   OrgApprovalGhgEmissionSiteIdRoute: typeof OrgApprovalGhgEmissionSiteIdRoute
   OrgGhgEmissionSiteIdCalorificValuesRoute: typeof OrgGhgEmissionSiteIdCalorificValuesRoute
+  OrgGhgEmissionSiteIdEnergyRoute: typeof OrgGhgEmissionSiteIdEnergyRoute
   OrgGhgEmissionSiteIdOperatingFiguresRoute: typeof OrgGhgEmissionSiteIdOperatingFiguresRoute
+  OrgGhgEmissionSiteIdSummaryRoute: typeof OrgGhgEmissionSiteIdSummaryRoute
   OrgGhgEmissionDashboardSiteRoute: typeof OrgGhgEmissionDashboardSiteRoute
   OrgGhgEmissionReportSiteRoute: typeof OrgGhgEmissionReportSiteRoute
   OrgApprovalGhgEmissionIndexRoute: typeof OrgApprovalGhgEmissionIndexRoute
   OrgGhgEmissionDashboardIndexRoute: typeof OrgGhgEmissionDashboardIndexRoute
   OrgGhgEmissionReportIndexRoute: typeof OrgGhgEmissionReportIndexRoute
   OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute: typeof OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute
+  OrgGhgEmissionSiteIdScopeSlugSummaryRoute: typeof OrgGhgEmissionSiteIdScopeSlugSummaryRoute
   OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute: typeof OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute
 }
 
@@ -1002,8 +1065,10 @@ const OrgRouteChildren: OrgRouteChildren = {
   OrgApprovalGhgEmissionSiteIdRoute: OrgApprovalGhgEmissionSiteIdRoute,
   OrgGhgEmissionSiteIdCalorificValuesRoute:
     OrgGhgEmissionSiteIdCalorificValuesRoute,
+  OrgGhgEmissionSiteIdEnergyRoute: OrgGhgEmissionSiteIdEnergyRoute,
   OrgGhgEmissionSiteIdOperatingFiguresRoute:
     OrgGhgEmissionSiteIdOperatingFiguresRoute,
+  OrgGhgEmissionSiteIdSummaryRoute: OrgGhgEmissionSiteIdSummaryRoute,
   OrgGhgEmissionDashboardSiteRoute: OrgGhgEmissionDashboardSiteRoute,
   OrgGhgEmissionReportSiteRoute: OrgGhgEmissionReportSiteRoute,
   OrgApprovalGhgEmissionIndexRoute: OrgApprovalGhgEmissionIndexRoute,
@@ -1011,6 +1076,8 @@ const OrgRouteChildren: OrgRouteChildren = {
   OrgGhgEmissionReportIndexRoute: OrgGhgEmissionReportIndexRoute,
   OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute:
     OrgGhgEmissionSiteIdScopeSlugCategorySlugRoute,
+  OrgGhgEmissionSiteIdScopeSlugSummaryRoute:
+    OrgGhgEmissionSiteIdScopeSlugSummaryRoute,
   OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute:
     OrgGhgEmissionSiteIdScope3CategorySlugMethodologySlugRoute,
 }

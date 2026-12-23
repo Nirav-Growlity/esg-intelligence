@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "Oversigt",
+    "energy": "Energianalyse",
+    "site": "Oversigt over stedet"
+  },
+  "error": {
+    "title": "Oversigten kunne ikke indlæses"
+  },
+  "scope": {
+    "emissions": "{scope} emissioner",
+    "total": "{scope} i alt",
+    "highestSource": "Største kilde",
+    "highestContributor": "Største bidragyder",
+    "ofScope": "{share} af {scope}",
+    "activeCategories": "Aktive kategorier",
+    "dataCompletion": "Dataudfyldelse",
+    "bySource": "Emissioner efter kilde",
+    "byCategory": "Emissioner efter kategori",
+    "sort": "Rækkefølge",
+    "highest": "Højeste",
+    "lowest": "Laveste",
+    "trend": "{scope} emissionstendens",
+    "chartType": "Diagramtype",
+    "area": "Areal",
+    "bar": "Søjler",
+    "inventory": "{scope} oversigt over emissionskilder",
+    "filter": "Filtrer kategorier",
+    "exportCsv": "Eksportér CSV",
+    "subSources": "Underkilder",
+    "contribution": "Bidrag",
+    "status": "Status",
+    "sources": "{count, plural, one {# kilde} other {# kilder}}",
+    "standard": "Standard",
+    "active": "Aktive data",
+    "none": "Ingen emissioner",
+    "noMatch": "Ingen kategorier matcher dit filter",
+    "counted": "Medregnet"
+  },
+  "site": {
+    "title": "Oversigt over stedets emissioner",
+    "percentOfScope": "% af scope",
+    "avoided": "Undgået",
+    "totalGross": "Samlet brutto for scope"
+  },
+  "energy": {
+    "title": "Energianalyse",
+    "cvSettings": "Brændværdier",
+    "total": "Samlet energi (nedre brændværdi)",
+    "gross": "Øvre brændværdi",
+    "nonRenewable": "Ikke-vedvarende energi",
+    "renewable": "Vedvarende energi",
+    "fuelCombustion": "Brændstofforbrænding",
+    "purchasedEnergy": "Købt energi",
+    "renewableElectricity": "Vedvarende elektricitet",
+    "renewableFuels": "Forbrænding af vedvarende brændstof",
+    "ofTotal": "{share} af total",
+    "renewableShare": "Vedvarende andel",
+    "flow": "Energistrøm",
+    "flowLabel": "{title}, fra hver energiform til dens kilder",
+    "fuels": "Brændstoffer efter type",
+    "netEnergy": "Nettoenergi (GJ)",
+    "grossEnergy": "Bruttoenergi (GJ)",
+    "unit": "GJ",
+    "empty": "Ingen energidata for denne periode",
+    "categories": {
+      "Gaseous fuels": "Gasformige brændstoffer",
+      "Liquid fuels": "Flydende brændstoffer",
+      "Solid fuels": "Faste brændstoffer",
+      "Biofuel": "Biobrændstof",
+      "Biomass": "Biomasse",
+      "Biogas": "Biogas",
+      "Unknown": "Ukendt"
+    }
+  }
+}

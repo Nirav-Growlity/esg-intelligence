@@ -1,0 +1,76 @@
+{
+  "nav": {
+    "summary": "Sammanfattning",
+    "energy": "Energianalys",
+    "site": "Platssammanfattning"
+  },
+  "error": {
+    "title": "Sammanfattningen kunde inte läsas in"
+  },
+  "scope": {
+    "emissions": "{scope} utsläpp",
+    "total": "{scope} totalt",
+    "highestSource": "Största källan",
+    "highestContributor": "Största bidragsgivaren",
+    "ofScope": "{share} av {scope}",
+    "activeCategories": "Aktiva kategorier",
+    "dataCompletion": "Datakomplettering",
+    "bySource": "Utsläpp per källa",
+    "byCategory": "Utsläpp per kategori",
+    "sort": "Ordning",
+    "highest": "Högsta",
+    "lowest": "Lägsta",
+    "trend": "{scope} utsläppstrend",
+    "chartType": "Diagramtyp",
+    "area": "Yta",
+    "bar": "Staplar",
+    "inventory": "{scope} inventering av utsläppskällor",
+    "filter": "Filtrera kategorier",
+    "exportCsv": "Exportera CSV",
+    "subSources": "Underkällor",
+    "contribution": "Bidrag",
+    "status": "Status",
+    "sources": "{count, plural, one {# källa} other {# källor}}",
+    "standard": "Standard",
+    "active": "Aktiva data",
+    "none": "Inga utsläpp",
+    "noMatch": "Ingen kategori matchar ditt filter",
+    "counted": "Medräknad"
+  },
+  "site": {
+    "title": "Sammanfattning av platsens utsläpp",
+    "percentOfScope": "% av scope",
+    "avoided": "Undviket",
+    "totalGross": "Scope totalt (brutto)"
+  },
+  "energy": {
+    "title": "Energianalys",
+    "cvSettings": "Värmevärden",
+    "total": "Total energi (undre värmevärde)",
+    "gross": "Övre värmevärde",
+    "nonRenewable": "Icke-förnybar energi",
+    "renewable": "Förnybar energi",
+    "fuelCombustion": "Bränsleförbränning",
+    "purchasedEnergy": "Köpt energi",
+    "renewableElectricity": "Förnybar el",
+    "renewableFuels": "Förbränning av förnybara bränslen",
+    "ofTotal": "{share} av totalt",
+    "renewableShare": "Förnybar andel",
+    "flow": "Energiflöde",
+    "flowLabel": "{title}, från varje energislag till dess källor",
+    "fuels": "Bränslen per typ",
+    "netEnergy": "Nettoenergi (GJ)",
+    "grossEnergy": "Bruttoenergi (GJ)",
+    "unit": "GJ",
+    "empty": "Inga energidata för den här perioden",
+    "categories": {
+      "Gaseous fuels": "Gasformiga bränslen",
+      "Liquid fuels": "Flytande bränslen",
+      "Solid fuels": "Fasta bränslen",
+      "Biofuel": "Biobränsle",
+      "Biomass": "Biomassa",
+      "Biogas": "Biogas",
+      "Unknown": "Okänt"
+    }
+  }
+}

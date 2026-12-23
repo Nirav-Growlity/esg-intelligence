@@ -10,7 +10,8 @@ from django.http import HttpRequest
 from ninja import Router, Status
 
 from core.problems import Problem
-from dashboard.api import ALL_SITES, resolve_site
+from dashboard.api import ALL_SITES
+from dashboard.periods import resolve_site
 from reports import access, jobs
 from reports.dashboard_pdf import KIND, DashboardPdfIn
 from reports.schemas import JobStarted
