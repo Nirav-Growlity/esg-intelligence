@@ -88,6 +88,28 @@ def _field(
     return out
 
 
+def answered(
+    config: Mapping[str, Any], values: Mapping[str, Any], *, year: int
+) -> list[dict[str, Any]]:
+    """The visible answers as the form words them: each field's label and, for a select, its
+    option's."""
+    out = []
+    for field in config.get("fields") or []:
+        value = values.get(field["id"])
+        if (
+            field.get("type") in _LEFT_OUT
+            or is_empty(value)
+            or not is_field_visible(config, field, values, year=year)
+        ):
+            continue
+        text = str(value)
+        if field.get("type") == "select":
+            options = _options(config, field, values, year)
+            text = next((o["label"] for o in options if o["value"] == value), text)
+        out.append({"id": field["id"], "label": field.get("label") or field["id"], "value": text})
+    return out
+
+
 def brief(
     config: Mapping[str, Any],
     values: Mapping[str, Any],

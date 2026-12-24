@@ -15,6 +15,7 @@ from accounts.models import AccountStatus, OneTimeLink, OneTimeLinkPurpose, User
 from agents.models import AgentAccess, PendingAction
 from audit.models import LoginLog
 from audit.writer import record
+from documents.models import Document, DocumentLine
 from factors.models import (
     DatasetStatus,
     DatedFactor,
@@ -280,6 +281,20 @@ def make_pending_action(
     return PendingAction.objects.create(**values)
 
 
+def _document(org: Organization) -> Document:
+    return Document.objects.create(
+        org=org,
+        user=make_user(org),
+        key=f"documents/{org.org_code}/1_{uuid.uuid4().hex}.pdf",
+        file_name="a.pdf",
+        content_type="application/pdf",
+    )
+
+
+def _document_line(org: Organization) -> models.Model:
+    return DocumentLine.objects.create(org=org, document=_document(org), position=0, read={})
+
+
 # One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
 # any isolated model missing here, so a new table can't skip the check.
 ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
@@ -299,6 +314,8 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "notifications.notification": _notification,
     "agents.agentaccess": _agent_access,
     "agents.pendingaction": make_pending_action,
+    "documents.document": _document,
+    "documents.documentline": _document_line,
 }
 
 

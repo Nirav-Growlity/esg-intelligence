@@ -26,6 +26,7 @@ from accounts.principal import (
     scope_for,
     staff_context,
 )
+from agents.builtin import DOCUMENTS_CLIENT
 from agents.models import AgentAccess
 from operations.core import OperationError
 from tenancy.scope import Scope, activate, scoped
@@ -48,9 +49,11 @@ def bearer(request: HttpRequest) -> str | None:
     return value.strip() or None if scheme.lower() == "bearer" else None
 
 
-def agents_enabled(org_id: Any) -> bool:
+def agents_enabled(org_id: Any, client_id: str | None = None) -> bool:
+    """Whether the org's switch for this agent is on: the document reader has its own."""
+    switch = "documents_enabled" if client_id == DOCUMENTS_CLIENT else "enabled"
     with scoped(Scope(kind="org", org_id=org_id)):
-        return AgentAccess.objects.filter(org_id=org_id, enabled=True).exists()
+        return AgentAccess.objects.filter(org_id=org_id, **{switch: True}).exists()
 
 
 def may_authorize(user: User) -> OperationError | None:

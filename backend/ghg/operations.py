@@ -26,6 +26,7 @@ from django.utils import timezone
 from pydantic import Field
 
 from accounts.models import User
+from agents.builtin import DOCUMENTS_FOLDER
 from audit.writer import record
 from core.messages import message
 from core.schema import Schema
@@ -802,7 +803,10 @@ def _claim(upload: UUID, caller: Caller, config: Mapping[str, Any], folder: str)
 def _delete_unused_after_commit(org: Organization, key: str, edited: UUID) -> None:
     """Today the edit deleted the old object at once, even when the other leg of a return flight
     still used it, so that leg's download failed. It goes after commit, only when no undeleted
-    entry uses it; a failure is logged, as today."""
+    entry uses it; a failure is logged, as today. A bill serves every entry read from it, some of
+    them not confirmed yet: `documents.discard_old` removes it when none is left."""
+    if key.startswith(f"{DOCUMENTS_FOLDER}/"):
+        return
     in_use = (
         Entry.objects.filter(org_id=org.pk, file_key=key, deleted_at__isnull=True)
         .exclude(pk=edited)
@@ -878,7 +882,7 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
         key = (
             _claim(upload, caller, config, attachments.folder(org, site, year, month))
             if upload is not None
-            else None
+            else ctx.attachment_key
         )
 
         status = rules.approval_status(caller.user, org)

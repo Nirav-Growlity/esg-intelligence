@@ -12,7 +12,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { errorMessage } from '@/lib/errors'
 
-/** Staff switch for an organization's outside agents (ADR 0025). It applies at once. */
+/** Staff switches for an organization's outside agents (ADR 0025) and the built-in bill reader
+ * (ADR 0037). Each applies at once. */
 export function AgentAccess({ orgId }: { orgId: string }) {
   const t = useTranslations('agents.access')
   const tc = useTranslations('app.common')
@@ -20,9 +21,13 @@ export function AgentAccess({ orgId }: { orgId: string }) {
   const access = useAgentsAccessOf(orgId)
   const save = useAgentsSetAccess({
     mutation: {
-      onSuccess: ({ result }) => {
+      onSuccess: ({ result }, { data }) => {
         queryClient.setQueryData(getAgentsAccessOfQueryKey(orgId), result)
-        toast.success(t(result.enabled ? 'on' : 'off'))
+        toast.success(
+          typeof data.documentsEnabled === 'boolean'
+            ? t(result.documentsEnabled ? 'documentsOn' : 'documentsOff')
+            : t(result.enabled ? 'on' : 'off'),
+        )
       },
       onError: (error) => toast.error(errorMessage(error, tc('somethingWrong'))),
     },
@@ -35,20 +40,32 @@ export function AgentAccess({ orgId }: { orgId: string }) {
       </CardHeader>
       <CardContent>
         {access.data ? (
-          <label className="flex w-fit cursor-pointer items-center gap-3 text-sm font-medium">
-            <Switch
-              checked={access.data.enabled}
-              disabled={save.isPending}
-              onCheckedChange={(enabled) => save.mutate({ data: { orgId, enabled } })}
-            />
-            {t('label')}
-          </label>
+          <div className="grid gap-4">
+            <label className="flex w-fit cursor-pointer items-center gap-3 text-sm font-medium">
+              <Switch
+                checked={access.data.enabled}
+                disabled={save.isPending}
+                onCheckedChange={(enabled) => save.mutate({ data: { orgId, enabled } })}
+              />
+              {t('label')}
+            </label>
+            <label className="flex w-fit cursor-pointer items-center gap-3 text-sm font-medium">
+              <Switch
+                checked={access.data.documentsEnabled}
+                disabled={save.isPending}
+                onCheckedChange={(documentsEnabled) =>
+                  save.mutate({ data: { orgId, documentsEnabled } })
+                }
+              />
+              {t('documentsLabel')}
+            </label>
+          </div>
         ) : access.isError ? (
           <p role="alert" className="text-sm text-destructive">
             {tc('loadFailed')}
           </p>
         ) : (
-          <Skeleton className="h-6 w-48" />
+          <Skeleton className="h-16 w-72 max-w-full" />
         )}
       </CardContent>
     </Card>

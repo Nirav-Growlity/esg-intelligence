@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from factors.seed import ARCHIVE
-from ghg.brief import brief
+from ghg.brief import answered, brief
 
 YEAR = 2026
 DEFRA = [f"Q{n}" for n in range(1, 20)]
@@ -79,6 +79,20 @@ def test_a_search_that_matches_nothing_returns_no_options() -> None:
 
     assert found["options"] == []
     assert found["optionCount"] == 0
+
+
+def test_answers_read_as_the_form_words_them() -> None:
+    copper = fields("Q8", {}, search={"type": "copper"})["type"]["options"][0]
+
+    found = answered(
+        config("Q8"), {"type": copper["value"], "consumption": 5, "unknown": "x"}, year=YEAR
+    )
+
+    assert [(f["id"], f["value"]) for f in found] == [
+        ("type", copper["label"]),
+        ("consumption", "5"),
+    ]
+    assert found[0]["label"] != "type"
 
 
 def test_the_file_field_is_left_out() -> None:

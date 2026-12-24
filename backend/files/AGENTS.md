@@ -11,7 +11,7 @@ Object storage and uploads (M9, `docs/spec/files.md`, `docs/spec/_platform/files
 
 ## Operations
 
-None of its own. `ghg.start_upload` starts an entry's upload; `ghg.create_entry` and `ghg.update_entry` claim it.
+None of its own. `ghg.start_upload` starts an entry's upload; `ghg.create_entry` and `ghg.update_entry` claim it. `documents.start_upload` and `documents.read` do the same for a bill to be read, and `documents.discard_old` deletes the ones no entry kept.
 
 ## Invariants
 

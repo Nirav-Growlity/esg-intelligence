@@ -1,0 +1,94 @@
+{
+  "nav": "Bills and invoices",
+  "title": "Bills and invoices",
+  "off": "Document reading is off for your organization.",
+  "upload": {
+    "site": "Site",
+    "anySite": "Read from the bill",
+    "file": "Bill or invoice",
+    "drop": "Drop PDFs or photos here, or click to choose",
+    "sending": "Uploading {name}",
+    "tooLarge": "{name} is over 5 MB. Choose a smaller file.",
+    "wrongType": "{name} can't be read. Choose a PDF, PNG or JPG.",
+    "failed": "{name} could not be uploaded. Try again."
+  },
+  "columns": {
+    "file": "File",
+    "supplier": "Supplier",
+    "sentBy": "Added by",
+    "added": "Added",
+    "status": "Status"
+  },
+  "empty": "No bills yet. Add one and its entries appear here to confirm.",
+  "statuses": {
+    "queued": "Waiting",
+    "reading": "Reading",
+    "failed": "Not read",
+    "open": "{count, plural, one {# needs you} other {# need you}}",
+    "ready": "{count} ready to confirm",
+    "confirmed": "{count, plural, one {# entry added} other {# entries added}}",
+    "done": "Done",
+    "none": "No entries found"
+  },
+  "review": {
+    "back": "Bills and invoices",
+    "file": "The bill",
+    "openFile": "Open file",
+    "reading": "Reading the bill",
+    "waiting": "Waiting to read the bill",
+    "noLines": "No consumption found in this bill.",
+    "repeat": "This bill may already be entered: {name}",
+    "repeatUnnamed": "This bill may already be entered by someone else.",
+    "invoice": "Invoice {number}",
+    "errors": {
+      "too_long": "This file is too long to read. Split it and add the parts.",
+      "unreadable": "This file could not be opened. Check that it isn't locked, then add it again.",
+      "stopped": "Reading stopped because access changed. Add the file again.",
+      "failed": "This file could not be read. Add it again."
+    },
+    "confirm": "Confirm {count, plural, one {# entry} other {# entries}}",
+    "confirmed": "{count, plural, one {# entry added} other {# entries added}}",
+    "someFailed": "{count, plural, one {# entry could not be saved} other {# entries could not be saved}}"
+  },
+  "line": {
+    "entry": "Entry",
+    "onBill": "On the bill",
+    "site": "Site",
+    "month": "Month",
+    "period": "Period",
+    "amount": "Amount",
+    "item": "Item",
+    "cost": "Cost",
+    "notChosen": "Not chosen",
+    "chooseMonth": "Choose a month",
+    "chooseSite": "Choose a site",
+    "noSites": "No sites found",
+    "twoMonths": "This period covers more than one month.",
+    "unknown": "Entry type not chosen",
+    "states": {
+      "ready": "Ready",
+      "confirmed": "Added",
+      "dismissed": "Rejected"
+    },
+    "problems": {
+      "site": "Needs a site",
+      "period": "Needs a month",
+      "question": "Needs an entry type",
+      "flight": "Needs the airports",
+      "values": "Needs checking"
+    },
+    "edit": "Edit",
+    "reject": "Reject",
+    "rejected": "Entry rejected",
+    "to": "{start} to {end}"
+  },
+  "editor": {
+    "title": "Edit entry",
+    "question": "Entry type",
+    "chooseQuestion": "Choose an entry type",
+    "noQuestions": "No entry types found",
+    "period": "Month",
+    "saved": "Entry ready to confirm",
+    "noForm": "There is no form for this year. Choose another month."
+  }
+}

@@ -73,9 +73,9 @@ def actions(request: HttpRequest, status: str = ActionStatus.PENDING) -> Actions
     people = dict(
         User.objects.filter(pk__in={a.on_behalf_of_id for a in found}).values_list("pk", "name")
     )
-    enabled = AgentAccess.objects.filter(org_id=user.org_id, enabled=True).exists()
+    access = AgentAccess.objects.filter(org_id=user.org_id).first()
     return ActionsOut(
-        enabled=enabled,
+        enabled=access is not None and (access.enabled or access.documents_enabled),
         items=[
             ActionRow(
                 id=a.pk,
@@ -110,8 +110,10 @@ def access_of(request: HttpRequest, org_id: UUID) -> AgentAccessOut:
     principal: Principal = request.auth  # type: ignore[attr-defined]
     principal.require_staff("organizations.view")
     with scoped(current().platform()):
-        enabled = AgentAccess.objects.filter(org_id=org_id, enabled=True).exists()
-    return AgentAccessOut(org_id=org_id, enabled=enabled)
+        row = AgentAccess.objects.filter(org_id=org_id).first() or AgentAccess()
+    return AgentAccessOut(
+        org_id=org_id, enabled=row.enabled, documents_enabled=row.documents_enabled
+    )
 
 
 class ConsentOut(Schema):

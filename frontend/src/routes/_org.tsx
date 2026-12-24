@@ -8,6 +8,7 @@ import {
   Gauge,
   LayoutDashboard,
   Lock,
+  ReceiptText,
   Settings,
   UserRound,
 } from 'lucide-react'
@@ -51,6 +52,7 @@ function OrgLayout() {
   const tr = useTranslations('reports')
   const tn = useTranslations('app.nav')
   const ta = useTranslations('agents')
+  const tdoc = useTranslations('documents')
   const tu = useTranslations('app.userMenu')
   const openSettings = useOpenSettings()
   const translation = effectiveState(features, 'translation')
@@ -75,6 +77,9 @@ function OrgLayout() {
           icon: Factory,
           activeFor: ENTRY.test(pathname) ? [pathname] : [],
         },
+        ...(session.org?.documentsEnabled
+          ? [{ to: '/documents', label: tdoc('nav'), icon: ReceiptText }]
+          : []),
         ...(session.user.role === 'org_admin'
           ? [{ to: '/intensity-metrics', label: ti('title'), icon: Gauge }]
           : []),

@@ -39,6 +39,8 @@ import { Route as InvitationTokenRouteImport } from './routes/invitation.$token'
 import { Route as ResetPasswordIndexRouteImport } from './routes/reset-password.index'
 import { Route as ResetPasswordKeyRouteImport } from './routes/reset-password.$key'
 import { Route as OrgApprovalPendingReviewRouteImport } from './routes/_org/approval.pending-review'
+import { Route as OrgDocumentsIndexRouteImport } from './routes/_org/documents.index'
+import { Route as OrgDocumentsDocumentIdRouteImport } from './routes/_org/documents.$documentId'
 import { Route as OrgSettingTabRouteImport } from './routes/_org/setting.$tab'
 import { Route as OrgUserSettingRouteImport } from './routes/_org/user.setting'
 import { Route as AdminOrganizationIndexRouteImport } from './routes/admin/organization.index'
@@ -211,6 +213,16 @@ const OrgApprovalPendingReviewRoute =
     path: '/approval/pending-review',
     getParentRoute: () => OrgRoute,
   } as any)
+const OrgDocumentsIndexRoute = OrgDocumentsIndexRouteImport.update({
+  id: '/documents/',
+  path: '/documents/',
+  getParentRoute: () => OrgRoute,
+} as any)
+const OrgDocumentsDocumentIdRoute = OrgDocumentsDocumentIdRouteImport.update({
+  id: '/documents/$documentId',
+  path: '/documents/$documentId',
+  getParentRoute: () => OrgRoute,
+} as any)
 const OrgSettingTabRoute = OrgSettingTabRouteImport.update({
   id: '/setting/$tab',
   path: '/setting/$tab',
@@ -361,11 +373,13 @@ export interface FileRoutesByFullPath {
   '/admin/': typeof AdminIndexRoute
   '/reset-password/': typeof ResetPasswordIndexRoute
   '/approval/pending-review': typeof OrgApprovalPendingReviewRoute
+  '/documents/$documentId': typeof OrgDocumentsDocumentIdRoute
   '/setting/$tab': typeof OrgSettingTabRoute
   '/user/setting': typeof OrgUserSettingRoute
   '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
   '/admin/organization/create': typeof AdminOrganizationCreateRoute
   '/admin/user/setting': typeof AdminUserSettingRoute
+  '/documents/': typeof OrgDocumentsIndexRoute
   '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/user/': typeof AdminUserIndexRoute
   '/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
@@ -412,11 +426,13 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminIndexRoute
   '/reset-password': typeof ResetPasswordIndexRoute
   '/approval/pending-review': typeof OrgApprovalPendingReviewRoute
+  '/documents/$documentId': typeof OrgDocumentsDocumentIdRoute
   '/setting/$tab': typeof OrgSettingTabRoute
   '/user/setting': typeof OrgUserSettingRoute
   '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
   '/admin/organization/create': typeof AdminOrganizationCreateRoute
   '/admin/user/setting': typeof AdminUserSettingRoute
+  '/documents': typeof OrgDocumentsIndexRoute
   '/admin/organization': typeof AdminOrganizationIndexRoute
   '/admin/user': typeof AdminUserIndexRoute
   '/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
@@ -466,11 +482,13 @@ export interface FileRoutesById {
   '/admin/': typeof AdminIndexRoute
   '/reset-password/': typeof ResetPasswordIndexRoute
   '/_org/approval/pending-review': typeof OrgApprovalPendingReviewRoute
+  '/_org/documents/$documentId': typeof OrgDocumentsDocumentIdRoute
   '/_org/setting/$tab': typeof OrgSettingTabRoute
   '/_org/user/setting': typeof OrgUserSettingRoute
   '/admin/organization/$orgId': typeof AdminOrganizationOrgIdRoute
   '/admin/organization/create': typeof AdminOrganizationCreateRoute
   '/admin/user/setting': typeof AdminUserSettingRoute
+  '/_org/documents/': typeof OrgDocumentsIndexRoute
   '/admin/organization/': typeof AdminOrganizationIndexRoute
   '/admin/user/': typeof AdminUserIndexRoute
   '/_org/approval/ghg-emission/$siteId': typeof OrgApprovalGhgEmissionSiteIdRoute
@@ -520,11 +538,13 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/reset-password/'
     | '/approval/pending-review'
+    | '/documents/$documentId'
     | '/setting/$tab'
     | '/user/setting'
     | '/admin/organization/$orgId'
     | '/admin/organization/create'
     | '/admin/user/setting'
+    | '/documents/'
     | '/admin/organization/'
     | '/admin/user/'
     | '/approval/ghg-emission/$siteId'
@@ -571,11 +591,13 @@ export interface FileRouteTypes {
     | '/admin'
     | '/reset-password'
     | '/approval/pending-review'
+    | '/documents/$documentId'
     | '/setting/$tab'
     | '/user/setting'
     | '/admin/organization/$orgId'
     | '/admin/organization/create'
     | '/admin/user/setting'
+    | '/documents'
     | '/admin/organization'
     | '/admin/user'
     | '/approval/ghg-emission/$siteId'
@@ -624,11 +646,13 @@ export interface FileRouteTypes {
     | '/admin/'
     | '/reset-password/'
     | '/_org/approval/pending-review'
+    | '/_org/documents/$documentId'
     | '/_org/setting/$tab'
     | '/_org/user/setting'
     | '/admin/organization/$orgId'
     | '/admin/organization/create'
     | '/admin/user/setting'
+    | '/_org/documents/'
     | '/admin/organization/'
     | '/admin/user/'
     | '/_org/approval/ghg-emission/$siteId'
@@ -875,6 +899,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgApprovalPendingReviewRouteImport
       parentRoute: typeof OrgRoute
     }
+    '/_org/documents/': {
+      id: '/_org/documents/'
+      path: '/documents'
+      fullPath: '/documents/'
+      preLoaderRoute: typeof OrgDocumentsIndexRouteImport
+      parentRoute: typeof OrgRoute
+    }
+    '/_org/documents/$documentId': {
+      id: '/_org/documents/$documentId'
+      path: '/documents/$documentId'
+      fullPath: '/documents/$documentId'
+      preLoaderRoute: typeof OrgDocumentsDocumentIdRouteImport
+      parentRoute: typeof OrgRoute
+    }
     '/_org/setting/$tab': {
       id: '/_org/setting/$tab'
       path: '/setting/$tab'
@@ -1034,8 +1072,10 @@ interface OrgRouteChildren {
   OrgReportsRoute: typeof OrgReportsRoute
   OrgSitesRoute: typeof OrgSitesRoute
   OrgApprovalPendingReviewRoute: typeof OrgApprovalPendingReviewRoute
+  OrgDocumentsDocumentIdRoute: typeof OrgDocumentsDocumentIdRoute
   OrgSettingTabRoute: typeof OrgSettingTabRoute
   OrgUserSettingRoute: typeof OrgUserSettingRoute
+  OrgDocumentsIndexRoute: typeof OrgDocumentsIndexRoute
   OrgApprovalGhgEmissionSiteIdRoute: typeof OrgApprovalGhgEmissionSiteIdRoute
   OrgGhgEmissionSiteIdCalorificValuesRoute: typeof OrgGhgEmissionSiteIdCalorificValuesRoute
   OrgGhgEmissionSiteIdEnergyRoute: typeof OrgGhgEmissionSiteIdEnergyRoute
@@ -1060,8 +1100,10 @@ const OrgRouteChildren: OrgRouteChildren = {
   OrgReportsRoute: OrgReportsRoute,
   OrgSitesRoute: OrgSitesRoute,
   OrgApprovalPendingReviewRoute: OrgApprovalPendingReviewRoute,
+  OrgDocumentsDocumentIdRoute: OrgDocumentsDocumentIdRoute,
   OrgSettingTabRoute: OrgSettingTabRoute,
   OrgUserSettingRoute: OrgUserSettingRoute,
+  OrgDocumentsIndexRoute: OrgDocumentsIndexRoute,
   OrgApprovalGhgEmissionSiteIdRoute: OrgApprovalGhgEmissionSiteIdRoute,
   OrgGhgEmissionSiteIdCalorificValuesRoute:
     OrgGhgEmissionSiteIdCalorificValuesRoute,

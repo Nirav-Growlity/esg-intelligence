@@ -1,0 +1,36 @@
+# documents
+
+Bills and invoices a person sends to be read into GHG entries (ADR 0037). Claude Haiku reads the file on the worker, each line becomes a proposal in the review queue (`agents`), and the person confirms it beside the bill. New in the rebuild.
+
+## Owns
+
+- `models.py`: `Document` (`documents_document`, kind `org`: file, sender, status, supplier, invoice number, tokens used, `repeat_of`) and `DocumentLine` (`documents_line`, kind `org`: what was read, the entry made from it, and its problem or its proposal).
+- `reading.py`: `run`, the fixed steps: read the file into lines, fill each line's form, store the lines and submit the proposals in one transaction. `proposal` is the one place a line becomes a `ghg.create_entry` input.
+- `filling.py`: `fill`, one line's compact form (`ghg.brief`) answered step by step, with one correction.
+- `model.py`: `HaikuModel.ask`, the only call to Anthropic; `available()` (a `CLAUDE_API_KEY` is set) and `use(...)` for tests. `prompts.py`: the prompts and their output schemas.
+- `lines.py`: `state_of`, a line's state (`open`, `ready`, `confirmed`, `dismissed`), read from its proposal and never stored.
+- `tasks.py`: `documents.read` (two lanes by org), `documents.recover_stalled` (every 5 minutes) and `documents.discard_old` (daily at 00:45).
+- `api.py` (session only, under `/api/v1/documents/`): `list`, `document/{id}` and `document/{id}/file` (a redirect to a fresh signed link). An org admin sees the org's documents, others their own.
+
+## Operations
+
+`documents.start_upload`, `documents.read`, `documents.complete_line` (the person settles an open line, which then waits in the queue) and `documents.dismiss_line`. Confirming, editing and rejecting a proposal are the queue's own (`agents.confirm`, `agents.edit`, `agents.reject`).
+
+## Invariants
+
+- The model has no tools and saves nothing. Text in a document can at most word a proposal, which a person confirms.
+- Nothing is sent to Anthropic unless the org's `documents_enabled` switch is on. The switch and the person's access are checked again before the file is sent, before every four lines filled, and before the proposals are stored. Staff can't send documents, also not while logged in as a client.
+- The model chooses a site and question by number from what the person can reach and the org has on; anything else is dropped. With both Scope 3 methods on, only the DEFRA questions are offered.
+- A number in an answer must be printed on the bill. Nothing is prorated or converted: a period over two months, or a unit the form lacks, leaves the line open. So does a flight.
+- A request is counted before it is sent and refused above 90,000 tokens; past 100,000 the price is five times higher.
+- No transaction is open during a request. A run stores all its lines or none, so a retry can't duplicate proposals, and only the first run to finish counts. A line the model fails on is stored open; the others are kept.
+- Only the sender settles or confirms a document's lines. A repeat is flagged across the org, but names the other file only to someone who may see it.
+- An entry made from a document keeps the file as its Supporting Document. `Context.attachment_key` carries it and only the server sets it. One file serves every entry read from it, so an entry that drops it leaves the object; only `discard_old` deletes it, 30 days on, when no entry or waiting proposal uses it.
+
+## Running it
+
+The worker needs `CLAUDE_API_KEY`, and so does the web process, which hides the screen without one. Tests never call Anthropic.
+
+## Tests
+
+`tests/test_documents.py` (reading, settling, dismissing, access, the switch, repeats, cleanup), `tests/test_documents_queue.py` (lanes and recovery of a dead worker's job) and `tests/test_documents_model.py` (the request, the token limit, refusals).

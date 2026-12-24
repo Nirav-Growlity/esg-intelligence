@@ -1,4 +1,4 @@
-"""Outside agents: the per-org switch and the changes agents propose for a person to confirm."""
+"""Agents: the per-org switches and the changes agents propose for a person to confirm."""
 
 from typing import ClassVar
 
@@ -12,14 +12,17 @@ from tenancy.managers import OrgScopedManager
 
 
 class AgentAccess(models.Model):
-    """Whether outside agents may act for this org's people. No row means off; only staff
-    switch it (agents.set_access)."""
+    """Whether agents may act for this org's people. No row means off; only staff switch it
+    (agents.set_access)."""
 
     tenancy: ClassVar[Kind] = "org"
 
     id = uuidv7_pk()
     org = models.OneToOneField("orgs.Organization", on_delete=models.CASCADE, related_name="+")
+    # Outside agents.
     enabled = models.BooleanField(default=False)
+    # The built-in document reader, which sends customers' documents to Anthropic (ADR 0037).
+    documents_enabled = models.BooleanField(default=False, db_default=False)
     changed_by = models.UUIDField(null=True)
     changed_at = models.DateTimeField(db_default=Now())
 
@@ -65,6 +68,9 @@ class PendingAction(models.Model):
     agent_name = models.CharField(max_length=100, blank=True, default="")
     # Proposals sent together (a month of entries), confirmed together from the queue.
     batch_id = models.UUIDField(null=True)
+    # The object the entry gets as its Supporting Document. Set by the server's own document
+    # reader, never from an agent's input.
+    attachment_key = models.TextField(blank=True, default="", db_default="")
     # Sent by the agent; the same key and input returns the stored action instead of a second one.
     idempotency_key = models.CharField(max_length=200)
     input_hash = models.CharField(max_length=64)

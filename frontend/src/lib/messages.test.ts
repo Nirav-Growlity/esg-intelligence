@@ -29,6 +29,7 @@ describe('messagesFor', () => {
       'audit',
       'auth',
       'dashboard',
+      'documents',
       'factors',
       'ghg',
       'intensity',

@@ -67,9 +67,12 @@
     }
   },
   "access": {
-    "title": "Outside agents",
+    "title": "AI agents",
     "label": "Allow outside agents",
     "on": "Outside agents on",
-    "off": "Outside agents off"
+    "off": "Outside agents off",
+    "documentsLabel": "Read bills with AI (files are sent to Anthropic)",
+    "documentsOn": "Bill reading on",
+    "documentsOff": "Bill reading off"
   }
 }

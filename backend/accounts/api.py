@@ -52,6 +52,8 @@ class SessionOrg(Schema):
     expiry_date: datetime
     # Outside agents may act for this org's people (agents.AgentAccess).
     agents_enabled: bool = False
+    # People may send bills to the built-in document reader (ADR 0037).
+    documents_enabled: bool = False
 
 
 class SessionStaff(Schema):
@@ -73,10 +75,15 @@ class SessionOut(Schema):
     site_gate: SiteGate
 
 
-def agents_enabled(org_id: UUID) -> bool:
+def _agent_switches(org_id: UUID) -> dict[str, bool]:
     from agents.models import AgentAccess
+    from documents import model
 
-    return AgentAccess.objects.filter(org_id=org_id, enabled=True).exists()
+    access = AgentAccess.objects.filter(org_id=org_id).first() or AgentAccess()
+    return {
+        "agents_enabled": access.enabled,
+        "documents_enabled": access.documents_enabled and model.available(),
+    }
 
 
 @router.get("/session", response=SessionOut, operation_id="accounts_session")
@@ -95,7 +102,7 @@ def session(request: HttpRequest) -> SessionOut:
         org=SessionOrg.model_validate(
             {
                 **SessionOrg.model_validate(org, from_attributes=True).model_dump(),
-                "agents_enabled": agents_enabled(org.pk),
+                **_agent_switches(org.pk),
             }
         )
         if org

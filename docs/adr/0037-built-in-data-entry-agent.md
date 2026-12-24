@@ -38,6 +38,9 @@
 
 ## Consequences
 
-- Step 2 is built. Steps 3 to 7 follow, bills first, each with its own tests; accuracy is measured on made-up documents before the switch is offered to anyone.
+- Steps 2, 3, 4, 6 and 7 are built (`backend/documents`). Spreadsheets (5) follow. Accuracy is measured on made-up documents before the switch is offered to anyone.
+- Documents are read on two lanes of the worker that also builds reports, one org always on the same lane, so a pile of bills can't hold up reports. A job whose worker died is let go within 5 minutes and tried once more.
+- With both Scope 3 methods on, the reader uses the DEFRA questions only, so one bill isn't entered under each.
+- A number that isn't printed on the bill is refused, whatever the model answers.
 - Flights read by the built-in agent need a distance source on the server before they can be proposed; until then a flight is left for the person.
 - The owner sees a preview of the review screen before it is built.
