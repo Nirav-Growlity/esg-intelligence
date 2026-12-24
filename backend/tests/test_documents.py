@@ -1,6 +1,7 @@
 """Bills read into proposals (ADR 0037): the person uploads, the worker reads with a model that
 only returns values, and nothing is saved until the person confirms. The model here is a script."""
 
+import time
 from collections.abc import Callable, Iterator
 from datetime import timedelta
 from typing import Any
@@ -18,7 +19,7 @@ from accounts.models import User
 from agents.models import AgentAccess, PendingAction
 from audit.models import AuditLog
 from documents import model as model_module
-from documents import reading
+from documents import operations, reading
 from documents.model import Answer, TooLong, Unreadable
 from documents.models import Document, DocumentLine
 from documents.tasks import discard_old_documents, recover_stalled
@@ -425,6 +426,75 @@ def test_the_run_stops_between_steps_when_the_switch_goes_off(
     with scoped(org_scope(org)):
         assert Document.objects.get(pk=document_id).status == "failed"
         assert not PendingAction.objects.exists()
+
+
+def test_no_request_starts_once_the_switch_is_off(
+    signed_in: SignIn,
+    memory_storage: MemoryStorage,
+    org: Organization,
+    site: Site,
+    admin: User,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Off while a line is being filled: the request under way finishes, no other is sent."""
+    document_id = start(signed_in(admin), memory_storage)
+    checks = iter([None, None])
+    real = reading._principal
+
+    def check(*ids: Any) -> Any:
+        try:
+            next(checks)
+        except StopIteration:
+            raise reading.Stopped from None
+        return real(*ids)
+
+    def slow() -> Any:
+        time.sleep(0.3)
+        return answers(finished=False)
+
+    monkeypatch.setattr(reading, "CHECK_SECONDS", 0.02)
+    monkeypatch.setattr(reading, "_principal", check)
+
+    script = run(org, admin, document_id, bill(line()), slow, PETROL)
+
+    assert len(script.asked) == 2
+    with scoped(org_scope(org)):
+        assert Document.objects.get(pk=document_id).error == "stopped"
+        assert not PendingAction.objects.exists()
+
+
+def test_a_chosen_site_keeps_the_others_to_ourselves(
+    signed_in: SignIn, memory_storage: MemoryStorage, org: Organization, site: Site, admin: User
+) -> None:
+    make_site(org, name="Secret Lab")
+    client = signed_in(admin)
+    chosen = start(client, memory_storage, siteId=str(site.pk))
+    left_open = start(client, memory_storage)
+
+    known = run(org, admin, chosen, bill(line(site="")), PETROL)
+    asked = run(org, admin, left_open, bill(line(site="²")), PETROL)
+
+    assert "Secret Lab" not in str(known.asked[0]["content"][1])
+    assert "Secret Lab" in str(asked.asked[0]["content"][1])
+    with scoped(org_scope(org)):
+        assert DocumentLine.objects.get(document_id=chosen).site_id == site.pk
+        assert DocumentLine.objects.get(document_id=left_open).problem == "site"
+
+
+def test_an_organizations_documents_a_day_are_limited(
+    signed_in: SignIn,
+    memory_storage: MemoryStorage,
+    org: Organization,
+    admin: User,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(operations, "DOCUMENTS_PER_DAY", 1)
+    client = signed_in(admin)
+    start(client, memory_storage)
+
+    refused = post(client, "read", {"uploadId": upload(client, memory_storage)})
+
+    assert (refused.status_code, refused.json()["type"]) == (429, "daily_limit")
 
 
 # Failure, repeats, rerun

@@ -5,18 +5,19 @@
 3. one transaction stores the lines and submits the proposals.
 
 The model has no tools and saves nothing. The person's access and the switch are checked again
-before the file is sent, before every few lines and before anything is stored, and no transaction
-is open during a request. A run that dies leaves nothing
-behind but the document's status, so running it again is safe.
+before the file is sent, every few seconds while the lines are filled and before anything is
+stored, and no transaction is open during a request. A run that dies leaves nothing behind but
+the document's status, so running it again is safe.
 """
 
 import base64
 import hashlib
 from collections.abc import Iterator, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date
+from threading import Event
 from typing import Any, Final
 from uuid import UUID
 
@@ -34,7 +35,7 @@ from agents.operations import ProposeIn, submit
 from audit.writer import record
 from documents import model as model_module
 from documents.filling import Filled, fill
-from documents.model import DocumentModel, TooLong, Unreadable
+from documents.model import Answer, DocumentModel, TooLong, Unreadable
 from documents.models import Document, DocumentError, DocumentLine, DocumentStatus, LineProblem
 from documents.prompts import QUESTIONS, READ, read_schema
 from factors.models import Method
@@ -53,6 +54,7 @@ log = structlog.get_logger(__name__)
 # More lines than this on one bill are read, but wait for the person unfilled.
 MAX_FILLED: Final = 40
 SIDE_BY_SIDE: Final = 4
+CHECK_SECONDS: Final = 2.0
 UNFINISHED: Final = (DocumentStatus.QUEUED, DocumentStatus.READING)
 
 
@@ -204,7 +206,11 @@ def _read(document: Document, org_id: UUID, user_id: UUID) -> None:
     document.sha256 = hashlib.sha256(body).hexdigest()
     found = ask.ask(
         system=READ,
-        content=[_file(document.content_type, body), _choices(places, codes)],
+        content=[
+            _file(document.content_type, body),
+            # The person's other sites are nobody's business once they chose one.
+            _choices([] if document.site_id else places, codes),
+        ],
         schema=read_schema(codes),
         effort="medium",
     )
@@ -247,7 +253,7 @@ def _file(content_type: str, body: bytes) -> dict[str, Any]:
 
 
 def _choices(places: list[_Place], codes: list[str]) -> dict[str, Any]:
-    sites = "\n".join(f"{n}. {place.text}" for n, place in enumerate(places, 1))
+    sites = "\n".join(f"{n}. {place.text}" for n, place in enumerate(places, 1)) or "none"
     questions = "\n".join(f"{code}: {QUESTIONS[code]}" for code in codes)
     return {"type": "text", "text": f"Sites:\n{sites}\n\nQuestions:\n{questions}"}
 
@@ -274,7 +280,7 @@ def _line(
         period = (end.year, end.month)
     site = raw["site"].strip()
     site_id = chosen
-    if site_id is None and site.isdigit() and 1 <= int(site) <= len(places):
+    if site_id is None and site.isdecimal() and 1 <= int(site) <= len(places):
         site_id = places[int(site) - 1].id
     # The API may return an allowed value in another case.
     code = raw["question"].upper()
@@ -295,13 +301,33 @@ def _fill_all(ask: DocumentModel, lines: list[_Line], org_id: UUID, user_id: UUI
                 work.append((line, config))
     if not work:
         return
+    until = _Until(ask, Event())
     for start in range(0, len(work), SIDE_BY_SIDE):
         _principal(org_id, user_id)
         batch = work[start : start + SIDE_BY_SIDE]
         with ThreadPoolExecutor(max_workers=SIDE_BY_SIDE) as pool:
-            filled = pool.map(lambda item: _filled(ask, *item), batch)
-            for (line, _), result in zip(batch, filled, strict=True):
-                line.filled = result
+            jobs = [pool.submit(_filled, until, line, config) for line, config in batch]
+            try:
+                while wait(jobs, timeout=CHECK_SECONDS).not_done:
+                    _principal(org_id, user_id)
+            except BaseException:
+                until.over.set()
+                raise
+            for (line, _), job in zip(batch, jobs, strict=True):
+                line.filled = job.result()
+
+
+@dataclass(frozen=True)
+class _Until:
+    """The model until the run is stopped. A request already sent still finishes."""
+
+    model: DocumentModel
+    over: Event
+
+    def ask(self, **request: Any) -> Answer:
+        if self.over.is_set():
+            raise Stopped
+        return self.model.ask(**request)
 
 
 def _filled(ask: DocumentModel, line: _Line, config: Mapping[str, Any]) -> Filled:

@@ -69,6 +69,8 @@ interface ShellProps {
   headerActions?: ReactNode
   /** Under the page (the org's site footer). */
   footer?: ReactNode
+  /** Beside the page (the assistant). */
+  aside?: ReactNode
   children: ReactNode
 }
 
@@ -106,6 +108,7 @@ export function AppShell({
   language,
   headerActions,
   footer,
+  aside,
   children,
 }: ShellProps) {
   const t = useTranslations('app.nav')
@@ -261,6 +264,7 @@ export function AppShell({
         </div>
         {footer}
       </SidebarInset>
+      {aside}
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} groups={paletteGroups} />
       {session.impersonation && session.org && (
         <ImpersonationBadge name={session.org.companyName || session.user.name} />

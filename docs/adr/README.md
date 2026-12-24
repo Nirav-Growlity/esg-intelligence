@@ -41,6 +41,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0035](0035-settings-window-and-account-menu.md) | Settings window and account menu | Theme, language and account in one header menu; Settings as a window over the current page; Organization read first, figures as tiles, users by site, activity log beside its details (amends 0023, 0033) |
 | [0036](0036-scope-summaries-energy-and-site-summary.md) | Scope summaries, Energy Analytics and Site Summary | Accepted. Per-site summaries in the question list, from the totals engine; Data Completion counts the period's answered questions; the energy page joins the first release (amends 0034, `v1-ghg-decisions.md`) |
 | [0037](0037-built-in-data-entry-agent.md) | Built-in data entry agent and compact forms | Claude Haiku 5.5 on our worker under 100k tokens; compact forms without factors (`get_form_fields`); bills proposed for a person, spreadsheets mapped into the bulk grid; own per-org switch; ERP rows wait for a person (amends 0021, 0025) |
+| [0038](0038-assistant.md) | The assistant | One panel beside every page for questions and data entry; typed tools, never SQL; figures built by the server; conversations private to the person; 20M tokens a day per org; no fine-tuning (amends 0025, 0037; overrides `spec/assistant.md`) |
 
 ## Open for later milestones
 
@@ -69,6 +70,8 @@ The M0 review items are done: owner and app database roles with `FORCE ROW LEVEL
 - Agents (ADR 0025): proposals cover single GHG entries; bulk upload stays a person's job. The audit export's columns don't name the agent yet (the screens do).
 - The M10 strings (`messages/en/agents.json`, `audit.json` `drawer.viaAgent`) are English only; the other 13 locales fall back to English until they are translated as ADR 0024 describes.
 - Agents: a proposal the person edited still names the agent on its confirmed audit rows. Approve and reject of an entry don't move its `updated_at`, so the changed-since check doesn't see them (the operation rechecks its own rules at confirm). The MCP rate limit is approximate under parallel calls (`DatabaseCache.incr` reads, then writes). `prompt=login` from a signed-in person doesn't ask for the password again.
+- Pillow 13.0.0 has an open advisory without a fixed version (GHSA-rr9w-vmjp-9cg9, `ImageMath`). Nothing here uses `ImageMath`; update when a fix ships (`uv audit`).
+- Bills (ADR 0037): the numbers Claude reads are not compared with the file, so the person has to. Comparing them with a PDF's text layer needs a new library.
 - M11: re-run B1 on the environment going live and import that export.
 - M11: the app serves stored files from today's bucket (ADR 0026 item 8), but `orgs/logo.py` and `orgs/AGENTS.md` assume a bucket per environment and write new logo keys with no prefix. Settle the key layout for a bucket shared with today's prefixed keys before go-live.
 - M11: users merged by email (ADR 0026 item 10) live only in the importer, not in `legacy_id_map`, whose new ids are unique. A later module's import (suppliers) that points at a merged user's old id must resolve it the same way.

@@ -68,3 +68,13 @@ def org_policies(table: str, column: str = "org_id") -> migrations.RunSQL:
             "tenant_delete": f"FOR DELETE USING ({mine})",
         },
     )
+
+
+def person_policies(table: str) -> migrations.RunSQL:
+    """Rows belong to one person: no colleague, org admin or staff scope reaches them, and
+    neither does a staff member logged in as that person."""
+    mine = (
+        "app_scope() = 'org' AND org_id = app_org_id() AND user_id = app_user_id()"
+        " AND app_impersonator_id() IS NULL"
+    )
+    return policies(table, {"person_all": f"FOR ALL USING ({mine}) WITH CHECK ({mine})"})

@@ -26,6 +26,7 @@ describe('messagesFor', () => {
       'agents',
       'app',
       'approvals',
+      'assistant',
       'audit',
       'auth',
       'dashboard',

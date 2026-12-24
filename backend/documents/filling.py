@@ -17,6 +17,8 @@ from ghg.validation import is_empty
 MAX_STEPS: Final = 10
 # No bill prints a longer one, and writing 1e1000000 out in full would hold the worker for minutes.
 MAX_DIGITS: Final = 15
+# Text on the form, but the calculation multiplies it (C14, ghg.calc.protocol).
+NUMBERS_AS_TEXT: Final = frozenset({"ad_floor_area"})
 NOT_ON_DOCUMENT: Final = "Use a number from the line, unchanged."
 
 
@@ -38,6 +40,8 @@ def number(text: Any) -> Decimal | None:
 
 
 def _printed(line: Mapping[str, Any]) -> set[Decimal]:
+    """The numbers of the first reading. They are the model's own, so this keeps a filled form
+    true to what the person sees beside the bill, not to the bill itself."""
     texts = [line["quantity"], line["amount"], *(fact["value"] for fact in line["facts"])]
     return {found for text in texts if (found := number(text)) is not None}
 
@@ -62,15 +66,15 @@ def _take(
             continue
         if not text:
             values.pop(name, None)
-        elif found["type"] == "number":
+        elif found["type"] == "number" or name in NUMBERS_AS_TEXT:
             value = number(text)
-            # A bill is never converted or prorated: only what it prints goes in, also for a
+            # A bill is never converted or prorated: only what was read goes in, also for a
             # calculated field, whose sum nothing on the server checks (ADR 0037).
             if value is None or value not in printed:
                 values.pop(name, None)
                 refused[name] = NOT_ON_DOCUMENT
             else:
-                values[name] = _as_sent(value)
+                values[name] = text if name in NUMBERS_AS_TEXT else _as_sent(value)
         else:
             values[name] = text
     return refused

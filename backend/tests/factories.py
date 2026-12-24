@@ -13,6 +13,7 @@ from django.utils import timezone
 from accounts.links import issue
 from accounts.models import AccountStatus, OneTimeLink, OneTimeLinkPurpose, User
 from agents.models import AgentAccess, PendingAction
+from assistant.models import Conversation, DailyUse, Message
 from audit.models import LoginLog
 from audit.writer import record
 from documents.models import Document, DocumentLine
@@ -295,6 +296,22 @@ def _document_line(org: Organization) -> models.Model:
     return DocumentLine.objects.create(org=org, document=_document(org), position=0, read={})
 
 
+def _daily_use(org: Organization) -> models.Model:
+    return DailyUse.objects.create(org=org, day=timezone.localdate(), tokens=1)
+
+
+def _conversation(user: User) -> Conversation:
+    assert user.org is not None
+    return Conversation.objects.create(org=user.org, user=user, title="Electricity")
+
+
+def _message(user: User) -> models.Model:
+    assert user.org is not None
+    return Message.objects.create(
+        org=user.org, user=user, conversation=_conversation(user), role="user"
+    )
+
+
 # One row-maker per isolated model, run in the owning org's scope. The cross-org test fails on
 # any isolated model missing here, so a new table can't skip the check.
 ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
@@ -316,6 +333,13 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "agents.pendingaction": make_pending_action,
     "documents.document": _document,
     "documents.documentline": _document_line,
+    "assistant.dailyuse": _daily_use,
+}
+
+# The same for `person` models, run as the person in their org's scope.
+ROW_OF_PERSON: dict[str, Callable[[User], models.Model]] = {
+    "assistant.conversation": _conversation,
+    "assistant.message": _message,
 }
 
 

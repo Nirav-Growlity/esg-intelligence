@@ -19,10 +19,11 @@ Bills and invoices a person sends to be read into GHG entries (ADR 0037). Claude
 ## Invariants
 
 - The model has no tools and saves nothing. Text in a document can at most word a proposal, which a person confirms.
-- Nothing is sent to Anthropic unless the org's `documents_enabled` switch is on. The switch and the person's access are checked again before the file is sent, before every four lines filled, and before the proposals are stored. Staff can't send documents, also not while logged in as a client.
+- Nothing is sent to Anthropic unless the org's `documents_enabled` switch is on. The switch and the person's access are checked again before the file is sent, every 2 seconds while lines are filled, and before the proposals are stored; a request already sent still finishes. Staff can't send documents, also not while logged in as a client.
 - The model chooses a site and question by number from what the person can reach and the org has on; anything else is dropped. With both Scope 3 methods on, only the DEFRA questions are offered.
-- A number in an answer must be printed on the bill. Nothing is prorated or converted: a period over two months, or a unit the form lacks, leaves the line open. So does a flight.
+- A number in a filled form must be one of the first reading's. That reading is the model's own, and nothing compares it with the file: the person does, with the bill beside it. Nothing is prorated or converted: a period over two months, or a unit the form lacks, leaves the line open. So does a flight.
 - A request is counted before it is sent and refused above 90,000 tokens; past 100,000 the price is five times higher.
+- An org sends at most 500 documents a day. When the person chose the site, no other site's name or address is sent.
 - No transaction is open during a request. A run stores all its lines or none, so a retry can't duplicate proposals, and only the first run to finish counts. A line the model fails on is stored open; the others are kept.
 - Only the sender settles or confirms a document's lines. A repeat is flagged across the org, but names the other file only to someone who may see it.
 - An entry made from a document keeps the file as its Supporting Document. `Context.attachment_key` carries it and only the server sets it. One file serves every entry read from it, so an entry that drops it leaves the object; only `discard_old` deletes it, 30 days on, when no entry or waiting proposal uses it.

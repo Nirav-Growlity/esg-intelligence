@@ -15,6 +15,7 @@ import {
 import { useTranslations } from 'use-intl'
 
 import { AppShell, type NavItem } from '@/components/app-shell'
+import { Assistant, AssistantLauncher } from '@/components/assistant/assistant'
 import { NotificationBell } from '@/components/notifications/notification-bell'
 import { SettingsOverlay } from '@/components/settings/settings-window'
 import { SiteFooter } from '@/components/site-footer'
@@ -127,8 +128,15 @@ function OrgLayout() {
       ]}
       showTheme={effectiveState(features, 'theme_switch') === 'enabled'}
       language={translation}
-      headerActions={<NotificationBell />}
+      headerActions={
+        <>
+          {session.org?.assistantEnabled && <AssistantLauncher />}
+          <NotificationBell />
+        </>
+      }
       footer={!NO_FOOTER.test(pathname) && <SiteFooter />}
+      // Someone else may sign in from another tab; the conversation goes with its person.
+      aside={session.org?.assistantEnabled && <Assistant key={session.user.id} />}
     >
       <Outlet />
       <SettingsOverlay />

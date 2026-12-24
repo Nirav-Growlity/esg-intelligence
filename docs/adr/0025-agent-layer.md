@@ -1,6 +1,6 @@
 # 0025 Agent layer: OAuth server, MCP endpoint, pending actions, UI SDK
 
-- Status: accepted
+- Status: accepted; amended by ADR 0038
 - Date: 2026-12-18
 - Decided by: the owner, before M10
 - Settles: the M10 open items in `docs/adr/README.md` (allauth's OAuth provider or django-oauth-toolkit, UI SDK as a shadcn base, MCP auth details) and the carried item on agent tokens for the forms API. Amends ADR 0001 (agent tokens row) and ADR 0002 (A2). New behaviour with no counterpart in today's app (`_platform/ai-features.md` has no outside agents), so it overrides nothing in the specs.

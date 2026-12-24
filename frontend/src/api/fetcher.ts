@@ -93,6 +93,15 @@ export async function apiFile(
   }
 }
 
+/** For the endpoint that answers as it writes (the assistant). */
+export async function apiStream(
+  url: string,
+  init: RequestInit = {},
+): Promise<ReadableStream<Uint8Array>> {
+  const { body } = await send(url, init)
+  return body ?? new ReadableStream({ start: (controller) => controller.close() })
+}
+
 /** Orval types every generated hook's error as ErrorType<Problem>; ours always throws ApiError. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export type ErrorType<_Problem> = ApiError

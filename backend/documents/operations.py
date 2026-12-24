@@ -1,6 +1,7 @@
 """What a person does with a document: send it, settle a line the reader could not, or drop one.
 Confirming is the review queue's own operation (`agents.confirm`)."""
 
+from datetime import timedelta
 from typing import Any, Final
 from uuid import UUID, uuid7
 
@@ -34,6 +35,11 @@ LIMITS: Final = Limits(
 )
 UNAVAILABLE = OperationError(409, "unavailable", "Document reading is not available.")
 SITE_NOT_FOUND = OperationError(404, "not_found", "Site not found.")
+# A person sends tens of bills a day. This keeps one account from running up Claude's costs.
+DOCUMENTS_PER_DAY: Final = 500
+DAILY_LIMIT = OperationError(
+    429, "daily_limit", "Your organization has reached today's limit for documents."
+)
 LINE_NOT_FOUND = OperationError(404, "not_found", "Line not found.")
 LINE_DONE = OperationError(409, "already_decided", "This line was already decided.")
 
@@ -140,6 +146,9 @@ class ReadDocument(Operation[DocumentReadIn, DocumentReadOut]):
         user = principal.user
         if data.site_id and not reachable_sites(user).filter(pk=data.site_id).exists():
             raise SITE_NOT_FOUND
+        since = timezone.now() - timedelta(days=1)
+        if Document.objects.filter(org=org, created_at__gt=since).count() >= DOCUMENTS_PER_DAY:
+            raise DAILY_LIMIT
         try:
             key = uploads.claim(data.upload_id, user_id=user.pk, folder=_folder(org), limits=LIMITS)
         except UploadRefused as err:

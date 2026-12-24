@@ -807,6 +807,24 @@
         "title": "AgentAccessOut",
         "type": "object"
       },
+      "Answered": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "title": "Answered",
+        "type": "object"
+      },
       "ApproveDraftResult": {
         "properties": {
           "dryRun": {
@@ -904,6 +922,172 @@
           "startYear"
         ],
         "title": "ArchiveYear",
+        "type": "object"
+      },
+      "AskContext": {
+        "description": "What the person has open.",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "page": {
+            "default": "",
+            "maxLength": 40,
+            "pattern": "^[a-z0-9-]*$",
+            "title": "Page",
+            "type": "string"
+          },
+          "siteId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Siteid"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "pattern": "^20\\d\\d-(0[1-9]|1[0-2])$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          }
+        },
+        "title": "AskContext",
+        "type": "object"
+      },
+      "AskIn": {
+        "properties": {
+          "context": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AskContext"
+              }
+            ],
+            "default": {
+              "end": null,
+              "page": "",
+              "siteId": null,
+              "start": null
+            }
+          },
+          "conversationId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversationid"
+          },
+          "replaces": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces"
+          },
+          "text": {
+            "maxLength": 4000,
+            "pattern": "\\S",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "AskIn",
+        "type": "object"
+      },
+      "AskOut": {
+        "properties": {
+          "answerId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answerid"
+          },
+          "conversationId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversationid"
+          },
+          "questionId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Questionid"
+          }
+        },
+        "required": [
+          "conversationId",
+          "questionId",
+          "answerId"
+        ],
+        "title": "AskOut",
+        "type": "object"
+      },
+      "AskResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/AskOut"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "AskResult",
         "type": "object"
       },
       "AssignedSite": {
@@ -2145,6 +2329,74 @@
         "title": "Contact",
         "type": "object"
       },
+      "ConversationOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageRow"
+            },
+            "title": "Messages",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "messages"
+        ],
+        "title": "ConversationOut",
+        "type": "object"
+      },
+      "ConversationRow": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "title": "Updatedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "updatedAt"
+        ],
+        "title": "ConversationRow",
+        "type": "object"
+      },
+      "ConversationsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationRow"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "ConversationsOut",
+        "type": "object"
+      },
       "CreateCeaResult": {
         "properties": {
           "dryRun": {
@@ -2946,6 +3198,51 @@
           "result"
         ],
         "title": "DecideGhgResult",
+        "type": "object"
+      },
+      "DeleteConversationIn": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "DeleteConversationIn",
+        "type": "object"
+      },
+      "DeleteConversationOut": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "DeleteConversationOut",
+        "type": "object"
+      },
+      "DeleteConversationResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/DeleteConversationOut"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "DeleteConversationResult",
         "type": "object"
       },
       "DeleteEntryIn": {
@@ -4126,6 +4423,183 @@
         "title": "EditResult",
         "type": "object"
       },
+      "EmissionsResult": {
+        "properties": {
+          "approvedOnly": {
+            "title": "Approvedonly",
+            "type": "boolean"
+          },
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "compareEnd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Compareend"
+          },
+          "compareStart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comparestart"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "groupBy": {
+            "enum": [
+              "none",
+              "site",
+              "month",
+              "year",
+              "category"
+            ],
+            "title": "Groupby",
+            "type": "string"
+          },
+          "kind": {
+            "const": "emissions",
+            "default": "emissions",
+            "title": "Kind",
+            "type": "string"
+          },
+          "measures": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/EmissionsRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "siteCount": {
+            "title": "Sitecount",
+            "type": "integer"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteRef"
+            },
+            "title": "Sites",
+            "type": "array"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "total": {
+            "$ref": "#/components/schemas/EmissionsRow"
+          }
+        },
+        "required": [
+          "groupBy",
+          "start",
+          "end",
+          "sites",
+          "siteCount",
+          "approvedOnly",
+          "measures",
+          "rows",
+          "total",
+          "at"
+        ],
+        "title": "EmissionsResult",
+        "type": "object"
+      },
+      "EmissionsRow": {
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "default": "",
+            "title": "Label",
+            "type": "string"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous"
+          },
+          "values": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Values",
+            "type": "object"
+          }
+        },
+        "required": [
+          "key",
+          "values"
+        ],
+        "title": "EmissionsRow",
+        "type": "object"
+      },
       "EnergyAnalyticsOut": {
         "description": "GJ to three decimals; net except `total_gross`.",
         "properties": {
@@ -4203,6 +4677,79 @@
         "title": "EnergyAnalyticsOut",
         "type": "object"
       },
+      "EntriesResult": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "kind": {
+            "const": "entries",
+            "default": "entries",
+            "title": "Kind",
+            "type": "string"
+          },
+          "order": {
+            "enum": [
+              "newest",
+              "largest"
+            ],
+            "title": "Order",
+            "type": "string"
+          },
+          "questionCodes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Questioncodes",
+            "type": "array"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/EntryLine"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "siteCount": {
+            "title": "Sitecount",
+            "type": "integer"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteRef"
+            },
+            "title": "Sites",
+            "type": "array"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "sites",
+          "siteCount",
+          "questionCodes",
+          "order",
+          "count",
+          "rows",
+          "at"
+        ],
+        "title": "EntriesResult",
+        "type": "object"
+      },
       "EntryChange": {
         "properties": {
           "changed": {
@@ -4214,6 +4761,98 @@
           "changed"
         ],
         "title": "EntryChange",
+        "type": "object"
+      },
+      "EntryLine": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/Answered"
+            },
+            "title": "Answers",
+            "type": "array"
+          },
+          "approvalStatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approvalstatus"
+          },
+          "emission": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Emission"
+          },
+          "factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor"
+          },
+          "factorSource": {
+            "title": "Factorsource",
+            "type": "string"
+          },
+          "factorUnit": {
+            "title": "Factorunit",
+            "type": "string"
+          },
+          "hasFile": {
+            "title": "Hasfile",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "methodology": {
+            "default": "",
+            "title": "Methodology",
+            "type": "string"
+          },
+          "month": {
+            "title": "Month",
+            "type": "string"
+          },
+          "questionCode": {
+            "title": "Questioncode",
+            "type": "string"
+          },
+          "site": {
+            "$ref": "#/components/schemas/SiteRef"
+          }
+        },
+        "required": [
+          "id",
+          "site",
+          "questionCode",
+          "month",
+          "emission",
+          "approvalStatus",
+          "answers",
+          "factor",
+          "factorUnit",
+          "factorSource",
+          "hasFile"
+        ],
+        "title": "EntryLine",
         "type": "object"
       },
       "EntryList": {
@@ -5450,6 +6089,97 @@
         "title": "FuelEnergyOut",
         "type": "object"
       },
+      "GapRow": {
+        "properties": {
+          "filled": {
+            "title": "Filled",
+            "type": "integer"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "questionCode": {
+            "title": "Questioncode",
+            "type": "string"
+          },
+          "site": {
+            "$ref": "#/components/schemas/SiteRef"
+          }
+        },
+        "required": [
+          "site",
+          "questionCode",
+          "missing",
+          "filled"
+        ],
+        "title": "GapRow",
+        "type": "object"
+      },
+      "GapsResult": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "title": "At",
+            "type": "string"
+          },
+          "complete": {
+            "title": "Complete",
+            "type": "integer"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "kind": {
+            "const": "gaps",
+            "default": "gaps",
+            "title": "Kind",
+            "type": "string"
+          },
+          "more": {
+            "title": "More",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/GapRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "siteCount": {
+            "title": "Sitecount",
+            "type": "integer"
+          },
+          "sites": {
+            "items": {
+              "$ref": "#/components/schemas/SiteRef"
+            },
+            "title": "Sites",
+            "type": "array"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "sites",
+          "siteCount",
+          "rows",
+          "more",
+          "complete",
+          "at"
+        ],
+        "title": "GapsResult",
+        "type": "object"
+      },
       "GenerateIn": {
         "description": "Checked by hand after parsing, so a refusal carries today's message and status.",
         "properties": {
@@ -6459,6 +7189,68 @@
           "status"
         ],
         "title": "JobStatus",
+        "type": "object"
+      },
+      "LinkPart": {
+        "description": "A page of the app by name; the panel knows its address.",
+        "properties": {
+          "end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "methodology": {
+            "default": "",
+            "title": "Methodology",
+            "type": "string"
+          },
+          "page": {
+            "title": "Page",
+            "type": "string"
+          },
+          "questionCode": {
+            "default": "",
+            "title": "Questioncode",
+            "type": "string"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "type": {
+            "const": "link",
+            "default": "link",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "title": "LinkPart",
         "type": "object"
       },
       "ListFilters": {
@@ -7572,6 +8364,94 @@
           "changed"
         ],
         "title": "MeasurementYearOut",
+        "type": "object"
+      },
+      "MessageRow": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "parts": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "link": "#/components/schemas/LinkPart",
+                  "result": "#/components/schemas/ResultPart",
+                  "text": "#/components/schemas/TextPart"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/TextPart"
+                },
+                {
+                  "$ref": "#/components/schemas/ResultPart"
+                },
+                {
+                  "$ref": "#/components/schemas/LinkPart"
+                }
+              ]
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "role": {
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "running",
+              "done",
+              "stopped",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "unverified": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unverified",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "role",
+          "parts",
+          "status",
+          "error",
+          "steps",
+          "unverified",
+          "createdAt"
+        ],
+        "title": "MessageRow",
         "type": "object"
       },
       "ModuleActionCount": {
@@ -10076,6 +10956,52 @@
         "title": "ResendInviteResult",
         "type": "object"
       },
+      "ResultPart": {
+        "properties": {
+          "result": {
+            "discriminator": {
+              "mapping": {
+                "emissions": "#/components/schemas/EmissionsResult",
+                "entries": "#/components/schemas/EntriesResult",
+                "gaps": "#/components/schemas/GapsResult"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EmissionsResult"
+              },
+              {
+                "$ref": "#/components/schemas/EntriesResult"
+              },
+              {
+                "$ref": "#/components/schemas/GapsResult"
+              }
+            ],
+            "title": "Result"
+          },
+          "type": {
+            "const": "result",
+            "default": "result",
+            "title": "Type",
+            "type": "string"
+          },
+          "view": {
+            "enum": [
+              "table",
+              "chart"
+            ],
+            "title": "View",
+            "type": "string"
+          }
+        },
+        "required": [
+          "view",
+          "result"
+        ],
+        "title": "ResultPart",
+        "type": "object"
+      },
       "Revision": {
         "properties": {
           "action": {
@@ -10414,6 +11340,11 @@
           "agentsEnabled": {
             "default": false,
             "title": "Agentsenabled",
+            "type": "boolean"
+          },
+          "assistantEnabled": {
+            "default": false,
+            "title": "Assistantenabled",
             "type": "boolean"
           },
           "companyName": {
@@ -11624,6 +12555,25 @@
         "title": "SiteMetricsVerifyIn",
         "type": "object"
       },
+      "SiteRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "SiteRef",
+        "type": "object"
+      },
       "SiteRow": {
         "properties": {
           "about": {
@@ -12326,6 +13276,24 @@
         "title": "StatusCounts",
         "type": "object"
       },
+      "Step": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "tool": {
+            "title": "Tool",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "ok"
+        ],
+        "title": "Step",
+        "type": "object"
+      },
       "StopIn": {
         "properties": {},
         "title": "StopIn",
@@ -12530,6 +13498,25 @@
           "monthly"
         ],
         "title": "SummaryYear",
+        "type": "object"
+      },
+      "TextPart": {
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "type": {
+            "const": "text",
+            "default": "text",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "TextPart",
         "type": "object"
       },
       "TimeRange": {
@@ -16074,6 +17061,367 @@
         "summary": "approvals.request_access",
         "tags": [
           "approvals"
+        ]
+      }
+    },
+    "/api/v1/assistant/ask": {
+      "post": {
+        "operationId": "assistant_ask",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AskResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "assistant.ask",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/conversations": {
+      "get": {
+        "operationId": "assistant_conversations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationsOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Conversations",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/conversations/{conversation_id}": {
+      "get": {
+        "operationId": "assistant_conversation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Conversation",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/delete_conversation": {
+      "post": {
+        "operationId": "assistant_delete_conversation",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteConversationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteConversationResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "assistant.delete_conversation",
+        "tags": [
+          "assistant"
         ]
       }
     },

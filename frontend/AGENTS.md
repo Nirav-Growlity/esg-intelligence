@@ -37,6 +37,7 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - `cn` is a real package (shadcn's class merger); `@/lib/utils` re-exports it.
 - `xlsx` is SheetJS CE 0.20.3 from the SheetJS CDN tarball, not npm (ADR 0017). Import it with `await import('xlsx')` so it stays in its own chunk.
 - `airport-data-js` is pinned to exactly 2.0.0, today's library (ADR 0018): later versions move airports and change stored flight distances, so Renovate skips it. Only `src/lib/ghg/airports.ts` imports it, lazily (a 3 MB chunk). Its CC BY 4.0 credit is in `public/third-party-notices.txt`.
+- `streamdown` is imported from `streamdown/core`, which leaves out its code highlighting, maths and diagrams, and only by `src/components/assistant/answer-text.tsx`.
 
 ## Messages
 
@@ -71,6 +72,13 @@ React 19 SPA built by Vite and Bun. In production Django serves `dist/` (ADR 000
 - `/ghg-emission/dashboard/$site` (`allsites` or a site id; `/ghg-emission/dashboard` is all sites). Every filter lives in the URL (`src/lib/dashboard/filters.ts`); `/dashboard` redirects its old parameters here. A filter or view kept in the address navigates with `resetScroll: false`, here and on every screen where it sits beside what it changes: the router otherwise sends the page to the top (`e2e/filters-keep-place.spec.ts`). `landingFor` sends people who see it here first (`showsGhgDashboard`, `src/lib/access.ts`).
 - `src/lib/dashboard/`: filters, site choice, number formats and the ECharts option builders. `src/components/charts/echart.tsx` is the one ECharts wrapper. ECharts loads lazily through `load-echarts.ts` from `echarts-library.ts`, which registers only the charts the screens draw, with the SVG renderer. The print bundle aliases `load-echarts` to `print/load-echarts.ts` (static), since a lazy import leaves Vite's preload placeholder in its inlined script; `print/ready.tsx` waits for it before signalling.
 - A single site's view adds `SiteIntensityPanel` (`src/components/intensity`).
+
+## Assistant
+
+- The panel beside every organization page (ADR 0038): `src/components/assistant/`, mounted by `src/routes/_org.tsx` through the shell's `aside` when the session's `assistantEnabled` is true. `assistant.tsx` is the launcher and the frame; `panel.tsx` and everything under it load when it is first opened, and a fault there stays in the panel.
+- It stands beside the page from 1536px (1336px with the sidebar folded), lies over the page's edge below that, and is a full sheet at phone width. Page layouts follow the window's width, not their own, so a narrower dock would squeeze them.
+- `src/lib/assistant/`: `chat.ts` (the one conversation, in Zustand, so an answer goes on while the panel is closed or the page changes; `resetChat` runs when the person leaves the organization pages), `events.ts` (the answer's server-sent events, read through `apiStream`), `place.ts` (the page, site and period sent with a question, and the pages an answer may link to), `results.ts` (a result as columns, rows and chart series). Pure functions are tested; keep behaviour there.
+- An answer's text is untrusted. `answer-text.tsx` draws a short list of elements and never HTML, images or links; links, tables, charts and entries come from the server as parts. Change it only with its hostile-text tests.
 
 ## Approvals
 

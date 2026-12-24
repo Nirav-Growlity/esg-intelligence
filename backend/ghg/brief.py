@@ -21,8 +21,9 @@ from ghg.validation import (
 )
 
 MAX_OPTIONS: Final = 40
-# Agents can't attach files (ADR 0025); hidden fields and widgets hold nothing to answer.
-_LEFT_OUT: Final = frozenset({"file", "hidden", "widget"})
+# Agents can't attach files (ADR 0025) nor point at one: the entry list makes a link of an
+# address. Hidden fields and widgets hold nothing to answer.
+_LEFT_OUT: Final = frozenset({"file", "url", "hidden", "widget"})
 _TRAVEL: Final = "travel"
 
 
@@ -89,10 +90,11 @@ def _field(
 
 
 def answered(
-    config: Mapping[str, Any], values: Mapping[str, Any], *, year: int
+    config: Mapping[str, Any], values: Mapping[str, Any], *, year: int, listed_only: bool = False
 ) -> list[dict[str, Any]]:
     """The visible answers as the form words them: each field's label and, for a select, its
-    option's."""
+    option's. A select's value that is none of its options is given as it is, or left out with
+    `listed_only`: it may be any text."""
     out = []
     for field in config.get("fields") or []:
         value = values.get(field["id"])
@@ -105,7 +107,10 @@ def answered(
         text = str(value)
         if field.get("type") == "select":
             options = _options(config, field, values, year)
-            text = next((o["label"] for o in options if o["value"] == value), text)
+            label = next((o["label"] for o in options if o["value"] == value), None)
+            if label is None and listed_only:
+                continue
+            text = label or text
         out.append({"id": field["id"], "label": field.get("label") or field["id"], "value": text})
     return out
 

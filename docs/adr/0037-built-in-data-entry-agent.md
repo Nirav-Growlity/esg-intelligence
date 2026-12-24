@@ -1,6 +1,6 @@
 # 0037 Built-in data entry agent and compact forms
 
-- Status: accepted
+- Status: accepted; amended by ADR 0038
 - Date: 2026-12-23
 - Decided by: the owner
 - Settles: the product agent's model and where it runs (ADR 0021 left both open), what customer data it may send, and how ERP rows will arrive. Amends ADR 0025 (a second, built-in agent beside outside agents) and ADR 0021 (whole documents may leave the server for this agent only). New behaviour with no counterpart in today's app, so it overrides nothing in the specs.
@@ -41,6 +41,6 @@
 - Steps 2, 3, 4, 6 and 7 are built (`backend/documents`). Spreadsheets (5) follow. Accuracy is measured on made-up documents before the switch is offered to anyone.
 - Documents are read on two lanes of the worker that also builds reports, one org always on the same lane, so a pile of bills can't hold up reports. A job whose worker died is let go within 5 minutes and tried once more.
 - With both Scope 3 methods on, the reader uses the DEFRA questions only, so one bill isn't entered under each.
-- A number that isn't printed on the bill is refused, whatever the model answers.
+- A number that isn't in the first reading of the bill is refused when its form is filled. The reading itself is the model's and isn't compared with the file, so a bill with hidden or misleading text can still be read wrong: the person checks it beside the bill.
 - Flights read by the built-in agent need a distance source on the server before they can be proposed; until then a flight is left for the person.
 - The owner sees a preview of the review screen before it is built.

@@ -12,6 +12,8 @@ from typing import Any, Final, Literal, Protocol, cast
 from anthropic import Anthropic, BadRequestError, RequestTooLargeError
 from django.conf import settings
 
+from core.text import storable
+
 MODEL: Final = "claude-haiku-5-5"
 MAX_INPUT_TOKENS: Final = 90_000
 # Thinking counts towards it.
@@ -43,8 +45,7 @@ class DocumentModel(Protocol):
 
 
 def _storable(values: dict[str, Any]) -> dict[str, Any]:
-    """Postgres refuses a null character, and its error would quote the bill into the log."""
-    return {k: v.replace("\0", "") if isinstance(v, str) else v for k, v in values.items()}
+    return {k: storable(v) if isinstance(v, str) else v for k, v in values.items()}
 
 
 class HaikuModel:

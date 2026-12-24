@@ -177,3 +177,16 @@ def test_every_form_can_be_walked_in_small_steps(code: str) -> None:
                 values[unanswered[0]["id"]] = unanswered[0]["options"][pick]["value"]
             else:
                 pytest.fail("The walk did not end.")
+
+
+def test_an_address_is_not_an_agents_to_fill() -> None:
+    """The entry list makes a link of it."""
+    url = "https://example.com/bill"
+    linked = [
+        code for code in DEFRA + GHGP if any(f["type"] == "url" for f in config(code)["fields"])
+    ]
+    assert linked
+
+    for code in linked:
+        shown = brief(config(code), {"supporting_document_url": url}, year=YEAR)["fields"]
+        assert not [f for f in shown if f["type"] == "url"]

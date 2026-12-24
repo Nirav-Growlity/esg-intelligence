@@ -192,9 +192,26 @@ def test_a_worked_out_total_is_left_to_the_person() -> None:
     assert filled.payload["fsm_total_emissions"] == 5
 
 
+def test_a_floor_area_is_a_number_though_its_field_is_text() -> None:
+    """C14 multiplies it into the emission."""
+    model = Steps(
+        step(methodology="average_data_method"),
+        step(ad_method="Floor Area Method"),
+        step(finished=True, ad_floor_area="700"),
+        step(finished=True, ad_floor_area="5"),
+    )
+
+    filled = fill(model, config("C14"), line("5"), year=YEAR)
+
+    assert model.asked[3]["stillWrong"]["ad_floor_area"] == NOT_ON_DOCUMENT
+    assert filled.payload["ad_floor_area"] == "5"
+
+
 def test_null_characters_are_dropped_from_a_reply() -> None:
     """Postgres stores none, and its error would quote the bill's text into the log."""
-    api = Api(reply=message('{"supplier": "City\\u0000 Fuels", "lines": [{"unit": "l\\u0000"}]}'))
+    api = Api(
+        reply=message('{"supplier": "City\\u0000 Fuels\\ud800", "lines": [{"unit": "l\\u0000"}]}')
+    )
 
     assert ask(api, TEXT_BLOCK).data == {"supplier": "City Fuels", "lines": [{"unit": "l"}]}
 

@@ -38,6 +38,7 @@ LOCAL_APPS = [
     "legacy",
     "agents",
     "documents",
+    "assistant",
 ]
 INSTALLED_APPS = [
     "whitenoise.runserver_nostatic",

@@ -20,6 +20,7 @@ from accounts.operations.roles import EDITABLE_ACCESS, STAFF_EMAIL_MARK
 from accounts.operations.users import user_limit
 from accounts.principal import Principal
 from accounts.staff import STAFF_PERMISSIONS, grants_of
+from assistant import access as assistant
 from core.locale import COOKIES, SUPPORTED_LOCALES
 from core.problems import Problem
 from core.schema import Schema
@@ -54,6 +55,8 @@ class SessionOrg(Schema):
     agents_enabled: bool = False
     # People may send bills to the built-in document reader (ADR 0037).
     documents_enabled: bool = False
+    # This person may open the assistant (ADR 0038).
+    assistant_enabled: bool = False
 
 
 class SessionStaff(Schema):
@@ -103,6 +106,7 @@ def session(request: HttpRequest) -> SessionOut:
             {
                 **SessionOrg.model_validate(org, from_attributes=True).model_dump(),
                 **_agent_switches(org.pk),
+                "assistant_enabled": assistant.may_use(principal, org),
             }
         )
         if org
