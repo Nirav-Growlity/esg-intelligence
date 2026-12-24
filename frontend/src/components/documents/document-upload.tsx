@@ -3,7 +3,7 @@ import Uppy from '@uppy/core'
 import { UppyContextProvider, useDropzone, useUppyEvent, useUppyState } from '@uppy/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Upload } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
@@ -17,13 +17,19 @@ import { SearchSelect } from '@/components/search-select'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Spinner } from '@/components/ui/spinner'
 import { errorMessage } from '@/lib/errors'
+import { isSheet, SHEET_TYPES } from '@/lib/sheets/file'
 import { cn } from '@/lib/utils'
 
 const MAX_SIZE = 5242880
 const ACCEPT = ['.pdf', '.png', '.jpg', '.jpeg']
 
-function newUppy(started: Map<string, string>, refusals: Map<string, unknown>) {
+/** Takes a spreadsheet and the site chosen for it; bills alone go to be read. */
+type OnSheet = (file: File, siteId: string) => void
+
+function newUppy(id: string, started: Map<string, string>, refusals: Map<string, unknown>) {
   const uppy = new Uppy({
+    // Its drop zone finds the file box by this name, and two can stand on one screen.
+    id,
     autoProceed: true,
     restrictions: { allowedFileTypes: ACCEPT, maxFileSize: MAX_SIZE },
   })
@@ -53,15 +59,32 @@ function newUppy(started: Map<string, string>, refusals: Map<string, unknown>) {
   return uppy
 }
 
-/** Sends bills to be read: any number at once, for one site or for the site each one names. */
-export function DocumentUpload() {
+/** Sends bills to be read: any number at once, for one site or for the site each one names.
+ * `takeFiles` gives those that were dropped elsewhere. */
+export function DocumentUpload({
+  onSheet,
+  waiting = 0,
+  takeFiles,
+}: {
+  onSheet?: OnSheet
+  waiting?: number
+  takeFiles?: () => File[]
+}) {
   const [started] = useState(() => new Map<string, string>())
   const [refusals] = useState(() => new Map<string, unknown>())
-  const [uppy] = useState(() => newUppy(started, refusals))
+  const id = useId()
+  const [uppy] = useState(() => newUppy(id, started, refusals))
   useEffect(() => () => uppy.cancelAll(), [uppy])
   return (
     <UppyContextProvider uppy={uppy}>
-      <UploadControl uppy={uppy} started={started} refusals={refusals} />
+      <UploadControl
+        uppy={uppy}
+        started={started}
+        refusals={refusals}
+        onSheet={onSheet}
+        waiting={waiting}
+        takeFiles={takeFiles}
+      />
     </UppyContextProvider>
   )
 }
@@ -70,15 +93,22 @@ function UploadControl({
   uppy,
   started,
   refusals,
+  onSheet,
+  waiting,
+  takeFiles,
 }: {
   uppy: Uppy
   started: Map<string, string>
   refusals: Map<string, unknown>
+  onSheet?: OnSheet
+  waiting: number
+  takeFiles?: () => File[]
 }) {
   const t = useTranslations('documents.upload')
   const ts = useTranslations('documents.line')
   const queryClient = useQueryClient()
   const sites = useSitesList()
+  const id = useId()
   const [siteId, setSiteId] = useState('')
   const [dragging, setDragging] = useState(false)
   const files = useUppyState(uppy, (state) => state.files)
@@ -89,7 +119,10 @@ function UploadControl({
   useUppyEvent(uppy, 'file-added', (file) => uppy.setFileMeta(file.id, { siteId }))
   useUppyEvent(uppy, 'restriction-failed', (file) => {
     const name = file?.name ?? ''
-    toast.error(t((file?.size ?? 0) > MAX_SIZE ? 'tooLarge' : 'wrongType', { name }))
+    // A spreadsheet leaves the uploads this way, for its own window.
+    if (onSheet && isSheet(name)) return
+    const problem = (file?.size ?? 0) > MAX_SIZE ? 'tooLarge' : 'wrongType'
+    toast.error(t(problem === 'wrongType' && onSheet ? 'wrongTypeOfAll' : problem, { name }))
   })
   useUppyEvent(uppy, 'upload-success', (file) => {
     const uploadId = file ? started.get(file.id) : undefined
@@ -113,34 +146,56 @@ function UploadControl({
     uppy.removeFile(file.id)
   })
 
+  useEffect(() => {
+    uppy.setOptions({
+      restrictions: { allowedFileTypes: onSheet ? [...ACCEPT, ...SHEET_TYPES] : ACCEPT },
+      onBeforeFileAdded: (file, known) => {
+        if (onSheet && isSheet(file.name)) {
+          onSheet(file.data as File, siteId)
+          return false
+        }
+        return !Object.hasOwn(known, file.id)
+      },
+    })
+  }, [uppy, onSheet, siteId])
+  useEffect(() => {
+    if (!waiting || !takeFiles) return
+    // After the effects, which development runs twice: the first round's uploads are cancelled.
+    const later = setTimeout(() => {
+      uppy.addFiles(takeFiles().map((file) => ({ name: file.name, type: file.type, data: file })))
+    })
+    return () => clearTimeout(later)
+  }, [uppy, waiting, takeFiles])
+
   const { getRootProps, getInputProps } = useDropzone({
     onDrop: () => setDragging(false),
     onDragEnter: () => setDragging(true),
     onDragLeave: () => setDragging(false),
   })
 
+  const drop = t(onSheet ? 'dropAll' : 'drop')
   return (
     <div className="mb-6 grid gap-4 sm:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
       <Field>
-        <FieldLabel htmlFor="document-site">{t('site')}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-site`}>{t('site')}</FieldLabel>
         <SearchSelect
-          id="document-site"
+          id={`${id}-site`}
           value={siteId}
           onChange={setSiteId}
           clearable
           options={(sites.data?.items ?? []).map((s) => ({ value: s.id, label: s.name }))}
-          placeholder={t('anySite')}
+          placeholder={t(onSheet ? 'anySiteOfAll' : 'anySite')}
           emptyText={ts('noSites')}
         />
       </Field>
       <Field>
-        <FieldLabel htmlFor="document-file">{t('file')}</FieldLabel>
+        <FieldLabel htmlFor={`${id}-file`}>{t(onSheet ? 'files' : 'file')}</FieldLabel>
         <div
           {...getRootProps()}
-          id="document-file"
+          id={`${id}-file`}
           role="button"
           tabIndex={0}
-          aria-label={t('drop')}
+          aria-label={drop}
           className={cn(
             'group flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border border-dashed border-muted-foreground/35 bg-field px-3 py-2 text-sm font-medium transition-colors outline-none',
             'hover:border-primary focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25',
@@ -154,7 +209,7 @@ function UploadControl({
             {sending ? <Spinner className="size-4" /> : <Upload className="size-4" />}
           </span>
           <span aria-live="polite" className="min-w-0 [overflow-wrap:anywhere]">
-            {sending ? t('sending', { name: sending.name }) : t('drop')}
+            {sending ? t('sending', { name: sending.name }) : drop}
           </span>
         </div>
         <input {...getInputProps()} multiple className="hidden" />

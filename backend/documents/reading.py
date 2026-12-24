@@ -37,7 +37,7 @@ from documents import model as model_module
 from documents.filling import Filled, fill
 from documents.model import Answer, DocumentModel, TooLong, Unreadable
 from documents.models import Document, DocumentError, DocumentLine, DocumentStatus, LineProblem
-from documents.prompts import QUESTIONS, READ, read_schema
+from documents.prompts import FORMS, READ, read_schema
 from factors.models import Method
 from files.storage import store
 from ghg import entry_rules as rules
@@ -199,7 +199,7 @@ def _read(document: Document, org_id: UUID, user_id: UUID) -> None:
             _Place(s.pk, ", ".join(part for part in (s.name, s.address, s.city) if part))
             for s in reachable_sites(user).order_by("name", "pk")
         ]
-        codes = _codes(org)
+        codes = codes_offered(org)
     body = store().get(document.key)
     if body is None:
         raise Unreadable
@@ -232,10 +232,10 @@ def _read(document: Document, org_id: UUID, user_id: UUID) -> None:
         _finish(document, DocumentStatus.READY, stored)
 
 
-def _codes(org: Organization) -> list[str]:
+def codes_offered(org: Organization) -> list[str]:
     """The questions the org has on. With both Scope 3 methods on, the DEFRA ones: one bill must
     not be entered under each."""
-    on = [code for code in QUESTIONS if rules.feature_on(org, feature_for_code(code))]
+    on = [code for code in FORMS if rules.feature_on(org, feature_for_code(code))]
     if any(code.startswith("Q") and int(code[1:]) >= 6 for code in on):
         return [code for code in on if code.startswith("Q")]
     return on
@@ -254,7 +254,7 @@ def _file(content_type: str, body: bytes) -> dict[str, Any]:
 
 def _choices(places: list[_Place], codes: list[str]) -> dict[str, Any]:
     sites = "\n".join(f"{n}. {place.text}" for n, place in enumerate(places, 1)) or "none"
-    questions = "\n".join(f"{code}: {QUESTIONS[code]}" for code in codes)
+    questions = "\n".join(f"{code}: {FORMS[code]}" for code in codes)
     return {"type": "text", "text": f"Sites:\n{sites}\n\nQuestions:\n{questions}"}
 
 

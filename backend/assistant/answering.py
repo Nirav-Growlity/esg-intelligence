@@ -227,7 +227,7 @@ class _Answer:
         return reply, used_today
 
     def _listen(self, answer_now: bool) -> Generator[Event | None, None, Reply]:
-        _let_go()
+        let_go()
         self.under_way = self.size if self.counted else self.size // 3
         pieces = model().stream(
             system=self.system,
@@ -265,15 +265,7 @@ class _Answer:
         self.under_way = 0
         self.input_tokens += input_tokens
         self.output_tokens += output_tokens
-        with own(self.run.who):
-            day, _ = DailyUse.objects.get_or_create(
-                org_id=self.run.who.org_id, day=timezone.localdate()
-            )
-            DailyUse.objects.filter(pk=day.pk).update(
-                tokens=F("tokens") + input_tokens + output_tokens
-            )
-            day.refresh_from_db()
-        return day.tokens
+        return count_tokens(self.run.who, input_tokens + output_tokens)
 
     # Looking up
 
@@ -417,7 +409,16 @@ def _bytes(value: Any) -> int:
     return len(json.dumps(value, ensure_ascii=False).encode())
 
 
-def _let_go() -> None:
+def count_tokens(who: Identity, tokens: int) -> int:
+    """Adds to the organization's tokens of today and returns them."""
+    with own(who):
+        day, _ = DailyUse.objects.get_or_create(org_id=who.org_id, day=timezone.localdate())
+        DailyUse.objects.filter(pk=day.pk).update(tokens=F("tokens") + tokens)
+        day.refresh_from_db()
+    return day.tokens
+
+
+def let_go() -> None:
     """Gives the database connection back while Claude writes. Inside a transaction (a test, a
     caller that wraps the answer) it is not ours to close."""
     if not connection.in_atomic_block:

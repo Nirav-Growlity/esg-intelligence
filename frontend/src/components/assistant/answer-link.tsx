@@ -6,22 +6,45 @@ import { useTranslations } from 'use-intl'
 import type { LinkPart } from '@/api/generated/model'
 import { EntryLink } from '@/components/ghg/entry-link'
 import { buttonVariants } from '@/components/ui/button'
+import { openAddData } from '@/lib/assistant/add-data'
 import { dashboardSearch, periodSearch, settingsSection } from '@/lib/assistant/place'
 import { useMonths } from '@/lib/assistant/use-labels'
 import { ALL_SITES } from '@/lib/dashboard/sites'
 import { SITE_SUMMARY_ROUTE } from '@/lib/ghg/summary'
 import { useStepNames } from '@/lib/ghg/use-step-names'
+import { useSession } from '@/lib/session'
 import { useOpenSettings } from '@/lib/settings'
 
 import { useLeavePanel } from './use-leave-panel'
 
+const lookOf = (label: string) => ({
+  className: buttonVariants({
+    variant: 'outline',
+    className: 'justify-self-start text-left pointer-coarse:min-h-11',
+  }),
+  children: (
+    <>
+      {label}
+      <ArrowRight data-icon="inline-end" aria-hidden />
+    </>
+  ),
+})
+
 /** The page a link names. The server only gives keys, so an unknown one shows nothing. */
 export function AnswerLink({ link }: { link: LinkPart }) {
   const t = useTranslations('assistant.links')
+  const ta = useTranslations('assistant.addData')
+  const documents = useSession().org?.documentsEnabled
   const { listName } = useStepNames(new Date().getFullYear(), false)
   const months = useMonths()
   const openSettings = useOpenSettings()
   const leave = useLeavePanel()
+
+  if (link.page === 'add-data') {
+    return (
+      documents && <button type="button" {...lookOf(ta('open'))} onClick={() => openAddData()} />
+    )
+  }
 
   const name =
     link.page === 'entries' && link.questionCode
@@ -32,17 +55,7 @@ export function AnswerLink({ link }: { link: LinkPart }) {
         ? t(link.page)
         : null
   if (name === null) return null
-  const label = link.site ? t('at', { page: name, site: link.site.name }) : name
-
-  const look = {
-    className: buttonVariants({ variant: 'outline', className: 'justify-self-start text-left' }),
-    children: (
-      <>
-        {label}
-        <ArrowRight data-icon="inline-end" aria-hidden />
-      </>
-    ),
-  }
+  const look = lookOf(link.site ? t('at', { page: name, site: link.site.name }) : name)
   const section = settingsSection(link)
   // Settings open over the page, at no address of their own.
   if (section) {

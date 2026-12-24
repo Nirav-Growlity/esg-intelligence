@@ -12,8 +12,8 @@ from tenancy.managers import OrgScopedManager
 
 
 class AgentAccess(models.Model):
-    """Whether agents may act for this org's people. No row means off; only staff switch it
-    (agents.set_access)."""
+    """Whether agents may act for this org's people. No row means the defaults below; only
+    staff switch it (agents.set_access)."""
 
     tenancy: ClassVar[Kind] = "org"
 
@@ -21,8 +21,9 @@ class AgentAccess(models.Model):
     org = models.OneToOneField("orgs.Organization", on_delete=models.CASCADE, related_name="+")
     # Outside agents.
     enabled = models.BooleanField(default=False)
-    # The built-in document reader, which sends customers' documents to Anthropic (ADR 0037).
-    documents_enabled = models.BooleanField(default=False, db_default=False)
+    # The built-in document reader, which sends customers' documents to Anthropic. On for every
+    # org with the AI assistant (agents.auth) until staff turn it off (ADRs 0037 and 0040).
+    documents_enabled = models.BooleanField(default=True, db_default=True)
     changed_by = models.UUIDField(null=True)
     changed_at = models.DateTimeField(db_default=Now())
 

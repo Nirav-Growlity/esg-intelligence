@@ -1137,6 +1137,11 @@
           "month": {
             "title": "Month"
           },
+          "once": {
+            "default": false,
+            "title": "Once",
+            "type": "boolean"
+          },
           "questionCode": {
             "title": "Questioncode"
           },
@@ -5474,6 +5479,41 @@
           "message"
         ],
         "title": "FieldError",
+        "type": "object"
+      },
+      "FilledMonth": {
+        "properties": {
+          "month": {
+            "title": "Month",
+            "type": "integer"
+          },
+          "siteId": {
+            "format": "uuid",
+            "title": "Siteid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteId",
+          "month"
+        ],
+        "title": "FilledMonth",
+        "type": "object"
+      },
+      "FilledMonths": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FilledMonth"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FilledMonths",
         "type": "object"
       },
       "FilterOptions": {
@@ -12011,6 +12051,253 @@
         "title": "SetView",
         "type": "object"
       },
+      "SheetColumns": {
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "error": {
+            "enum": [
+              "",
+              "unavailable",
+              "unreadable",
+              "too_long"
+            ],
+            "title": "Error",
+            "type": "string"
+          },
+          "headerRow": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headerrow"
+          },
+          "monthAmountsFill": {
+            "title": "Monthamountsfill",
+            "type": "string"
+          },
+          "printed": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Printed",
+            "type": "object"
+          }
+        },
+        "required": [
+          "headerRow",
+          "columns",
+          "monthAmountsFill",
+          "printed",
+          "error"
+        ],
+        "title": "SheetColumns",
+        "type": "object"
+      },
+      "SheetColumnsIn": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/SheetField"
+            },
+            "maxItems": 60,
+            "minItems": 1,
+            "title": "Fields",
+            "type": "array"
+          },
+          "question": {
+            "maxLength": 4,
+            "title": "Question",
+            "type": "string"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SheetSample"
+          }
+        },
+        "required": [
+          "sample",
+          "question",
+          "fields"
+        ],
+        "title": "SheetColumnsIn",
+        "type": "object"
+      },
+      "SheetField": {
+        "properties": {
+          "id": {
+            "maxLength": 60,
+            "pattern": "^\\w+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "number",
+              "select",
+              "text"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 200,
+            "title": "Label",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "options"
+        ],
+        "title": "SheetField",
+        "type": "object"
+      },
+      "SheetQuestion": {
+        "properties": {
+          "error": {
+            "enum": [
+              "",
+              "unavailable",
+              "unreadable",
+              "too_long"
+            ],
+            "title": "Error",
+            "type": "string"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "questionCode": {
+            "title": "Questioncode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "questionCode",
+          "methodology",
+          "error"
+        ],
+        "title": "SheetQuestion",
+        "type": "object"
+      },
+      "SheetSample": {
+        "description": "The first rows that hold anything, as the sheet shows them.",
+        "properties": {
+          "fileName": {
+            "maxLength": 200,
+            "title": "Filename",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "maxLength": 80,
+                "type": "string"
+              },
+              "maxItems": 60,
+              "type": "array"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Rows",
+            "type": "array"
+          },
+          "sheetName": {
+            "maxLength": 100,
+            "title": "Sheetname",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileName",
+          "sheetName",
+          "rows"
+        ],
+        "title": "SheetSample",
+        "type": "object"
+      },
+      "SheetWords": {
+        "properties": {
+          "error": {
+            "enum": [
+              "",
+              "unavailable",
+              "unreadable",
+              "too_long"
+            ],
+            "title": "Error",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "title": "Matches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matches",
+          "error"
+        ],
+        "title": "SheetWords",
+        "type": "object"
+      },
+      "SheetWordsIn": {
+        "properties": {
+          "field": {
+            "maxLength": 200,
+            "title": "Field",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/WordGroup"
+            },
+            "maxItems": 40,
+            "minItems": 1,
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "field",
+          "groups"
+        ],
+        "title": "SheetWordsIn",
+        "type": "object"
+      },
       "SiteCount": {
         "properties": {
           "count": {
@@ -14213,6 +14500,37 @@
           "targetIds"
         ],
         "title": "WaitingOut",
+        "type": "object"
+      },
+      "WordGroup": {
+        "description": "Words that are looked up in the same list.",
+        "properties": {
+          "options": {
+            "items": {
+              "maxLength": 200,
+              "type": "string"
+            },
+            "maxItems": 600,
+            "minItems": 1,
+            "title": "Options",
+            "type": "array"
+          },
+          "words": {
+            "items": {
+              "maxLength": 80,
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Words",
+            "type": "array"
+          }
+        },
+        "required": [
+          "words",
+          "options"
+        ],
+        "title": "WordGroup",
         "type": "object"
       },
       "WorkbookRow": {
@@ -17650,6 +17968,297 @@
           }
         ],
         "summary": "assistant.delete_conversation",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/sheets/columns": {
+      "post": {
+        "operationId": "assistant_sheet_columns",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SheetColumnsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetColumns"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Sheet Columns",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/sheets/question": {
+      "post": {
+        "operationId": "assistant_sheet_question",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SheetSample"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetQuestion"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Sheet Question",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/sheets/words": {
+      "post": {
+        "operationId": "assistant_sheet_words",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SheetWordsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetWords"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Sheet Words",
         "tags": [
           "assistant"
         ]
@@ -24079,6 +24688,96 @@
           }
         ],
         "summary": "Entries",
+        "tags": [
+          "ghg",
+          "ghg"
+        ]
+      }
+    },
+    "/api/v1/ghg/entries/months": {
+      "get": {
+        "description": "Where the caller's sites already have an entry of one question and year, skips left out.",
+        "operationId": "ghg_filled_months",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "questionCode",
+            "required": true,
+            "schema": {
+              "title": "Questioncode",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "exclusiveMaximum": 32768,
+              "exclusiveMinimum": 0,
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilledMonths"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Filled Months",
         "tags": [
           "ghg",
           "ghg"

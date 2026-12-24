@@ -1,6 +1,6 @@
 # 0038 The assistant: one panel for questions and data entry
 
-- Status: accepted
+- Status: accepted; amended by ADR 0040
 - Date: 2026-12-24
 - Decided by: the owner, from three clickable designs and a research pass
 - Settles: where people work with the built-in agent, whether it is a chatbot, who gets it, and what carries over from today's assistant. Amends ADR 0037 (its review screen, and "fixed steps over a free tool loop" for typed messages only) and ADR 0025 (a second built-in client; tools shared as functions). Overrides `docs/spec/assistant.md` where decisions 3, 4, 6, 9 and 10 say so.
@@ -30,7 +30,7 @@
 ## Decision
 
 1. **One panel.** Docked beside every organization page where the window leaves the page the width it is laid out for (1536px, or 1336px with the sidebar folded), over the page's edge on narrower ones, a full-screen sheet on phones, full width for large batches. It keeps its place and its running work while the person moves between pages. It replaces ADR 0037's screens once bills work in it; until then they stay behind their switch. "Agent proposals" stays for outside agents.
-2. **Gate.** The `ai_assistant` feature, as today, and a Claude key. Bills also need `documents_enabled`, since a whole customer document leaves the server.
+2. **Gate.** The `ai_assistant` feature, as today, and a Claude key. Bills also need `documents_enabled`, since a whole customer document leaves the server. It is on unless Growlity staff turned it off (ADR 0040, decision 4).
 3. **Tools, never SQL.** The model gets a fixed set of typed tools. Each calls the same function as a screen, as the signed-in person. The chat and `/mcp` share those functions, not one tool list: the chat's results are compact and capped, and adding a chat tool never widens what an outside agent's token may read.
 4. **The model acts as an agent.** Its tools run as an agent principal under a built-in client id, so the operation layer refuses every save except a proposal. The person's access and the feature are checked again before each tool.
 5. **Typed messages may use a tool loop; documents may not.** A dropped file is read by ADR 0037's fixed steps on the worker, and its text never enters the conversation. Free text that people typed into entries (remarks, comments) is left out of tool results, and so is a factor source or option that is not one of ours, which an entry sent with its own factor can name.

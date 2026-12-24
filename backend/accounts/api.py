@@ -53,7 +53,7 @@ class SessionOrg(Schema):
     expiry_date: datetime
     # Outside agents may act for this org's people (agents.AgentAccess).
     agents_enabled: bool = False
-    # People may send bills to the built-in document reader (ADR 0037).
+    # People may send bills and spreadsheets to the built-in document reader (ADRs 0037, 0040).
     documents_enabled: bool = False
     # This person may open the assistant (ADR 0038).
     assistant_enabled: bool = False
@@ -79,13 +79,13 @@ class SessionOut(Schema):
 
 
 def _agent_switches(org_id: UUID) -> dict[str, bool]:
-    from agents.models import AgentAccess
+    from agents.auth import agents_enabled
+    from agents.builtin import DOCUMENTS_CLIENT
     from documents import model
 
-    access = AgentAccess.objects.filter(org_id=org_id).first() or AgentAccess()
     return {
-        "agents_enabled": access.enabled,
-        "documents_enabled": access.documents_enabled and model.available(),
+        "agents_enabled": agents_enabled(org_id),
+        "documents_enabled": model.available() and agents_enabled(org_id, DOCUMENTS_CLIENT),
     }
 
 

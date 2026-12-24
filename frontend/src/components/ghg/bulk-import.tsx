@@ -1,29 +1,16 @@
-import { createColumnHelper, tableFeatures, useTable } from '@tanstack/react-table'
-import { Copy, FileDown, FileUp, Plus, Trash2, XCircle } from 'lucide-react'
-import { type ClipboardEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { FileDown, FileUp, Plus, Trash2, XCircle } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
 import { ApiError } from '@/api/fetcher'
 import { ghgBulkCreateEntries } from '@/api/generated/ghg/ghg'
-import { NumberInput } from '@/components/ghg/number-input'
-import { SearchSelect } from '@/components/search-select'
+import { BulkTable, RowCounts, RowIssues } from '@/components/ghg/bulk-table'
 import { SimpleSelect } from '@/components/simple-select'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
+import { Empty, EmptyDescription } from '@/components/ui/empty'
 import { Progress } from '@/components/ui/progress'
-import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { errorMessage } from '@/lib/errors'
 import { distanceKm, loadAirports } from '@/lib/ghg/airports'
 import { useFormConfig, useRefreshEntries } from '@/lib/ghg/api'
@@ -31,16 +18,14 @@ import {
   airportColumns,
   applyAirportDistance,
   BATCH_SIZE,
-  cellOptions,
-  cellValue,
   gridConfig,
   hasPeriodColumns,
   headerText,
   isC6Distance,
   isRowEmpty,
   periodFields,
-  rowErrors,
   rowsFromSheet,
+  rowYear,
   setCell,
   TRAVEL_CATEGORIES,
   type TravelCategory,
@@ -48,34 +33,13 @@ import {
   templateFileName,
   templateLists,
 } from '@/lib/ghg/bulk'
-import {
-  asText,
-  type FormConfig,
-  type FormField,
-  hasAirportFields,
-  isVisible,
-  type Values,
-} from '@/lib/ghg/form-engine'
-import { cn } from '@/lib/utils'
+import { type GridRow, hasIssues, newRow, rowChecker } from '@/lib/ghg/bulk-rows'
+import { hasAirportFields, type Values } from '@/lib/ghg/form-engine'
 
-interface GridRow {
-  id: string
-  values: Values
-  serverError?: string
-}
-
-const features = tableFeatures({})
-const helper = createColumnHelper<typeof features, GridRow>()
-const SEARCH_FROM = 8
 const XLSX_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   'application/vnd.ms-excel',
 ])
-
-const newRow = (values: Values = {}): GridRow => ({ id: crypto.randomUUID(), values })
-
-/** The page year, or the row's own once it has one; factors are looked up by it. */
-const rowYear = (row: Values, year: number) => Number(row.year) || year
 
 /** The bulk import dialog (BulkImportGrid.tsx): an editable grid of entries, filled by hand,
  * by pasting cells from a spreadsheet or by uploading the template, saved 50 rows a batch. A
@@ -160,75 +124,31 @@ function BulkGrid({
   )
   // A category's rows carry its methodology, so its fields show and validate.
   const seed = useMemo<Values>(() => (methodology ? { methodology } : {}), [methodology])
-  const blank = () => newRow({ ...seed })
+  const blank = useCallback(() => newRow({ ...seed }), [seed])
   const [travel, setTravel] = useState<TravelCategory | null>(null)
   const airports = query.data ? hasAirportFields(query.data) : false
   useEffect(() => {
     if (airports) void loadAirports()
   }, [airports])
   const [rows, setRows] = useState<GridRow[]>(() => [newRow({ ...seed })])
+  // The grid always has a row to type in.
+  const changeRows = useCallback(
+    (change: (rows: GridRow[]) => GridRow[]) =>
+      setRows((current) => {
+        const next = change(current)
+        return next.length ? next : [blank()]
+      }),
+    [blank],
+  )
   const [downloading, setDownloading] = useState(false)
   const [importing, setImporting] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const checked = useMemo(
-    () =>
-      rows.map((row) => {
-        if (!grid || isRowEmpty(grid.fields, row.values)) return { row, empty: true, errors: {} }
-        return {
-          row,
-          empty: false,
-          errors: rowErrors(grid, row.values, rowYear(row.values, year)),
-        }
-      }),
-    [rows, grid, year],
-  )
+  const check = useMemo(() => rowChecker(grid, year), [grid, year])
+  const checked = useMemo(() => rows.map(check), [rows, check])
   const active = checked.filter((c) => !c.empty)
-  const invalid = active.filter((c) => Object.keys(c.errors).length > 0 || c.row.serverError)
+  const invalid = active.filter(hasIssues)
   const busy = submitting !== null
-
-  const update = (id: string, field: FormField, value: unknown) => {
-    if (!grid) return
-    setRows((current) =>
-      current.map((row) =>
-        row.id === id
-          ? {
-              id,
-              values: setCell(grid, row.values, field, value, rowYear(row.values, year)),
-            }
-          : row,
-      ),
-    )
-  }
-
-  // Cells copied from a spreadsheet fill the grid from the cell pasted into, adding rows.
-  const paste = (event: ClipboardEvent<HTMLDivElement>) => {
-    if (!grid) return
-    const text = event.clipboardData.getData('text/plain')
-    if (!/[\t\n]/.test(text.trim())) return
-    const target = (event.target as HTMLElement).closest<HTMLElement>('[data-cell]')
-    if (!target) return
-    event.preventDefault()
-    const startRow = Number(target.dataset.row)
-    const startCol = Number(target.dataset.col)
-    const lines = text.replace(/\r/g, '').replace(/\n$/, '').split('\n')
-    setRows((current) => {
-      const next = [...current]
-      lines.forEach((line, i) => {
-        const at = startRow + i
-        const existing = next.at(at) ?? blank()
-        let values = existing.values
-        line.split('\t').forEach((raw, j) => {
-          const field = grid.fields.at(startCol + j)
-          if (!field) return
-          const ry = rowYear(values, year)
-          values = setCell(grid, values, field, cellValue(grid, field, values, raw, ry), ry)
-        })
-        next[at] = { id: existing.id, values }
-      })
-      return next
-    })
-  }
 
   // C6 distance: the template is per travel category, and the category fills every row
   // already started (BulkImportGrid.tsx:2190-2220).
@@ -389,85 +309,6 @@ function BulkGrid({
     onDone()
   }
 
-  const columns = useMemo(() => {
-    if (!grid) return []
-    return [
-      helper.display({
-        id: 'index',
-        header: () => t('columns.index'),
-        cell: ({ row }) => (
-          <span className="text-muted-foreground tabular-nums">{row.index + 1}</span>
-        ),
-      }),
-      ...grid.fields.map((field, col) =>
-        helper.display({
-          id: `${col}-${field.id}`,
-          header: () => headerText(field),
-          cell: ({ row }) => (
-            <Cell
-              grid={grid}
-              field={field}
-              row={row.original}
-              rowIndex={row.index}
-              col={col}
-              year={year}
-              error={checked[row.index]?.errors[field.id]}
-              disabled={busy}
-              onChange={(value) => update(row.original.id, field, value)}
-            />
-          ),
-        }),
-      ),
-      helper.display({
-        id: 'status',
-        header: () => t('columns.status'),
-        cell: ({ row }) => <RowStatus check={checked[row.index]} />,
-      }),
-      helper.display({
-        id: 'actions',
-        header: () => t('columns.actions'),
-        cell: ({ row }) => (
-          <div className="flex gap-1">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t('duplicate')}
-              disabled={busy}
-              onClick={() =>
-                setRows((current) => {
-                  const at = current.findIndex((r) => r.id === row.original.id)
-                  const next = [...current]
-                  next.splice(at + 1, 0, newRow({ ...row.original.values }))
-                  return next
-                })
-              }
-            >
-              <Copy />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t('deleteRow')}
-              disabled={busy}
-              onClick={() =>
-                setRows((current) => {
-                  const next = current.filter((r) => r.id !== row.original.id)
-                  return next.length ? next : [blank()]
-                })
-              }
-            >
-              <Trash2 />
-            </Button>
-          </div>
-        ),
-      }),
-    ]
-    // `update` reads only `grid` and `year`, which are listed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [grid, year, checked, busy, t])
-
-  const table = useTable({ features, columns, data: rows, getRowId: (row) => row.id })
-
   if (query.isError) {
     return (
       <Empty className="p-3">
@@ -495,10 +336,7 @@ function BulkGrid({
             disabled={busy}
             onClick={() => {
               const bad = new Set(invalid.map((c) => c.row.id))
-              setRows((current) => {
-                const next = current.filter((row) => !bad.has(row.id))
-                return next.length ? next : [blank()]
-              })
+              changeRows((current) => current.filter((row) => !bad.has(row.id)))
               toast.success(t('cleared'))
             }}
           >
@@ -560,70 +398,19 @@ function BulkGrid({
             if (file) void upload(file)
           }}
         />
-        <p className="ml-auto flex gap-3 text-sm text-muted-foreground tabular-nums">
-          <span>{t('total', { count: active.length })}</span>
-          <span className="text-success">
-            {t('valid', { count: active.length - invalid.length })}
-          </span>
-          {invalid.length > 0 && (
-            <span className="text-destructive">{t('invalid', { count: invalid.length })}</span>
-          )}
-        </p>
+        <RowCounts total={active.length} invalid={invalid.length} />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto rounded-lg border" onPaste={paste}>
-        {!grid ? (
-          <div className="grid gap-2 p-3">
-            {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-8 w-full" />
-            ))}
-          </div>
-        ) : (
-          <Table className="min-w-max">
-            <TableHeader className="sticky top-0 z-10 bg-muted">
-              {table.getHeaderGroups().map((group) => (
-                <TableRow key={group.id} className="hover:bg-muted">
-                  {group.headers.map((header) => (
-                    <TableHead key={header.id} className="whitespace-nowrap">
-                      <table.FlexRender header={header} />
-                    </TableHead>
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {table.getRowModel().rows.map((row) => (
-                <TableRow key={row.id} className="align-top">
-                  {row.getAllCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-1.5">
-                      <table.FlexRender cell={cell} />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        )}
-      </div>
+      <BulkTable
+        grid={grid}
+        checked={checked}
+        year={year}
+        disabled={busy}
+        blank={blank}
+        onRows={changeRows}
+      />
 
-      {invalid.length > 0 && grid && (
-        <div className="max-h-28 overflow-auto rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm">
-          <p className="font-medium text-destructive">{t('issuesTitle')}</p>
-          <ul className="mt-1 grid gap-0.5">
-            {invalid.map((c) => (
-              <li key={c.row.id}>
-                <span className="font-medium tabular-nums">
-                  {t('rowIssue', { index: rows.indexOf(c.row) + 1 })}
-                </span>{' '}
-                {[
-                  ...Object.values(c.errors),
-                  ...(c.row.serverError ? [t('serverError', { message: c.row.serverError })] : []),
-                ].join('; ')}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {invalid.length > 0 && <RowIssues checked={checked} />}
 
       <div className="grid gap-2">
         <Button
@@ -653,129 +440,4 @@ function BulkGrid({
 const listName = (name: string) => {
   const clean = name.replace(/[^A-Za-z0-9_.]/g, '_')
   return /^[A-Za-z_]/.test(clean) ? clean : `_${clean}`
-}
-
-function RowStatus({
-  check,
-}: {
-  check: { row: GridRow; empty: boolean; errors: Record<string, string> } | undefined
-}) {
-  const t = useTranslations('ghg.bulk')
-  if (!check || check.empty) {
-    return <span className="text-muted-foreground">{t('status.empty')}</span>
-  }
-  const count = Object.keys(check.errors).length
-  if (check.row.serverError) {
-    return (
-      <Badge variant="destructive" className="font-normal">
-        {t('status.server')}
-      </Badge>
-    )
-  }
-  if (count) {
-    return (
-      <Badge variant="destructive" className="font-normal">
-        {t('status.issues', { count })}
-      </Badge>
-    )
-  }
-  return (
-    <Badge variant="outline" className="border-success/40 font-normal text-success">
-      {t('status.ready')}
-    </Badge>
-  )
-}
-
-function Cell({
-  grid,
-  field,
-  row,
-  rowIndex,
-  col,
-  year,
-  error,
-  disabled,
-  onChange,
-}: {
-  grid: FormConfig
-  field: FormField
-  row: GridRow
-  rowIndex: number
-  col: number
-  year: number
-  error: string | undefined
-  disabled: boolean
-  onChange: (value: unknown) => void
-}) {
-  const t = useTranslations('ghg.bulk')
-  const tf = useTranslations('ghg.form')
-  const values = row.values
-  const ry = rowYear(values, year)
-  const id = `bulk-${row.id}-${field.id}`
-  const shown = isVisible(grid, field, values, ry)
-  const invalid = Boolean(error)
-  const value = values[field.id]
-  const width = field.type === 'select' ? 'w-48' : 'w-36'
-  let control
-  if (!shown) {
-    control = <Input id={id} disabled value="" readOnly />
-  } else if (field.type === 'select') {
-    const options = cellOptions(grid, field, values, ry).map((o) => ({
-      value: asText(o.value),
-      label: o.group ? `${o.group} - ${o.label}` : o.label,
-    }))
-    const placeholder = options.length ? t('select') : t('fillPrevious')
-    const text = value === null || value === undefined ? '' : asText(value)
-    control =
-      options.length > SEARCH_FROM ? (
-        <SearchSelect
-          id={id}
-          value={text}
-          onChange={(next) => onChange(next || null)}
-          options={options}
-          placeholder={placeholder}
-          emptyText={tf('noOptions')}
-          disabled={disabled || !options.length}
-          invalid={invalid}
-        />
-      ) : (
-        <SimpleSelect
-          id={id}
-          value={text}
-          onChange={(next) => onChange(next || null)}
-          options={options}
-          placeholder={placeholder}
-          disabled={disabled || !options.length}
-          invalid={invalid}
-        />
-      )
-  } else if (field.type === 'number') {
-    control = (
-      <NumberInput
-        id={id}
-        value={value}
-        disabled={disabled}
-        invalid={invalid}
-        onChange={(next) => onChange(next)}
-      />
-    )
-  } else {
-    control = (
-      <Input
-        id={id}
-        value={value === null || value === undefined ? '' : asText(value)}
-        disabled={disabled}
-        aria-invalid={invalid || undefined}
-        onChange={(event) => onChange(event.target.value || null)}
-      />
-    )
-  }
-  return (
-    <div data-cell data-row={rowIndex} data-col={col} className={cn(width, '[&_input]:h-8')}>
-      <label htmlFor={id} className="sr-only">
-        {t('rowIssue', { index: rowIndex + 1 })} {field.label || field.id}
-      </label>
-      {control}
-    </div>
-  )
 }

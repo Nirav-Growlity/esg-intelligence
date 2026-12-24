@@ -5,7 +5,7 @@ from typing import Any, Final
 
 QUESTIONS: Final[dict[str, str]] = {
     "Q1": "fuel burned in boilers, furnaces and generators (diesel, natural gas, LPG, coal)",
-    "Q2": "fuel for the organization's own vehicles, bought by volume (petrol, diesel, CNG)",
+    "Q2": "distance driven by the organization's own vehicles, by type of vehicle (km, miles)",
     "Q3": "refrigerant gas refilled or leaked: air conditioning, chillers, fire extinguishers",
     "Q4": "electricity from the grid",
     "Q5": "steam, heating or cooling bought from a supplier",
@@ -37,6 +37,15 @@ QUESTIONS: Final[dict[str, str]] = {
     "C13": "assets the organization leases to others",
     "C14": "franchises",
     "C15": "investments",
+}
+
+# The same for sorting a bill's lines and a sheet's rows, where what a form takes decides: only Q1
+# takes fuel by volume, and Q8 takes nothing by price.
+FORMS: Final[dict[str, str]] = QUESTIONS | {
+    "Q1": "fuel burned, by volume, weight or energy, in boilers, furnaces, generators and the "
+    "organization's own vehicles (diesel, petrol, natural gas, LPG, coal)",
+    "Q8": "materials and goods bought, only by weight in kg or tonnes, never by price (paper, "
+    "metal, plastic, office supplies)",
 }
 
 READ: Final = """\
@@ -84,7 +93,7 @@ Set finished to true when nothing more can be answered from the line."""
 _TEXT: Final = {"type": "string"}
 
 
-def _object(**properties: Any) -> dict[str, Any]:
+def object_schema(**properties: Any) -> dict[str, Any]:
     return {
         "type": "object",
         "properties": properties,
@@ -94,7 +103,7 @@ def _object(**properties: Any) -> dict[str, Any]:
 
 
 def read_schema(questions: list[str]) -> dict[str, Any]:
-    line = _object(
+    line = object_schema(
         description=_TEXT,
         site=_TEXT,
         question={"type": "string", "enum": ["", *questions]},
@@ -104,13 +113,15 @@ def read_schema(questions: list[str]) -> dict[str, Any]:
         unit=_TEXT,
         amount=_TEXT,
         currency=_TEXT,
-        facts={"type": "array", "items": _object(name=_TEXT, value=_TEXT, unit=_TEXT)},
+        facts={"type": "array", "items": object_schema(name=_TEXT, value=_TEXT, unit=_TEXT)},
     )
-    return _object(supplier=_TEXT, invoice_number=_TEXT, lines={"type": "array", "items": line})
+    return object_schema(
+        supplier=_TEXT, invoice_number=_TEXT, lines={"type": "array", "items": line}
+    )
 
 
-FILL_SCHEMA: Final = _object(
-    values={"type": "array", "items": _object(id=_TEXT, value=_TEXT)},
-    search={"type": "array", "items": _object(id=_TEXT, words=_TEXT)},
+FILL_SCHEMA: Final = object_schema(
+    values={"type": "array", "items": object_schema(id=_TEXT, value=_TEXT)},
+    search={"type": "array", "items": object_schema(id=_TEXT, words=_TEXT)},
     finished={"type": "boolean"},
 )

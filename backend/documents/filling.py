@@ -10,6 +10,7 @@ from typing import Any, Final
 from documents.model import DocumentModel
 from documents.models import LineProblem
 from documents.prompts import FILL, FILL_SCHEMA
+from documents.units import differ, named_in, other_size
 from ghg.brief import brief
 from ghg.validation import is_empty
 
@@ -20,6 +21,7 @@ MAX_DIGITS: Final = 15
 # Text on the form, but the calculation multiplies it (C14, ghg.calc.protocol).
 NUMBERS_AS_TEXT: Final = frozenset({"ad_floor_area"})
 NOT_ON_DOCUMENT: Final = "Use a number from the line, unchanged."
+OTHER_UNIT: Final = "The amount is in another unit."
 
 
 @dataclass
@@ -46,6 +48,43 @@ def _printed(line: Mapping[str, Any]) -> set[Decimal]:
     return {found for text in texts if (found := number(text)) is not None}
 
 
+def _unit_field(name: str, shown: Mapping[str, Mapping[str, Any]]) -> str | None:
+    """`consumption` is counted in `unit`, `ad_quantity` in `ad_unit`."""
+    units = [n for n, f in shown.items() if f["type"] == "select" and f"_{n}".endswith("_unit")]
+    own = [n for n in units if n.startswith(f"{name.partition('_')[0]}_")]
+    return next(iter(own), "unit" if "unit" in units else None)
+
+
+def _in_other_units(
+    line: Mapping[str, Any], shown: Mapping[str, Mapping[str, Any]], values: Mapping[str, Any]
+) -> set[str]:
+    """The answers that give an amount another unit than the line does: the unit chosen for it,
+    or the amount itself when the field's label names the unit."""
+    written = [(line["quantity"], line["unit"])]
+    written += [(fact["value"], fact["unit"]) for fact in line["facts"]]
+    wrong = set()
+    for name, field_ in shown.items():
+        amount = number(values.get(name)) if field_["type"] == "number" else None
+        units = [unit for text, unit in written if amount is not None and number(text) == amount]
+        if not units:
+            continue
+        if fixed := named_in(field_["label"]):
+            if all(differ(unit, fixed) for unit in units):
+                wrong.add(name)
+            continue
+        by = _unit_field(name, shown)
+        chosen = values.get(by) if by else None
+        if by is None or not chosen:
+            continue
+        options = shown[by].get("options") or []
+        label = next((o.get("label", chosen) for o in options if o["value"] == chosen), chosen)
+        # A form may hold more numbers than the one its unit is for (a weight beside a distance).
+        against = differ if name == "consumption" else other_size
+        if all(against(unit, label) for unit in units):
+            wrong.add(by)
+    return wrong
+
+
 def _as_sent(value: Decimal) -> int | float:
     """As the entry form sends it: a JSON number."""
     return int(value) if value == value.to_integral_value() else float(value)
@@ -54,11 +93,12 @@ def _as_sent(value: Decimal) -> int | float:
 def _take(
     answers: list[dict[str, str]],
     shown: Mapping[str, Mapping[str, Any]],
-    printed: set[Decimal],
+    line: Mapping[str, Any],
     values: dict[str, Any],
 ) -> dict[str, str]:
     """Puts the model's answers into `values`; returns the ones refused, with the reason."""
     refused: dict[str, str] = {}
+    printed = _printed(line)
     for answer in answers:
         name, text = answer["id"], answer["value"].strip()
         found = shown.get(name)
@@ -77,6 +117,9 @@ def _take(
                 values[name] = text if name in NUMBERS_AS_TEXT else _as_sent(value)
         else:
             values[name] = text
+    for name in _in_other_units(line, shown, values):
+        values.pop(name)
+        refused[name] = OTHER_UNIT
     return refused
 
 
@@ -85,7 +128,6 @@ def fill(
 ) -> Filled:
     out = Filled()
     values = out.payload
-    printed = _printed(line)
     search: dict[str, str] = {}
     refused: dict[str, str] = {}
     corrected = False
@@ -109,7 +151,7 @@ def fill(
         )
         out.input_tokens += answer.input_tokens
         out.output_tokens += answer.output_tokens
-        refused = _take(answer.data["values"], shown, printed, values)
+        refused = _take(answer.data["values"], shown, line, values)
         search = {s["id"]: s["words"] for s in answer.data["search"]}
         if not answer.data["finished"]:
             continue

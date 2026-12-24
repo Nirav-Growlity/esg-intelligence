@@ -20,7 +20,7 @@ from typing import Any, Final
 from uuid import UUID
 
 import structlog
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, connection, transaction
 from django.db.models import Q
 from django.utils import timezone
 from pydantic import Field
@@ -184,6 +184,9 @@ class BulkCreateIn(Schema):
     row_indices: Any = Field(default=None)
     # Groups every batch of one upload in the audit log; a UUID when sent.
     import_id: Any = Field(default=None)
+    # Refuses an import id that already holds entries. A caller that gives each batch its own
+    # can send one again when its answer got lost, without saving it twice.
+    once: bool = False
 
 
 # The caller
@@ -1641,6 +1644,14 @@ def _grid_index(value: Any) -> int | None:
     return int(number) if math.isfinite(number) and number == int(number) else None
 
 
+def _not_saved_yet(org: Organization, import_id: UUID) -> None:
+    with connection.cursor() as cursor:
+        # The first try may still be running.
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", [f"import:{import_id}"])
+    if Entry.objects.filter(org_id=org.pk, import_id=import_id).exists():
+        raise _refusal(409, "already_saved", "These entries were already saved")
+
+
 @register
 class BulkCreateEntries(Operation[BulkCreateIn, BulkSaved]):
     """E8: every row validated before any is calculated, the first calculation error stops the
@@ -1695,8 +1706,12 @@ class BulkCreateEntries(Operation[BulkCreateIn, BulkSaved]):
         def index_of(i: int) -> int | None:
             return _grid_index(indices[i]) if indices is not None else data.start_index + i
 
-        site = _site_for(caller, site_id)
         org = caller.require_org()
+        # Before anything that may have changed since: a site locked after the first try would
+        # otherwise read as "not saved".
+        if data.once and import_id is not None:
+            _not_saved_yet(org, import_id)
+        site = _site_for(caller, site_id)
         question = _question_for(code)
         _config(question.code, year, month, True)
         q17_on = code == "Q4" and caller.feature_on("ghg.scope3.defra")

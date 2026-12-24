@@ -12,6 +12,7 @@ from django.test import Client
 from django.utils import timezone
 
 from accounts.models import User
+from agents.models import AgentAccess
 from assistant import answering, model, operations, tools
 from assistant.figures import Figures
 from assistant.model import Interrupted, Reply, Text, ToolCall, Unreachable, Working
@@ -215,6 +216,19 @@ def test_a_page_link_only_for_a_page_the_person_can_open(
     turn_off(org, "ghg.intensity")
     assert [e for e in answer(client) if e["type"] == "part"] == []
     assert "intensity:" not in used.asked[1]["system"][1]["text"]
+
+
+def test_adding_data_is_offered_only_while_documents_may_be_sent(
+    client: Client, org: Organization, pune: Site, script: Any
+) -> None:
+    used = script(says("[[page:add-data]]"), says("[[page:add-data]]"))
+    [link] = [e["part"] for e in answer(client) if e["type"] == "part"]
+    assert (link["type"], link["page"]) == ("link", "add-data")
+
+    with scoped(org_scope(org)):
+        AgentAccess.objects.create(org=org, documents_enabled=False)
+    assert [e for e in answer(client) if e["type"] == "part"] == []
+    assert "add-data:" not in used.asked[1]["system"][1]["text"]
 
 
 def test_a_figure_no_source_holds_is_marked(client: Client, pune: Site, script: Any) -> None:

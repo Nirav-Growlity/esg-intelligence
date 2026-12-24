@@ -30,6 +30,12 @@ import type {
   DeleteConversationIn,
   DeleteConversationResult,
   Problem,
+  SheetColumns,
+  SheetColumnsIn,
+  SheetQuestion,
+  SheetSample,
+  SheetWords,
+  SheetWordsIn,
 } from '../model'
 
 import { apiFetch } from '../../fetcher'
@@ -569,4 +575,256 @@ export const useAssistantDeleteConversation = <TError = ErrorType<Problem>, TCon
   TContext
 > => {
   return useMutation(getAssistantDeleteConversationMutationOptions(options), queryClient)
+}
+export const getAssistantSheetColumnsUrl = () => {
+  return `/api/v1/assistant/sheets/columns`
+}
+
+/**
+ * @summary Sheet Columns
+ */
+export const assistantSheetColumns = async (
+  sheetColumnsIn: SheetColumnsIn,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SheetColumns> => {
+  return apiFetch<SheetColumns>(getAssistantSheetColumnsUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sheetColumnsIn),
+  })
+}
+
+export const getAssistantSheetColumnsMutationKey = () => ['assistantSheetColumns'] as const
+
+export const getAssistantSheetColumnsMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof assistantSheetColumns>>,
+    TError,
+    AssistantSheetColumnsMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof assistantSheetColumns>>,
+  TError,
+  AssistantSheetColumnsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAssistantSheetColumnsMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof assistantSheetColumns>>,
+    AssistantSheetColumnsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return assistantSheetColumns(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AssistantSheetColumnsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof assistantSheetColumns>>
+>
+export type AssistantSheetColumnsMutationBody = SheetColumnsIn
+export type AssistantSheetColumnsMutationError = ErrorType<Problem>
+export type AssistantSheetColumnsMutationVariables = { data: SheetColumnsIn }
+
+/** @summary Sheet Columns */
+export const useAssistantSheetColumns = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof assistantSheetColumns>>,
+      TError,
+      AssistantSheetColumnsMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof assistantSheetColumns>>,
+  TError,
+  AssistantSheetColumnsMutationVariables,
+  TContext
+> => {
+  return useMutation(getAssistantSheetColumnsMutationOptions(options), queryClient)
+}
+export const getAssistantSheetQuestionUrl = () => {
+  return `/api/v1/assistant/sheets/question`
+}
+
+/**
+ * @summary Sheet Question
+ */
+export const assistantSheetQuestion = async (
+  sheetSample: SheetSample,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SheetQuestion> => {
+  return apiFetch<SheetQuestion>(getAssistantSheetQuestionUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sheetSample),
+  })
+}
+
+export const getAssistantSheetQuestionMutationKey = () => ['assistantSheetQuestion'] as const
+
+export const getAssistantSheetQuestionMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof assistantSheetQuestion>>,
+    TError,
+    AssistantSheetQuestionMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof assistantSheetQuestion>>,
+  TError,
+  AssistantSheetQuestionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAssistantSheetQuestionMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof assistantSheetQuestion>>,
+    AssistantSheetQuestionMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return assistantSheetQuestion(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AssistantSheetQuestionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof assistantSheetQuestion>>
+>
+export type AssistantSheetQuestionMutationBody = SheetSample
+export type AssistantSheetQuestionMutationError = ErrorType<Problem>
+export type AssistantSheetQuestionMutationVariables = { data: SheetSample }
+
+/** @summary Sheet Question */
+export const useAssistantSheetQuestion = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof assistantSheetQuestion>>,
+      TError,
+      AssistantSheetQuestionMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof assistantSheetQuestion>>,
+  TError,
+  AssistantSheetQuestionMutationVariables,
+  TContext
+> => {
+  return useMutation(getAssistantSheetQuestionMutationOptions(options), queryClient)
+}
+export const getAssistantSheetWordsUrl = () => {
+  return `/api/v1/assistant/sheets/words`
+}
+
+/**
+ * @summary Sheet Words
+ */
+export const assistantSheetWords = async (
+  sheetWordsIn: SheetWordsIn,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SheetWords> => {
+  return apiFetch<SheetWords>(getAssistantSheetWordsUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sheetWordsIn),
+  })
+}
+
+export const getAssistantSheetWordsMutationKey = () => ['assistantSheetWords'] as const
+
+export const getAssistantSheetWordsMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof assistantSheetWords>>,
+    TError,
+    AssistantSheetWordsMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof assistantSheetWords>>,
+  TError,
+  AssistantSheetWordsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAssistantSheetWordsMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof assistantSheetWords>>,
+    AssistantSheetWordsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return assistantSheetWords(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AssistantSheetWordsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof assistantSheetWords>>
+>
+export type AssistantSheetWordsMutationBody = SheetWordsIn
+export type AssistantSheetWordsMutationError = ErrorType<Problem>
+export type AssistantSheetWordsMutationVariables = { data: SheetWordsIn }
+
+/** @summary Sheet Words */
+export const useAssistantSheetWords = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof assistantSheetWords>>,
+      TError,
+      AssistantSheetWordsMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof assistantSheetWords>>,
+  TError,
+  AssistantSheetWordsMutationVariables,
+  TContext
+> => {
+  return useMutation(getAssistantSheetWordsMutationOptions(options), queryClient)
 }

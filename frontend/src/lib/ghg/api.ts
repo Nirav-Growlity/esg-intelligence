@@ -18,8 +18,8 @@ import { isProtocol } from './questions'
 
 /** The question's or category's form in force for the year, with its factors, in the
  * engine's shape. `month` and `bulk` change only the India CEA sources of Q4 and Q19. */
-export function useFormConfig(code: string, year: number, month?: number, bulk = false) {
-  return useQuery({
+export const formConfigQuery = (code: string, year: number, month?: number, bulk = false) =>
+  queryOptions({
     queryKey: ['ghg-form', code, year, month ?? null, bulk],
     queryFn: async ({ signal }) => {
       const method = isProtocol(code) ? 'ghgp' : 'defra'
@@ -31,7 +31,9 @@ export function useFormConfig(code: string, year: number, month?: number, bulk =
     },
     staleTime: 5 * 60_000,
   })
-}
+
+export const useFormConfig = (code: string, year: number, month?: number, bulk = false) =>
+  useQuery(formConfigQuery(code, year, month, bulk))
 
 export interface EntryPeriod {
   siteId: string

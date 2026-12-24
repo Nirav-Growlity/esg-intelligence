@@ -10,7 +10,11 @@
     "sending": "Uploading {name}",
     "tooLarge": "{name} is over 5 MB. Choose a smaller file.",
     "wrongType": "{name} can't be read. Choose a PDF, PNG or JPG.",
-    "failed": "{name} could not be uploaded. Try again."
+    "failed": "{name} could not be uploaded. Try again.",
+    "files": "Bills or a spreadsheet",
+    "anySiteOfAll": "Read from the file",
+    "dropAll": "Drop bills, photos or a spreadsheet here, or click to choose",
+    "wrongTypeOfAll": "{name} can't be read. Choose a PDF, PNG, JPG, Excel or CSV file."
   },
   "columns": {
     "file": "File",
@@ -48,7 +52,8 @@
     },
     "confirm": "Confirm {count, plural, one {# entry} other {# entries}}",
     "confirmed": "{count, plural, one {# entry added} other {# entries added}}",
-    "someFailed": "{count, plural, one {# entry could not be saved} other {# entries could not be saved}}"
+    "someFailed": "{count, plural, one {# entry could not be saved} other {# entries could not be saved}}",
+    "backToFiles": "All files"
   },
   "line": {
     "entry": "Entry",

@@ -1,12 +1,14 @@
-import { ArrowDown } from 'lucide-react'
+import { ArrowDown, FileUp } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { openAddData } from '@/lib/assistant/add-data'
 import { ask, openConversation, retry, useChat } from '@/lib/assistant/chat'
 import { usePlace } from '@/lib/assistant/use-place'
 import { errorMessage } from '@/lib/errors'
+import { useSession } from '@/lib/session'
 
 import { Answer, Question } from './message'
 
@@ -18,6 +20,7 @@ export function Thread() {
   const t = useTranslations('assistant')
   const { messages, loading, busy, refusal, conversationId } = useChat()
   const place = usePlace()
+  const documents = useSession().org?.documentsEnabled
   const box = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const follow = useRef(true)
@@ -85,11 +88,23 @@ export function Thread() {
             <div className="grid gap-3 pt-6">
               <h3 className="text-base font-medium">{t('start.title')}</h3>
               <ul className="grid justify-items-start gap-2">
+                {documents && (
+                  <li>
+                    <Button
+                      variant="outline"
+                      className="text-left pointer-coarse:min-h-11"
+                      onClick={() => openAddData()}
+                    >
+                      <FileUp data-icon="inline-start" aria-hidden />
+                      {t('addData.open')}
+                    </Button>
+                  </li>
+                )}
                 {START.map((key) => (
                   <li key={key}>
                     <Button
                       variant="outline"
-                      className="text-left"
+                      className="text-left pointer-coarse:min-h-11"
                       onClick={() => void ask(t(`start.${key}`), place())}
                     >
                       {t(`start.${key}`)}

@@ -6,7 +6,8 @@ import { apiStream } from '@/api/fetcher'
 import { assistantAsk, assistantConversation } from '@/api/generated/assistant/assistant'
 import type { AskContext, ConversationOut, MessageRow } from '@/api/generated/model'
 
-import { applyEvent, readEvents, type RunningAnswer } from './events'
+import { openAddData } from './add-data'
+import { applyEvent, type Part, readEvents, type RunningAnswer } from './events'
 
 export interface ChatMessage extends RunningAnswer {
   id: string
@@ -132,6 +133,8 @@ export async function ask(words: string, context: AskContext, replaces: string |
   set({ busy: false })
 }
 
+const offersToAdd = (part: Part) => part.type === 'link' && part.page === 'add-data'
+
 async function follow(answerId: string, run: AbortController) {
   try {
     const body = await apiStream(`/api/v1/assistant/answers/${answerId}/stream`, {
@@ -141,6 +144,8 @@ async function follow(answerId: string, run: AbortController) {
     for await (const event of readEvents(body)) {
       if (run.signal.aborted) return
       changeLast((answer) => applyEvent({ ...answer, status: 'running' }, event))
+      // Someone who closed the panel is busy with the page; the link waits for them.
+      if (event.type === 'part' && offersToAdd(event.part) && get().open) openAddData()
     }
   } catch {
     // What arrived stays; how it ended is said below.

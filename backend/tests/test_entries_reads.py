@@ -115,6 +115,38 @@ def test_a_locked_sites_entries_are_invisible(
     assert client.get(entries_url(site)).status_code == 404
 
 
+def test_filled_months_name_the_months_that_hold_entries(
+    client: Client, signed_in: SignIn, org: Organization, site: Site
+) -> None:
+    make_entry(org, site, month=3)
+    make_entry(org, site, month=3)
+    make_entry(org, site, month=5, approval_status="review")
+    make_entry(org, site, month=6, info={"status": "skipped"}, emission=None)
+    make_entry(org, site, month=7, deleted_at="2025-08-01T00:00:00Z")
+    make_entry(org, site, month=8, question_code="Q1")
+    make_entry(org, site, month=9, year=2024)
+    far = make_site(org)
+    make_entry(org, far, month=4)
+    make_entry(make_org(), month=1)
+    url = f"{ENTRIES}/months?questionCode=q2&year=2025"
+
+    def months(at: Client) -> list[tuple[str, int]]:
+        response = at.get(url)
+        assert response.status_code == 200, response.content
+        return [(i["siteId"], i["month"]) for i in response.json()["items"]]
+
+    here, there = str(site.pk), str(far.pk)
+    assert sorted(months(client)) == sorted([(here, 3), (here, 5), (there, 4)])
+
+    manager = make_user(org, role="manager")
+    assign_sites(manager, site)
+    assert months(signed_in(manager)) == [(here, 3), (here, 5)]
+
+    with scoped(org_scope(org)):
+        FeatureAccess.objects.create(org=org, feature_key="ghg.scope1", state="disabled")
+    assert client.get(url).status_code == 403
+
+
 def test_scope_questions_mark_filled_and_count_progress(
     client: Client, org: Organization, site: Site
 ) -> None:

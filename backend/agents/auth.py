@@ -29,6 +29,8 @@ from accounts.principal import (
 from agents.builtin import DOCUMENTS_CLIENT
 from agents.models import AgentAccess
 from operations.core import OperationError
+from orgs.features import effective_state, org_states
+from orgs.models import Organization
 from tenancy.scope import Scope, activate, scoped
 
 READ = "ghg:read"
@@ -50,10 +52,18 @@ def bearer(request: HttpRequest) -> str | None:
 
 
 def agents_enabled(org_id: Any, client_id: str | None = None) -> bool:
-    """Whether the org's switch for this agent is on: the document reader has its own."""
-    switch = "documents_enabled" if client_id == DOCUMENTS_CLIENT else "enabled"
+    """Whether this agent may act for the org. Outside agents wait for staff to turn them on;
+    the document reader comes with the AI assistant until staff turn it off."""
     with scoped(Scope(kind="org", org_id=org_id)):
-        return AgentAccess.objects.filter(org_id=org_id, **{switch: True}).exists()
+        access = AgentAccess.objects.filter(org_id=org_id).first() or AgentAccess()
+        if client_id != DOCUMENTS_CLIENT:
+            return access.enabled
+        org = Organization.objects.filter(pk=org_id).first()
+        return (
+            access.documents_enabled
+            and org is not None
+            and effective_state(org_states(org), "ai_assistant") == "enabled"
+        )
 
 
 def may_authorize(user: User) -> OperationError | None:

@@ -23,11 +23,19 @@ TIMEOUT_SECONDS: Final = 90.0
 Effort = Literal["low", "medium"]
 
 
-class TooLong(Exception):
+class NoAnswer(Exception):
+    """`tokens` is what the request cost all the same."""
+
+    def __init__(self, tokens: int = 0) -> None:
+        super().__init__()
+        self.tokens = tokens
+
+
+class TooLong(NoAnswer):
     """The document does not fit in one request, or its answer does not."""
 
 
-class Unreadable(Exception):
+class Unreadable(NoAnswer):
     """The API could not open the document, or the model declined it."""
 
 
@@ -79,15 +87,16 @@ class HaikuModel:
             if not any(block["type"] != "text" for block in content):
                 raise
             raise Unreadable from err
+        spent = response.usage.input_tokens + response.usage.output_tokens
         if response.stop_reason == "max_tokens":
-            raise TooLong
+            raise TooLong(spent)
         text = next((block.text for block in response.content if block.type == "text"), None)
         if response.stop_reason != "end_turn" or not text:
-            raise Unreadable
+            raise Unreadable(spent)
         try:
             data = json.loads(text, object_hook=_storable)
         except ValueError as err:
-            raise Unreadable from err
+            raise Unreadable(spent) from err
         return Answer(
             data,
             response.usage.input_tokens,

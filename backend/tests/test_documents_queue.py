@@ -96,7 +96,6 @@ def test_the_switch_needs_naming(signed_in: Any, world: Any) -> None:
 
 def test_the_document_becomes_the_supporting_document(signed_in: Any, world: Any) -> None:
     org, site, admin = world
-    allow(org, documents_enabled=True)
     action = propose(admin, create_body(site, q2()), attachment=KEY)
 
     post_json(signed_in(admin), "/api/v1/agents/confirm", {"ids": [str(action.id)]})
@@ -119,8 +118,7 @@ def test_a_client_cannot_name_an_attachment(signed_in: Any, world: Any) -> None:
 
 
 def test_the_queue_names_the_reader_and_is_on_for_it(signed_in: Any, world: Any) -> None:
-    org, site, admin = world
-    allow(org, enabled=False, documents_enabled=True)
+    _, site, admin = world
     propose(admin, create_body(site, q2()))
 
     body = signed_in(admin).get("/api/v1/agents/actions").json()
@@ -133,17 +131,24 @@ def test_staff_switch_the_two_apart(signed_in: Any, world: Any) -> None:
     org, _, _ = world
     client = signed_in(make_user(None, role="", platform_role="super_admin"))
 
+    def switches() -> tuple[bool, bool]:
+        body = client.get(f"/api/v1/agents/access/{org.pk}").json()
+        return body["enabled"], body["documentsEnabled"]
+
+    # Outside agents wait for staff; reading documents comes with the assistant.
+    assert switches() == (False, True)
     post_json(client, "/api/v1/agents/set_access", {"orgId": str(org.pk), "enabled": True})
+    assert switches() == (True, True)
     out = post_json(
-        client, "/api/v1/agents/set_access", {"orgId": str(org.pk), "documentsEnabled": True}
+        client, "/api/v1/agents/set_access", {"orgId": str(org.pk), "documentsEnabled": False}
     )
 
     assert out.json()["result"] == {
         "orgId": str(org.pk),
         "enabled": True,
-        "documentsEnabled": True,
+        "documentsEnabled": False,
     }
-    assert client.get(f"/api/v1/agents/access/{org.pk}").json()["documentsEnabled"] is True
+    assert switches() == (True, False)
 
 
 def test_the_attachment_is_stored_on_the_proposal(world: Any) -> None:

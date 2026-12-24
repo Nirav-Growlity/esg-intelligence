@@ -31,6 +31,7 @@ import type {
   DeleteEntryResult,
   EntryList,
   EntryRevisionsOut,
+  FilledMonths,
   FormConfigOut,
   FormValidateIn,
   FormValidateOut,
@@ -40,6 +41,7 @@ import type {
   GhgDeleteEntryParams,
   GhgEntriesParams,
   GhgEntryRevisionsParams,
+  GhgFilledMonthsParams,
   GhgFormConfigParams,
   GhgProtocolMetadataParams,
   GhgQuestionRevisionsParams,
@@ -663,6 +665,165 @@ export function useGhgEntries<
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgEntries>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getGhgFilledMonthsUrl = (params: GhgFilledMonthsParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ghg/entries/months?${stringifiedParams}`
+    : `/api/v1/ghg/entries/months`
+}
+
+/**
+ * Where the caller's sites already have an entry of one question and year, skips left out.
+ * @summary Filled Months
+ */
+export const ghgFilledMonths = async (
+  params: GhgFilledMonthsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<FilledMonths> => {
+  return apiFetch<FilledMonths>(getGhgFilledMonthsUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getGhgFilledMonthsQueryKey = (params?: GhgFilledMonthsParams) => {
+  const queryKey = [`/api/v1/ghg/entries/months`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof ghgFilledMonths>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getGhgFilledMonthsQueryOptions = <
+  TData = Awaited<ReturnType<typeof ghgFilledMonths>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgFilledMonthsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgFilledMonths>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGhgFilledMonthsQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof ghgFilledMonths>>> = ({ signal }) =>
+    ghgFilledMonths(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof ghgFilledMonths>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFilledMonths>>, TError> }
+}
+
+export type GhgFilledMonthsQueryResult = NonNullable<Awaited<ReturnType<typeof ghgFilledMonths>>>
+export type GhgFilledMonthsQueryError = ErrorType<Problem>
+
+/**
+ * Where the caller's sites already have an entry of one question and year, skips left out.
+ * @summary Filled Months
+ */
+export function useGhgFilledMonths<
+  TData = Awaited<ReturnType<typeof ghgFilledMonths>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgFilledMonthsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgFilledMonths>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgFilledMonths>>,
+          TError,
+          Awaited<ReturnType<typeof ghgFilledMonths>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFilledMonths>>, TError>
+}
+/**
+ * Where the caller's sites already have an entry of one question and year, skips left out.
+ * @summary Filled Months
+ */
+export function useGhgFilledMonths<
+  TData = Awaited<ReturnType<typeof ghgFilledMonths>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgFilledMonthsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgFilledMonths>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ghgFilledMonths>>,
+          TError,
+          Awaited<ReturnType<typeof ghgFilledMonths>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFilledMonths>>, TError>
+}
+/**
+ * Where the caller's sites already have an entry of one question and year, skips left out.
+ * @summary Filled Months
+ */
+export function useGhgFilledMonths<
+  TData = Awaited<ReturnType<typeof ghgFilledMonths>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgFilledMonthsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgFilledMonths>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFilledMonths>>, TError>
+}
+/**
+ * Where the caller's sites already have an entry of one question and year, skips left out.
+ * @summary Filled Months
+ */
+export function useGhgFilledMonths<
+  TData = Awaited<ReturnType<typeof ghgFilledMonths>>,
+  TError = ErrorType<Problem>,
+>(
+  params: GhgFilledMonthsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof ghgFilledMonths>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFilledMonths>>, TError>
+} {
+  const queryOptions = getGhgFilledMonthsQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ghgFilledMonths>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

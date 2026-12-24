@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from typing import Final
 
 from accounts.models import ClientRole, User
+from agents.auth import agents_enabled
+from agents.builtin import DOCUMENTS_CLIENT
 from assistant.parts import EmissionsResult, EntriesResult, GapsResult, LinkPart, Result
 from orgs.features import effective_state, org_states
 from orgs.models import Organization
@@ -18,13 +20,22 @@ class Page:
     # Empty: every person of the organization.
     roles: tuple[str, ...] = ()
     maker_checker: bool = False
+    # Needs the organization's switch for sending documents to Claude.
+    documents: bool = False
 
 
+# Not an address: the panel opens the window (frontend/src/lib/assistant/add-data.ts).
+ADD_DATA: Final = "add-data"
 _ADMIN: Final = (ClientRole.ORG_ADMIN,)
 # The screens' own rules (frontend routes under _org, lib/access, lib/settings).
 PAGES: Final[dict[str, Page]] = {
     "dashboard": Page(
         "totals and charts by period, scope and site", features=("ghg", "dashboards.ghg")
+    ),
+    ADD_DATA: Page(
+        "a window that opens over the page and takes a bill, an invoice or a spreadsheet; the "
+        "person checks the entries read from it before they are saved",
+        documents=True,
     ),
     "sites": Page(
         "every site; from there a person opens a site's questions and adds or changes entries",
@@ -55,11 +66,13 @@ PAGES: Final[dict[str, Page]] = {
 def open_to(user: User, org: Organization) -> list[str]:
     """The pages this person can open, in menu order."""
     states = org_states(org)
+    documents = agents_enabled(org.pk, DOCUMENTS_CLIENT)
     return [
         key
         for key, page in PAGES.items()
         if (not page.roles or user.role in page.roles)
         and (org.maker_checker_enabled or not page.maker_checker)
+        and (documents or not page.documents)
         and all(effective_state(states, feature) == "enabled" for feature in page.features)
     ]
 

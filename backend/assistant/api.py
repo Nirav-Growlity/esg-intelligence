@@ -1,5 +1,6 @@
 """The person's own conversations, and the stream that writes an answer. Session sign-in only."""
 
+from collections.abc import Iterator
 from datetime import datetime, timedelta
 from typing import Any, Final, Literal
 from uuid import UUID
@@ -10,6 +11,7 @@ from ninja import Router
 from ninja.errors import HttpError
 
 from accounts.http_auth import SessionAuth
+from assistant import sheets
 from assistant.access import person
 from assistant.answering import claim, stream
 from assistant.models import Conversation, Message, MessageStatus
@@ -115,6 +117,43 @@ def _row(message: Message) -> MessageRow:
             "created_at": message.created_at,
         }
     )
+
+
+def _later(body: Iterator[bytes]) -> StreamingHttpResponse:
+    """JSON that is made once the request is over, so nothing is held while Claude works."""
+    return StreamingHttpResponse(
+        body, content_type="application/json", headers={"Cache-Control": PRIVATE}
+    )
+
+
+SHEET_ERRORS: Final[dict[int, Any]] = {**ERRORS, 422: Problem, 429: Problem}
+
+
+@router.post(
+    "/sheets/question",
+    response={200: sheets.SheetQuestion, **SHEET_ERRORS},
+    operation_id="assistant_sheet_question",
+)
+def sheet_question(request: HttpRequest, data: sheets.SheetSample) -> StreamingHttpResponse:
+    return _later(sheets.question(request.auth, data))  # type: ignore[attr-defined]
+
+
+@router.post(
+    "/sheets/columns",
+    response={200: sheets.SheetColumns, **SHEET_ERRORS},
+    operation_id="assistant_sheet_columns",
+)
+def sheet_columns(request: HttpRequest, data: sheets.SheetColumnsIn) -> StreamingHttpResponse:
+    return _later(sheets.columns(request.auth, data))  # type: ignore[attr-defined]
+
+
+@router.post(
+    "/sheets/words",
+    response={200: sheets.SheetWords, **SHEET_ERRORS},
+    operation_id="assistant_sheet_words",
+)
+def sheet_words(request: HttpRequest, data: sheets.SheetWordsIn) -> StreamingHttpResponse:
+    return _later(sheets.words(request.auth, data))  # type: ignore[attr-defined]
 
 
 # Events, not JSON, so the generated client can't call it: frontend/src/lib/assistant.

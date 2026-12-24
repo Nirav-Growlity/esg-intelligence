@@ -71,8 +71,8 @@
     "label": "Allow outside agents",
     "on": "Outside agents on",
     "off": "Outside agents off",
-    "documentsLabel": "Read bills with AI (files are sent to Anthropic)",
-    "documentsOn": "Bill reading on",
-    "documentsOff": "Bill reading off"
+    "documentsLabel": "Read bills and spreadsheets with AI (sent to Anthropic)",
+    "documentsOn": "Reading bills and spreadsheets on",
+    "documentsOff": "Reading bills and spreadsheets off"
   }
 }

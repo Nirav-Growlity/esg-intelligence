@@ -1,18 +1,25 @@
-import { ArrowUp, Square } from 'lucide-react'
+import { ArrowUp, Paperclip, Square } from 'lucide-react'
 import { type KeyboardEvent, useEffect, useId, useRef } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { SwapIcon } from '@/components/swap-icon'
 import { Button } from '@/components/ui/button'
+import { openAddData } from '@/lib/assistant/add-data'
 import { ask, cancelEdit, stop, useChat } from '@/lib/assistant/chat'
 import { usePlace } from '@/lib/assistant/use-place'
 import { errorMessage } from '@/lib/errors'
+import { useSession } from '@/lib/session'
 
 // The server's own limit (backend/assistant/operations.py).
 const MAX_CHARACTERS = 4_000
 
+// Only ahead of time: opening the window loads it again and says when that fails.
+const loadWindow = () => void import('./add-data/window').catch(() => undefined)
+
 export function Composer() {
   const t = useTranslations('assistant.composer')
+  const ta = useTranslations('assistant.addData')
+  const documents = useSession().org?.documentsEnabled
   const { draft, editing, busy, loading, refusal, messages, conversationId, open } = useChat()
   const place = usePlace()
   const errorId = useId()
@@ -63,6 +70,19 @@ export function Composer() {
         </div>
       )}
       <div className="flex items-end gap-1 rounded-xl bg-field p-1 shadow-well transition-shadow has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-ring/50">
+        {documents && (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={ta('open')}
+            onClick={() => openAddData()}
+            onPointerEnter={loadWindow}
+            onFocus={loadWindow}
+            className="text-muted-foreground pointer-coarse:size-11"
+          >
+            <Paperclip aria-hidden />
+          </Button>
+        )}
         <textarea
           ref={input}
           rows={1}

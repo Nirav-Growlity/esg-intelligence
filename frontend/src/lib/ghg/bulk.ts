@@ -102,12 +102,11 @@ export function cellOptions(
   return fieldOptions(config, field, row, year)
 }
 
-/** A typed, pasted or uploaded select text to the value it names, ignoring case: value,
- * label, "label (group)", "group - label", "label - group", then month names; anything else
- * stays as typed and validation flags it. A passenger unit is always `passenger_km`. */
-export function matchOption(field: FormField, options: Option[], raw: string): string {
+/** The option a text names, ignoring case: value, label, "label (group)", "group - label" or
+ * "label - group". */
+export function namedOption(options: readonly Option[], raw: string): Option | undefined {
   const target = raw.trim().toLowerCase()
-  let match = options.find((o) => {
+  return options.find((o) => {
     const value = asText(o.value).toLowerCase()
     const label = asText(o.label).toLowerCase()
     if (value === target || label === target) return true
@@ -119,6 +118,13 @@ export function matchOption(field: FormField, options: Option[], raw: string): s
         target === `${label} - ${group}`)
     )
   })
+}
+
+/** A typed, pasted or uploaded select text to the value it names, then by month names; anything
+ * else stays as typed and validation flags it. A passenger unit is always `passenger_km`. */
+export function matchOption(field: FormField, options: Option[], raw: string): string {
+  const target = raw.trim().toLowerCase()
+  let match = namedOption(options, raw)
   if (!match && (field.id === 'month' || field.label?.toLowerCase() === 'month')) {
     const n = MONTH_TO_NUMBER[target]
     if (n) {
@@ -205,6 +211,9 @@ export async function applyAirportDistance(
 export function airportColumns(form: FormConfig): FormField[] {
   return form.fields.filter((f) => f.id === 'origin_airport' || f.id === 'destination_airport')
 }
+
+/** The page year, or the row's own once it has one; factors are looked up by it. */
+export const rowYear = (row: Values, year: number) => Number(row.year) || year
 
 /** A row is empty when no field holds a value. */
 export function isRowEmpty(fields: FormField[], row: Values): boolean {

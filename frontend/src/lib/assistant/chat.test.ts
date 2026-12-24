@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/fetcher'
 import type { ConversationOut, MessageRow } from '@/api/generated/model'
 
+import { resetAddData, useAddData } from './add-data'
 import { ask, openConversation, resetChat, retry, startNew, stop, useChat } from './chat'
 
 const api = vi.hoisted(() => ({ ask: vi.fn(), conversation: vi.fn(), stream: vi.fn() }))
@@ -52,6 +53,7 @@ beforeEach(() => {
 
 afterEach(() => {
   resetChat()
+  resetAddData()
   vi.resetAllMocks()
   vi.useRealTimers()
 })
@@ -145,6 +147,50 @@ describe('asking', () => {
     await until(() => expect(api.stream).toHaveBeenCalled())
     await ask('Second', PLACE)
     expect(api.ask).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the window that adds data', () => {
+  const OFFER = { type: 'link' as const, page: 'add-data' }
+  const adding = () => useAddData.getState().open
+
+  /** Asks and lets the answer bring one link. */
+  async function offered(part: object) {
+    const done = ask('Here is my bill', PLACE)
+    await until(() => expect(api.stream).toHaveBeenCalled())
+    live.send({ type: 'part', part })
+    await until(() => expect(answer()?.parts).toHaveLength(1))
+    const opened = adding()
+    live.send(END)
+    live.close()
+    await done
+    return opened
+  }
+
+  it('opens as soon as an answer offers it', async () => {
+    useChat.setState({ open: true })
+    expect(await offered(OFFER)).toBe(true)
+  })
+
+  it('stays shut for a link to a page', async () => {
+    useChat.setState({ open: true })
+    expect(await offered({ type: 'link', page: 'sites' })).toBe(false)
+  })
+
+  it('does not open over the page of a person who closed the panel', async () => {
+    expect(await offered(OFFER)).toBe(false)
+  })
+
+  it('stays shut when a saved conversation holds the offer', async () => {
+    useChat.setState({ open: true })
+    api.conversation.mockResolvedValue({
+      id: 'c9',
+      title: '',
+      messages: [row({ id: 'q' }), row({ id: 'a', role: 'assistant', parts: [OFFER] })],
+    })
+    await openConversation('c9')
+    expect(answer()?.parts).toEqual([OFFER])
+    expect(adding()).toBe(false)
   })
 })
 

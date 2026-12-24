@@ -30,6 +30,7 @@ from sites.models import Site
 from tenancy.scope import scoped
 from tests.conftest import post_json
 from tests.factories import assign_sites, make_org, make_site, make_user, org_scope
+from tests.test_assistant_tools import turn_off
 from tests.test_entries_operations import Q2_FACTORS, YEAR, q2
 from tests.test_forms_api import publish
 
@@ -53,6 +54,10 @@ def line(**over: Any) -> dict[str, Any]:
         "facts": [],
         **over,
     }
+
+
+def fact(name: str, value: str, unit: str) -> dict[str, str]:
+    return {"name": name, "value": value, "unit": unit}
 
 
 def bill(*lines: dict[str, Any], **over: Any) -> dict[str, Any]:
@@ -98,7 +103,6 @@ def no_model() -> Iterator[None]:
 def org() -> Organization:
     org = make_org(org_code="ACME")
     publish("Q2", YEAR, Q2_FACTORS)
-    switch(org)
     return org
 
 
@@ -112,9 +116,9 @@ def admin(org: Organization) -> User:
     return make_user(org, role="org_admin")
 
 
-def switch(org: Organization, on: bool = True) -> None:
+def switch_off(org: Organization) -> None:
     with scoped(org_scope(org)):
-        AgentAccess.objects.update_or_create(org=org, defaults={"documents_enabled": on})
+        AgentAccess.objects.update_or_create(org=org, defaults={"documents_enabled": False})
 
 
 def post(client: Client, name: str, body: dict[str, Any]) -> Any:
@@ -259,6 +263,25 @@ def test_a_number_that_is_not_on_the_bill_is_refused(
     assert "consumption" in str(script.asked[2]["content"])
 
 
+def test_an_amount_keeps_its_unit(
+    signed_in: SignIn, memory_storage: MemoryStorage, org: Organization, site: Site, admin: User
+) -> None:
+    """40 kilolitres entered as litres would be a thousand times too little."""
+    client = signed_in(admin)
+    document_id = start(client, memory_storage)
+    thousands = line(quantity="40", unit="KL")
+    both = line(quantity="0.04", unit="KL", facts=[fact("Volume", "40", "Ltrs.")])
+    run(org, admin, document_id, bill(thousands), PETROL, PETROL, PETROL)
+
+    [row] = detail(client, document_id)["lines"]
+    assert (row["state"], row["problem"]) == ("open", "values")
+    assert "unit" not in row["formPayload"]
+
+    other_id = start(client, memory_storage)
+    run(org, admin, other_id, bill(both, invoice_number="INV-8"), PETROL)
+    assert detail(client, other_id)["lines"][0]["state"] == "ready"
+
+
 def test_a_corrected_answer_is_accepted(
     signed_in: SignIn, memory_storage: MemoryStorage, org: Organization, site: Site, admin: User
 ) -> None:
@@ -362,12 +385,40 @@ def test_a_dismissed_line_is_done(
 # Who may read documents
 
 
-def test_nothing_starts_while_the_switch_is_off(
-    signed_in: SignIn, memory_storage: MemoryStorage, org: Organization, admin: User
+def documents_enabled(client: Client) -> Any:
+    return client.get("/api/v1/accounts/session").json()["org"]["documentsEnabled"]
+
+
+def test_every_organization_with_the_assistant_can_send_documents(
+    signed_in: SignIn, org: Organization, admin: User
+) -> None:
+    client = signed_in(admin)
+    assert documents_enabled(client) is True
+
+    turn_off(org, "ai_assistant")
+    assert documents_enabled(client) is False
+
+
+def test_staff_can_switch_documents_off_for_one_organization(
+    signed_in: SignIn, org: Organization, admin: User
+) -> None:
+    client = signed_in(admin)
+    switch_off(org)
+
+    assert documents_enabled(client) is False
+    assert documents_enabled(signed_in(make_user(make_org(), role="user"))) is True
+
+
+@pytest.mark.parametrize("off", ["switch", "assistant"])
+def test_nothing_starts_while_reading_is_off(
+    signed_in: SignIn, memory_storage: MemoryStorage, org: Organization, admin: User, off: str
 ) -> None:
     client = signed_in(admin)
     upload_id = upload(client, memory_storage)
-    switch(org, on=False)
+    if off == "switch":
+        switch_off(org)
+    else:
+        turn_off(org, "ai_assistant")
 
     refused = [
         post(client, "start_upload", {"fileName": "b.pdf", "size": 5}),
@@ -388,7 +439,7 @@ def test_a_staff_member_logged_in_as_a_client_cannot_send_documents(
     assert response.status_code == 403
 
 
-@pytest.mark.parametrize("change", ["switch", "person"])
+@pytest.mark.parametrize("change", ["switch", "assistant", "person"])
 def test_the_run_stops_before_sending_when_access_ended(
     signed_in: SignIn,
     memory_storage: MemoryStorage,
@@ -399,7 +450,9 @@ def test_the_run_stops_before_sending_when_access_ended(
 ) -> None:
     document_id = start(signed_in(admin), memory_storage)
     if change == "switch":
-        switch(org, on=False)
+        switch_off(org)
+    elif change == "assistant":
+        turn_off(org, "ai_assistant")
     else:
         with scoped(org_scope(org)):
             User.objects.filter(pk=admin.pk).update(is_active=False)
@@ -417,7 +470,7 @@ def test_the_run_stops_between_steps_when_the_switch_goes_off(
     document_id = start(signed_in(admin), memory_storage)
 
     def off() -> Any:
-        switch(org, on=False)
+        switch_off(org)
         return bill(line())
 
     script = run(org, admin, document_id, off)
@@ -656,7 +709,6 @@ def test_another_org_gets_not_found(
 ) -> None:
     document_id = start(signed_in(admin), memory_storage)
     stranger_org = make_org()
-    switch(stranger_org)
     stranger = signed_in(make_user(stranger_org, role="org_admin"))
 
     assert stranger.get(f"/api/v1/documents/document/{document_id}").status_code == 404

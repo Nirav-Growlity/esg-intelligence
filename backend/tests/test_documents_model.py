@@ -10,7 +10,7 @@ import pytest
 from anthropic import Anthropic
 
 from documents.filling import NOT_ON_DOCUMENT, fill, number
-from documents.model import MODEL, Answer, HaikuModel, TooLong, Unreadable
+from documents.model import MODEL, Answer, HaikuModel, NoAnswer, TooLong, Unreadable
 from tests.test_form_brief import YEAR, config
 
 PDF_BLOCK = {
@@ -103,9 +103,11 @@ BAD = {"type": "error", "error": {"type": "invalid_request_error", "message": "B
         (BAD, Unreadable),
     ],
 )
-def test_an_unusable_reply_says_why(reply: dict[str, Any], raised: type[Exception]) -> None:
-    with pytest.raises(raised):
+def test_an_unusable_reply_says_why(reply: dict[str, Any], raised: type[NoAnswer]) -> None:
+    with pytest.raises(raised) as failure:
         ask(Api(reply=reply), PDF_BLOCK)
+    # A reply that came was paid for.
+    assert failure.value.tokens == (0 if reply is BAD else 1230)
 
 
 # Filling

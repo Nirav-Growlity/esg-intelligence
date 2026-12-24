@@ -85,9 +85,9 @@ class Ask(Operation[AskIn, AskOut]):
     def execute(self, ctx: Context, data: AskIn) -> AskOut:
         user = ctx.signed_in().user
         org = person(ctx.signed_in())
-        _one_at_a_time(user)
+        one_at_a_time(user)
         if not ctx.dry_run:
-            _within_limits(user, org)
+            within_limits(user, org, "asked", QUESTIONS_PER_WINDOW, TOO_MANY)
         now = _now()
         text = storable(data.text).strip()
         conversation = _conversation(data, user, org, text)
@@ -118,21 +118,23 @@ class Ask(Operation[AskIn, AskOut]):
         return AskOut(conversation_id=conversation.pk, question_id=question.pk, answer_id=answer.pk)
 
 
-def _one_at_a_time(user: User) -> None:
-    """Two questions sent at once would both count the same earlier ones."""
+def one_at_a_time(user: User) -> None:
+    """Two requests sent at once would both count the same earlier ones."""
     with connection.cursor() as cursor:
         cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", [f"assistant:{user.pk}"])
 
 
-def _within_limits(user: User, org: Organization) -> None:
+def within_limits(
+    user: User, org: Organization, what: str, most: int, refusal: OperationError
+) -> None:
     today = DailyUse.objects.filter(org=org, day=timezone.localdate()).first()
     if today is not None and today.tokens >= DAILY_TOKENS:
         raise DAILY_LIMIT
     # In the cache, not counted from the messages, so deleting a conversation gives none back.
-    key, now = f"assistant:asked:{user.pk}", _now()
+    key, now = f"assistant:{what}:{user.pk}", _now()
     recent = [at for at in cache.get(key) or [] if at > now - WINDOW]
-    if len(recent) >= QUESTIONS_PER_WINDOW:
-        raise TOO_MANY
+    if len(recent) >= most:
+        raise refusal
     cache.set(key, [*recent, now], timeout=WINDOW.total_seconds())
 
 

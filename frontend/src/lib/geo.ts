@@ -1,5 +1,6 @@
 /** Countries and states as ISO codes with names (ADR 0012). The lists never change while
  * the app runs, so they are fetched once. */
+import { useMemo } from 'react'
 import { useLocale } from 'use-intl'
 
 import { useGeoCountries, useGeoStates } from '@/api/generated/geo/geo'
@@ -20,6 +21,12 @@ export function useStateOptions(country: string): Option[] {
   return asOptions(
     useGeoStates({ country }, { query: { ...FOREVER, enabled: country !== '' } }).data,
   )
+}
+
+/** Names in English, as the forms' own lists write them, by code. */
+export function useEnglishCountries(): ReadonlyMap<string, string> {
+  const { data } = useGeoCountries({ lang: 'en' }, { query: FOREVER })
+  return useMemo(() => new Map(data?.map((row) => [row.code, row.name])), [data])
 }
 
 /** A stored code the list no longer has still shows, as the code. */

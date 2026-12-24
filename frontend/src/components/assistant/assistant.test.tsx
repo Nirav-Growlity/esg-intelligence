@@ -1,17 +1,23 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { IntlProvider } from 'use-intl'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { EmissionsResult, EntriesResult, GapsResult } from '@/api/generated/model'
+import type { EmissionsResult, EntriesResult, GapsResult, SessionOut } from '@/api/generated/model'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { SidebarProvider } from '@/components/ui/sidebar'
-import { type ChatMessage, resetChat, useChat } from '@/lib/assistant/chat'
+import { openAddData, useAddData } from '@/lib/assistant/add-data'
+import { type ChatMessage, resetChat, startNew, useChat } from '@/lib/assistant/chat'
 import { messagesFor } from '@/lib/messages'
+import { sessionQuery } from '@/lib/session'
 
 import { Assistant, AssistantLauncher } from './assistant'
 
 const api = vi.hoisted(() => ({ ask: vi.fn(), list: vi.fn(), remove: vi.fn(), open: vi.fn() }))
+const toast = vi.hoisted(() => ({ error: vi.fn() }))
+
+vi.mock('sonner', () => ({ toast }))
 
 vi.mock('@/api/generated/assistant/assistant', () => ({
   assistantAsk: api.ask,
@@ -50,7 +56,29 @@ vi.mock('@/components/charts/echart', () => ({
   EChart: ({ label }: { label: string }) => <div role="img" aria-label={label} />,
 }))
 
+let broken = false
+
+/** The window's place in the page: a dialog that lists what it was given and holds a note. */
+function StandIn() {
+  const { open, waiting } = useAddData()
+  const [note, setNote] = useState('')
+  if (broken) throw new Error('broken')
+  return (
+    <Dialog open={open} onOpenChange={(shown) => useAddData.setState({ open: shown })}>
+      <DialogContent>
+        <DialogTitle>Add data</DialogTitle>
+        <input aria-label="Note" value={note} onChange={(event) => setNote(event.target.value)} />
+        {waiting.map((file) => (
+          <p key={file.name}>{file.name}</p>
+        ))}
+      </DialogContent>
+    </Dialog>
+  )
+}
+vi.mock('./add-data/window', () => ({ default: () => <StandIn /> }))
+
 let wide = true
+let documentsEnabled = true
 
 beforeAll(() => {
   window.matchMedia = (query: string) =>
@@ -67,19 +95,23 @@ beforeAll(() => {
   }
 })
 
-// The panel's code arrives on its first opening; after that it is there at once.
+// The panel's code arrives on its first opening; after that it is there at once. On a busy machine
+// that takes longer than a query should wait.
 beforeAll(async () => {
+  await import('./panel')
   window.innerWidth = 1600
   useChat.setState({ open: true })
   show()
   await screen.findByRole('textbox', {}, { timeout: 20_000 })
   cleanup()
   resetChat()
-}, 30_000)
+}, 90_000)
 
 beforeEach(() => {
   window.innerWidth = 1600
   wide = true
+  documentsEnabled = true
+  broken = false
   // An answer that never comes, unless a test says otherwise.
   api.ask.mockReturnValue(new Promise(() => undefined))
 })
@@ -91,8 +123,10 @@ afterEach(() => {
 })
 
 function show() {
+  const client = new QueryClient()
+  client.setQueryData(sessionQuery.queryKey, { org: { documentsEnabled } } as SessionOut)
   return render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <IntlProvider locale="en" messages={messagesFor('en')} timeZone="UTC">
         <SidebarProvider>
           <AssistantLauncher />
@@ -287,6 +321,136 @@ describe('an answer', () => {
       'href',
       `/ghg-emission/dashboard/${SITE.id}?year=2025-26`,
     )
+  })
+})
+
+describe('adding bills and spreadsheets', () => {
+  const ADD = 'Add bills or a spreadsheet'
+  const HERE = 'Drop bills or a spreadsheet'
+  const OFFER = { type: 'link' as const, page: 'add-data' }
+  const bill = new File(['%PDF'], 'march.pdf', { type: 'application/pdf' })
+  const files = { dataTransfer: { types: ['Files'], files: [bill] } }
+
+  const adding = () => screen.findByRole('dialog', { name: 'Add data' })
+  const shut = () => act(() => useAddData.setState({ open: false }))
+
+  it('starts from the button beside the question', async () => {
+    showAnswer({ parts: [{ type: 'text', text: 'Hello' }] })
+    fireEvent.click(screen.getByRole('button', { name: ADD }))
+    expect(await adding()).toBeInTheDocument()
+  })
+
+  it('is the first thing to start with, and asks nothing', async () => {
+    useChat.setState({ open: true })
+    show()
+    const [first] = within(screen.getByRole('list')).getAllByRole('button')
+    expect(first).toHaveTextContent(ADD)
+    fireEvent.click(first)
+    expect(await adding()).toBeInTheDocument()
+    expect(api.ask).not.toHaveBeenCalled()
+  })
+
+  it('starts from an answer that offers it', async () => {
+    showAnswer({ parts: [OFFER] })
+    const thread = screen.getByRole('region', { name: 'Conversation' })
+    fireEvent.click(within(thread).getByRole('button', { name: ADD }))
+    expect(await adding()).toBeInTheDocument()
+  })
+
+  it('takes files dropped anywhere on the panel', async () => {
+    useChat.setState({ open: true })
+    show()
+    fireEvent.dragEnter(box(), files)
+    // A browser opens the file itself unless the page says that it takes it.
+    expect(fireEvent.dragOver(box(), files)).toBe(false)
+    expect(fireEvent.drop(box(), files)).toBe(false)
+    expect(await adding()).toHaveTextContent('march.pdf')
+    expect(screen.queryByText(HERE)).not.toBeInTheDocument()
+  })
+
+  it('says where to drop for as long as files are over the panel', () => {
+    useChat.setState({ open: true })
+    show()
+    const send = screen.getByRole('button', { name: 'Send' })
+    fireEvent.dragEnter(box(), files)
+    expect(screen.getByText(HERE)).toBeInTheDocument()
+    // The next element is entered before the last one is left.
+    fireEvent.dragEnter(send, files)
+    fireEvent.dragLeave(box(), files)
+    expect(screen.getByText(HERE)).toBeInTheDocument()
+    fireEvent.dragLeave(send, files)
+    expect(screen.queryByText(HERE)).not.toBeInTheDocument()
+  })
+
+  it('leaves dragged words to the question', () => {
+    useChat.setState({ open: true })
+    show()
+    const words = { dataTransfer: { types: ['text/plain'], files: [] } }
+    fireEvent.dragEnter(box(), words)
+    expect(screen.queryByText(HERE)).not.toBeInTheDocument()
+    expect(fireEvent.dragOver(box(), words)).toBe(true)
+    expect(fireEvent.drop(box(), words)).toBe(true)
+    expect(useAddData.getState().open).toBe(false)
+  })
+
+  it('keeps what the window holds while it is closed', async () => {
+    useChat.setState({ open: true })
+    show()
+    act(() => openAddData())
+    await adding()
+    fireEvent.change(screen.getByLabelText('Note'), { target: { value: 'half done' } })
+    shut()
+    await waitFor(() => expect(screen.queryByLabelText('Note')).not.toBeInTheDocument())
+    act(() => openAddData())
+    expect(await screen.findByLabelText('Note')).toHaveValue('half done')
+  })
+
+  it('takes the panel’s place on a phone', async () => {
+    window.innerWidth = 390
+    useChat.setState({ open: true })
+    show()
+    fireEvent.click(within(screen.getByRole('list')).getByRole('button', { name: ADD }))
+    const dialog = await adding()
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Assistant' })).not.toBeInTheDocument(),
+    )
+    expect(useChat.getState().open).toBe(false)
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement))
+  })
+
+  it('keeps a fault in the window away from the panel, and opens again', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    broken = true
+    useChat.setState({ open: true })
+    show()
+    act(() => openAddData([bill]))
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith('Something went wrong. Try again.'),
+    )
+    expect(useAddData.getState()).toMatchObject({ open: false, waiting: [] })
+    expect(box()).toBeInTheDocument()
+    broken = false
+    act(() => openAddData())
+    expect(await adding()).toBeInTheDocument()
+  })
+
+  it('forgets its files when the organization’s pages are left', () => {
+    show()
+    act(() => openAddData([bill]))
+    cleanup()
+    expect(useAddData.getState()).toMatchObject({ open: false, waiting: [] })
+  })
+
+  it('is nowhere while the organization may not send documents', () => {
+    documentsEnabled = false
+    showAnswer({ parts: [{ type: 'text', text: 'Hello' }, OFFER] })
+    act(() => openAddData())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: ADD })).not.toBeInTheDocument()
+    fireEvent.dragEnter(box(), files)
+    expect(screen.queryByText(HERE)).not.toBeInTheDocument()
+    act(() => startNew())
+    expect(within(screen.getByRole('list')).getAllByRole('button')).toHaveLength(4)
   })
 })
 

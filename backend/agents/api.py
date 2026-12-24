@@ -12,6 +12,8 @@ from ninja.errors import HttpError
 from accounts.http_auth import SessionAuth
 from accounts.models import ClientRole, User
 from accounts.principal import Principal
+from agents.auth import agents_enabled
+from agents.builtin import DOCUMENTS_CLIENT
 from agents.idp import consent_details
 from agents.models import ActionStatus, AgentAccess, PendingAction
 from agents.operations import AgentAccessOut
@@ -73,9 +75,8 @@ def actions(request: HttpRequest, status: str = ActionStatus.PENDING) -> Actions
     people = dict(
         User.objects.filter(pk__in={a.on_behalf_of_id for a in found}).values_list("pk", "name")
     )
-    access = AgentAccess.objects.filter(org_id=user.org_id).first()
     return ActionsOut(
-        enabled=access is not None and (access.enabled or access.documents_enabled),
+        enabled=agents_enabled(user.org_id) or agents_enabled(user.org_id, DOCUMENTS_CLIENT),
         items=[
             ActionRow(
                 id=a.pk,

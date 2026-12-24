@@ -25,10 +25,21 @@ import { useRefreshEntries } from '@/lib/ghg/api'
 const ERRORS = ['too_long', 'unreadable', 'stopped', 'failed'] as const
 type ReadError = (typeof ERRORS)[number]
 
-/** One bill beside the entries read from it. Nothing is saved until the person confirms. */
-export function DocumentReview({ documentId }: { documentId: string }) {
+const BACK =
+  'rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-11'
+
+/** One bill beside the entries read from it. Nothing is saved until the person confirms.
+ * `onBack` returns to where it was opened when that is not the list's page. */
+export function DocumentReview({
+  documentId,
+  onBack,
+}: {
+  documentId: string
+  onBack?: () => void
+}) {
   const t = useTranslations('documents.review')
   const tc = useTranslations('app.common')
+  const te = useTranslations('app.error')
   const queryClient = useQueryClient()
   const refreshEntries = useRefreshEntries()
   const query = useDocumentsDocument(documentId, {
@@ -53,11 +64,26 @@ export function DocumentReview({ documentId }: { documentId: string }) {
   })
 
   const document = query.data
+  const back = onBack ? (
+    <button type="button" className={BACK} onClick={onBack}>
+      {t('backToFiles')}
+    </button>
+  ) : (
+    <Link to="/documents" className={BACK}>
+      {t('back')}
+    </Link>
+  )
   if (query.isError) {
     return (
-      <Empty>
-        <EmptyDescription>{errorMessage(query.error, tc('loadFailed'))}</EmptyDescription>
-      </Empty>
+      <>
+        {back}
+        <Empty>
+          <EmptyDescription>{errorMessage(query.error, tc('loadFailed'))}</EmptyDescription>
+          <Button variant="outline" onClick={() => void query.refetch()}>
+            {te('retry')}
+          </Button>
+        </Empty>
+      </>
     )
   }
   const ready = document?.mine
@@ -76,12 +102,7 @@ export function DocumentReview({ documentId }: { documentId: string }) {
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <Link
-            to="/documents"
-            className="rounded-sm text-sm text-muted-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            {t('back')}
-          </Link>
+          {back}
           {document ? (
             <h1 className="text-xl font-medium tracking-[-0.01em] [overflow-wrap:anywhere]">
               {document.fileName}
