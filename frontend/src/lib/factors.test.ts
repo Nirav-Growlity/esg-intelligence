@@ -1,11 +1,14 @@
 import {
   sameDecimal,
   ceaDefaults,
+  factorPageAt,
   filterFactorRows,
   formatPercent,
   formatValidity,
   isDecimalText,
   markContextStarts,
+  openingStep,
+  openingYear,
   pageOf,
   parseFactorSearch,
   parseMultiplier,
@@ -37,6 +40,40 @@ describe('parseFactorSearch', () => {
       question: undefined,
       year: undefined,
     })
+  })
+})
+
+describe('openingYear', () => {
+  const today = new Date(2026, 6, 1)
+
+  it('keeps the year the link asks for', () => {
+    expect(openingYear([2024, 2025, 2026], 2024, today)).toBe(2024)
+  })
+
+  it('opens this year without one, or with one that has no factors', () => {
+    expect(openingYear([2024, 2025, 2026], undefined, today)).toBe(2026)
+    expect(openingYear([2024, 2025, 2026], 1999, today)).toBe(2026)
+  })
+
+  it('opens the latest year when this one has none', () => {
+    expect(openingYear([2023, 2025, 2024], undefined, today)).toBe(2025)
+    expect(openingYear([], undefined, today)).toBeUndefined()
+  })
+})
+
+describe('openingStep', () => {
+  it('takes each person to what they can do next', () => {
+    expect(openingStep('draft', { manages: true })).toBe('edit')
+    expect(openingStep('draft', { manages: false })).toBe('check')
+    expect(openingStep('approved', { manages: true })).toBe('publish')
+  })
+})
+
+describe('factorPageAt', () => {
+  it('reads the question and the step from the address', () => {
+    expect(factorPageAt('/admin/emission-factors')).toBeNull()
+    expect(factorPageAt('/admin/emission-factors/Q4')).toEqual({ code: 'Q4', step: undefined })
+    expect(factorPageAt('/admin/emission-factors/Q4/check')).toEqual({ code: 'Q4', step: 'check' })
   })
 })
 

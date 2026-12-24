@@ -181,6 +181,10 @@
     -moz-osx-font-smoothing: grayscale;
     scrollbar-color: var(--border) transparent;
   }
+  /* The bar under a page being edited must not cover the field that takes the focus. */
+  html:has([data-page-bar='edit']) {
+    scroll-padding-bottom: 7rem;
+  }
   ::selection {
     background: color-mix(in oklab, var(--primary) 24%, transparent);
   }

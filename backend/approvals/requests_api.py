@@ -28,6 +28,8 @@ router = Router(tags=["approvals"], by_alias=True, auth=SessionAuth())
 
 LIMIT: Final = 200
 PROBLEMS: Final = {code: Problem for code in (400, 401, 403, 404)}
+# Narrows a list to one organization, for its page in the admin panel (ADR 0039).
+OrgFilter = Annotated[UUID | None, Query(alias="orgId")]
 
 
 def _principal(request: HttpRequest) -> Principal:
@@ -142,13 +144,15 @@ def _detail(values: dict[str, Any]) -> dict[str, Any]:
 
 
 @router.get("/changes", response={200: ChangesOut, **PROBLEMS}, operation_id="approvals_changes")
-def changes(request: HttpRequest, view: str = "pending") -> Any:
+def changes(request: HttpRequest, view: str = "pending", org_id: OrgFilter = None) -> Any:
     _super_admin(request)
     if view not in ("pending", "history"):
         raise HttpError(400, "Invalid view")
     waiting = Q(status__in=WAITING)
     with scoped(current().platform()):
         rows = _changes().filter(waiting if view == "pending" else ~waiting)
+        if org_id is not None:
+            rows = rows.filter(org_id=org_id)
         found = list(rows.order_by("-created_at", "-id")[:LIMIT])
     return ChangesOut(requests=[ChangeRow(**_row(values)) for values in found])
 
@@ -243,7 +247,7 @@ ACCESS_VIEWS: Final = ("mine", "pending", "active", "history")
 @router.get(
     "/access", response={200: AccessRequestsOut, **PROBLEMS}, operation_id="approvals_access"
 )
-def access(request: HttpRequest, view: str = "mine") -> Any:
+def access(request: HttpRequest, view: str = "mine", org_id: OrgFilter = None) -> Any:
     principal = _principal(request)
     if principal.staff is None or CONTEXT_SWITCH not in principal.staff.grants:
         raise PermissionDenied(FORBIDDEN)
@@ -267,6 +271,8 @@ def access(request: HttpRequest, view: str = "mine") -> Any:
             rows = rows.filter(active())
         else:
             rows = rows.exclude(status=AccessStatus.PENDING).exclude(active())
+        if org_id is not None:
+            rows = rows.filter(org_id=org_id)
         found = list(
             rows.order_by("-created_at", "-id").values(
                 "id",

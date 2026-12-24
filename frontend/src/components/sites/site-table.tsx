@@ -1,14 +1,10 @@
-import { Clock, Lock, LockOpen, MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
-import { type ReactNode, useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { Clock, Lock, MapPin } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { SiteRow } from '@/api/generated/model'
 import { ExpandingSearch } from '@/components/expanding-search'
-import { DeleteSiteDialog, LockSiteDialog } from '@/components/sites/site-actions'
-import { SiteDialog } from '@/components/sites/site-dialog'
 import { SiteIcon } from '@/components/sites/site-icon'
-import { SwapIcon } from '@/components/swap-icon'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -22,8 +18,7 @@ import {
 } from '@/components/ui/table'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useCountryName } from '@/lib/geo'
-import { pulse } from '@/lib/motion'
-import { atSiteLimit, useSiteSearch, useSiteTypeLabel } from '@/lib/sites'
+import { useSiteTypeLabel } from '@/lib/sites'
 import { cn } from '@/lib/utils'
 
 export function SiteSearch({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -218,148 +213,5 @@ export function IconAction({
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
-  )
-}
-
-export interface SiteRights {
-  create: boolean
-  edit: boolean
-  delete: boolean
-  /** Growlity's lock and unlock. */
-  lock: boolean
-}
-
-/** The settings list: the count against the limit, create, edit, delete, and for staff lock
- * and unlock (sites.md, "Settings-mode list"). Writes always name the org, as today's dialogs
- * do, so a member who is also staff acts through the staff path. */
-export function SitesPanel({
-  rows,
-  liveCount,
-  siteLimit,
-  loading,
-  error,
-  org,
-  can,
-  waiting,
-}: {
-  rows: SiteRow[] | undefined
-  liveCount: number
-  siteLimit: number | null
-  loading: boolean
-  error: boolean
-  org: { id: string; code: string }
-  can: SiteRights
-  /** Sites with a change waiting for approval: delete, lock and unlock wait too (sites.md). */
-  waiting?: ReadonlySet<string>
-}) {
-  const t = useTranslations('sites')
-  const tc = useTranslations('app.common')
-  const search = useSiteSearch(rows)
-  const [creating, setCreating] = useState(false)
-  const [editing, setEditing] = useState<SiteRow | null>(null)
-  const [deleting, setDeleting] = useState<SiteRow | null>(null)
-  const [locking, setLocking] = useState<SiteRow | null>(null)
-  const panel = useRef<HTMLElement>(null)
-  const createButton = useRef<HTMLButtonElement>(null)
-  const atLimit = atSiteLimit(liveCount, siteLimit)
-
-  const actions = (site: SiteRow) => {
-    if (site.status === 'locked' && !can.lock) {
-      return <span className="text-xs text-muted-foreground">{t('contactToUnlock')}</span>
-    }
-    return (
-      <div className="flex justify-end gap-0.5">
-        {can.edit && site.status !== 'locked' && (
-          <IconAction label={tc('edit')} onClick={() => setEditing(site)}>
-            <Pencil />
-          </IconAction>
-        )}
-        {can.lock && (
-          <IconAction
-            label={site.status === 'locked' ? t('lock.unlock') : t('lock.lock')}
-            onClick={() => setLocking(site)}
-            disabled={waiting?.has(site.id)}
-          >
-            <SwapIcon showOn={site.status === 'locked'} on={<LockOpen />} off={<Lock />} />
-          </IconAction>
-        )}
-        {can.delete && (
-          <IconAction
-            label={tc('delete')}
-            onClick={() => setDeleting(site)}
-            destructive
-            disabled={waiting?.has(site.id)}
-          >
-            <Trash2 />
-          </IconAction>
-        )}
-      </div>
-    )
-  }
-
-  const anyAction = can.edit || can.delete || can.lock || rows?.some((s) => s.status === 'locked')
-
-  return (
-    <section ref={panel} className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Badge
-          variant={atLimit ? 'destructive' : 'secondary'}
-          className="h-7 px-3 text-sm font-normal tabular-nums"
-        >
-          {siteLimit === null
-            ? t('countUnlimited', { live: liveCount })
-            : t('count', { live: liveCount, limit: siteLimit })}
-        </Badge>
-        <div className="flex-1" />
-        {search.searchable && <SiteSearch value={search.query} onChange={search.setQuery} />}
-        {can.create && (
-          <Button
-            ref={createButton}
-            onClick={() => (atLimit ? toast.error(t('upgrade')) : setCreating(true))}
-          >
-            {atLimit ? <Lock data-icon="inline-start" /> : <Plus data-icon="inline-start" />}
-            {t('create')}
-          </Button>
-        )}
-      </div>
-      <SiteTable
-        rows={search.rows}
-        loading={loading}
-        error={error}
-        emptyText={t('emptySettings')}
-        actions={anyAction ? actions : undefined}
-        waiting={waiting}
-      />
-      {can.create && (
-        <SiteDialog
-          open={creating}
-          onOpenChange={setCreating}
-          orgId={org.id}
-          onDone={() => pulse(createButton.current)}
-        />
-      )}
-      {can.edit && (
-        <SiteDialog
-          open={editing !== null}
-          onOpenChange={(open) => !open && setEditing(null)}
-          site={editing ?? undefined}
-          orgId={org.id}
-          onDone={() =>
-            pulse(editing && panel.current?.querySelector(`[data-site="${editing.id}"]`))
-          }
-        />
-      )}
-      {can.delete && (
-        <DeleteSiteDialog
-          site={deleting}
-          orgId={org.id}
-          orgCode={org.code}
-          onClose={() => setDeleting(null)}
-        />
-      )}
-      {can.lock && (
-        <LockSiteDialog site={locking} orgId={org.id} onClose={() => setLocking(null)} />
-      )}
-    </section>
   )
 }

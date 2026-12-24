@@ -8648,6 +8648,74 @@
         "title": "NotificationRef",
         "type": "object"
       },
+      "OpenDraft": {
+        "properties": {
+          "changed": {
+            "title": "Changed",
+            "type": "integer"
+          },
+          "contributors": {
+            "items": {
+              "$ref": "#/components/schemas/Person"
+            },
+            "title": "Contributors",
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "questionCode": {
+            "title": "Questioncode",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "warnings": {
+            "title": "Warnings",
+            "type": "integer"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "method",
+          "questionCode",
+          "title",
+          "year",
+          "revision",
+          "status",
+          "createdAt",
+          "contributors",
+          "changed",
+          "warnings"
+        ],
+        "title": "OpenDraft",
+        "type": "object"
+      },
       "Option": {
         "properties": {
           "code": {
@@ -9824,6 +9892,52 @@
         "title": "Outcome",
         "type": "object"
       },
+      "Overview": {
+        "properties": {
+          "drafts": {
+            "items": {
+              "$ref": "#/components/schemas/OpenDraft"
+            },
+            "title": "Drafts",
+            "type": "array"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/QuestionStatus"
+            },
+            "title": "Questions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "drafts",
+          "questions"
+        ],
+        "title": "Overview",
+        "type": "object"
+      },
+      "OverviewFilters": {
+        "properties": {
+          "method": {
+            "enum": [
+              "defra",
+              "ghgp"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "method",
+          "year"
+        ],
+        "title": "OverviewFilters",
+        "type": "object"
+      },
       "PasswordIn": {
         "properties": {
           "currentPassword": {
@@ -10428,6 +10542,46 @@
           "filled"
         ],
         "title": "QuestionRow",
+        "type": "object"
+      },
+      "QuestionStatus": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SetRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inEffect": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SetRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title",
+          "inEffect",
+          "draft"
+        ],
+        "title": "QuestionStatus",
         "type": "object"
       },
       "QueueItem": {
@@ -11614,6 +11768,48 @@
           "result"
         ],
         "title": "SetPermissionsResult",
+        "type": "object"
+      },
+      "SetRef": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "publishedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedat"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "year",
+          "revision",
+          "status",
+          "publishedAt"
+        ],
+        "title": "SetRef",
         "type": "object"
       },
       "SetRows": {
@@ -15869,6 +16065,23 @@
               "title": "View",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "orgId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Orgid"
+            }
           }
         ],
         "responses": {
@@ -16055,6 +16268,23 @@
               "default": "pending",
               "title": "View",
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "orgId",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Orgid"
             }
           }
         ],
@@ -22645,6 +22875,97 @@
           }
         ],
         "summary": "factors.import_workbook",
+        "tags": [
+          "factors"
+        ]
+      }
+    },
+    "/api/v1/factors/overview": {
+      "get": {
+        "description": "Where every question of a method stands in a year, and the drafts that are still open.",
+        "operationId": "factors_overview",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "method",
+            "required": true,
+            "schema": {
+              "enum": [
+                "defra",
+                "ghgp"
+              ],
+              "title": "Method",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "year",
+            "required": true,
+            "schema": {
+              "title": "Year",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Overview"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Overview",
         "tags": [
           "factors"
         ]

@@ -42,6 +42,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0036](0036-scope-summaries-energy-and-site-summary.md) | Scope summaries, Energy Analytics and Site Summary | Accepted. Per-site summaries in the question list, from the totals engine; Data Completion counts the period's answered questions; the energy page joins the first release (amends 0034, `v1-ghg-decisions.md`) |
 | [0037](0037-built-in-data-entry-agent.md) | Built-in data entry agent and compact forms | Claude Haiku 5.5 on our worker under 100k tokens; compact forms without factors (`get_form_fields`); bills proposed for a person, spreadsheets mapped into the bulk grid; own per-org switch; ERP rows wait for a person (amends 0021, 0025) |
 | [0038](0038-assistant.md) | The assistant | One panel beside every page for questions and data entry; typed tools, never SQL; figures built by the server; conversations private to the person; 20M tokens a day per org; no fine-tuning (amends 0025, 0037; overrides `spec/assistant.md`) |
+| [0039](0039-admin-workspace.md) | Customer workspace for staff | One page per customer edited in place, approvals beside the open request, factor drafts in three steps, a permissions grid for everyone; reads only on the server (amends 0023, 0033, 0035) |
 
 ## Open for later milestones
 

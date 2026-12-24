@@ -37,6 +37,28 @@ describe('SearchSelect', () => {
     expect(trigger).toHaveTextContent('Butane')
   })
 
+  it('says what a filter without a visible label chooses, and the choice', () => {
+    const filter = (value: string, placeholder: string) => (
+      <IntlProvider locale="en" messages={messagesFor('en')} timeZone="UTC">
+        <SearchSelect
+          name="Fuel"
+          value={value}
+          onChange={vi.fn()}
+          options={OPTIONS}
+          placeholder={placeholder}
+          emptyText="No options"
+        />
+      </IntlProvider>
+    )
+    const { rerender } = render(filter('Butane', 'All fuels'))
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveAccessibleName('Fuel: Butane')
+    rerender(filter('', 'All fuels'))
+    expect(trigger).toHaveAccessibleName('Fuel: All fuels')
+    rerender(filter('', 'Fuel'))
+    expect(trigger).toHaveAccessibleName('Fuel')
+  })
+
   it('searches inside the list and picks', () => {
     const onChange = show('')
     expect(screen.getByLabelText('Type')).toHaveTextContent('Select Type')

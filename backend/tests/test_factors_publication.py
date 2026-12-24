@@ -574,6 +574,47 @@ def test_discarding_a_multiplied_draft_removes_its_datasets(published: FactorYea
     assert not FactorDataset.objects.filter(pk__in=own).exists()
 
 
+def test_the_overview_shows_every_open_draft_and_each_questions_status(
+    published: FactorYearSet,
+) -> None:
+    make_set("C1", 2025, {}, method="ghgp")
+    person = maker()
+    client = client_for(person)
+    draft_id = start(client, year=2026, multiplier="1.2")
+    other_year = start(client)
+
+    def overview(year: int, method: str = "defra") -> Any:
+        response = client.get(f"/api/v1/factors/overview?method={method}&year={year}")
+        assert response.status_code == 200, response.json()
+        return response.json()
+
+    view = overview(2026)
+    # Every open draft, whichever method and year the page shows.
+    assert [d["id"] for d in view["drafts"]] == [other_year, draft_id]
+    untouched, multiplied = view["drafts"]
+    assert (multiplied["method"], multiplied["questionCode"], multiplied["year"]) == (
+        "defra",
+        "Q1",
+        2026,
+    )
+    assert multiplied["status"] == "draft"
+    assert [p["name"] for p in multiplied["contributors"]] == [person.name]
+    # Three factors rise by 20%; the fourth has no value to multiply.
+    assert (multiplied["changed"], multiplied["warnings"]) == (3, 3)
+    assert (untouched["changed"], untouched["warnings"]) == (0, 0)
+
+    by_code = {q["code"]: q for q in view["questions"]}
+    # DEFRA falls back to the latest earlier year, as the lookup does.
+    assert (by_code["Q1"]["inEffect"]["year"], by_code["Q1"]["inEffect"]["revision"]) == (2025, 1)
+    assert by_code["Q1"]["draft"]["id"] == draft_id
+    assert (by_code["Q2"]["inEffect"], by_code["Q2"]["draft"]) == (None, None)
+    assert len(by_code) == 19
+
+    # GHG Protocol reads its own year only.
+    assert overview(2025, "ghgp")["questions"][0]["inEffect"]["year"] == 2025
+    assert overview(2026, "ghgp")["questions"][0]["inEffect"] is None
+
+
 # The catalog's question titles: today's `questions.title` in the page's locale
 
 

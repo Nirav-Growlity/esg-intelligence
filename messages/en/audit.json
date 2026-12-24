@@ -535,5 +535,9 @@
     "download": "Download raw file {year}",
     "earlier": "Earlier history may be archived. View",
     "downloadFailed": "Download failed"
-  }
+  },
+  "addFilter": "Add filter",
+  "allFilters": "All filters",
+  "apply": "Apply",
+  "noMatches": "No matches"
 }

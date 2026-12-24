@@ -322,6 +322,33 @@ def test_lists_detail_and_pending_counts() -> None:
     assert other.get("/api/v1/approvals/pending_counts").status_code == 403
 
 
+def test_the_lists_narrow_to_one_organization() -> None:
+    org, other = _org(), _org()
+    waiting = make_change_request(org)
+    decided = make_change_request(org, status=ChangeStatus.REJECTED)
+    make_change_request(other)
+    make_change_request(other, status=ChangeStatus.REJECTED)
+    super_admin = client_for(staff("super_admin"))
+
+    def ids(view: str) -> list[str]:
+        params = {"view": view, "orgId": str(org.id)}
+        rows = super_admin.get("/api/v1/approvals/changes", params).json()["requests"]
+        return [row["id"] for row in rows]
+
+    assert ids("pending") == [str(waiting.pk)]
+    assert ids("history") == [str(decided.pk)]
+
+
+@pytest.mark.parametrize("role", ["admin", "admin_user"])
+def test_only_super_admin_lists_an_organizations_changes(role: str) -> None:
+    org = _org()
+    make_change_request(org)
+
+    response = client_for(staff(role)).get("/api/v1/approvals/changes", {"orgId": str(org.id)})
+
+    assert response.status_code == 403
+
+
 def test_staff_lists_see_which_records_wait() -> None:
     org = _org()
     site, other = make_site(org), make_site(org)

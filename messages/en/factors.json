@@ -74,7 +74,19 @@
     "discard": "Discard draft",
     "discardTitle": "Discard this draft?",
     "discarding": "Discarding…",
-    "discarded": "Draft discarded"
+    "discarded": "Draft discarded",
+    "heading": "{question} {year} revision {revision}",
+    "noneOpen": "No open draft",
+    "continue": "Continue",
+    "open": "Open",
+    "actions": "Draft actions",
+    "checkChanges": "Check changes",
+    "workedOnIt": "You worked on this draft",
+    "revision": "Revision",
+    "factorsChanged": "Factors changed",
+    "over": "Over 10%",
+    "contributorsLabel": "Contributors",
+    "approvedByLabel": "Approved by"
   },
   "newDraft": {
     "button": "New draft",
@@ -166,5 +178,19 @@
     "invalidYear": "Please enter a valid year",
     "endBoth": "Give both the end month and the end year, or neither",
     "empty": "No CEA factors"
+  },
+  "notFound": "Question not found",
+  "overview": {
+    "openDrafts": "Open drafts",
+    "questions": "Questions",
+    "published": "Published",
+    "changes": "{count, plural, one {# change} other {# changes}}",
+    "over": "{count} over 10%"
+  },
+  "steps": {
+    "label": "Steps",
+    "edit": "Edit",
+    "check": "Check and approve",
+    "publish": "Publish"
   }
 }

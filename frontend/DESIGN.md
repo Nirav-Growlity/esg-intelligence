@@ -1,6 +1,6 @@
 # Design rules
 
-The craft bar for every screen, component, style and animation in this app. The owner set these rules, and they sit on top of the look the ADRs settle: ADR 0002 (brand blue `#4186f3`, the Growlity logo, shadcn on Base UI), ADR 0023 (Inter, the layered sidebar shell), ADR 0028 (8px controls, one ease-out, weight 500 at most) and ADR 0029 (sign-in pages, the colour logo). Where a rule names a value, the value lives in `src/index.css` or a `components/ui` file. Use the token, never a copy of its number.
+The craft bar for every screen, component, style and animation in this app. The owner set these rules, and they sit on top of the look the ADRs settle: ADR 0002 (brand blue `#4186f3`, the Growlity logo, shadcn on Base UI), ADR 0023 (Inter, the layered sidebar shell), ADR 0028 (8px controls, one ease-out, weight 500 at most), ADR 0029 (sign-in pages, the colour logo) and ADR 0039 (the staff panel: pages read first and edited in place, a list beside its open item). Where a rule names a value, the value lives in `src/index.css` or a `components/ui` file. Use the token, never a copy of its number.
 
 A UI change is **done** when it passes every rule below. Run the checklist at the end before showing the change.
 
@@ -93,7 +93,7 @@ With `prefers-reduced-motion: reduce`, every animation and transition collapses 
 
 ## 6. Usability
 
-**Main action in the same spot.** The primary action sits in the same place on every screen of a kind: page actions at the top right of the page header, dialog actions at the bottom right of the footer, form actions at the end of the form. People find it by position before they read it.
+**Main action in the same spot.** The primary action sits in the same place on every screen of a kind: page actions at the top right of the page header, dialog actions at the bottom right of the footer, form actions at the end of the form. A page that is edited in place, filled in by sections or worked through in steps keeps its next action in the bar at the foot of the window (`components/admin/page-bar.tsx`), with what is unsaved or missing at its left. People find it by position before they read it.
 
 **Labels above inputs.** Every field has a visible label above it. Placeholders show an example format at most; they never replace the label, which disappears as soon as the user types.
 
