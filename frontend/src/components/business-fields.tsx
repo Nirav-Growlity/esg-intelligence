@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { useOrgsClassifications } from '@/api/generated/orgs/orgs'
@@ -19,6 +20,7 @@ export function BusinessFields({
   onChange,
   errors,
   locked,
+  mark,
 }: {
   idPrefix: string
   values: Record<BusinessField, string>
@@ -26,6 +28,8 @@ export function BusinessFields({
   errors: Partial<Record<BusinessField, { message?: string }>>
   /** The three ISIC fields follow the list already, so only staff change them. */
   locked?: boolean
+  /** Beside a field's label (the admin's "Changed"). */
+  mark?: (field: BusinessField) => ReactNode
 }) {
   const t = useTranslations('app')
   const tf = useTranslations('sites.form')
@@ -54,7 +58,10 @@ export function BusinessFields({
     label?: string,
   ) => (
     <Field data-invalid={!!errors[field]}>
-      <FieldLabel htmlFor={`${idPrefix}-${field}`}>{t(`orgFields.${field}`)}</FieldLabel>
+      <FieldLabel htmlFor={`${idPrefix}-${field}`}>
+        {t(`orgFields.${field}`)}
+        {mark?.(field)}
+      </FieldLabel>
       <SearchSelect
         id={`${idPrefix}-${field}`}
         value={value}
@@ -89,7 +96,10 @@ export function BusinessFields({
         onChange('industry', value),
       )}
       <Field data-invalid={!!errors.employee}>
-        <FieldLabel htmlFor={`${idPrefix}-employee`}>{t('orgFields.employee')}</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-employee`}>
+          {t('orgFields.employee')}
+          {mark?.('employee')}
+        </FieldLabel>
         <SimpleSelect
           id={`${idPrefix}-employee`}
           value={values.employee}

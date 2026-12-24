@@ -205,6 +205,30 @@ def test_list_views() -> None:
     assert (invalid.status_code, invalid.json()["detail"]) == (400, "Invalid view")
 
 
+def test_the_lists_narrow_to_one_organization() -> None:
+    org, org_admin = _org()
+    admin = staff("admin")
+    mine = make_access_request(org, admin)
+    theirs = make_access_request(org, staff("admin_user"))
+    make_access_request(make_org(), admin)
+
+    def ask(client: Client, view: str) -> Any:
+        params = {"view": view, "orgId": str(org.id)}
+        return client.get("/api/v1/approvals/access", params)
+
+    def ids(client: Client, view: str) -> list[str]:
+        return sorted(row["id"] for row in ask(client, view).json()["requests"])
+
+    everyones = sorted([str(mine.pk), str(theirs.pk)])
+    assert ids(client_for(staff("super_admin")), "pending") == everyones
+    # An organization narrows what a caller may see, it never widens it.
+    assert ids(client_for(admin), "mine") == [str(mine.pk)]
+    assert ask(client_for(admin), "pending").status_code == 403
+    no_grant = make_user(None, role="", platform_role="admin")
+    assert ask(client_for(no_grant), "mine").status_code == 403
+    assert ask(client_for(org_admin), "mine").status_code == 403
+
+
 def test_login_as_is_read_only_until_a_grant_and_again_after_revoke() -> None:
     org, org_admin = _org()
     admin = staff("admin")

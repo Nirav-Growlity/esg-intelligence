@@ -1,50 +1,21 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
-import {
-  Building2,
-  KeyRound,
-  LogIn,
-  MapPin,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Trash2,
-} from 'lucide-react'
+import { Building2, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { toast } from 'sonner'
 import { useTranslations } from 'use-intl'
 
-import type { OrgRow } from '@/api/generated/model'
-import { useOrgsDelete, useOrgsList } from '@/api/generated/orgs/orgs'
-import { ConfirmDialog } from '@/components/confirm-dialog'
-import { ExpandingSearch } from '@/components/expanding-search'
+import { useApprovalsWaitingChanges } from '@/api/generated/approvals/approvals'
+import { useOrgsList } from '@/api/generated/orgs/orgs'
+import { EmptyState } from '@/components/admin/empty-state'
+import { OrgTable } from '@/components/admin/org-table'
+import { SearchField } from '@/components/admin/search-field'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
 import { SearchSelect } from '@/components/search-select'
 import { SimpleSelect } from '@/components/simple-select'
-import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { TableMessage, TableSkeleton } from '@/components/table-states'
-import { useRefreshUsers } from '@/lib/users'
-import { SUPER_ADMIN } from '@/lib/access'
-import { useStartLoginAs } from '@/lib/account-actions'
-import { savedText, useRefreshApprovals } from '@/lib/approvals/held'
-import { errorMessage } from '@/lib/errors'
-import { useFormatDate } from '@/lib/format'
-import { useCountryName, useCountryOptions } from '@/lib/geo'
+import { useAllOrgs } from '@/lib/admin/orgs'
+import { useRecentCustomers } from '@/lib/admin/recent'
+import { useCountryOptions } from '@/lib/geo'
 import { requireGrant, useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
 
@@ -75,11 +46,16 @@ function OrganizationsPage() {
   const t = useTranslations('admin.organizations')
   const tp = useTranslations('app.plans')
   const tc = useTranslations('app.common')
+  const ta = useTranslations('audit')
   const filters = Route.useSearch()
   const navigate = useNavigate({ from: Route.fullPath })
   const grants = useSession().staff?.grants ?? []
   const setFilters = (next: Partial<Filters>) =>
-    void navigate({ search: (prev) => ({ ...prev, page: undefined, ...next }), replace: true })
+    void navigate({
+      search: (prev) => ({ ...prev, page: undefined, ...next }),
+      replace: true,
+      resetScroll: false,
+    })
 
   const [search, setSearch] = useState(filters.search ?? '')
   const settledSearch = useDebounced(search)
@@ -97,41 +73,45 @@ function OrganizationsPage() {
     page,
     pageSize: filters.pageSize ?? '25',
   })
+  const waiting = useApprovalsWaitingChanges({ targetType: 'organizations' })
   const pages = filters.pageSize ? 1 : Math.max(1, Math.ceil((list.data?.total ?? 0) / PAGE_SIZE))
   const filtered = Boolean(filters.plan || filters.country || filters.search)
+  const clear = () => {
+    setSearch('')
+    setFilters({ plan: undefined, country: undefined, search: undefined })
+  }
+
+  const create = grants.includes('organizations.create') && (
+    <Link to="/admin/organization/create" className={buttonVariants()}>
+      <Plus data-icon="inline-start" />
+      {t('create')}
+    </Link>
+  )
 
   return (
     <>
-      <PageHeader
-        title={t('title')}
-        actions={
-          grants.includes('organizations.create') && (
-            <Link to="/admin/organization/create" className={buttonVariants()}>
-              <Plus data-icon="inline-start" />
-              {t('create')}
-            </Link>
-          )
-        }
-      />
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <ExpandingSearch
-          label={t('searchLabel')}
-          placeholder={tc('search')}
-          value={search}
-          onChange={setSearch}
-        />
-        <SimpleSelect
-          aria-label={t('planLabel')}
-          className="w-40"
-          value={filters.plan ?? ''}
-          onChange={(plan) => setFilters({ plan: PLANS.find((p) => p === plan) })}
-          options={[
-            { value: '', label: `${t('planLabel')}: ${tc('all')}` },
-            ...PLANS.map((p) => ({ value: p, label: tp(p) })),
-          ]}
-        />
-        <div className="w-48">
+      <PageHeader title={t('title')} actions={create} />
+      <div className="mb-4 grid gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchField
+            className="sm:w-80"
+            label={t('searchLabel')}
+            value={search}
+            onChange={setSearch}
+          />
+          <SimpleSelect
+            aria-label={t('planLabel')}
+            className="w-40 max-sm:min-w-36 max-sm:flex-1"
+            value={filters.plan ?? ''}
+            onChange={(plan) => setFilters({ plan: PLANS.find((p) => p === plan) })}
+            options={[
+              { value: '', label: `${t('planLabel')}: ${tc('all')}` },
+              ...PLANS.map((p) => ({ value: p, label: tp(p) })),
+            ]}
+          />
           <SearchSelect
+            name={t('countryLabel')}
+            className="w-48 max-sm:min-w-36 max-sm:flex-1"
             value={filters.country ?? ''}
             onChange={(code) => setFilters({ country: code || undefined })}
             options={countries}
@@ -139,48 +119,39 @@ function OrganizationsPage() {
             emptyText={tc('noRecord')}
             clearable
           />
+          <SimpleSelect
+            aria-label={t('pageSizeLabel')}
+            className="ml-auto w-32"
+            value={filters.pageSize ?? '25'}
+            onChange={(size) => setFilters({ pageSize: size === 'all' ? 'all' : undefined })}
+            options={[
+              { value: '25', label: `${t('pageSizeLabel')}: 25` },
+              { value: 'all', label: `${t('pageSizeLabel')}: ${t('allRows')}` },
+            ]}
+          />
         </div>
-        <div className="flex-1" />
-        <SimpleSelect
-          aria-label={t('pageSizeLabel')}
-          className="w-24"
-          value={filters.pageSize ?? '25'}
-          onChange={(size) => setFilters({ pageSize: size === 'all' ? 'all' : undefined })}
-          options={[
-            { value: '25', label: '25' },
-            { value: 'all', label: t('allRows') },
-          ]}
-        />
+        {!filtered && <RecentOrganizations />}
       </div>
-      <div className="overflow-x-auto rounded-xl border bg-card">
-        <Table>
-          <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
-              <TableHead>{t('columns.organization')}</TableHead>
-              <TableHead>{t('columns.about')}</TableHead>
-              <TableHead>{t('columns.expiry')}</TableHead>
-              <TableHead>{t('columns.measurementYear')}</TableHead>
-              <TableHead>{t('columns.plan')}</TableHead>
-              <TableHead className="text-right">{t('columns.sites')}</TableHead>
-              <TableHead className="text-right">{t('columns.users')}</TableHead>
-              <TableHead className="w-12">
-                <span className="sr-only">{tc('actions')}</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {list.isPending ? (
-              <TableSkeleton columns={8} />
-            ) : list.isError ? (
-              <TableMessage columns={8}>{tc('loadFailed')}</TableMessage>
-            ) : !list.data.items.length ? (
-              <TableMessage columns={8}>{filtered ? t('emptySearch') : t('empty')}</TableMessage>
-            ) : (
-              list.data.items.map((org) => <OrgTableRow key={org.id} org={org} grants={grants} />)
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <OrgTable
+        rows={list.data?.items}
+        loading={list.isPending}
+        error={list.isError}
+        waiting={new Set(waiting.data?.targetIds ?? [])}
+        empty={
+          filtered ? (
+            <EmptyState
+              title={t('emptySearch')}
+              action={
+                <Button variant="outline" size="sm" onClick={clear}>
+                  {ta('clearFilters')}
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState icon={Building2} title={t('empty')} action={create} />
+          )
+        }
+      />
       <Pager
         page={page}
         pages={pages}
@@ -190,142 +161,26 @@ function OrganizationsPage() {
   )
 }
 
-function OrgTableRow({ org, grants }: { org: OrgRow; grants: string[] }) {
-  const t = useTranslations('admin.organizations')
-  const tp = useTranslations('app.plans')
-  const tc = useTranslations('app.common')
-  const formatDate = useFormatDate()
-  const countryName = useCountryName()
-  const limit = (value: number | null) => (value === null ? tc('unlimited') : String(value))
-  const place = [org.city, org.country && countryName(org.country)].filter(Boolean).join(', ')
+/** The organizations opened last on this browser, one press away. */
+function RecentOrganizations() {
+  const t = useTranslations('admin.customer')
+  const ids = useRecentCustomers((state) => state.recent)
+  const all = useAllOrgs().data?.items ?? []
+  const recent = ids.flatMap((id) => all.find((org) => org.id === id) ?? [])
+  if (!recent.length) return null
   return (
-    <TableRow>
-      <TableCell className="min-w-56">
-        <div className="flex items-center gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-input/30 p-0.5">
-            {org.logoUrl ? (
-              <img
-                src={org.logoUrl}
-                alt=""
-                loading="lazy"
-                className="max-h-full max-w-full object-contain"
-              />
-            ) : (
-              <Building2 className="size-4 text-muted-foreground" aria-hidden />
-            )}
-          </span>
-          <span className="min-w-0">
-            <span className="block font-medium">{org.companyName}</span>
-            <span className="block text-xs text-muted-foreground">
-              {org.orgCode}
-              {place ? `, ${place}` : ''}
-            </span>
-          </span>
-        </div>
-      </TableCell>
-      <TableCell className="max-w-64">
-        <span className="line-clamp-2 text-muted-foreground">{org.about}</span>
-      </TableCell>
-      <TableCell className="whitespace-nowrap tabular-nums">{formatDate(org.expiryDate)}</TableCell>
-      <TableCell className="whitespace-nowrap">{org.measurementYear}</TableCell>
-      <TableCell>
-        <Badge variant={org.subscription ? 'secondary' : 'outline'}>
-          {org.subscription ? tp(org.subscription as 'basic') : tp('none')}
-        </Badge>
-      </TableCell>
-      <TableCell className="text-right tabular-nums">
-        {org.sitesCount} / {limit(org.siteLimit)}
-      </TableCell>
-      <TableCell className="text-right tabular-nums">
-        {org.usersCount} / {limit(org.userLimit)}
-      </TableCell>
-      <TableCell className="text-right">
-        <OrgActions org={org} grants={grants} label={t('columns.organization')} />
-      </TableCell>
-    </TableRow>
-  )
-}
-
-function OrgActions({ org, grants, label }: { org: OrgRow; grants: string[]; label: string }) {
-  const t = useTranslations('admin.organizations')
-  const tc = useTranslations('app.common')
-  const ta = useTranslations('approvals')
-  const startLoginAs = useStartLoginAs()
-  const remove = useOrgsDelete()
-  const refresh = useRefreshUsers()
-  const refreshApprovals = useRefreshApprovals()
-  // Admin and Admin User log in read-only; they ask a Super Admin for edit access.
-  const readOnlyLogin = useSession().staff?.role !== SUPER_ADMIN
-  const [deleting, setDeleting] = useState(false)
-  const can = (grant: string) => grants.includes(grant)
-  const confirmDelete = async () => {
-    try {
-      // An Admin's or Admin User's delete waits for a Super Admin (202).
-      const saved = await remove.mutateAsync({ data: { id: org.id, orgCode: org.orgCode } })
-      toast.success(savedText(saved, t('deleted')))
-      await Promise.all([refresh(), refreshApprovals()])
-      return true
-    } catch (error) {
-      toast.error(errorMessage(error, tc('somethingWrong')))
-      return false
-    }
-  }
-
-  return (
-    <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon-sm" />}
-          aria-label={`${tc('actions')}: ${org.companyName || label}`}
+    <nav aria-label={t('recent')} className="flex flex-wrap items-center gap-1.5 text-xs">
+      <span className="mr-0.5 text-muted-foreground">{t('recent')}</span>
+      {recent.map((org) => (
+        <Link
+          key={org.id}
+          to="/admin/organization/$orgId"
+          params={{ orgId: org.id }}
+          className="flex min-h-7 max-w-64 items-center rounded-md bg-muted px-2.5 transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-11"
         >
-          <MoreHorizontal />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-48">
-          {can('organizations.context_switch') && (
-            <DropdownMenuItem onClick={() => void startLoginAs(org.id)}>
-              <LogIn />
-              {t('manageData')}
-            </DropdownMenuItem>
-          )}
-          {can('organizations.context_switch') && readOnlyLogin && (
-            <DropdownMenuItem
-              render={<Link to="/admin/access-requests" search={{ orgId: org.id }} />}
-            >
-              <KeyRound />
-              {ta('requestEditAccess')}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem
-            render={<Link to="/admin/organization/$orgId/sites" params={{ orgId: org.id }} />}
-          >
-            <MapPin />
-            {t('sites')}
-          </DropdownMenuItem>
-          {can('organizations.update') && (
-            <DropdownMenuItem
-              render={<Link to="/admin/organization/$orgId" params={{ orgId: org.id }} />}
-            >
-              <Pencil />
-              {tc('edit')}
-            </DropdownMenuItem>
-          )}
-          {can('organizations.delete') && (
-            <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
-              <Trash2 />
-              {tc('delete')}
-            </DropdownMenuItem>
-          )}
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <ConfirmDialog
-        open={deleting}
-        onOpenChange={setDeleting}
-        title={t('deleteTitle')}
-        body={t('deleteBody', { name: org.companyName, code: org.orgCode })}
-        confirmLabel={tc('delete')}
-        hold
-        onConfirm={confirmDelete}
-      />
-    </>
+          <span className="truncate">{org.companyName}</span>
+        </Link>
+      ))}
+    </nav>
   )
 }

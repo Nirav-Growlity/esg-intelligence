@@ -1,15 +1,16 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { ChevronDown, Eye, type LucideIcon, Search } from 'lucide-react'
-import { type ReactNode, useEffect, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { SessionOut } from '@/api/generated/model'
 import { AccountMenu, type AccountLink } from '@/components/account-menu'
-import { CommandPalette, type PaletteGroup } from '@/components/command-palette'
+import { CommandPalette, type PaletteExtras, type PaletteGroup } from '@/components/command-palette'
 import { SwapIcon } from '@/components/swap-icon'
 import {
   Breadcrumb,
   BreadcrumbItem,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -53,7 +54,20 @@ export interface NavItem {
   badgeLabel?: string
   /** Other paths that belong to this section (the Reports page under GHG Report). */
   activeFor?: string[]
+  /** False while a link in `below` is the page: the entry then lights up only when the sidebar
+   * is collapsed and hides that link (ADR 0039). */
+  current?: false
+  /** Under the entry while the sidebar is open: the customer the admin panel has open. */
+  below?: ReactNode
   items?: Omit<NavItem, 'items'>[]
+}
+
+/** A step above the page in the header; without `to` it is the page itself. */
+export interface Crumb {
+  label: string
+  to?: string
+  /** Its page opens with this page's search (the method and year of the factors). */
+  keepSearch?: true
 }
 
 interface ShellProps {
@@ -65,6 +79,10 @@ interface ShellProps {
   showTheme: boolean
   /** The `translation` feature; the admin panel has no language choice. */
   language?: FeatureState
+  /** Replaces the section name in the header where a page lies deeper than its section. */
+  crumbs?: Crumb[]
+  /** More to find with Ctrl K than the shell's own pages. */
+  palette?: PaletteExtras
   /** Before the account menu (the notification bell). */
   headerActions?: ReactNode
   /** Under the page (the org's site footer). */
@@ -74,6 +92,8 @@ interface ShellProps {
 
 // ADR 0023 G5: active items take the brand tint, hover stays neutral.
 const ACTIVE = 'data-active:bg-accent data-active:text-accent-foreground data-active:font-medium'
+const ACTIVE_COLLAPSED =
+  'group-data-[collapsible=icon]:bg-accent group-data-[collapsible=icon]:text-accent-foreground'
 // What only the open sidebar shows: gone before the edge reaches it, back once there is room.
 const FADE =
   'transition-opacity delay-60 duration-200 group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:delay-0 group-data-[collapsible=icon]:duration-120'
@@ -104,6 +124,8 @@ export function AppShell({
   accountLinks,
   showTheme,
   language,
+  crumbs,
+  palette,
   headerActions,
   footer,
   children,
@@ -136,7 +158,10 @@ export function AppShell({
   const section =
     flat.find((item) => isActive(item.to, item.activeFor))?.label ?? accountPage?.label
 
+  const trail = crumbs ?? (section ? [{ label: section }] : [])
+
   const paletteGroups: PaletteGroup[] = [
+    ...(palette?.groups ?? []),
     {
       value: t('goTo'),
       items: nav.flatMap((item) =>
@@ -221,13 +246,27 @@ export function AppShell({
                   <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
                     <span className="truncate">{session.org.companyName}</span>
                   </BreadcrumbItem>
-                  {section && <BreadcrumbSeparator className="hidden sm:block" />}
+                  {trail.length > 0 && <BreadcrumbSeparator className="hidden sm:block" />}
                 </>
               )}
-              {section && (
-                <BreadcrumbItem className="min-w-0">
-                  <BreadcrumbPage className="truncate font-medium">{section}</BreadcrumbPage>
-                </BreadcrumbItem>
+              {trail.map(({ label, to, keepSearch }) =>
+                to ? (
+                  <Fragment key={to}>
+                    <BreadcrumbItem className="hidden min-w-0 sm:inline-flex">
+                      <BreadcrumbLink
+                        className="truncate rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                        render={<Link to={to} search={keepSearch} />}
+                      >
+                        {label}
+                      </BreadcrumbLink>
+                    </BreadcrumbItem>
+                    <BreadcrumbSeparator className="hidden sm:block" />
+                  </Fragment>
+                ) : (
+                  <BreadcrumbItem key={label} className="min-w-0">
+                    <BreadcrumbPage className="truncate font-medium">{label}</BreadcrumbPage>
+                  </BreadcrumbItem>
+                ),
               )}
             </BreadcrumbList>
           </Breadcrumb>
@@ -261,7 +300,12 @@ export function AppShell({
         </div>
         {footer}
       </SidebarInset>
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} groups={paletteGroups} />
+      <CommandPalette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        groups={paletteGroups}
+        extras={palette}
+      />
       {session.impersonation && session.org && (
         <ImpersonationBadge name={session.org.companyName || session.user.name} />
       )}
@@ -305,14 +349,15 @@ function NavLinks({
     <SidebarMenu>
       {items.map((item) => {
         const Icon = item.icon
-        const active = isActive(item.to, item.activeFor)
+        const within = isActive(item.to, item.activeFor)
+        const active = item.current ?? within
         return (
           <SidebarMenuItem key={item.to}>
             <SidebarMenuButton
               isActive={active}
               aria-current={active ? 'page' : undefined}
               tooltip={item.badgeLabel ? `${item.label} · ${item.badgeLabel}` : item.label}
-              className={cn('relative', ACTIVE)}
+              className={cn('relative', ACTIVE, within && !active && ACTIVE_COLLAPSED)}
               render={<Link to={item.to} onClick={() => isMobile && setOpenMobile(false)} />}
             >
               {Icon && <Icon aria-hidden />}
@@ -330,6 +375,7 @@ function NavLinks({
                 {item.badge}
               </SidebarMenuBadge>
             )}
+            {item.below}
           </SidebarMenuItem>
         )
       })}

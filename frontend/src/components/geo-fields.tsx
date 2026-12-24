@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { SearchSelect } from '@/components/search-select'
@@ -49,6 +50,7 @@ export function CountryStateFields({
   onChange,
   errors,
   disabled,
+  mark,
 }: {
   idPrefix: string
   labels: { country: string; state: string }
@@ -57,11 +59,16 @@ export function CountryStateFields({
   onChange: (field: 'country' | 'state', value: string) => void
   errors: { country?: { message?: string }; state?: { message?: string } }
   disabled?: boolean
+  /** Beside a field's label (the admin's "Changed"). */
+  mark?: (field: 'country' | 'state') => ReactNode
 }) {
   return (
     <>
       <Field data-invalid={!!errors.country}>
-        <FieldLabel htmlFor={`${idPrefix}-country`}>{labels.country}</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-country`}>
+          {labels.country}
+          {mark?.('country')}
+        </FieldLabel>
         <CountryField
           id={`${idPrefix}-country`}
           value={country}
@@ -75,7 +82,10 @@ export function CountryStateFields({
         <FieldError errors={[errors.country]} />
       </Field>
       <Field data-invalid={!!errors.state}>
-        <FieldLabel htmlFor={`${idPrefix}-state`}>{labels.state}</FieldLabel>
+        <FieldLabel htmlFor={`${idPrefix}-state`}>
+          {labels.state}
+          {mark?.('state')}
+        </FieldLabel>
         <StateField
           id={`${idPrefix}-state`}
           country={country}

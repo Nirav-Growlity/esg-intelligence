@@ -36,7 +36,13 @@
       "features": "Feature access"
     },
     "sites": "Sites",
-    "sitesTitle": "Sites of {name}"
+    "sitesTitle": "Sites of {name}",
+    "index": "Sections",
+    "required": "{count} required",
+    "complete": "Complete",
+    "requiredLeft": "{count, plural, one {# required field left} other {# required fields left}}",
+    "readyToCreate": "All required fields are filled",
+    "leaveBody": "What you typed for the new organization will be lost."
   },
   "features": {
     "enabled": "Enabled",
@@ -47,7 +53,8 @@
   "users": {
     "title": "Users",
     "organizationFilter": "Organization",
-    "allOrganizations": "All organizations"
+    "allOrganizations": "All organizations",
+    "emptySearch": "No users match your search"
   },
   "roleManagement": {
     "title": "Role Management",
@@ -121,7 +128,16 @@
       "duckdb_analytics__view": "DuckDB Analytics",
       "role_management__view": "Role Management: view",
       "role_management__manage": "Role Management: manage"
-    }
+    },
+    "cell": "{group}: {permission}, {name}",
+    "permission": "{group}: {permission}",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed",
+    "granted": "Granted",
+    "taken": "Removed",
+    "notSaved": "Not saved: {names}",
+    "reviewTitle": "Access changes",
+    "leaveBody": "{count, plural, one {# access change} other {# access changes}} will be lost."
   },
   "dashboard": {
     "title": "Admin Dashboard",
@@ -169,6 +185,122 @@
     "pageSize": "Page Size",
     "totalRecords": "{count, plural, =1 {1 total record} other {# total records}}",
     "excel": "Excel",
-    "exportFailed": "Unable to export login activity."
+    "exportFailed": "Unable to export login activity.",
+    "waiting": "Waiting for a decision",
+    "expiring": "Expired and expiring plans",
+    "noneExpiring": "No plan ends in the next 60 days",
+    "latest": "Latest additions",
+    "tabs": {
+      "organizations": "Organizations",
+      "sites": "Sites",
+      "users": "Users"
+    }
+  },
+  "customer": {
+    "switch": "Switch organization, now {name}",
+    "recent": "Recent",
+    "section": "Section",
+    "sections": {
+      "overview": "Overview",
+      "details": "Details",
+      "plan": "Plan and features",
+      "planOnly": "Plan",
+      "sites": "Sites",
+      "users": "Users",
+      "requests": "Requests",
+      "history": "History",
+      "agents": "AI agents"
+    },
+    "expires": "Expires",
+    "notice": {
+      "expired": "Expired",
+      "today": "Expires today",
+      "soon": "{days, plural, one {# day left} other {# days left}}"
+    },
+    "actionsFor": "Actions for {name}",
+    "notFound": "Organization not found",
+    "notFoundBody": "It may have been deleted, or the link is wrong.",
+    "backToList": "All organizations",
+    "tryAgain": "Try again",
+    "blocks": {
+      "company": "Company",
+      "address": "Address",
+      "logo": "Company Logo",
+      "subscription": "Subscription"
+    },
+    "editBlock": "Edit {block}",
+    "changed": "Changed",
+    "noLogo": "No logo",
+    "on": "On",
+    "off": "Off",
+    "none": "None",
+    "newLogo": "New file: {name}",
+    "logoRemoved": "Removed",
+    "currentLogo": "Current logo",
+    "admin": {
+      "title": "Org admin",
+      "name": "Name",
+      "email": "Email",
+      "mobile": "Mobile"
+    },
+    "activity": "Recent activity",
+    "noActivity": "No activity yet",
+    "allSites": "All {count}",
+    "open": "Open",
+    "features": {
+      "allEnabled": "All features enabled",
+      "search": "Search features",
+      "area": "Feature area",
+      "areas": "Feature areas",
+      "nOf": "{on} of {total}",
+      "was": "Was {state}",
+      "switchToCustom": "Switch to Custom",
+      "none": "No features match your search"
+    },
+    "save": {
+      "region": "Unsaved changes",
+      "count": "{count, plural, one {# unsaved change} other {# unsaved changes}}",
+      "none": "No changes yet",
+      "discard": "Discard",
+      "review": "Review",
+      "sendForApproval": "Send for approval",
+      "sending": "Sending…",
+      "reviewTitle": "Changes to {name}",
+      "undo": "Undo {field}",
+      "byPlan": "Set by the plan",
+      "featuresFailed": "Could not load feature access."
+    },
+    "leave": {
+      "title": "Leave without saving?",
+      "body": "{count, plural, one {# change} other {# changes}} to {name} will be lost.",
+      "discard": "Discard changes",
+      "keep": "Keep editing"
+    },
+    "users": {
+      "count": "{count} / {limit} Users Created",
+      "empty": "No users yet",
+      "emptySearch": "No users match your search"
+    },
+    "sites": {
+      "empty": "No sites yet",
+      "emptySearch": "No sites match your search"
+    },
+    "requests": {
+      "waiting": "Waiting",
+      "active": "Active access",
+      "history": "History",
+      "none": "Nothing waits for a decision",
+      "noneBefore": "No earlier requests"
+    },
+    "history": {
+      "log": "Log"
+    },
+    "featureAccess": "Feature access"
+  },
+  "search": {
+    "all": "Search pages, organizations and users",
+    "organizations": "Search pages and organizations",
+    "users": "Search pages and users",
+    "pages": "Search pages"
   }
 }

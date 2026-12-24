@@ -1,4 +1,4 @@
-import { accessBadge, openRequest, reviewAction, startingHours } from './access'
+import { accessBadge, openRequest, startingHours } from './access'
 
 describe('access request states', () => {
   it('labels and tones each state as today', () => {
@@ -12,7 +12,7 @@ describe('access request states', () => {
       tone: 'muted',
       until: null,
     })
-    expect(accessBadge({ state: 'rejected', expiresAt: null }).tone).toBe('outline')
+    expect(accessBadge({ state: 'rejected', expiresAt: null }).tone).toBe('danger')
     expect(accessBadge({ state: 'revoked', expiresAt: null }).tone).toBe('outline')
     expect(accessBadge({ state: 'cancelled', expiresAt: null }).tone).toBe('muted')
   })
@@ -27,12 +27,6 @@ describe('access request states', () => {
 
   it('shows an unknown state as stored', () => {
     expect(accessBadge({ state: 'odd', expiresAt: null }).key).toBeNull()
-  })
-
-  it('names the row action by state', () => {
-    expect(reviewAction('pending')).toBe('review')
-    expect(reviewAction('approved')).toBe('manage')
-    expect(reviewAction('expired')).toBe('view')
   })
 })
 

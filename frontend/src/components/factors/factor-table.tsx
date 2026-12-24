@@ -2,7 +2,7 @@ import { type KeyboardEvent, type ReactNode, useId, useMemo, useRef, useState } 
 import { useTranslations } from 'use-intl'
 
 import type { Column, Row } from '@/api/generated/model'
-import { ExpandingSearch } from '@/components/expanding-search'
+import { SearchField } from '@/components/admin/search-field'
 import { useFactorText } from '@/components/factors/hooks'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Input } from '@/components/ui/input'
@@ -30,14 +30,7 @@ export function FactorSearch({
   label?: string
 }) {
   const t = useTranslations('factors')
-  return (
-    <ExpandingSearch
-      value={value}
-      onChange={onChange}
-      label={label ?? t('searchLabel')}
-      placeholder={label ?? t('searchPlaceholder')}
-    />
-  )
+  return <SearchField value={value} onChange={onChange} label={label ?? t('searchLabel')} />
 }
 
 /** The rows of one year set: one column per context field, then Unit, Source and Factor.
@@ -48,6 +41,7 @@ export function FactorTable({
   loading,
   error,
   onSave,
+  about,
   toolbar,
 }: {
   columns: Column[]
@@ -55,6 +49,8 @@ export function FactorTable({
   loading: boolean
   error?: ReactNode
   onSave?: (row: Row, edit: FactorEdit) => Promise<boolean>
+  /** Which set this is, before the count and the search. */
+  about?: ReactNode
   toolbar?: ReactNode
 }) {
   const t = useTranslations('factors')
@@ -67,13 +63,14 @@ export function FactorTable({
   return (
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-3">
-        <FactorSearch value={query} onChange={setQuery} />
+        {about}
         {rows && (
-          <span className="text-sm text-muted-foreground tabular-nums">
+          <span className="mr-auto text-sm text-muted-foreground tabular-nums">
             {t('factorCount', { count: shown.length })}
           </span>
         )}
-        {toolbar && <div className="ml-auto flex flex-wrap items-center gap-2">{toolbar}</div>}
+        <FactorSearch value={query} onChange={setQuery} />
+        {toolbar}
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card">
         <Table>

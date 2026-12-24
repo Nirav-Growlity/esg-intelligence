@@ -219,7 +219,7 @@ function ChangedTable({ diff }: { diff: DiffView }) {
         <TableBody>
           {diff.changed.map((change) => (
             <TableRow key={`${change.contextKey}|${change.unitKey}|${change.sourceKey}`}>
-              <TableCell className="max-w-72 font-medium whitespace-normal">
+              <TableCell className="max-w-72 min-w-40 font-medium whitespace-normal">
                 {contextLabel(change)}
               </TableCell>
               <TableCell className="text-muted-foreground">{change.unitLabel}</TableCell>

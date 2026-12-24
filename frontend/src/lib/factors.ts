@@ -7,9 +7,12 @@ export interface FactorSearch {
   method: Method
   question?: string
   year?: number
+  /** India's grid factors beside Q4's own. */
+  tab?: 'cea'
 }
 
-/** The screen's URL state: method, question code and year. Anything malformed is dropped. */
+/** The factor pages' URL state. Anything malformed is dropped. `question` is where links made
+ * before questions had pages of their own name theirs. */
 export function parseFactorSearch(search: Record<string, unknown>): FactorSearch {
   const method = METHODS.find((m) => m === search.method) ?? 'defra'
   const question =
@@ -21,7 +24,36 @@ export function parseFactorSearch(search: Record<string, unknown>): FactorSearch
     method,
     question,
     year: Number.isInteger(year) && year >= 1900 && year <= 9999 ? year : undefined,
+    ...(search.tab === 'cea' && { tab: 'cea' as const }),
   }
+}
+
+/** The year a page opens on: the one asked for, else this year, else the latest with factors. */
+export function openingYear(
+  years: readonly number[],
+  asked: number | undefined,
+  today: Date,
+): number | undefined {
+  if (asked !== undefined && years.includes(asked)) return asked
+  if (years.includes(today.getFullYear())) return today.getFullYear()
+  return years.length ? Math.max(...years) : undefined
+}
+
+/** The way of a draft to the published factors (ADR 0039). */
+export const FACTOR_STEPS = ['edit', 'check', 'publish'] as const
+export type FactorStep = (typeof FACTOR_STEPS)[number]
+
+/** Where a draft is picked up. */
+export function openingStep(status: string, { manages }: { manages: boolean }): FactorStep {
+  if (status === 'approved') return 'publish'
+  return manages ? 'edit' : 'check'
+}
+
+/** The question a factor page is about, and the step of its draft that is open. */
+export function factorPageAt(pathname: string): { code: string; step?: FactorStep } | null {
+  const [, code, step] = /^\/admin\/emission-factors\/([^/]+)(?:\/([^/]+))?/.exec(pathname) ?? []
+  if (!code) return null
+  return { code, step: FACTOR_STEPS.find((s) => s === step) }
 }
 
 interface ContextRow {
