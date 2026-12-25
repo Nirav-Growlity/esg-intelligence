@@ -35,9 +35,9 @@ KEPT_TEMPLATES = 8
 LEFTOVER_AFTER_SECONDS = 12 * 3600
 
 
-def template_name(image: str) -> str:
+def _sources_digest() -> str:
     """Changes with anything a migration's result can depend on."""
-    digest = hashlib.sha256(f"{image} {sys.version}".encode())
+    digest = hashlib.sha256(sys.version.encode())
     sources = {
         *BACKEND.glob("*/migrations/*.py"),
         *BACKEND.glob("*/fields.py"),
@@ -49,15 +49,20 @@ def template_name(image: str) -> str:
     for path in sorted(sources):
         digest.update(path.relative_to(BACKEND).as_posix().encode())
         digest.update(hashlib.sha256(path.read_bytes()).digest())
-    return f"template_{digest.hexdigest()[:24]}"
+    return digest.hexdigest()[:24]
+
+
+# Taken as the tests load, beside the modules the migrations import: a file edited while a run
+# waits for its turn must not end up in a template named after the old one.
+SOURCES = _sources_digest()
 
 
 def _address(image: str) -> tuple[str, int]:
     """The running container's host and port, starting it if needed."""
     client = docker.from_env()
-    # The options are part of the name, so changing them starts a new server.
-    options = hashlib.sha256(" ".join(COMMAND).encode()).hexdigest()[:8]
-    name = f"esg-test-postgres-{image.rpartition(':')[2]}-{options}"
+    # The image and options are part of the name, so changing them starts a new server.
+    server = hashlib.sha256(" ".join([image, *COMMAND]).encode()).hexdigest()[:8]
+    name = f"esg-test-postgres-{server}"
     deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         try:
@@ -75,9 +80,18 @@ def _address(image: str) -> tuple[str, int]:
             except APIError as error:
                 if error.status_code != 409:  # another run is starting it
                     raise
+            deadline = time.monotonic() + 60  # the first run may have pulled the image
+            continue
+        if container.status == "created":  # a killed run can leave it so; starting twice is fine
+            container.start()
             continue
         if container.status in {"exited", "dead"}:
-            container.remove(v=True)
+            try:
+                container.remove(v=True)
+            except APIError as error:
+                if error.status_code not in {404, 409}:  # another run is replacing it
+                    raise
+            time.sleep(0.1)
             continue
         bound = container.ports.get(PORT)
         if container.status == "running" and bound:
@@ -136,7 +150,7 @@ def reused_postgres(
     `migrate(host, port, database)` migrates an empty database as the owner role.
     """
     host, port = _address(image)
-    template = template_name(image)
+    template = f"template_{SOURCES}"
     with _connect(host, port) as admin:
         # Runs that start together build the template once.
         admin.execute("SELECT pg_advisory_lock(%s)", [LOCK])
@@ -157,6 +171,8 @@ def reused_postgres(
                 )
             )
             migrate(host, port, building)
+            if _sources_digest() != SOURCES:
+                raise RuntimeError("Migrations changed during the database build. Run again.")
             # Renamed only once complete, so a killed build is never copied.
             admin.execute(
                 sql.SQL("ALTER DATABASE {} RENAME TO {}").format(
