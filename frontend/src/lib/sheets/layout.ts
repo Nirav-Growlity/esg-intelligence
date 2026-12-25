@@ -11,6 +11,7 @@ import {
   dayOrder,
   decimalMarks,
   isBlank,
+  isNumber,
   isScaled,
   isScaledTitle,
   isTotal,
@@ -18,14 +19,25 @@ import {
   namesUnit,
   readAmount,
   readDate,
+  readHeadingMonth,
   readMonth,
   readsTwoWays,
+  readTitleMonth,
   readYear,
   readYearAbove,
+  yearsInName,
   yearsNamed,
 } from './cells'
 import { type Cell, EMPTY_CELL, type Sheet, type SheetRow } from './file'
-import { isUnitField, sameMeasure, saysUnit, unitNamed } from './units'
+import {
+  isUnitField,
+  sameMeasure,
+  saysUnit,
+  shift,
+  unitNamed,
+  WEIGHT,
+  withoutLetters,
+} from './units'
 
 /** What a column says besides a field of the form, as the server names it. */
 export const PLACES = [
@@ -61,7 +73,7 @@ interface Defaults {
   mark?: Mark
 }
 
-const SAMPLE_ROWS = 20
+export const SAMPLE_ROWS = 20
 const cut = (text: string, length: number) => Array.from(text).slice(0, length).join('')
 
 export const sampleOf = (sheet: Sheet, fileName: string): SheetSample => ({
@@ -143,6 +155,86 @@ export function layoutFrom(found: SheetColumns, sheet: Sheet, fields: readonly L
   return layout
 }
 
+/** The amounts that the sheet was read for, when the reading of its columns passed them over. */
+export function withAmounts(
+  layout: Layout,
+  fields: readonly FormField[],
+  amounts: readonly number[],
+): Layout {
+  if (amounts.length !== 1 || layout.uses[amounts[0]]) return layout
+  const field = ['no_of_tonne', 'consumption', 'travel'].find((id) =>
+    fields.some((f) => f.id === id && f.type === 'number'),
+  )
+  if (!field || layout.uses.includes(field) || layout.monthAmountsFill === field) return layout
+  return { ...layout, uses: layout.uses.map((use, c) => (c === amounts[0] ? field : use)) }
+}
+
+const DISTANCE = /\b(?:distance|kms?|kilomet(?:re|er)s?)\b/i
+const NOT_ONE = /ton|co\s?[2₂]|cost|price|rate|\bper\b|\//i
+
+/** The one unused column of distances, for freight whose distance the reading passed over. */
+export function withFreightDistance(
+  sheet: Sheet,
+  layout: Layout,
+  fields: readonly FormField[],
+): Layout {
+  const has = (id: string) => fields.some((f) => f.id === id && f.type === 'number')
+  if (!has('no_of_tonne') || !has('travel') || layout.uses.includes('travel')) return layout
+  const found = layout.uses.flatMap((use, c) => {
+    const heading = headingOf(sheet, layout, c)
+    if (use || !DISTANCE.test(heading) || NOT_ONE.test(heading)) return []
+    const said = column(sheet, layout, c).filter((cell) => !isBlank(cell))
+    return said.filter((cell) => /\d/.test(cell.text)).length * 2 > said.length ? [c] : []
+  })
+  if (found.length !== 1) return layout
+  return { ...layout, uses: layout.uses.map((use, c) => (c === found[0] ? 'travel' : use)) }
+}
+
+/** Whether a text's words stand in the titles or the headings, not only in some row. */
+export function isHeaded(sheet: Sheet, layout: Layout, text: string): boolean {
+  if (layout.header < 0) return true
+  const above = sheet.rows
+    .slice(0, layout.header + 1)
+    .flatMap((row) => row.cells.map((c) => c.text))
+  const said = above.join(' ').toLowerCase()
+  return text.split(/\s+/).every((word) => said.includes(word.toLowerCase()))
+}
+
+const YEARLY = /\b(?:year(?:ly)?|annual(?:ly)?)\b/i
+
+/** A month's column without a month in its heading, among others that name one, is no month. When
+ * none names one, the only column holds the amounts, or the one for a year beside those for a day. */
+export function withoutUnnamed(sheet: Sheet, layout: Layout): Layout {
+  const unnamed = unnamedMonths(sheet, layout)
+  if (!unnamed.length) return layout
+  const months = columnsFor(layout, '@month_amount')
+  const uses = (as: (c: number) => string) =>
+    layout.uses.map((u, c) => (unnamed.includes(c) ? as(c) : u))
+  if (unnamed.length < months.length) return { ...layout, uses: uses(() => '') }
+  const yearly = months.filter((c) => YEARLY.test(headingOf(sheet, layout, c)))
+  const [only, ...more] = yearly.length ? yearly : months
+  const fill = layout.monthAmountsFill
+  if (more.length || !fill || layout.uses.includes(fill)) return layout
+  return { ...layout, monthAmountsFill: '', uses: uses((c) => (c === only ? fill : '')) }
+}
+
+/** The sheet with only a read's own rows under its titles and headings. */
+export function rowsOnly(sheet: Sheet, own: readonly number[], first: number): Sheet {
+  return { ...sheet, rows: sheet.rows.filter((_, n) => n < first || own.includes(n)) }
+}
+
+/** Where the amounts begin that stand in one block with the row `from`: none of them is a title or
+ * a heading, whether or not a read claims it. */
+export function firstAmount(sheet: Sheet, columns: readonly number[], from: number): number {
+  let first = from
+  for (let n = from - 1; n >= 0; n--) {
+    const said = columns.map((c) => sheet.rows[n].cells[c]).filter((cell) => !isBlank(cell))
+    if (said.some((cell) => !isNumber(cell) || isYear(cell))) break
+    if (said.length) first = n
+  }
+  return first
+}
+
 const headingCell = (sheet: Sheet, layout: Layout, at: number): Cell =>
   (layout.header < 0 ? undefined : sheet.rows.at(layout.header)?.cells[at]) ?? EMPTY_CELL
 
@@ -194,30 +286,108 @@ export function scaledColumns(sheet: Sheet, layout: Layout, fields: readonly Lis
 
 /** The unit that the sheet gives a column's amounts: in the heading, else in a title or its name. */
 const unitBeside = (sheet: Sheet, layout: Layout, at: number) =>
-  unitNamed([headingOf(sheet, layout, at), titlesOf(sheet, layout).join(' '), sheet.name])
+  unitNamed([
+    headingOf(sheet, layout, at),
+    titlesOf(sheet, layout).map(withoutLetters).join(' '),
+    withoutLetters(sheet.name),
+  ])
 
-/** The columns whose amounts are in one unit and whose field is in another: kg for "Tonnes". */
-export const otherUnits = (sheet: Sheet, layout: Layout, fields: readonly FormField[]) =>
-  new Map(
-    amountColumns(layout, fields).flatMap(({ column, field }) => {
-      const wanted = unitNamed([field?.label ?? ''])
-      const written = unitBeside(sheet, layout, column)
-      // A title about distances says nothing of the weights below it.
-      const about =
-        written &&
-        (saysUnit(headingOf(sheet, layout, column), written) || sameMeasure(wanted ?? '', written))
-      return wanted && about && !saysUnit(wanted, written)
-        ? [[column, { wanted, written }] as const]
-        : []
+/** The one unit that the heading of a field's own column names, or the headings of its months. */
+export function headingUnits(sheet: Sheet, layout: Layout, fields: readonly FormField[]) {
+  const units = new Map<string, string | undefined>()
+  for (const { column, field } of amountColumns(layout, fields)) {
+    if (!field) continue
+    const unit = unitNamed([headingOf(sheet, layout, column)])
+    const first = units.has(field.id) ? units.get(field.id) : unit
+    units.set(field.id, unit && first && saysUnit(first, unit) ? first : undefined)
+  }
+  return units
+}
+
+interface LabelUnit {
+  column: number
+  field: string
+  wanted: string
+  written: string
+  /** How many places the decimal point moves; null when no exact step leads there. */
+  by: number | null
+}
+
+// kg CO2e/kg: a rate stays the same number in tonnes per tonne.
+const RATE = /co[2₂]\S*\s*(?:\/|per\b)/i
+
+/** The columns whose heading or title gives a unit of what their field's label does. */
+const labelUnits = (sheet: Sheet, layout: Layout, fields: readonly FormField[]) =>
+  amountColumns(layout, fields).flatMap(({ column, field }): LabelUnit[] => {
+    const label = field?.label ?? ''
+    const wanted = unitNamed([label])
+    const written = unitBeside(sheet, layout, column)
+    if (!field || !wanted || !written) return []
+    // A title about distances says nothing of the weights below it.
+    const about =
+      saysUnit(headingOf(sheet, layout, column), written) || sameMeasure(wanted, written)
+    if (!about) return []
+    const by = saysUnit(wanted, written) ? 0 : RATE.test(label) ? null : shift(written, wanted)
+    return [{ column, field: field.id, wanted, written, by }]
+  })
+
+/** The unit that the sheet writes a field's amounts in, for the fields whose label has one, and the
+ * step to that one. */
+export const writtenUnits = (sheet: Sheet, layout: Layout, fields: readonly FormField[]) =>
+  new Map(labelUnits(sheet, layout, fields).map((unit) => [unit.field, unit]))
+
+/** The columns whose amounts are in one unit and whose field is in another that no exact step
+ * leads to: pounds for "Tonnes". */
+export function otherUnits(sheet: Sheet, layout: Layout, fields: readonly FormField[]) {
+  const steps = new Map<string, number>()
+  return new Map(
+    labelUnits(sheet, layout, fields).flatMap(({ column, field, wanted, written, by }) => {
+      const first = steps.get(field) ?? by
+      if (by !== null) steps.set(field, by)
+      // A field has one unit: months in kg beside months in tonnes can't both be converted.
+      return by === null || by !== first ? [[column, { wanted, written }] as const] : []
     }),
   )
+}
+
+/** Two units that the headings of one field's columns name: kWh for April, MWh for May. */
+export function mixedUnits(sheet: Sheet, layout: Layout, fields: readonly FormField[]) {
+  const first = new Map<string, string>()
+  for (const { column, field } of amountColumns(layout, fields)) {
+    const written = unitNamed([headingOf(sheet, layout, column)])
+    if (!field || !written) continue
+    const wanted = first.get(field.id) ?? written
+    if (!saysUnit(wanted, written)) return { wanted, written }
+    first.set(field.id, wanted)
+  }
+  return null
+}
+
+/** The weight whose unit the sheet doesn't give, for one row or for all of them. Pieces or litres
+ * beside it are a unit, though none of a weight. */
+export function bareWeight(sheet: Sheet, layout: Layout, fields: readonly FormField[]) {
+  const says = (text = '') => sameMeasure(text, 'tonnes')
+  for (const { column, field } of amountColumns(layout, fields)) {
+    if (!field || !WEIGHT.test(field.id)) continue
+    const heading = headingOf(sheet, layout, column)
+    const list = field.id.replace(WEIGHT, 'unit')
+    if (says(unitBeside(sheet, layout, column)) || says(layout.printed[list])) continue
+    const beside = layout.uses.indexOf(list)
+    const isBare = body(sheet, layout).some(
+      ({ cells }) => isNumber(cells[column]) && (beside < 0 || isBlank(cells[beside])),
+    )
+    if (isBare) return { field: field.id, text: heading || (field.label ?? field.id) }
+  }
+  return null
+}
 
 /** The list that holds an amount's unit: `ad_unit` for `ad_quantity`, else `unit`. */
-function unitFieldOf(field: FormField, fields: readonly FormField[]): string | undefined {
+export function unitFieldOf(field: FormField, fields: readonly FormField[]): string | undefined {
   // "Tonnes" is no amount of the kilometres beside it.
   if (unitNamed([field.label ?? ''])) return undefined
   const units = fields.filter((f) => f.type === 'select' && isUnitField(f.id)).map((f) => f.id)
   return (
+    units.find((id) => id === `${field.id}_unit`) ??
     units.find((id) => id.startsWith(`${field.id.split('_')[0]}_`)) ??
     units.find((id) => id === 'unit')
   )
@@ -268,25 +438,49 @@ export function undecidedAmount(sheet: Sheet, layout: Layout, fields: readonly F
 }
 
 interface HeadingMonth {
-  month: number
+  month: number | null
   year?: number
   /** The year that the row above the headings puts over it; null when that row names several
    * years and none of them stands over this month. */
   yearAbove?: number | null
+  /** The year that a column without a month is headed by: 2025, or 2025-26. */
+  ofYear?: string
 }
 
-function headingMonth(sheet: Sheet, layout: Layout, at: number): HeadingMonth | null {
-  const named = readMonth(headingCell(sheet, layout, at))
-  if (!named || layout.header < 1) return named
-  const above = sheet.rows[layout.header - 1].cells
-  const years = yearsNamed(columnsFor(layout, '@month_amount').map((c) => above[c].text))
-  const own = readYearAbove(above[at].text, named.month)
-  return { ...named, yearAbove: own ?? (years.length > 1 ? null : undefined) }
+/** What the headings of the months' own columns say; null for one that names no month. */
+function headingMonths(sheet: Sheet, layout: Layout): Map<number, HeadingMonth | null> {
+  const columns = columnsFor(layout, '@month_amount')
+  const months = columns.map((c) => {
+    const cell = headingCell(sheet, layout, c)
+    // A date shown as its year alone names no month that anyone has seen.
+    return isYear(cell) ? null : readHeadingMonth(cell)
+  })
+  // A year beside months is their sum.
+  if (!months.some(Boolean)) {
+    return new Map(
+      columns.map((c) => {
+        const years = yearsNamed([headingOf(sheet, layout, c)])
+        // Not FY 2025, which can be either of two.
+        const one = years.length === 1 && /^\d/.test(years[0])
+        return [c, one ? { month: null, ofYear: years[0] } : null]
+      }),
+    )
+  }
+  const above = layout.header < 1 ? undefined : sheet.rows[layout.header - 1].cells
+  const years = above ? yearsNamed(columns.map((c) => above[c].text)) : []
+  return new Map(
+    columns.map((c, n) => {
+      const named = months[n]
+      if (!named || !above) return [c, named]
+      const own = readYearAbove(above[c].text, named.month)
+      return [c, { ...named, yearAbove: own ?? (years.length > 1 ? null : undefined) }]
+    }),
+  )
 }
 
-/** The months' own columns whose heading names no month. */
+/** The months' own columns whose heading names no month, nor a year when none of them does. */
 export const unnamedMonths = (sheet: Sheet, layout: Layout) =>
-  columnsFor(layout, '@month_amount').filter((c) => !readMonth(headingCell(sheet, layout, c)))
+  [...headingMonths(sheet, layout)].flatMap(([c, named]) => (named ? [] : [c]))
 
 const dateCells = (sheet: Sheet, layout: Layout) =>
   ['@date', '@from', '@to'].flatMap((use) =>
@@ -299,13 +493,42 @@ export const undecidedDate = (sheet: Sheet, layout: Layout) =>
 
 export const datesOrder = (sheet: Sheet, layout: Layout) => dayOrder(dateCells(sheet, layout))
 
+/** The only one of them. Not FY 2025, which can be either of two. */
+const oneOf = (years: readonly string[]) =>
+  years.length === 1 && /^\d/.test(years[0]) ? years[0] : null
+
+/** The year to suggest for a file: the one it is named after, else that of the day in its name. */
+export const yearInFileName = (fileName: string) =>
+  oneOf(yearsInName(fileName)) ?? oneOf(yearsNamed([fileName]))
+
+const calendarYears = (year: string) => {
+  const first = Number.parseInt(year, 10)
+  return year.length === 4 ? [first] : [first, first + 1]
+}
+
 /** The year that the sheet's titles, else its name or the file's name give; none when the first of
- * them to name a year names several. */
+ * them to name a year names several, or when the file is named after another one: the titles may
+ * say how old the emission factors are. */
 export function yearInTitles(sheet: Sheet, layout: Layout, fileName: string): string | null {
-  for (const texts of [titlesOf(sheet, layout), [sheet.name], [fileName]]) {
-    const years = yearsNamed(texts)
-    // Not FY 2025, which can be either of two.
-    if (years.length) return years.length === 1 && /^\d/.test(years[0]) ? years[0] : null
+  const said = [yearsNamed(titlesOf(sheet, layout)), yearsInName(sheet.name), yearsInName(fileName)]
+  const year = oneOf(said.find((years) => years.length) ?? [])
+  const file = oneOf(yearsInName(fileName))
+  if (!year || !file) return year
+  return calendarYears(year).some((y) => calendarYears(file).includes(y)) ? year : null
+}
+
+const RULES =
+  /\b(?:iso|defra|desnz|beis|epa|ipcc|cea|protocol|factors?|version|standard|act|rules?)\b/i
+
+/** Whether a title's year can be that of a standard or of the factors: "ISO 14064-1:2018". */
+export const namesRules = (sheet: Sheet, layout: Layout) =>
+  titlesOf(sheet, layout).some((title) => RULES.test(title) && yearsNamed([title]).length > 0)
+
+/** The one month that the sheet's name, else its titles name. */
+export function monthInTitles(sheet: Sheet, layout: Layout): number | null {
+  for (const texts of [[sheet.name], titlesOf(sheet, layout)]) {
+    const months = new Set(texts.map(readTitleMonth).filter((month) => month !== null))
+    if (months.size) return months.size === 1 ? [...months][0] : null
   }
   return null
 }
@@ -330,6 +553,8 @@ export interface SheetEntries {
   totals: number[]
   empty: number[]
   hidden: number[]
+  /** How many rows took a month, year or site that stands above them. */
+  filled: number
 }
 
 const PERIOD_USES: readonly string[] = ['@date', '@from', '@to', '@month', '@year']
@@ -348,10 +573,7 @@ export function entriesOf(
   const lists = new Set(fields.filter((f) => f.type === 'select').map((f) => f.id))
   const at = (use: Place) => columnsFor(layout, use).at(0)
   const site = at('@site')
-  const months = columnsFor(layout, '@month_amount').map((c) => ({
-    column: c,
-    named: headingMonth(sheet, layout, c),
-  }))
+  const months = [...headingMonths(sheet, layout)].map(([c, named]) => ({ column: c, named }))
   const own = layout.uses.flatMap((use, c) => (use && !use.startsWith('@') ? [{ use, c }] : []))
   const amounts = [
     ...own.filter(({ use }) => numbers.has(use)).map(({ c }) => c),
@@ -395,11 +617,25 @@ export function entriesOf(
     })
 
   const yearColumn = at('@year')
+  // Set once the sums among the rows are known.
+  let above: ReadonlyMap<SheetRow, ReadonlyMap<number, Cell>> = new Map()
+  const taken = new Set<SheetRow>()
+  /** What the row says there, else what stands above it for its whole group. */
+  const cellAt = (row: SheetRow, c: number): Cell => {
+    const from = above.get(row)?.get(c)
+    if (from) taken.add(row)
+    return from ?? row.cells[c]
+  }
+
   const periodUnder = (named: HeadingMonth | null, row: SheetRow): OpenPeriod => {
     if (!named) return NO_PERIOD
+    if (named.ofYear !== undefined || named.month === null) {
+      const at = Number(defaults.month) || undefined
+      return { month: at ?? null, year: readYear(named.ofYear ?? '', at) }
+    }
     const { month, year, yearAbove } = named
     if (yearColumn !== undefined) {
-      return { month, year: oneYear(year, readYear(row.cells[yearColumn].text, month)) }
+      return { month, year: oneYear(year, readYear(cellAt(row, yearColumn).text, month)) }
     }
     if (year !== undefined) return { month, year }
     return { month, year: yearAbove === undefined ? readYear(defaults.year, month) : yearAbove }
@@ -419,7 +655,13 @@ export function entriesOf(
               periodsIn: (r: SheetRow) => over.map((m) => periodUnder(m.named, r)),
             }
           })
-      : [{ from: amounts, cells: {}, periodsIn: (r: SheetRow) => [periodOf(r, at, defaults)] }]
+      : [
+          {
+            from: amounts,
+            cells: {},
+            periodsIn: (r: SheetRow) => [periodOf(r, at, cellAt, defaults)],
+          },
+        ]
 
   // What the rows add up to, since the last sum among them and from the first. The workbook's own
   // sums can count its hidden rows.
@@ -452,27 +694,46 @@ export function entriesOf(
     )
   }
 
-  const found: SheetEntries = { entries: [], totals: [], empty: [], hidden: [] }
+  const found: SheetEntries = { entries: [], totals: [], empty: [], hidden: [], filled: 0 }
   const rows = body(sheet, layout)
   const lastRow = rows.findLast((row) => !row.hidden && row.cells.some((cell) => !isBlank(cell)))
+  const sums = new Set<SheetRow>()
+  const bare = new Set<SheetRow>()
+  for (const row of rows) {
+    if (row.hidden) {
+      found.hidden.push(row.number)
+      if (isSum(row)) sums.add(row)
+      else count(row)
+    } else if (isSum(row) || addsUp(row)) {
+      sums.add(row)
+      found.totals.push(row.number)
+      since = { shown: new Sums(amounts), all: new Sums(amounts) }
+    } else if (amounts.length && amounts.every((c) => isBlank(amount(row, c)))) bare.add(row)
+    else count(row)
+  }
+
+  const places = (
+    ['@site', '@year', at('@month') === undefined ? '@date' : '@month'] as const
+  ).flatMap((use) => {
+    const column = at(use)
+    return column === undefined ? [] : [{ use, column }]
+  })
+  above = fromAbove(
+    rows.filter((row) => !sums.has(row)),
+    places,
+    (row) => (row.hidden || bare.has(row) ? null : amounts.map((c) => amount(row, c).value)),
+    amounts,
+    defaults.order,
+  )
+
   // The rows that an amount merged over them already stands for.
   const covered = new Set<SheetRow>()
   rows.forEach((row, n) => {
-    if (row.hidden) {
-      found.hidden.push(row.number)
-      if (!isSum(row)) count(row)
-      return
-    }
-    if (isSum(row) || addsUp(row)) {
-      found.totals.push(row.number)
-      since = { shown: new Sums(amounts), all: new Sums(amounts) }
-      return
-    }
-    if (amounts.length && amounts.every((c) => isBlank(amount(row, c)))) {
+    if (row.hidden || sums.has(row)) return
+    if (bare.has(row)) {
       if (!covered.has(row)) found.empty.push(row.number)
       return
     }
-    count(row)
     for (const { from, cells, periodsIn } of partsOf(row)) {
       const last = Math.max(0, ...from.map((c) => row.cells[c].covers?.row ?? 0))
       const end = last ? rows.findIndex((r) => r.number > last) : n + 1
@@ -480,8 +741,8 @@ export function entriesOf(
       under.forEach((r) => covered.add(r))
       // What those rows say differently stays open.
       const agreed = (c: number) =>
-        under.every((r) => isBlank(r.cells[c]) || r.cells[c].text === row.cells[c].text)
-          ? row.cells[c]
+        under.every((r) => isBlank(r.cells[c]) || r.cells[c].text === cellAt(row, c).text)
+          ? cellAt(row, c)
           : EMPTY_CELL
       const dated = under.filter((r) => periodColumns.some((c) => !isBlank(r.cells[c])))
       const periods = [row, ...dated].flatMap(periodsIn)
@@ -500,7 +761,52 @@ export function entriesOf(
       })
     }
   })
+  found.filled = taken.size
   return found
+}
+
+/** The cells that a month, year or site written once for a group of rows gives the rows below it. A
+ * column is written that way when it has gaps and never says the same twice in a row (ADR 0041,
+ * decision 11). `amountsIn` is null for a row that makes no entry. */
+function fromAbove(
+  rows: readonly SheetRow[],
+  places: readonly { use: Place; column: number }[],
+  amountsIn: (row: SheetRow) => Cell['value'][] | null,
+  amounts: readonly number[],
+  order: DayOrder,
+): Map<SheetRow, Map<number, Cell>> {
+  const given = new Map<SheetRow, Map<number, Cell>>()
+  for (const { use, column: c } of places) {
+    const says = (cell: Cell) => {
+      const period = use === '@date' ? readDate(cell, order) : use === '@month' && readMonth(cell)
+      return period ? `${period.year ?? ''}-${period.month}` : cell.text.toLowerCase()
+    }
+    const below: [SheetRow, Cell][] = []
+    let last: Cell | undefined
+    let group = new Sums(amounts)
+    const once = rows.every((row) => {
+      const cell = row.cells[c]
+      const values = amountsIn(row)
+      if (!isBlank(cell)) {
+        if (last && says(last) === says(cell)) return false
+        last = cell
+        group = new Sums(amounts)
+      } else if (values) {
+        // Nothing says what the first rows belong to, so nothing is known of the others.
+        if (!last) return false
+        // The sum of its group so far is no row of the group.
+        if (group.rows.length && group.of(values)) return true
+        below.push([row, last])
+      }
+      if (values) group.add(row, values)
+      return true
+    })
+    if (!once) continue
+    for (const [row, cell] of below) {
+      given.set(row, (given.get(row) ?? new Map<number, Cell>()).set(c, cell))
+    }
+  }
+  return given
 }
 
 /** Rows added up by column. */
@@ -542,24 +848,29 @@ const NO_PERIOD: OpenPeriod = { year: null, month: null }
 function periodOf(
   row: SheetRow,
   at: At,
+  cellAt: (row: SheetRow, column: number) => Cell,
   { year, month, order }: Pick<Defaults, 'year' | 'month' | 'order'>,
 ): OpenPeriod {
   const cell = (use: Place) => {
     const c = at(use)
-    return c === undefined ? undefined : row.cells[c]
+    return c === undefined ? undefined : cellAt(row, c)
   }
   const date = cell('@date')
-  if (date) return readDate(date, order) ?? NO_PERIOD
-  const [from, to] = [cell('@from'), cell('@to')]
+  const day = date && readDate(date, order)
+  if (day) return day
+  const [from, to] = date ? [] : [cell('@from'), cell('@to')]
   if (from || to) {
     const [first, last] = [from ?? to, to ?? from].map((c) => c && readDate(c, order))
-    // A period over two months is never divided: the person says where it goes.
-    if (!first || !last) return NO_PERIOD
-    return first.year === last.year && first.month === last.month
-      ? last
-      : { year: last.year, month: null }
+    if (first && last) {
+      // A period over two months is never divided: the person says where it goes.
+      return first.year === last.year && first.month === last.month
+        ? last
+        : { year: last.year, month: null }
+    }
   }
   const monthCell = cell('@month')
+  // A date that can't be read gives way to the month beside it, not to the one for all.
+  if (!monthCell && (date || from || to)) return NO_PERIOD
   const named = monthCell ? readMonth(monthCell) : { month: Number(month), year: undefined }
   if (!named?.month) return NO_PERIOD
   const yearCell = cell('@year')
@@ -574,22 +885,142 @@ function periodOf(
 /** What the person must still say for the rows that don't. */
 export function missing(sheet: Sheet, layout: Layout) {
   const has = (...uses: Place[]) => uses.some((use) => layout.uses.includes(use))
-  const dated = has('@date', '@from', '@to')
   const yearIn = (cells: Cell[]) =>
     cells.every((cell) => isBlank(cell) || readMonth(cell)?.year !== undefined)
-  const months = columnsFor(layout, '@month_amount')
-  const hasYear = (c: number) => {
-    const named = headingMonth(sheet, layout, c)
-    return named?.year !== undefined || named?.yearAbove !== undefined
-  }
+  const headed = [...headingMonths(sheet, layout).values()]
+  const hasYear = (named: HeadingMonth | null) =>
+    named?.year !== undefined || named?.yearAbove !== undefined || named?.ofYear !== undefined
   const month = columnsFor(layout, '@month').at(0)
+  const order = datesOrder(sheet, layout)
+  const dates = dateCells(sheet, layout)
+  // Where a date can't be read, the month beside it stands in, and that needs a year.
+  const dated =
+    has('@date', '@from', '@to') &&
+    (month === undefined ||
+      dates.every((cell) => readDate(cell, order === 'month' ? order : 'day')))
   return {
     site: !has('@site'),
-    month: !dated && !has('@month', '@month_amount'),
+    month:
+      !has('@date', '@from', '@to', '@month') &&
+      (!headed.length || headed.some((named) => named?.ofYear !== undefined)),
     year:
       !dated &&
       !has('@year') &&
-      !(months.length > 0 && months.every(hasYear)) &&
+      !(headed.length > 0 && headed.every(hasYear)) &&
       !(month !== undefined && yearIn(column(sheet, layout, month))),
   }
+}
+
+const usedColumns = (layouts: readonly Layout[]) =>
+  new Set(layouts.flatMap(({ uses }) => uses.flatMap((use, c) => (use ? [c] : []))))
+
+/** The sheet as one of its reads sees it, without the cells of the tables beside it: their "Total"
+ * would take this read's rows for sums. An unused column belongs to the used one on its right. */
+export function viewFor(sheet: Sheet, layouts: readonly Layout[], n: number): Sheet {
+  const mine = usedColumns([layouts[n]])
+  const others = usedColumns(layouts.filter((_, at) => at !== n))
+  const theirs = Array.from({ length: sheet.width }, () => false)
+  let right: boolean | undefined
+  for (let c = sheet.width - 1; c >= 0; c--) {
+    if (mine.has(c)) right = false
+    else if (others.has(c)) right = true
+    theirs[c] = right ?? false
+  }
+  if (!theirs.includes(true)) return sheet
+  const { header } = layouts[n]
+  return {
+    ...sheet,
+    rows: sheet.rows.map((row, at) => {
+      // A lone title is about every table under it.
+      const titles = at < header && new Set(row.cells.map((c) => c.text).filter(Boolean)).size < 2
+      return titles ? row : { ...row, cells: row.cells.map((c, i) => (theirs[i] ? EMPTY_CELL : c)) }
+    }),
+  }
+}
+
+/** The layout without the number fields whose column holds words: names under "Number of persons". */
+export function withoutNames(sheet: Sheet, layout: Layout, fields: readonly FormField[]): Layout {
+  const named = new Set(
+    amountColumns(layout, fields).flatMap(({ column: c }) => {
+      const said = column(sheet, layout, c).filter((cell) => !isBlank(cell))
+      return said.filter(({ text }) => !/\d/.test(text)).length * 2 > said.length ? [c] : []
+    }),
+  )
+  if (!named.size) return layout
+  return { ...layout, uses: layout.uses.map((use, c) => (named.has(c) ? '' : use)) }
+}
+
+/** The layout without a period whose cells hold no date: From and To are also the places of a trip. */
+export function withoutRoutes(sheet: Sheet, layout: Layout): Layout {
+  const places = layout.uses.map((use, c) => {
+    if (use !== '@from' && use !== '@to') return false
+    const said = column(sheet, layout, c).filter((cell) => !isBlank(cell))
+    return said.length > 0 && !said.some((cell) => readDate(cell, 'day') || readDate(cell, 'month'))
+  })
+  if (!places.includes(true)) return layout
+  return { ...layout, uses: layout.uses.map((use, c) => (places[c] ? '' : use)) }
+}
+
+/** The columns of numbers that no read takes, to list them as left out. */
+export function unusedColumns(
+  sheet: Sheet,
+  layouts: readonly Layout[],
+): { column: number; heading: string }[] {
+  if (!layouts.length) return []
+  const used = usedColumns(layouts)
+  return Array.from({ length: sheet.width }, (_, c) => c).flatMap((c) => {
+    if (used.has(c)) return []
+    const cells = column(sheet, layouts[0], c).filter((cell) => !isBlank(cell))
+    const numbers = cells.filter(isNumber)
+    if (numbers.length * 2 < cells.length || !holdAmounts(numbers)) return []
+    return [{ column: c, heading: headingOf(sheet, layouts[0], c) }]
+  })
+}
+
+export const isYear = ({ text }: Cell) => /^20\d{2}$/.test(text)
+
+/** 1, 2, 3 and so on: the rows' own numbers, begun again for each group. */
+const isSerial = (cells: readonly Cell[]) =>
+  cells.length > 2 &&
+  cells.every(
+    ({ text }, n) => text === '1' || (n > 0 && Number(text) === Number(cells[n - 1].text) + 1),
+  )
+
+/** Whether a column's numbers can be amounts: not all zeros, years or the rows' own numbers. */
+export const holdAmounts = (numbers: readonly Cell[]) =>
+  numbers.some(({ text }) => /[1-9]/.test(text)) && !numbers.every(isYear) && !isSerial(numbers)
+
+const TRIPS =
+  /\btrips\b|\btrip\s+count\b|\b(?:nos?|number|count|qty)\b[\s.]*(?:of\s+)?(?:trips?|vehicles?|trucks?|loads?|containers?|shipments?|consignments?|deliver(?:y|ies))\b/i
+
+const PER_TRIP = /(?:\/|\b(?:per|each|one)\b)\s*trip\b/i
+
+/** Whether a column counts trips. "Trip #" can also number them, and then no two are alike. */
+function countsTrips(sheet: Sheet, layout: Layout, at: number): boolean {
+  const heading = headingOf(sheet, layout, at)
+  const counted = TRIPS.test(heading)
+  if (!counted && (!/\btrip\b/i.test(heading) || PER_TRIP.test(heading))) return false
+  const numbers = column(sheet, layout, at).filter(isNumber)
+  return (
+    numbers.some(({ text }) => Number(text) > 1) &&
+    (counted || new Set(numbers.map(({ text }) => text)).size < numbers.length)
+  )
+}
+
+/** The heading of a freight distance that can be one trip's or all of them together: it says total,
+ * or a number of trips stands beside it. */
+export function tripsAsked(
+  sheet: Sheet,
+  layout: Layout,
+  fields: readonly FormField[],
+): string | null {
+  if (!fields.some((f) => f.id.endsWith('no_of_tonne'))) return null
+  const at = layout.uses.findIndex((use) => use.endsWith('travel'))
+  if (at < 0) return null
+  const heading = headingOf(sheet, layout, at)
+  if (PER_TRIP.test(heading)) return null
+  const isAsked =
+    /\btotal\b/i.test(heading) ||
+    layout.uses.some((_, c) => c !== at && countsTrips(sheet, layout, c))
+  return isAsked ? heading || (fields.find((f) => f.id === layout.uses[at])?.label ?? '') : null
 }

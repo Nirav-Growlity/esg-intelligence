@@ -9,10 +9,24 @@ import type { SheetSample } from './sheetSample'
 
 export interface SheetColumnsIn {
   /**
+   * @maxItems 60
+   * @items.minimum 0
+   * @items.exclusiveMaximum 60
+   */
+  amounts: number[]
+  /**
    * @minItems 1
    * @maxItems 60
    */
   fields: SheetField[]
+  /** @maxLength 80 */
+  name: string
+  /**
+   * @maxItems 60
+   * @items.minimum 0
+   * @items.exclusiveMaximum 60
+   */
+  others: number[]
   /** @maxLength 4 */
   question: string
   sample: SheetSample

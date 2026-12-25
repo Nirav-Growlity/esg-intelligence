@@ -7,6 +7,8 @@
 import type { WordGroup } from './wordGroup'
 
 export interface SheetWordsIn {
+  /** @maxLength 300 */
+  about: string
   /** @maxLength 200 */
   field: string
   /**

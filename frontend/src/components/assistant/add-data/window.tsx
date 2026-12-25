@@ -16,8 +16,13 @@ import { SheetFlow } from './sheet-flow'
 const TOUCH =
   'pointer-coarse:**:data-[slot=button]:min-h-11 pointer-coarse:**:data-[slot=button]:min-w-11 pointer-coarse:**:data-[slot=combobox-clear]:size-11 pointer-coarse:**:data-[slot=combobox-trigger]:min-h-11 pointer-coarse:**:data-[slot=combobox-trigger]:has-[+[data-slot=combobox-clear]]:pr-12 pointer-coarse:**:data-[slot=dialog-close]:size-11 pointer-coarse:**:data-[slot=input]:min-h-11 pointer-coarse:**:data-[slot=select-trigger]:min-h-11 pointer-coarse:**:data-[slot=tabs-list]:h-auto! pointer-coarse:**:data-[slot=tabs-trigger]:min-h-11'
 
+const finish = () => {
+  showStart()
+  useAddData.setState({ open: false })
+}
+
 /** Where bills and spreadsheets are added from the assistant. It keeps its contents while it is
- * closed, so uploads go on and a half-checked spreadsheet is still there. */
+ * closed, so uploads go on and half-checked spreadsheets are still there. */
 export default function AddDataWindow() {
   const t = useTranslations('assistant.addData')
   const { open, view, waiting } = useAddData()
@@ -25,10 +30,7 @@ export default function AddDataWindow() {
 
   const openSheet = useCallback(
     (file: File, siteId: string) => {
-      if (!showSheet(file, siteId)) {
-        const { view: held } = useAddData.getState()
-        toast.error(t('oneSheet', { name: held.kind === 'sheet' ? held.file.name : '' }))
-      }
+      if (!showSheet(file, siteId)) toast.error(t('closed', { name: file.name }))
     },
     [t],
   )
@@ -44,7 +46,7 @@ export default function AddDataWindow() {
   useEffect(() => {
     if (shown.current === place) return
     shown.current = place
-    if (place !== 'sheet') title.current?.focus()
+    if (place !== 'sheets') title.current?.focus()
   }, [place])
 
   return (
@@ -77,18 +79,8 @@ export default function AddDataWindow() {
             <DocumentReview key={view.id} documentId={view.id} onBack={showStart} />
           </div>
         )}
-        {view.kind === 'sheet' && (
-          <SheetFlow
-            key={view.id}
-            id={view.id}
-            file={view.file}
-            siteId={view.siteId}
-            onLeave={showStart}
-            onDone={() => {
-              showStart()
-              useAddData.setState({ open: false })
-            }}
-          />
+        {view.kind === 'sheets' && (
+          <SheetFlow key={view.id} files={view.files} onLeave={showStart} onDone={finish} />
         )}
       </DialogContent>
     </Dialog>

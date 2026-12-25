@@ -10984,6 +10984,54 @@
         "title": "RejectResult",
         "type": "object"
       },
+      "RememberSheetAnswersIn": {
+        "properties": {
+          "answers": {
+            "items": {
+              "$ref": "#/components/schemas/SheetAnswer"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Answers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "answers"
+        ],
+        "title": "RememberSheetAnswersIn",
+        "type": "object"
+      },
+      "RememberSheetAnswersOut": {
+        "properties": {
+          "changed": {
+            "title": "Changed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "changed"
+        ],
+        "title": "RememberSheetAnswersOut",
+        "type": "object"
+      },
+      "RememberSheetAnswersResult": {
+        "properties": {
+          "dryRun": {
+            "title": "Dryrun",
+            "type": "boolean"
+          },
+          "result": {
+            "$ref": "#/components/schemas/RememberSheetAnswersOut"
+          }
+        },
+        "required": [
+          "dryRun",
+          "result"
+        ],
+        "title": "RememberSheetAnswersResult",
+        "type": "object"
+      },
       "RemovePlatformUserResult": {
         "properties": {
           "dryRun": {
@@ -12051,6 +12099,56 @@
         "title": "SetView",
         "type": "object"
       },
+      "SheetAnswer": {
+        "description": "A word of a spreadsheet and what it is entered as.",
+        "properties": {
+          "field": {
+            "maxLength": 60,
+            "pattern": "^\\w+$",
+            "title": "Field",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 4,
+            "title": "Question",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 200,
+            "title": "Text",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 300,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "field",
+          "text",
+          "value"
+        ],
+        "title": "SheetAnswer",
+        "type": "object"
+      },
+      "SheetAnswers": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SheetAnswer"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SheetAnswers",
+        "type": "object"
+      },
       "SheetColumns": {
         "properties": {
           "columns": {
@@ -12105,6 +12203,16 @@
       },
       "SheetColumnsIn": {
         "properties": {
+          "amounts": {
+            "items": {
+              "exclusiveMaximum": 60,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 60,
+            "title": "Amounts",
+            "type": "array"
+          },
           "fields": {
             "items": {
               "$ref": "#/components/schemas/SheetField"
@@ -12112,6 +12220,21 @@
             "maxItems": 60,
             "minItems": 1,
             "title": "Fields",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 80,
+            "title": "Name",
+            "type": "string"
+          },
+          "others": {
+            "items": {
+              "exclusiveMaximum": 60,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 60,
+            "title": "Others",
             "type": "array"
           },
           "question": {
@@ -12126,7 +12249,10 @@
         "required": [
           "sample",
           "question",
-          "fields"
+          "fields",
+          "amounts",
+          "name",
+          "others"
         ],
         "title": "SheetColumnsIn",
         "type": "object"
@@ -12172,7 +12298,77 @@
         "title": "SheetField",
         "type": "object"
       },
-      "SheetQuestion": {
+      "SheetMatch": {
+        "properties": {
+          "leaveOut": {
+            "title": "Leaveout",
+            "type": "boolean"
+          },
+          "option": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Option"
+          },
+          "sure": {
+            "title": "Sure",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "option",
+          "sure",
+          "leaveOut"
+        ],
+        "title": "SheetMatch",
+        "type": "object"
+      },
+      "SheetRead": {
+        "description": "One kind of entry that a sheet's rows make, with amounts in columns of its own.",
+        "properties": {
+          "columns": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Columns",
+            "type": "array"
+          },
+          "methodology": {
+            "title": "Methodology",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "questionCode": {
+            "title": "Questioncode",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "questionCode",
+          "methodology",
+          "name",
+          "columns",
+          "rows"
+        ],
+        "title": "SheetRead",
+        "type": "object"
+      },
+      "SheetReads": {
         "properties": {
           "error": {
             "enum": [
@@ -12184,21 +12380,29 @@
             "title": "Error",
             "type": "string"
           },
-          "methodology": {
-            "title": "Methodology",
+          "kind": {
+            "enum": [
+              "entries",
+              "totals",
+              "other"
+            ],
+            "title": "Kind",
             "type": "string"
           },
-          "questionCode": {
-            "title": "Questioncode",
-            "type": "string"
+          "reads": {
+            "items": {
+              "$ref": "#/components/schemas/SheetRead"
+            },
+            "title": "Reads",
+            "type": "array"
           }
         },
         "required": [
-          "questionCode",
-          "methodology",
+          "kind",
+          "reads",
           "error"
         ],
-        "title": "SheetQuestion",
+        "title": "SheetReads",
         "type": "object"
       },
       "SheetSample": {
@@ -12252,14 +12456,7 @@
           "matches": {
             "items": {
               "items": {
-                "anyOf": [
-                  {
-                    "type": "integer"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
+                "$ref": "#/components/schemas/SheetMatch"
               },
               "type": "array"
             },
@@ -12276,6 +12473,11 @@
       },
       "SheetWordsIn": {
         "properties": {
+          "about": {
+            "maxLength": 300,
+            "title": "About",
+            "type": "string"
+          },
           "field": {
             "maxLength": 200,
             "title": "Field",
@@ -12293,6 +12495,7 @@
         },
         "required": [
           "field",
+          "about",
           "groups"
         ],
         "title": "SheetWordsIn",
@@ -17973,6 +18176,182 @@
         ]
       }
     },
+    "/api/v1/assistant/remember_sheet_answers": {
+      "post": {
+        "operationId": "assistant_remember_sheet_answers",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dryRun",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Dryrun",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RememberSheetAnswersIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RememberSheetAnswersResult"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "assistant.remember_sheet_answers",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/sheets/answers": {
+      "get": {
+        "description": "What the organization's words were entered as before. An operation saves them.",
+        "operationId": "assistant_sheet_answers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SheetAnswers"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "SessionAuth": []
+          }
+        ],
+        "summary": "Sheet Answers",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
     "/api/v1/assistant/sheets/columns": {
       "post": {
         "operationId": "assistant_sheet_columns",
@@ -18089,7 +18468,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SheetQuestion"
+                  "$ref": "#/components/schemas/SheetReads"
                 }
               }
             },

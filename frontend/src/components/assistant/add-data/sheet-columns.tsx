@@ -1,13 +1,19 @@
-import { useMemo } from 'react'
-import { useFormatter, useTranslations } from 'use-intl'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslations } from 'use-intl'
 
 import { SearchSelect } from '@/components/search-select'
 import { type Option, SimpleSelect } from '@/components/simple-select'
+import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { effectiveState } from '@/lib/access'
+import { focusField } from '@/lib/errors'
+import { useProtocolMetadata } from '@/lib/ghg/api'
 import type { FormField } from '@/lib/ghg/form-engine'
-import { calendarNow } from '@/lib/period'
-import { type DayOrder, financialYear, type Mark, readAmount, readDate } from '@/lib/sheets/cells'
-import type { Cell, Sheet } from '@/lib/sheets/file'
+import { hasBulkImport } from '@/lib/ghg/protocol'
+import { CATEGORIES, featureFor, isProtocol, QUESTIONS } from '@/lib/ghg/questions'
+import { useStepNames } from '@/lib/ghg/use-step-names'
+import { useFeatures } from '@/lib/session'
+import type { Sheet } from '@/lib/sheets/file'
 import {
   examplesOf,
   headingOf,
@@ -17,8 +23,14 @@ import {
   scaledColumns,
   unnamedMonths,
 } from '@/lib/sheets/layout'
-import { FIRST_ENTRY_YEAR } from '@/lib/ghg/place'
+import type { ReadDetail, Work } from '@/lib/sheets/work'
 import { cn } from '@/lib/utils'
+
+import { Lines, Problem, StepFrame } from './sheet-steps'
+import { useWhy } from './use-why'
+
+// The Transmission & Distribution entry is made from its electricity entry, never by hand.
+const CODES = [...QUESTIONS, ...CATEGORIES].map((q) => q.code).filter((code) => code !== 'Q17')
 
 const PLACE_NAMES = {
   '@site': 'site',
@@ -36,8 +48,159 @@ const HEADING_ROWS = 20
 const letterOf = (at: number): string =>
   (at >= 26 ? letterOf(Math.floor(at / 26) - 1) : '') + String.fromCharCode(65 + (at % 26))
 
+/** What one read of a sheet is about and which of its columns fill what. */
+export function ReadColumns({
+  read,
+  work,
+  onBack,
+}: {
+  read: ReadDetail
+  work: Work
+  onBack: () => void
+}) {
+  const t = useTranslations('assistant.addData.columns')
+  const tq = useTranslations('ghg.questions')
+  const features = useFeatures()
+  const why = useWhy()
+  const { id, code, methodology, fields, sheet, loading } = read
+  const protocol = isProtocol(code)
+  const metadata = useProtocolMetadata(read.formYear, protocol)
+  const { methodologyName } = useStepNames(read.formYear, protocol)
+  const methods = (metadata.data?.find((c) => c.code === code)?.methodologies ?? []).filter((m) =>
+    hasBulkImport(code, m.value),
+  )
+
+  // The person's columns count once they say so. Another entry type brings new ones.
+  const [from, setFrom] = useState(read.layout)
+  const [layout, setLayout] = useState(read.layout)
+  const [tried, setTried] = useState(false)
+  if (read.layout !== from) {
+    setFrom(read.layout)
+    setLayout(read.layout)
+    setTried(false)
+  }
+
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => title.current?.focus(), [])
+
+  const uses = layout?.uses ?? []
+  const isAmountMissing =
+    !uses.includes('@month_amount') &&
+    !fields.some((f) => f.type === 'number' && uses.includes(f.id)) &&
+    !(uses.includes('origin_airport') && uses.includes('destination_airport'))
+
+  const useThem = () => {
+    setTried(true)
+    if (!layout) return
+    const bad = [
+      ...scaledColumns(sheet, layout, fields),
+      ...otherUnits(sheet, layout, fields).keys(),
+      ...unnamedMonths(sheet, layout),
+    ]
+    if (uses.includes('@month_amount') && !layout.monthAmountsFill) {
+      focusField('sheet', 'fill')
+      return
+    }
+    if (bad.length) {
+      focusField('sheet', `column-${Math.min(...bad)}`)
+      return
+    }
+    if (isAmountMissing) return
+    if (layout !== read.layout) work.setLayout(id, layout)
+    onBack()
+  }
+
+  return (
+    <>
+      <h2 ref={title} tabIndex={-1} className="text-base font-medium wrap-anywhere outline-none">
+        {[read.file, read.sheetName].join(', ')}
+      </h2>
+      <StepFrame
+        status={
+          tried && isAmountMissing && layout ? (
+            <p role="alert" className="text-destructive">
+              {t('faults.amount')}
+            </p>
+          ) : null
+        }
+        actions={
+          <>
+            <Button variant="outline" onClick={onBack}>
+              {t('back')}
+            </Button>
+            <Button disabled={loading || !layout || !fields.length} onClick={useThem}>
+              {t('use')}
+            </Button>
+          </>
+        }
+      >
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field>
+            <FieldLabel htmlFor="sheet-question">{t('question')}</FieldLabel>
+            <SearchSelect
+              id="sheet-question"
+              value={code}
+              options={CODES.filter(
+                (c) => effectiveState(features, featureFor(c)) === 'enabled',
+              ).map((c) => ({ value: c, label: tq(`${c as 'Q1'}.name`) }))}
+              placeholder={t('chooseQuestion')}
+              emptyText={t('noQuestions')}
+              onChange={(next) => work.setQuestion(id, next)}
+            />
+          </Field>
+          {protocol && (
+            <Field>
+              <FieldLabel htmlFor="sheet-method">{t('method')}</FieldLabel>
+              <SimpleSelect
+                id="sheet-method"
+                value={methodology}
+                options={methods.map((m) => ({
+                  value: m.value,
+                  label: methodologyName(code, m.value),
+                }))}
+                placeholder={t('chooseMethod')}
+                onChange={(next) => work.setQuestion(id, code, next)}
+              />
+            </Field>
+          )}
+          {layout && <HeadingRow sheet={sheet} layout={layout} onLayout={setLayout} />}
+        </div>
+        {loading ? (
+          <div className="grid gap-2">
+            <p role="status" className="font-medium">
+              {t('matching')}
+            </p>
+            <Lines count={5} />
+          </div>
+        ) : (
+          read.why && (
+            <Problem
+              onRetry={
+                ['columnsFailed', 'formFailed'].includes(read.why.why)
+                  ? () => work.retry(id)
+                  : undefined
+              }
+            >
+              {read.why.why === 'columnsFailed' ? t('failed') : why(read.why)}
+            </Problem>
+          )
+        )}
+        {layout && fields.length > 0 && !loading && (
+          <ColumnList
+            sheet={sheet}
+            layout={layout}
+            fields={fields}
+            tried={tried}
+            onLayout={setLayout}
+          />
+        )}
+      </StepFrame>
+    </>
+  )
+}
+
 /** What each column of the sheet fills. */
-export function ColumnList({
+function ColumnList({
   sheet,
   layout,
   fields,
@@ -108,7 +271,7 @@ export function ColumnList({
         >
           <span>{t('column')}</span>
           <span>{t('examples')}</span>
-          <span>{t('use')}</span>
+          <span>{t('fills')}</span>
         </div>
         <ul className="divide-y">
           {columns.map(({ c, use, heading, examples }) => {
@@ -159,7 +322,7 @@ const ROW =
   'grid grid-cols-[minmax(0,1fr)] items-center gap-x-4 gap-y-1.5 px-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_15rem]'
 
 /** Which of the sheet's rows holds the headings, for a reading that took the wrong one. */
-export function HeadingRow({
+function HeadingRow({
   sheet,
   layout,
   onLayout,
@@ -191,156 +354,6 @@ export function HeadingRow({
         ]}
         onChange={(next) => onLayout({ ...layout, header: Number(next) })}
       />
-    </Field>
-  )
-}
-
-/** The calendar years and the April to March years since the first with a form. */
-export function YearField({
-  value,
-  fault,
-  onChange,
-}: {
-  value: string
-  fault: string | undefined
-  onChange: (value: string) => void
-}) {
-  const t = useTranslations('assistant.addData.columns')
-  const now = calendarNow()
-  const options = Array.from({ length: now.year - FIRST_ENTRY_YEAR + 1 }, (_, i) => {
-    const year = now.year - i
-    const spanning = {
-      value: financialYear(year),
-      label: t('financialYear', { from: String(year), to: String(year + 1) }),
-    }
-    const plain = { value: String(year), label: String(year) }
-    return year === now.year && now.month < 4 ? [plain] : [plain, spanning]
-  }).flat()
-  return (
-    <Field data-invalid={Boolean(fault)}>
-      <FieldLabel htmlFor="sheet-year">{t('year')}</FieldLabel>
-      <SearchSelect
-        id="sheet-year"
-        value={value}
-        invalid={Boolean(fault)}
-        options={options}
-        placeholder={t('chooseYear')}
-        emptyText={t('noYears')}
-        onChange={onChange}
-      />
-      <FieldError errors={[fault ? { message: fault } : undefined]} />
-    </Field>
-  )
-}
-
-export function MonthField({
-  value,
-  fault,
-  onChange,
-}: {
-  value: string
-  fault: string | undefined
-  onChange: (value: string) => void
-}) {
-  const t = useTranslations('assistant.addData.columns')
-  const format = useFormatter()
-  return (
-    <Field data-invalid={Boolean(fault)}>
-      <FieldLabel htmlFor="sheet-month">{t('month')}</FieldLabel>
-      <SimpleSelect
-        id="sheet-month"
-        value={value}
-        invalid={Boolean(fault)}
-        options={Array.from({ length: 12 }, (_, n) => ({
-          value: String(n + 1),
-          label: format.dateTime(new Date(Date.UTC(2000, n, 15)), {
-            month: 'long',
-            timeZone: 'UTC',
-          }),
-        }))}
-        placeholder={t('chooseMonth')}
-        onChange={onChange}
-      />
-      <FieldError errors={[fault ? { message: fault } : undefined]} />
-    </Field>
-  )
-}
-
-/** Whether 03/04/2026 is in April or in March, asked by one of the sheet's own dates. */
-export function OrderField({
-  example,
-  value,
-  fault,
-  onChange,
-}: {
-  example: Cell
-  value: DayOrder | ''
-  fault: string | undefined
-  onChange: (value: DayOrder) => void
-}) {
-  const t = useTranslations('assistant.addData.columns')
-  const format = useFormatter()
-  const label = (order: DayOrder) => {
-    const month = readDate(example, order)
-    const day = Number(example.text.split(/[/.-]/).at(order === 'day' ? 0 : 1))
-    return month
-      ? format.dateTime(new Date(Date.UTC(month.year, month.month - 1, day)), {
-          dateStyle: 'long',
-          timeZone: 'UTC',
-        })
-      : example.text
-  }
-  return (
-    <Field data-invalid={Boolean(fault)}>
-      <FieldLabel htmlFor="sheet-order">{t('order', { date: example.text })}</FieldLabel>
-      <SimpleSelect
-        id="sheet-order"
-        value={value}
-        invalid={Boolean(fault)}
-        options={(['day', 'month'] as const).map((order) => ({
-          value: order,
-          label: label(order),
-        }))}
-        placeholder={t('chooseOrder')}
-        onChange={(next) => onChange(next as DayOrder)}
-      />
-      <FieldError errors={[fault ? { message: fault } : undefined]} />
-    </Field>
-  )
-}
-
-/** Whether 1.234 is 1234, asked by one of the sheet's own amounts. */
-export function MarkField({
-  example,
-  value,
-  fault,
-  onChange,
-}: {
-  example: Cell
-  value: Mark | ''
-  fault: string | undefined
-  onChange: (value: Mark) => void
-}) {
-  const t = useTranslations('assistant.addData.columns')
-  const options = (['.', ','] as const).map((mark) => {
-    const amount = Number(readAmount(example, new Set([mark])))
-    return {
-      value: mark,
-      label: t(Number.isInteger(amount) ? 'wholeAmount' : 'partAmount', { amount: String(amount) }),
-    }
-  })
-  return (
-    <Field data-invalid={Boolean(fault)}>
-      <FieldLabel htmlFor="sheet-mark">{t('mark', { amount: example.text })}</FieldLabel>
-      <SimpleSelect
-        id="sheet-mark"
-        value={value}
-        invalid={Boolean(fault)}
-        options={options}
-        placeholder={t('chooseMark')}
-        onChange={(next) => onChange(next as Mark)}
-      />
-      <FieldError errors={[fault ? { message: fault } : undefined]} />
     </Field>
   )
 }

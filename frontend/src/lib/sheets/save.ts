@@ -4,7 +4,6 @@ import { ApiError } from '@/api/fetcher'
 import { ghgBulkCreateEntries } from '@/api/generated/ghg/ghg'
 import { BATCH_SIZE, hasPeriodColumns } from '@/lib/ghg/bulk'
 import type { GridRow } from '@/lib/ghg/bulk-rows'
-import { asText } from '@/lib/ghg/form-engine'
 
 import { SITE } from './rows'
 
@@ -89,34 +88,4 @@ export async function sendBatch(
     if (!messages.size) rows.forEach((row) => messages.set(row.id, detail ?? title))
     return { kind: 'refused', messages }
   }
-}
-
-interface AmountTotal {
-  label: string
-  /** By unit, in the order they first appear; an amount without one has an empty unit. */
-  amounts: { unit: string; total: number }[]
-}
-
-/** The amounts added up, to compare with the file's own total. A distance by passengers stands in
- * `travel`, though the sheet's column fills `consumption`. */
-export function amountTotals(
-  rows: readonly GridRow[],
-  fields: readonly { id: string; label: string }[],
-  unitOf: (row: GridRow, field: string) => string,
-): AmountTotal[] {
-  const travels = fields.some(({ id }) => id === 'travel')
-  return fields.flatMap(({ id, label }) => {
-    const units = new Map<string, number>()
-    for (const row of rows) {
-      const moved = id === 'consumption' && !travels ? row.values.travel : undefined
-      const own = asText(row.values[id] ?? '').trim()
-      const amount = Number(own || asText(moved ?? '').trim() || NaN)
-      if (Number.isNaN(amount)) continue
-      const unit = unitOf(row, id)
-      units.set(unit, (units.get(unit) ?? 0) + amount)
-    }
-    return units.size
-      ? [{ label, amounts: [...units].map(([unit, total]) => ({ unit, total })) }]
-      : []
-  })
 }

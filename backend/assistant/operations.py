@@ -1,5 +1,6 @@
-"""What a person does with the assistant: ask, and delete a conversation. Writing the answer is
-not an operation: it saves nothing but its own message (assistant.answering)."""
+"""What a person does with the assistant: ask, delete a conversation, and have the answers about a
+spreadsheet remembered. Writing the answer is not an operation: it saves nothing but its own
+message (assistant.answering)."""
 
 from datetime import datetime, timedelta
 from typing import Any, Final
@@ -8,10 +9,11 @@ from uuid import UUID
 from django.core.cache import cache
 from django.db import connection
 from django.utils import timezone
-from pydantic import Field
+from pydantic import Field, field_validator, model_validator
 
 from accounts.models import User
-from assistant.access import person
+from assistant import models
+from assistant.access import person, sheet_person
 from assistant.answering import DAILY_TOKENS
 from assistant.models import (
     UNFINISHED,
@@ -25,10 +27,12 @@ from assistant.tools import YEAR_MONTH
 from audit.writer import record
 from core.schema import Schema
 from core.text import storable
+from documents.prompts import FORMS
 from operations.core import Context, Operation, OperationError
 from operations.registry import register
 from orgs.models import Organization
 from sites.access import reachable_sites
+from sites.operations import SITE_NOT_FOUND
 
 MAX_TEXT: Final = 4_000
 QUESTIONS_PER_WINDOW: Final = 30
@@ -211,3 +215,106 @@ class DeleteConversation(Operation[DeleteConversationIn, DeleteConversationOut])
             before={"messages": messages},
         )
         return DeleteConversationOut(id=data.id)
+
+
+SITE_FIELD: Final = "site"
+MAX_WORD: Final = 200
+MAX_ANSWERS: Final = 500
+# What the organization can have remembered. Those not used for longest make room.
+MOST_REMEMBERED: Final = 5_000
+
+
+class SheetAnswer(Schema):
+    """A word of a spreadsheet and what it is entered as."""
+
+    # Empty for a site.
+    question: str = Field(max_length=4)
+    field: str = Field(max_length=60, pattern=r"^\w+$")
+    text: str = Field(max_length=MAX_WORD)
+    # An option's value, or a site's id. "@leave_out" is no option, so it is not remembered.
+    value: str = Field(max_length=300)
+
+    @field_validator("text")
+    @classmethod
+    def _as_it_is_looked_up(cls, text: str) -> str:
+        plain = " ".join(storable(text).split()).lower()
+        # A capital can be longer in lower case.
+        if not 0 < len(plain) <= MAX_WORD:
+            raise ValueError("No word to remember")
+        return plain
+
+    @field_validator("value")
+    @classmethod
+    def _an_option(cls, value: str) -> str:
+        plain = storable(value).strip()
+        if not plain or plain.startswith("@"):
+            raise ValueError("Not an option")
+        return plain
+
+    @model_validator(mode="after")
+    def _of_a_question_or_a_site(self) -> SheetAnswer:
+        if self.question not in FORMS and (self.question or self.field != SITE_FIELD):
+            raise ValueError("Unknown question")
+        return self
+
+
+class RememberSheetAnswersIn(Schema):
+    answers: list[SheetAnswer] = Field(min_length=1, max_length=MAX_ANSWERS)
+
+
+class RememberSheetAnswersOut(Schema):
+    # Those that are new or say something else than before.
+    changed: int
+
+
+@register
+class RememberSheetAnswers(Operation[RememberSheetAnswersIn, RememberSheetAnswersOut]):
+    """The answers a person's spreadsheet was entered with, for the organization's next one."""
+
+    name = "assistant.remember_sheet_answers"
+    input = RememberSheetAnswersIn
+    output = RememberSheetAnswersOut
+
+    def authorize(self, ctx: Context, data: RememberSheetAnswersIn) -> None:
+        sheet_person(ctx.signed_in())
+
+    def execute(self, ctx: Context, data: RememberSheetAnswersIn) -> RememberSheetAnswersOut:
+        user = ctx.signed_in().user
+        org = sheet_person(ctx.signed_in())
+        answers = {(a.question, a.field, a.text): a.value for a in data.answers}
+        sites = {str(pk) for pk in reachable_sites(user).values_list("pk", flat=True)}
+        if any(not question and value not in sites for (question, *_), value in answers.items()):
+            raise SITE_NOT_FOUND
+        known = {
+            (row.question, row.field, row.text): row.value
+            for row in models.SheetAnswer.objects.filter(text__in={text for *_, text in answers})
+        }
+        now = _now()
+        models.SheetAnswer.objects.bulk_create(
+            [
+                models.SheetAnswer(
+                    org=org, question=question, field=field, text=text, value=value, updated_at=now
+                )
+                for (question, field, text), value in answers.items()
+            ],
+            update_conflicts=True,
+            unique_fields=["org", "question", "field", "text"],
+            update_fields=["value", "updated_at"],
+        )
+        kept = models.SheetAnswer.objects.order_by("-updated_at", "-pk")[:MOST_REMEMBERED]
+        models.SheetAnswer.objects.exclude(pk__in=kept.values("pk")).delete()
+        changed = {key: value for key, value in answers.items() if known.get(key) != value}
+        record(
+            action="update",
+            module="assistant",
+            object_type="sheet_answers",
+            summary="Remembered the answers for a spreadsheet",
+            before={_named(key): known.get(key) for key in changed},
+            after={_named(key): value for key, value in changed.items()},
+        )
+        return RememberSheetAnswersOut(changed=len(changed))
+
+
+def _named(key: tuple[str, str, str]) -> str:
+    question, field, text = key
+    return f"{question} {field}: {text}".strip()

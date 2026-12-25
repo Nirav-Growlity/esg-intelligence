@@ -132,3 +132,34 @@ class DailyUse(models.Model):
 
     def __str__(self) -> str:
         return f"{self.org_id} {self.day}"
+
+
+class SheetAnswer(models.Model):
+    """What a word of the organization's spreadsheets was entered as, for its next file
+    (ADR 0041). Of the whole organization: a colleague's file uses the same words."""
+
+    tenancy: ClassVar[Kind] = "org"
+
+    id = uuidv7_pk()
+    org = models.ForeignKey("orgs.Organization", on_delete=models.CASCADE, related_name="+")
+    # Empty for a site: its name means the same in every entry type.
+    question = models.CharField(max_length=4, blank=True)
+    field = models.CharField(max_length=60)
+    # As the browser compares words: lower case, single spaces.
+    text = models.CharField(max_length=200)
+    # An option's value or a site's id. Checked when it is used: either can be gone by then.
+    value = models.CharField(max_length=300)
+    updated_at = models.DateTimeField(db_default=Now())
+
+    objects: ClassVar[OrgScopedManager[SheetAnswer]] = OrgScopedManager()  # type: ignore[assignment]
+
+    class Meta:
+        db_table = "assistant_sheet_answer"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["org", "question", "field", "text"], name="assistant_sheet_answer_once"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.question} {self.field}: {self.text}"

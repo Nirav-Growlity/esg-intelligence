@@ -2,11 +2,18 @@
  * closed, so the person can look something up and come back to it. */
 import { create } from 'zustand'
 
+/** A spreadsheet, with the site chosen when it was added. `id` tells one adding from the next. */
+export interface SheetFile {
+  id: string
+  file: File
+  siteId: string
+}
+
 type View =
   | { kind: 'start' }
   | { kind: 'bill'; id: string }
-  /** `id` tells one opening of a file from the next. */
-  | { kind: 'sheet'; id: string; file: File; siteId: string }
+  /** All spreadsheets on one screen (ADR 0041). `closed`: their entries are being added. */
+  | { kind: 'sheets'; id: string; files: readonly SheetFile[]; closed: boolean }
 
 interface AddData {
   open: boolean
@@ -33,11 +40,23 @@ export function takeWaiting(): File[] {
 export const showStart = () => set({ view: { kind: 'start' } })
 export const showBill = (id: string) => set({ view: { kind: 'bill', id } })
 
-/** Opens a spreadsheet, unless another one is still being worked on. */
+/** Puts a spreadsheet beside those on the screen, unless their entries are being added. */
 export function showSheet(file: File, siteId: string): boolean {
-  if (get().view.kind === 'sheet') return false
-  set({ view: { kind: 'sheet', id: crypto.randomUUID(), file, siteId } })
+  const { view } = get()
+  const next: SheetFile = { id: crypto.randomUUID(), file, siteId }
+  if (view.kind !== 'sheets') {
+    set({ view: { kind: 'sheets', id: next.id, files: [next], closed: false } })
+    return true
+  }
+  if (view.closed) return false
+  set({ view: { ...view, files: [...view.files, next] } })
   return true
+}
+
+/** From the first batch on, no other file can join. */
+export function closeSheets() {
+  const { view } = get()
+  if (view.kind === 'sheets') set({ view: { ...view, closed: true } })
 }
 
 export const resetAddData = () => set(EMPTY)

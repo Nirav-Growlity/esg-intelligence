@@ -5,9 +5,9 @@
  * OpenAPI spec version: 1
  */
 
-export type SheetQuestionError = (typeof SheetQuestionError)[keyof typeof SheetQuestionError]
+export type SheetReadsError = (typeof SheetReadsError)[keyof typeof SheetReadsError]
 
-export const SheetQuestionError = {
+export const SheetReadsError = {
   '': '',
   unavailable: 'unavailable',
   unreadable: 'unreadable',

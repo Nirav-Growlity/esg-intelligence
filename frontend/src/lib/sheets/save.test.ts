@@ -3,9 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/fetcher'
 import { newRow } from '@/lib/ghg/bulk-rows'
 
-import type { Word } from './rows'
-import { amountTotals, batchesOf, sendBatch } from './save'
-import { suggest } from './suggest'
+import { batchesOf, sendBatch } from './save'
 
 const save = vi.hoisted(() => vi.fn())
 vi.mock('@/api/generated/ghg/ghg', () => ({ ghgBulkCreateEntries: save }))
@@ -102,103 +100,6 @@ describe('sending a batch', () => {
     ] as const) {
       save.mockRejectedValueOnce(error)
       expect(await sendBatch(batch(), 'Q1')).toEqual({ kind: 'stopped', error, unsure })
-    }
-  })
-})
-
-it('adds up the amounts by unit', () => {
-  const rows = [
-    newRow({ consumption: 10.5, unit: 'kwh' }),
-    newRow({ consumption: '1200 kWh', unit: 'kwh' }),
-    newRow({ consumption: 4, unit: 'kg' }),
-    newRow({ consumption: 2, unit: 'kwh' }),
-  ]
-  const fields = [
-    { id: 'consumption', label: 'Consumption' },
-    { id: 'cost', label: 'Cost' },
-  ]
-  expect(amountTotals(rows, fields, ({ values }) => String(values.unit))).toEqual([
-    {
-      label: 'Consumption',
-      amounts: [
-        { unit: 'kwh', total: 12.5 },
-        { unit: 'kg', total: 4 },
-      ],
-    },
-  ])
-})
-
-it('adds up distances by passengers, which are saved as travel', () => {
-  const rows = [
-    newRow({ consumption: 10, unit: 'km' }),
-    newRow({ travel: 7, unit: 'passenger.km' }),
-    newRow({ consumption: '', travel: 5, unit: 'passenger.km' }),
-  ]
-  const unitOf = ({ values }: { values: object }) => (values as { unit: string }).unit
-  const distance = { id: 'consumption', label: 'Distance' }
-  expect(amountTotals(rows, [distance], unitOf)).toEqual([
-    {
-      label: 'Distance',
-      amounts: [
-        { unit: 'km', total: 10 },
-        { unit: 'passenger.km', total: 12 },
-      ],
-    },
-  ])
-  // Not twice where the form has a column of its own for it.
-  const both = amountTotals(rows, [distance, { id: 'travel', label: 'Travel' }], unitOf)
-  expect(both.map((sum) => sum.amounts.map((a) => a.total))).toEqual([[10], [12]])
-})
-
-describe('suggestions for words', () => {
-  const word = (field: string, text: string, options: string[]): Word => ({
-    key: `${field}:${text}`,
-    field: { id: field, type: 'select', label: field },
-    text,
-    of: '',
-    options: options.map((value) => ({ value, label: value.toUpperCase() })),
-    value: null,
-    rows: new Set([1]),
-    years: new Set([2025]),
-  })
-
-  it('asks for the words that a settled word opens', async () => {
-    const fuel = word('type', 'HSD', ['diesel', 'lpg'])
-    const unit = word('unit', 'Ltr', ['litres', 'kwh'])
-    const ask = vi
-      .fn()
-      .mockResolvedValueOnce({ matches: [[0]], error: '' })
-      .mockResolvedValueOnce({ matches: [[null]], error: '' })
-    const { choices, failed } = await suggest(
-      (known) => (known.has(fuel.key) ? [{ ...fuel, value: 'diesel' }, unit] : [fuel]),
-      new Map(),
-      ask,
-    )
-    expect(ask.mock.calls.map(([sent]) => sent as unknown)).toEqual([
-      { field: 'type', groups: [{ words: ['HSD'], options: ['DIESEL', 'LPG'] }] },
-      { field: 'unit', groups: [{ words: ['Ltr'], options: ['LITRES', 'KWH'] }] },
-    ])
-    expect([...choices]).toEqual([
-      [fuel.key, 'diesel'],
-      [unit.key, null],
-    ])
-    expect(failed).toBe(false)
-  })
-
-  it('never sends a site’s name, nor an answer the sheet leaves out', async () => {
-    const ask = vi.fn()
-    await suggest(() => [word('site', 'Pune', ['p1']), word('type', '', ['lpg'])], new Map(), ask)
-    expect(ask).not.toHaveBeenCalled()
-  })
-
-  it('keeps what it found when an answer does not come', async () => {
-    const fuel = word('type', 'HSD', ['diesel'])
-    const before = new Map([['x', 'y']])
-    for (const ask of [
-      vi.fn().mockRejectedValue(new Error('offline')),
-      vi.fn().mockResolvedValue({ matches: [], error: 'unavailable' }),
-    ]) {
-      expect(await suggest(() => [fuel], before, ask)).toEqual({ choices: before, failed: true })
     }
   })
 })

@@ -12,13 +12,16 @@ from ninja.errors import HttpError
 
 from accounts.http_auth import SessionAuth
 from assistant import sheets
-from assistant.access import person
+from assistant.access import person, sheet_person
 from assistant.answering import claim, stream
 from assistant.models import Conversation, Message, MessageStatus
+from assistant.models import SheetAnswer as Remembered
+from assistant.operations import MOST_REMEMBERED, SheetAnswer
 from assistant.parts import Part, Private
 from core.locale import request_locale
 from core.problems import Problem
 from core.schema import Schema
+from sites.access import reachable_sites
 
 router = Router(tags=["assistant"], by_alias=True, auth=SessionAuth())
 
@@ -131,7 +134,7 @@ SHEET_ERRORS: Final[dict[int, Any]] = {**ERRORS, 422: Problem, 429: Problem}
 
 @router.post(
     "/sheets/question",
-    response={200: sheets.SheetQuestion, **SHEET_ERRORS},
+    response={200: sheets.SheetReads, **SHEET_ERRORS},
     operation_id="assistant_sheet_question",
 )
 def sheet_question(request: HttpRequest, data: sheets.SheetSample) -> StreamingHttpResponse:
@@ -154,6 +157,30 @@ def sheet_columns(request: HttpRequest, data: sheets.SheetColumnsIn) -> Streamin
 )
 def sheet_words(request: HttpRequest, data: sheets.SheetWordsIn) -> StreamingHttpResponse:
     return _later(sheets.words(request.auth, data))  # type: ignore[attr-defined]
+
+
+class SheetAnswers(Schema):
+    items: list[SheetAnswer]
+
+
+@router.get(
+    "/sheets/answers",
+    response={200: SheetAnswers, **ERRORS},
+    operation_id="assistant_sheet_answers",
+)
+def sheet_answers(request: HttpRequest, response: HttpResponse) -> SheetAnswers:
+    """What the organization's words were entered as before. An operation saves them."""
+    sheet_person(request.auth)  # type: ignore[attr-defined]
+    response["Cache-Control"] = PRIVATE
+    sites = {str(pk) for pk in reachable_sites(request.auth.user).values_list("pk", flat=True)}  # type: ignore[attr-defined]
+    return SheetAnswers(
+        items=[
+            SheetAnswer(question=a.question, field=a.field, text=a.text, value=a.value)
+            for a in Remembered.objects.order_by("-updated_at", "-pk")[:MOST_REMEMBERED]
+            # A site the person can't work on, or one that is gone.
+            if a.question or a.value in sites
+        ]
+    )
 
 
 # Events, not JSON, so the generated client can't call it: frontend/src/lib/assistant.

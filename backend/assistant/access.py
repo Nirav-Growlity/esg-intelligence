@@ -17,8 +17,9 @@ from django.db import transaction
 
 from accounts.models import User
 from accounts.principal import Principal, live_check, staff_context
-from agents.auth import PROPOSE, READ
-from agents.builtin import ASSISTANT_CLIENT
+from agents.auth import PROPOSE, READ, agents_enabled
+from agents.builtin import ASSISTANT_CLIENT, DOCUMENTS_CLIENT
+from agents.operations import DOCUMENTS_OFF
 from assistant import model
 from ghg.entry_rules import feature_on
 from operations.core import OperationError
@@ -27,6 +28,7 @@ from tenancy.scope import Scope, scoped
 
 FEATURE: Final = "ai_assistant"
 UNAVAILABLE = OperationError(409, "unavailable", "The assistant is not available.")
+FEATURE_OFF = OperationError(403, "forbidden", "Feature unavailable")
 
 
 class NoAccess(Exception):
@@ -63,6 +65,17 @@ def person(principal: Principal) -> Organization:
         raise PermissionDenied("Feature unavailable")
     if not model.available():
         raise UNAVAILABLE
+    return org
+
+
+def sheet_person(principal: Principal) -> Organization:
+    """The org of a person who may add spreadsheets. Sending a customer's rows to Anthropic needs
+    what sending their bills needs."""
+    org = person(principal)
+    if not feature_on(org, "ghg.bulk_import"):
+        raise FEATURE_OFF
+    if not agents_enabled(org.pk, DOCUMENTS_CLIENT):
+        raise DOCUMENTS_OFF
     return org
 
 

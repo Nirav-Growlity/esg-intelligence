@@ -3,6 +3,7 @@
 - Status: accepted
 - Date: 2026-12-24
 - Decided by: the owner
+- Amended by: ADR 0041 (decisions 1, 5, 6 and 7: several files and entry types at once, guesses filled in, rows added up, exact metric conversions)
 - Settles: where a person adds files from the assistant, how a customer's own spreadsheet becomes entries, and what of it reaches Anthropic. Amends ADR 0017 (any sheet, not only the template; `.xls` and `.csv` too; its first rows leave the browser), ADR 0037 decisions 5 (the browser fills the rows, not the server, and the model also names the entry type and matches words) and 6 (on by default) and ADR 0038 decisions 1, 2 and 5 (a window of its own; the bills switch covers spreadsheets; a spreadsheet is not read on the worker). New behaviour with no counterpart in today's app, so it overrides nothing in the specs.
 
 ## Context

@@ -1,8 +1,9 @@
-"""Reading a spreadsheet's layout for the Add data window (ADR 0040). The browser keeps the file
-and makes the entries; the server only says which question, field and option its words mean."""
+"""Reading a spreadsheet's layout for the Add data window (ADRs 0040 and 0041). The browser keeps
+the file and makes the entries; the server only says which questions its rows answer, and which
+field and option its words mean."""
 
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from typing import Any, cast
 
 import httpx2 as httpx
@@ -35,7 +36,7 @@ ROWS = [
     ["Plant", "Fuel", "Apr-25", "May-25", "Rs"],
     ["Pune", "HSD", "1200", "1310", "118000"],
 ]
-FIELDS = [
+FIELDS: list[dict[str, Any]] = [
     {"id": "type", "label": "Fuel Type", "kind": "select", "options": ["Diesel", "LPG"]},
     {"id": "unit", "label": "Unit", "kind": "select", "options": ["litres", "kg"]},
     {"id": "consumption", "label": "Consumption", "kind": "number", "options": []},
@@ -101,32 +102,67 @@ def sample(**over: Any) -> dict[str, Any]:
     return {"fileName": "Fuel.xlsx", "sheetName": "Sheet1", "rows": ROWS, **over}
 
 
+COLUMNS: dict[str, Any] = {
+    "sample": sample(),
+    "question": "Q1",
+    "fields": FIELDS,
+    "amounts": [2, 3],
+    "name": "",
+    "others": [],
+}
+
+
 def send(client: Client, step: str, body: dict[str, Any], status: int = 200) -> dict[str, Any]:
     response = post_json(client, f"/api/v1/assistant/sheets/{step}", body)
     assert response.status_code == status, response.content
     return dict(json.loads(response.getvalue()))
 
 
-# Which question
+# Which questions
+
+
+def entries(
+    *reads: tuple[str, str, str], kind: str = "entries", rows: Sequence[list[int]] = ()
+) -> dict[str, Any]:
+    """Claude's answer: a question, the letters of its columns and a name for each read, and the
+    numbers of its rows."""
+    return {
+        "kind": kind,
+        "reads": [
+            {
+                "question": question,
+                "columns": list(letters),
+                "name": name,
+                "rows": rows[n] if n < len(rows) else [],
+            }
+            for n, (question, letters, name) in enumerate(reads)
+        ],
+    }
 
 
 def test_the_question_is_one_the_organization_has_on(
     client: Client, org: Organization, script: Callable[..., Scripted]
 ) -> None:
     turn_off(org, "ghg.scope2")
-    used = script({"choice": "Q1"})
+    used = script(entries(("Q1", "CD", "")))
 
     found = send(client, "question", sample())
 
-    assert found == {"questionCode": "Q1", "methodology": "", "error": ""}
-    offered = used.offered("choice")
-    assert "" in offered
+    assert found == {
+        "kind": "entries",
+        "reads": [
+            {"questionCode": "Q1", "methodology": "", "name": "", "columns": [2, 3], "rows": []}
+        ],
+        "error": "",
+    }
+    offered = used.offered("reads", "items", "question")
     assert "Q12" in offered
     assert "Q4" not in offered
     # Made from its electricity entry, never by hand.
     assert "Q17" not in offered
     # With both Scope 3 methods on, a sheet must not be offered under each.
     assert not [code for code in offered if code.startswith("C")]
+    assert used.offered("reads", "items", "columns", "items") == ["A", "B", "C", "D", "E"]
     assert "HSD" in used.heard()
 
 
@@ -134,30 +170,123 @@ def test_a_category_comes_with_its_method(
     client: Client, org: Organization, script: Callable[..., Scripted]
 ) -> None:
     turn_off(org, "ghg.scope3.defra")
-    used = script({"choice": "C6/spend_based_method"})
+    used = script(entries(("C6/spend_based_method", "E", "")))
 
-    found = send(client, "question", sample())
+    [found] = send(client, "question", sample())["reads"]
 
     assert (found["questionCode"], found["methodology"]) == ("C6", "spend_based_method")
-    assert "C6/distance_based_method" in used.offered("choice")
-    assert "C6" not in used.offered("choice")
+    offered = used.offered("reads", "items", "question")
+    assert "C6/distance_based_method" in offered
+    assert "C6" not in offered
 
 
-def test_a_sheet_that_fits_no_question_is_said_so(
+def test_a_sheet_can_hold_several_kinds_of_entry(
     client: Client, script: Callable[..., Scripted]
 ) -> None:
-    script({"choice": ""})
-    assert send(client, "question", sample()) == {
-        "questionCode": "",
-        "methodology": "",
-        "error": "",
-    }
+    script(entries(("Q1", "C", "HSD Litres"), ("Q4", "D", "Grid"), ("Q1", "F", "LPG")))
+    rows = [["Month", "Site", "HSD Litres", "Grid kWh", "Total", "LPG kg"], ["Apr", "Pune"]]
+
+    found = send(client, "question", sample(rows=rows))["reads"]
+
+    assert [(read["questionCode"], read["name"], read["columns"]) for read in found] == [
+        ("Q1", "HSD Litres", [2]),
+        ("Q4", "Grid", [3]),
+        ("Q1", "LPG", [5]),
+    ]
+
+
+def test_no_amount_is_read_twice(client: Client, script: Callable[..., Scripted]) -> None:
+    script(entries(("Q1", "CD", ""), ("Q4", "DE", ""), ("Q8", "C", "")))
+
+    found = send(client, "question", sample())["reads"]
+
+    assert [(read["questionCode"], read["columns"]) for read in found] == [
+        ("Q1", [2, 3]),
+        ("Q4", [4]),
+    ]
+
+
+def test_rows_of_different_questions_make_reads_of_their_own(
+    client: Client, script: Callable[..., Scripted]
+) -> None:
+    script(
+        entries(
+            ("Q1", "C", ""),
+            ("Q4", "C", ""),
+            # Its rows are taken, and so is its column.
+            ("Q1", "C", ""),
+            ("Q8", "CD", ""),
+            rows=([2, 99, 0], [3, 2], [2, 3]),
+        )
+    )
+
+    found = send(client, "question", sample())["reads"]
+
+    assert [(read["questionCode"], read["columns"], read["rows"]) for read in found] == [
+        ("Q1", [2], [1]),
+        ("Q4", [2], [2]),
+        ("Q8", [3], []),
+    ]
+
+
+def test_an_amount_for_every_row_is_not_read_again_by_its_rows(
+    client: Client, script: Callable[..., Scripted]
+) -> None:
+    script(entries(("Q1", "C", ""), ("Q4", "C", ""), rows=([], [2])))
+    assert [read["rows"] for read in send(client, "question", sample())["reads"]] == [[]]
+
+
+def test_a_read_that_was_not_offered_is_dropped(
+    client: Client, script: Callable[..., Scripted]
+) -> None:
+    script(
+        entries(("Q17", "C", ""), ("Q1", "Z", ""), ("Q1", "", "")),
+        entries(("Q17", "C", ""), ("Q1", "CZ", "")),
+    )
+    assert send(client, "question", sample()) == {"kind": "other", "reads": [], "error": ""}
+    [found] = send(client, "question", sample())["reads"]
+    assert (found["questionCode"], found["columns"]) == ("Q1", [2])
+
+
+def test_a_sheet_gives_no_more_reads_than_the_window_shows(
+    client: Client, script: Callable[..., Scripted]
+) -> None:
+    script(entries(*(("Q1", chr(65 + n), "") for n in range(20))))
+    found = send(client, "question", sample(rows=[["x"] * 20]))["reads"]
+    assert len(found) == sheets.MAX_READS
+
+
+@pytest.mark.parametrize("kind", ["totals", "other"])
+def test_a_sheet_without_entries_gives_no_reads(
+    client: Client, script: Callable[..., Scripted], kind: str
+) -> None:
+    script(entries(("Q1", "C", ""), kind=kind))
+    assert send(client, "question", sample()) == {"kind": kind, "reads": [], "error": ""}
+
+
+@pytest.mark.parametrize(
+    ("name", "kept"),
+    [
+        ("fuel  register", "fuel register"),
+        # From two cells.
+        ("Fuel Rs", "Fuel Rs"),
+        ("Diesel", ""),
+        ("Fuel litres", ""),
+        # Only inside another word.
+        ("Reg", ""),
+    ],
+)
+def test_a_read_is_named_in_the_sheets_own_words(
+    client: Client, script: Callable[..., Scripted], name: str, kept: str
+) -> None:
+    script(entries(("Q1", "C", name)))
+    assert send(client, "question", sample())["reads"][0]["name"] == kept
 
 
 def test_opening_a_sheet_is_audited_without_its_contents(
     client: Client, org: Organization, script: Callable[..., Scripted]
 ) -> None:
-    script({"choice": "Q1"})
+    script(entries(("Q1", "C", "")))
     send(client, "question", sample())
 
     with scoped(org_scope(org)):
@@ -184,8 +313,7 @@ def test_every_request_that_takes_from_the_file_is_audited(
 
 
 def columns(client: Client, **over: Any) -> dict[str, Any]:
-    body = {"sample": sample(), "question": "Q1", "fields": FIELDS, **over}
-    return send(client, "columns", body)
+    return send(client, "columns", {**COLUMNS, **over})
 
 
 def reading(*uses: tuple[str, str], **over: Any) -> dict[str, Any]:
@@ -221,6 +349,20 @@ def test_columns_go_to_the_forms_fields_and_the_place_and_time(
     assert used.offered("month_amounts_fill") == ["", "consumption"]
 
 
+def test_the_amounts_of_another_read_are_left_alone(
+    client: Client, script: Callable[..., Scripted]
+) -> None:
+    used = script(reading(("C", "consumption"), ("D", "unit"), ("E", "type")))
+
+    # A column can't be both; it is this read's then.
+    found = columns(client, amounts=[2], name="Apr-25", others=[2, 3, 4])
+
+    assert found["columns"] == ["", "", "consumption", "", ""]
+    assert used.offered("columns", "items", "column") == ["A", "B", "C"]
+    assert "This form's amounts: C (Apr-25)" in used.heard()
+    assert "Amounts of other forms: D, E" in used.heard()
+
+
 def test_one_field_takes_one_column(client: Client, script: Callable[..., Scripted]) -> None:
     script(reading(("B", "type"), ("E", "type"), ("E", "consumption"), ("Z", "unit")))
 
@@ -231,7 +373,10 @@ def test_one_field_takes_one_column(client: Client, script: Callable[..., Script
 @pytest.mark.parametrize(
     ("word", "kept"),
     [
-        ("hsd", True),
+        # In a title or a heading.
+        ("FUEL register", True),
+        # In one row alone.
+        ("hsd", False),
         # In the sheet's name.
         ("Diesel", True),
         # Only inside another word, or nowhere.
@@ -249,6 +394,18 @@ def test_a_word_for_every_row_must_be_printed_in_the_file(
     found = columns(client, sample=sample(sheetName="Diesel 2025"))
 
     assert found["printed"] == ({"type": word} if kept else {})
+
+
+def test_a_word_of_one_row_is_not_every_rows(
+    client: Client, script: Callable[..., Scripted]
+) -> None:
+    said = [{"field": "type", "word": "Diesel"}]
+    script(reading(printed=said), reading(printed=said, header_row=0))
+    rows = [*ROWS[:2], ["Pune Plant", "Diesel Consumption", "5"]]
+
+    assert columns(client, sample=sample(rows=rows))["printed"] == {}
+    # Nothing tells its headings from its rows.
+    assert columns(client, sample=sample(rows=rows))["printed"] == {"type": "Diesel"}
 
 
 def test_a_field_with_a_column_needs_no_word(
@@ -269,9 +426,29 @@ def test_a_header_row_that_is_not_there_is_none(
 # Which option
 
 
-def words(client: Client, *groups: tuple[list[str], list[str]]) -> dict[str, Any]:
-    body = {"field": "Fuel Type", "groups": [{"words": w, "options": o} for w, o in groups]}
+def words(client: Client, *groups: tuple[list[str], list[str]], about: str = "") -> dict[str, Any]:
+    body = {
+        "field": "Fuel Type",
+        "about": about,
+        "groups": [{"words": w, "options": o} for w, o in groups],
+    }
     return send(client, "words", body)
+
+
+def match(group: int, word: int, option: int, how: str = "same") -> dict[str, Any]:
+    return {"group": group, "word": word, "option": option, "how": how}
+
+
+def sure(option: int) -> dict[str, Any]:
+    return {"option": option, "sure": True, "leaveOut": False}
+
+
+def best(option: int) -> dict[str, Any]:
+    return {"option": option, "sure": False, "leaveOut": False}
+
+
+NONE = {"option": None, "sure": False, "leaveOut": False}
+LEFT_OUT = {"option": None, "sure": False, "leaveOut": True}
 
 
 def test_words_are_matched_to_the_options_of_their_own_group(
@@ -280,20 +457,54 @@ def test_words_are_matched_to_the_options_of_their_own_group(
     script(
         {
             "matches": [
-                {"group": 1, "word": 1, "option": 2},
-                {"group": 2, "word": 1, "option": 1},
+                match(1, 1, 2),
+                match(2, 1, 1),
                 # Nothing it was given: another group, word or option, and "none".
-                {"group": 3, "word": 1, "option": 1},
-                {"group": 1, "word": 9, "option": 1},
-                {"group": 2, "word": 2, "option": 7},
-                {"group": 1, "word": 2, "option": 0},
+                match(3, 1, 1),
+                match(1, 9, 1),
+                match(1, 0, 1, "leave_out"),
+                match(2, 2, 7),
+                match(1, 2, 0),
             ]
         }
     )
 
     found = words(client, (["HSD", "Wood"], ["LPG", "Diesel"]), (["Ltr", "Drum"], ["litres"]))
 
-    assert found == {"matches": [[1, None], [0, None]], "error": ""}
+    assert found == {"matches": [[sure(1), NONE], [sure(0), NONE]], "error": ""}
+
+
+def test_a_best_choice_waits_for_the_person(
+    client: Client, script: Callable[..., Scripted]
+) -> None:
+    used = script(
+        {"matches": [match(1, 1, 1, "best"), match(1, 2, 2), match(1, 3, 0, "leave_out")]}
+    )
+
+    found = words(
+        client,
+        (["Diesel", "HSD", "Walking"], ["Diesel (average blend)", "Diesel"]),
+        about="Fuel, Fuel.xlsx, Sheet1",
+    )
+
+    assert found["matches"] == [[best(0), sure(1), LEFT_OUT]]
+    assert "From: Fuel, Fuel.xlsx, Sheet1" in used.heard()
+
+
+def test_a_blank_is_never_sure_nor_left_out(
+    client: Client, script: Callable[..., Scripted]
+) -> None:
+    script({"matches": [match(1, 1, 1), match(1, 2, 1, "best"), match(1, 3, 1, "leave_out")]})
+    blanks = ["(not stated)", "(not stated) DG set 2", "(not stated) security round"]
+    assert words(client, (blanks, ["Diesel"]))["matches"] == [[best(0), best(0), NONE]]
+
+
+@pytest.mark.parametrize("how", ["same", "best"])
+def test_a_blank_unit_is_the_customers_to_say(
+    client: Client, script: Callable[..., Scripted], how: str
+) -> None:
+    script({"matches": [match(1, 1, 1, how)]})
+    assert words(client, (["(not stated) diesel"], ["litres"]))["matches"] == [[NONE]]
 
 
 @pytest.mark.parametrize(
@@ -331,8 +542,9 @@ def test_a_unit_is_never_matched_to_another_one(
     client: Client, script: Callable[..., Scripted], word: str, option: str, fits: bool
 ) -> None:
     """Claude took MWh for kWh when the list had nothing else."""
-    script({"matches": [{"group": 1, "word": 1, "option": 1}]})
-    assert words(client, ([word], [option]))["matches"] == [[0 if fits else None]]
+    script({"matches": [match(1, 1, 1), match(1, 2, 1, "best")]})
+    [[as_same, as_best]] = words(client, ([word, word], [option]))["matches"]
+    assert (as_same, as_best) == ((sure(0), best(0)) if fits else (NONE, NONE))
 
 
 # Who, how much and what goes wrong
@@ -342,8 +554,15 @@ def test_a_unit_is_never_matched_to_another_one(
     ("step", "body"),
     [
         ("question", sample()),
-        ("columns", {"sample": sample(), "question": "Q1", "fields": FIELDS}),
-        ("words", {"field": "Unit", "groups": [{"words": ["Ltr"], "options": ["litres"]}]}),
+        ("columns", COLUMNS),
+        (
+            "words",
+            {
+                "field": "Unit",
+                "about": "",
+                "groups": [{"words": ["Ltr"], "options": ["litres"]}],
+            },
+        ),
     ],
 )
 def test_nothing_is_sent_without_every_switch(
@@ -380,7 +599,7 @@ def test_one_person_cannot_run_up_the_costs(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(sheets, "REQUESTS_PER_WINDOW", 2)
-    script({"choice": "Q1"}, {"choice": "Q1"})
+    script(entries(("Q1", "C", "")), entries(("Q1", "C", "")))
     send(client, "question", sample())
     send(client, "question", sample())
 
@@ -432,7 +651,7 @@ def test_claude_is_asked_outside_the_request(
     client: Client, script: Callable[..., Scripted]
 ) -> None:
     """Its transaction and scope have ended by then, so none is held while Claude thinks."""
-    used = script({"choice": "Q1"})
+    used = script(entries(("Q1", "C", "")))
     response = post_json(client, "/api/v1/assistant/sheets/question", sample())
     assert used.asked == []
     list(response.streaming_content)
@@ -449,4 +668,4 @@ def test_no_more_than_a_sample_is_taken(client: Client, rows: list[list[str]]) -
 
 def test_no_more_words_are_taken_than_one_answer_holds(client: Client) -> None:
     group = {"words": ["x"] * 200, "options": ["y"]}
-    send(client, "words", {"field": "Unit", "groups": [group] * 3}, 422)
+    send(client, "words", {"field": "Unit", "about": "", "groups": [group] * 3}, 422)

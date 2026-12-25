@@ -44,6 +44,7 @@ One file per decision or decision group. When `AGENTS.md` or these records don't
 | [0038](0038-assistant.md) | The assistant | One panel beside every page for questions and data entry; typed tools, never SQL; figures built by the server; conversations private to the person; 20M tokens a day per org; no fine-tuning (amends 0025, 0037; overrides `spec/assistant.md`) |
 | [0039](0039-admin-workspace.md) | Customer workspace for staff | One page per customer edited in place, approvals beside the open request, factor drafts in three steps, a permissions grid for everyone; reads only on the server (amends 0023, 0033, 0035) |
 | [0040](0040-add-data-window.md) | Add data window | Bills and spreadsheets added from the assistant in a window of its own, `/documents` kept for now; a sheet stays in the browser and only its first 20 rows and unmatched words go to Claude; the person checks every answer; saved by bulk create, each batch once; on for every organization with the assistant (amends 0017, 0037, 0038) |
+| [0041](0041-one-screen-for-spreadsheets.md) | Spreadsheets on one screen | Every sheet of every file read at once; rows added up by month, site and type (DEFRA only); guesses filled in to check, answers remembered per organization; exact metric conversions; yearly totals in April; everything left out is listed (amends 0040) |
 
 ## Open for later milestones
 

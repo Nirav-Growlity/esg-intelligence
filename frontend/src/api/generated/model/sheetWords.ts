@@ -4,9 +4,10 @@
  * Growlity ESG Intelligence API
  * OpenAPI spec version: 1
  */
+import type { SheetMatch } from './sheetMatch'
 import type { SheetWordsError } from './sheetWordsError'
 
 export interface SheetWords {
   error: SheetWordsError
-  matches: (number | null)[][]
+  matches: SheetMatch[][]
 }

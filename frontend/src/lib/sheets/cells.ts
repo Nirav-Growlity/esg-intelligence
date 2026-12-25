@@ -99,11 +99,51 @@ export function readMonth(cell: Cell): { month: number; year?: number } | null {
   return alone ? { month: alone } : readDate(cell, 'day')
 }
 
+const MONTH_NAME =
+  '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+// nov24, Apr'25 and Oct 2024, among other words.
+const MONTH_AMONG = new RegExp(
+  String.raw`(?<![a-z])(${MONTH_NAME})(?![a-z])(?:[\s.,'’/_(-]{0,3}(20\d{2}|[1-3]\d)(?!\d))?`,
+  'gi',
+)
+// 5 Dec 2025 and April 3, 2026.
+const DAY_BESIDE = new RegExp(
+  String.raw`(?<!\d)\d{1,2}(?:st|nd|rd|th)?[\s.,/-]*${MONTH_NAME}(?![a-z])|(?<![a-z])${MONTH_NAME}\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d{2}`,
+  'i',
+)
+
+/** The one month that a heading names, also among other words: "for Oct 2024 in KM". */
+export function readHeadingMonth(cell: Cell): { month: number; year?: number } | null {
+  const plain = readMonth(cell)
+  if (plain) return plain
+  const found = [...cell.text.matchAll(MONTH_AMONG)]
+  const months = new Set(found.map(([, name]) => named(name)))
+  const month = found.length ? named(found[0][1]) : undefined
+  if (months.size !== 1 || !month) return null
+  const beside = found.map(([, , year]) => year).find(Boolean)
+  // A year written out goes before two digits, which can be a day.
+  const year =
+    beside?.length === 4 || (beside && readYear(cell.text, month) === null)
+      ? fullYear(beside)
+      : readYear(cell.text, month)
+  return year ? { month, year } : { month }
+}
+
+// 1.17 above the headings is an amount or a factor, not January 2017.
+const BARE = /^-?[\d.,\s]+$/
+const WITH_FULL_YEAR = /^\d{1,2}[.\s]+20\d{2}$/
+
+/** The same for a title or a sheet's name. The day it was printed is about something else. */
+export const readTitleMonth = (text: string): number | null =>
+  DAY_BESIDE.test(text) || /\bmay\b/.test(text) || (BARE.test(text) && !WITH_FULL_YEAR.test(text))
+    ? null
+    : (readHeadingMonth({ text, value: text })?.month ?? null)
+
 // 2025-26, FY 2025/26, 2025-2026.
 const FINANCIAL = /(?<!\d)(20\d{2})\s*[-/–]\s*(20\d{2}|\d{2})(?!\d)/g
-// April 2025 to March 2026, 01-04-2025 to 31-03-2026.
+// April 2025 to March 2026, 01-04-2025 to 31-03-2026, Apr 25 to Mar 26.
 const APRIL_TO_MARCH =
-  /\b(?:apr(?:il)?|0?4)\b[^\da-z]*(20\d{2})\D{1,12}(?:\d{1,2}(?:st)?[^\da-z]+)?\b(?:mar(?:ch)?|0?3)\b[^\da-z]*(20\d{2})(?!\d)/gi
+  /\b(?:(?:apr(?:il)?|0?4)\b[^\da-z]*(20\d{2})|apr(?:il)?\b[^\da-z]*(\d{2}))\D{1,12}(?:\d{1,2}(?:st)?[^\da-z]+)?\b(?:(?:mar(?:ch)?|0?3)\b[^\da-z]*(20\d{2})|mar(?:ch)?\b[^\da-z]*(\d{2}))(?!\d)/gi
 // FY 2025 ends or begins in 2025, by country and by company.
 const VAGUE = new RegExp(
   [
@@ -120,13 +160,15 @@ const CALENDAR = /(?<!\d)20\d{2}(?!\d)/g
 function splitYears(text: string): { years: string[]; rest: string } {
   const years = new Set<string>()
   let rest = text
-  for (const spanning of [APRIL_TO_MARCH, FINANCIAL]) {
-    rest = rest.replace(spanning, (all: string, first: string, last: string) => {
-      if (Number(last) % 100 !== (Number(first) + 1) % 100) return all
-      years.add(financialYear(Number(first)))
-      return ' '
-    })
+  const spans = (all: string, first: string, last: string) => {
+    if (Number(last) % 100 !== (Number(first) + 1) % 100) return all
+    years.add(financialYear(2000 + (Number(first) % 100)))
+    return ' '
   }
+  rest = rest.replace(APRIL_TO_MARCH, (all: string, ...said: (string | undefined)[]) =>
+    spans(all, said[0] ?? said[1] ?? '', said[2] ?? said[3] ?? ''),
+  )
+  rest = rest.replace(FINANCIAL, spans)
   rest = rest.replace(VAGUE, (_, after?: string, before?: string) => {
     years.add(`FY ${after ?? before ?? ''}`)
     return ' '
@@ -159,11 +201,30 @@ export const yearsNamed = (texts: readonly string[]): string[] => [
   ...new Set(texts.flatMap((text) => splitYears(text).years)),
 ]
 
+// 23-24, which among a register's rows can be a day and a month too.
+const SHORT_FINANCIAL = /(?<![\d./-])(\d{2})\s*[-–/_]\s*(\d{2})(?![\d./-])/g
+
+// The day a file was made or sent, which is not what it is about.
+const DAY = /(?<!\d)\d{1,2}([./_-])\d{1,2}\1(?:20)?\d{2}(?!\d)/g
+
+/** The same for the name of a file or a sheet, where people shorten a financial year to 23-24. */
+export function yearsInName(full: string): string[] {
+  const name = full.replace(DAY, ' ')
+  const years = yearsNamed([name])
+  if (years.length) return years
+  const short = [...name.matchAll(SHORT_FINANCIAL)]
+    .map(([, first, last]) => [Number(first), Number(last)])
+    // Later than 12, or it may be November and December.
+    .filter(([first, last]) => first > 12 && last === first + 1)
+  return [...new Set(short.map(([first]) => financialYear(2000 + first)))]
+}
+
 export const financialYear = (first: number) =>
   `${first}-${String((first + 1) % 100).padStart(2, '0')}`
 
-const NONE = new Set(['', '-', '–', '—'])
-export const isBlank = ({ text }: Cell) => NONE.has(text)
+const NONE = new Set(['', '-', '–', '—', 'n.a.', 'n.a', 'n/a', 'na', 'nil', 'none'])
+export const isBlank = ({ text }: Cell) =>
+  text.length < 5 && (NONE.has(text) || NONE.has(text.toLowerCase()))
 
 const PLAIN = /^-?\d+(?:\.\d+)?$/
 // 1,234.5 and 1,20,000: whole groups only.
@@ -265,6 +326,11 @@ export const isTotal = (text: string) =>
     text,
   ) || /^(?:sub|grand)[\s-]*totals?(?![a-z])/i.test(text)
 
-/** Total Pune, but also Total Energies Ltd. Sum and its like only when they stand alone. */
+/** Total Pune, but also Total Packaging Ltd. Sum and its like only when they stand alone. */
 export const beginsTotal = (text: string) =>
   /^(?:totals?(?![a-z])|(?:sum|summe|gesamt(?:summe)?|somme|suma)[\s:.=]*$)/i.test(text)
+
+const POINT: ReadonlySet<Mark> = new Set(['.'])
+
+/** Whether a cell holds a number, however its decimals are written. */
+export const isNumber = (cell: Cell) => typeof readAmount(cell, POINT) === 'number'

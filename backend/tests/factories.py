@@ -13,7 +13,7 @@ from django.utils import timezone
 from accounts.links import issue
 from accounts.models import AccountStatus, OneTimeLink, OneTimeLinkPurpose, User
 from agents.models import AgentAccess, PendingAction
-from assistant.models import Conversation, DailyUse, Message
+from assistant.models import Conversation, DailyUse, Message, SheetAnswer
 from audit.models import LoginLog
 from audit.writer import record
 from documents.models import Document, DocumentLine
@@ -300,6 +300,12 @@ def _daily_use(org: Organization) -> models.Model:
     return DailyUse.objects.create(org=org, day=timezone.localdate(), tokens=1)
 
 
+def _sheet_answer(org: Organization) -> models.Model:
+    return SheetAnswer.objects.create(
+        org=org, question="Q1", field="type", text="hsd", value="Diesel"
+    )
+
+
 def _conversation(user: User) -> Conversation:
     assert user.org is not None
     return Conversation.objects.create(org=user.org, user=user, title="Electricity")
@@ -334,6 +340,7 @@ ROW_IN_ORG: dict[str, Callable[[Organization], models.Model]] = {
     "documents.document": _document,
     "documents.documentline": _document_line,
     "assistant.dailyuse": _daily_use,
+    "assistant.sheetanswer": _sheet_answer,
 }
 
 # The same for `person` models, run as the person in their org's scope.

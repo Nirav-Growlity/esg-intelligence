@@ -25,14 +25,18 @@ import type {
   AskResult,
   AssistantAskParams,
   AssistantDeleteConversationParams,
+  AssistantRememberSheetAnswersParams,
   ConversationOut,
   ConversationsOut,
   DeleteConversationIn,
   DeleteConversationResult,
   Problem,
+  RememberSheetAnswersIn,
+  RememberSheetAnswersResult,
+  SheetAnswers,
   SheetColumns,
   SheetColumnsIn,
-  SheetQuestion,
+  SheetReads,
   SheetSample,
   SheetWords,
   SheetWordsIn,
@@ -576,6 +580,258 @@ export const useAssistantDeleteConversation = <TError = ErrorType<Problem>, TCon
 > => {
   return useMutation(getAssistantDeleteConversationMutationOptions(options), queryClient)
 }
+export const getAssistantRememberSheetAnswersUrl = (
+  params?: AssistantRememberSheetAnswersParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/assistant/remember_sheet_answers?${stringifiedParams}`
+    : `/api/v1/assistant/remember_sheet_answers`
+}
+
+/**
+ * @summary assistant.remember_sheet_answers
+ */
+export const assistantRememberSheetAnswers = async (
+  rememberSheetAnswersIn: RememberSheetAnswersIn,
+  params?: AssistantRememberSheetAnswersParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RememberSheetAnswersResult> => {
+  return apiFetch<RememberSheetAnswersResult>(getAssistantRememberSheetAnswersUrl(params), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(rememberSheetAnswersIn),
+  })
+}
+
+export const getAssistantRememberSheetAnswersMutationKey = () =>
+  ['assistantRememberSheetAnswers'] as const
+
+export const getAssistantRememberSheetAnswersMutationOptions = <
+  TError = ErrorType<Problem>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof assistantRememberSheetAnswers>>,
+    TError,
+    AssistantRememberSheetAnswersMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof assistantRememberSheetAnswers>>,
+  TError,
+  AssistantRememberSheetAnswersMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAssistantRememberSheetAnswersMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof assistantRememberSheetAnswers>>,
+    AssistantRememberSheetAnswersMutationVariables
+  > = (props) => {
+    const { data, params } = props ?? {}
+
+    return assistantRememberSheetAnswers(data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AssistantRememberSheetAnswersMutationResult = NonNullable<
+  Awaited<ReturnType<typeof assistantRememberSheetAnswers>>
+>
+export type AssistantRememberSheetAnswersMutationBody = RememberSheetAnswersIn
+export type AssistantRememberSheetAnswersMutationError = ErrorType<Problem>
+export type AssistantRememberSheetAnswersMutationVariables = {
+  data: RememberSheetAnswersIn
+  params?: AssistantRememberSheetAnswersParams
+}
+
+/** @summary assistant.remember_sheet_answers */
+export const useAssistantRememberSheetAnswers = <TError = ErrorType<Problem>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof assistantRememberSheetAnswers>>,
+      TError,
+      AssistantRememberSheetAnswersMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof assistantRememberSheetAnswers>>,
+  TError,
+  AssistantRememberSheetAnswersMutationVariables,
+  TContext
+> => {
+  return useMutation(getAssistantRememberSheetAnswersMutationOptions(options), queryClient)
+}
+export const getAssistantSheetAnswersUrl = () => {
+  return `/api/v1/assistant/sheets/answers`
+}
+
+/**
+ * What the organization's words were entered as before. An operation saves them.
+ * @summary Sheet Answers
+ */
+export const assistantSheetAnswers = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SheetAnswers> => {
+  return apiFetch<SheetAnswers>(getAssistantSheetAnswersUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getAssistantSheetAnswersQueryKey = () => {
+  const queryKey = [`/api/v1/assistant/sheets/answers`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof assistantSheetAnswers>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getAssistantSheetAnswersQueryOptions = <
+  TData = Awaited<ReturnType<typeof assistantSheetAnswers>>,
+  TError = ErrorType<Problem>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof assistantSheetAnswers>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getAssistantSheetAnswersQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof assistantSheetAnswers>>> = ({ signal }) =>
+    assistantSheetAnswers({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof assistantSheetAnswers>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assistantSheetAnswers>>, TError> }
+}
+
+export type AssistantSheetAnswersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof assistantSheetAnswers>>
+>
+export type AssistantSheetAnswersQueryError = ErrorType<Problem>
+
+/**
+ * What the organization's words were entered as before. An operation saves them.
+ * @summary Sheet Answers
+ */
+export function useAssistantSheetAnswers<
+  TData = Awaited<ReturnType<typeof assistantSheetAnswers>>,
+  TError = ErrorType<Problem>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof assistantSheetAnswers>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof assistantSheetAnswers>>,
+          TError,
+          Awaited<ReturnType<typeof assistantSheetAnswers>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assistantSheetAnswers>>, TError>
+}
+/**
+ * What the organization's words were entered as before. An operation saves them.
+ * @summary Sheet Answers
+ */
+export function useAssistantSheetAnswers<
+  TData = Awaited<ReturnType<typeof assistantSheetAnswers>>,
+  TError = ErrorType<Problem>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof assistantSheetAnswers>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof assistantSheetAnswers>>,
+          TError,
+          Awaited<ReturnType<typeof assistantSheetAnswers>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assistantSheetAnswers>>, TError>
+}
+/**
+ * What the organization's words were entered as before. An operation saves them.
+ * @summary Sheet Answers
+ */
+export function useAssistantSheetAnswers<
+  TData = Awaited<ReturnType<typeof assistantSheetAnswers>>,
+  TError = ErrorType<Problem>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof assistantSheetAnswers>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assistantSheetAnswers>>, TError>
+}
+/**
+ * What the organization's words were entered as before. An operation saves them.
+ * @summary Sheet Answers
+ */
+export function useAssistantSheetAnswers<
+  TData = Awaited<ReturnType<typeof assistantSheetAnswers>>,
+  TError = ErrorType<Problem>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof assistantSheetAnswers>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assistantSheetAnswers>>, TError>
+} {
+  const queryOptions = getAssistantSheetAnswersQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof assistantSheetAnswers>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getAssistantSheetColumnsUrl = () => {
   return `/api/v1/assistant/sheets/columns`
 }
@@ -670,8 +926,8 @@ export const getAssistantSheetQuestionUrl = () => {
 export const assistantSheetQuestion = async (
   sheetSample: SheetSample,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<SheetQuestion> => {
-  return apiFetch<SheetQuestion>(getAssistantSheetQuestionUrl(), {
+): Promise<SheetReads> => {
+  return apiFetch<SheetReads>(getAssistantSheetQuestionUrl(), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
