@@ -1,0 +1,53 @@
+name: CI caches
+
+# A pull request can read the caches saved on the default branch, but not those of another pull
+# request. Only this workflow saves them, so each one starts warm and none stores its own copy.
+on:
+  push:
+    branches: [fea/m0-foundation]
+    paths:
+      - backend/pyproject.toml
+      - backend/uv.lock
+      - frontend/package.json
+      - frontend/bun.lock
+      - Dockerfile
+      - .github/workflows/cache.yml
+  schedule:
+    # GitHub drops a cache that nothing has read for 7 days.
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ci-caches
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: true
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.5"
+      - run: uv sync --frozen
+        working-directory: backend
+
+  image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: prod
+          push: false
+          cache-from: type=gha,scope=image
+          cache-to: type=gha,mode=max,scope=image

@@ -32,6 +32,8 @@ jobs:
         with:
           version: "0.13.15"
           enable-cache: true
+          # cache.yml saves it, for every pull request.
+          save-cache: false
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.5"
@@ -101,5 +103,5 @@ jobs:
           target: prod
           push: false
           tags: esg:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # cache.yml saves it, for every pull request.
+          cache-from: type=gha,scope=image
