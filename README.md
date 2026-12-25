@@ -25,7 +25,7 @@ Native route, for faster debugging: install [uv](https://docs.astral.sh/uv/), [B
 
 | Command | Does |
 |---|---|
-| `just check` | Lint, type checks, tests (backend tests start their own Postgres) |
+| `just check` | Lint, type checks, tests (backend tests keep one Postgres container running between runs; `TEST_POSTGRES_FRESH=1` uses a throwaway one, as CI does) |
 | `just fmt` | Format everything |
 | `just gen-client` | Regenerate `frontend/openapi.json` and the typed API client after an API change |
 | `just e2e` | Browser test against a running stack |

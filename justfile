@@ -57,7 +57,7 @@ typecheck-frontend:
 
 typecheck: typecheck-backend typecheck-frontend
 
-# Backend tests start their own Postgres with Testcontainers
+# Backend tests copy a migrated database on a Postgres they keep running (CI: a fresh one)
 [working-directory: 'backend']
 test-backend:
     uv run pytest

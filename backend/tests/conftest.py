@@ -7,6 +7,7 @@ import psycopg
 import pytest
 from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.db import connections
 from django.test import Client
 from testcontainers.community.postgres import PostgresContainer
@@ -14,6 +15,7 @@ from testcontainers.community.postgres import PostgresContainer
 from accounts.principal import IMPERSONATOR_ID
 from files.storage import MemoryStorage, use
 from tenancy.scope import Scope, scoped
+from tests.reused_postgres import reused_postgres
 
 # Same image as docker-compose.yml, so tests run on the Postgres that serves.
 POSTGRES_IMAGE = os.environ.get("TEST_POSTGRES_IMAGE", "postgres:18.7")
@@ -30,9 +32,27 @@ def use_role(role: tuple[str, str]) -> None:
             target["USER"], target["PASSWORD"] = role
 
 
+def migrate_as_owner(host: str, port: int, database: str) -> None:
+    settings.DATABASES["default"].update(HOST=host, PORT=str(port), NAME=database)
+    use_role(OWNER)
+    call_command("migrate", verbosity=0)
+    connections["default"].close()
+
+
 @pytest.fixture(scope="session")
-def django_db_modify_db_settings() -> Iterator[None]:
-    """A throwaway Postgres 18 with both roles, before pytest-django creates the test database."""
+def django_db_modify_db_settings(django_db_blocker: Any) -> Iterator[None]:
+    """A Postgres 18 with both roles, before pytest-django creates the test database: a
+    throwaway one in CI or with TEST_POSTGRES_FRESH=1, else the one kept between local runs."""
+    if not (os.environ.get("CI") or os.environ.get("TEST_POSTGRES_FRESH")):
+        with (
+            django_db_blocker.unblock(),
+            reused_postgres(POSTGRES_IMAGE, OWNER, APP, migrate_as_owner) as (host, port, test),
+        ):
+            settings.DATABASES["default"].update(HOST=host, PORT=str(port), NAME="postgres")
+            use_role(OWNER)
+            connections["default"].settings_dict["TEST"].update(test)
+        yield
+        return
     with PostgresContainer(POSTGRES_IMAGE, driver=None) as pg:
         host, port = pg.get_container_host_ip(), pg.get_exposed_port(5432)
         dsn = (
