@@ -44,7 +44,7 @@ jobs:
           for run in $(gh api "repos/$REPO/actions/artifacts?name=$key" \
             --jq ".artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == $REPO_ID) | .workflow_run.id"); do
             passed="$(gh api "repos/$REPO/actions/runs/$run" \
-              --jq '.conclusion == "success" and .path == ".github/workflows/ci.yml"')"
+              --jq '.conclusion == "success" and .path == ".github/workflows/ci.yml"' || true)"
             if [ "$passed" = true ]; then
               echo "run=$run" >> "$GITHUB_OUTPUT"
               echo "The same files passed every job in run $run." >> "$GITHUB_STEP_SUMMARY"
