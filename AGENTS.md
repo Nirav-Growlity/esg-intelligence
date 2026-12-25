@@ -79,6 +79,16 @@ Each Django app has its own `AGENTS.md` once it holds code: what it owns, its op
 - A calculation is done when every golden Q1–Q19 entry that matched in the old app matches in the new one: 26,389 rows, with zero new differences. The known exceptions are listed in the golden README (the Q12 taxi row, two float-noise rows, 34 unverified).
 - Totals are done when the golden detail, monthly and yearly files match.
 
+## Heavy checks
+
+Heavy means a full pytest, Vitest, ESLint, mypy or `tsc` run, Playwright, or a Docker build. On a 16 GB machine, overlapping ones run out of memory: Vitest fails to start its workers and healthy tests time out.
+
+- Read the free RAM before starting one. Below 3 GB, run them one at a time, counting those of subagents and other worktrees.
+- While editing, run the tests of what you changed. Run the full set on the final diff, once: a subagent's full run on that same diff counts.
+- Start a long run in the background and let its completion wake you, in place of a `sleep` loop.
+- When a test times out in a full run, rerun its file alone and report both results.
+- Once a worktree's branch is merged, remove it with plain `git worktree remove`, which refuses when work is uncommitted. Each one holds its own `.venv` and `node_modules`.
+
 ## Code style
 
 - Write what the task needs now. No speculative config, layers, or helpers for one-time use.
