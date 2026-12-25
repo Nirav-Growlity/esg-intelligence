@@ -16,7 +16,6 @@ import json
 import time
 from typing import Any, Final, Protocol, cast
 
-from anthropic import Anthropic
 from django.conf import settings
 
 # Time left after a model call for rendering the English fallback and saving the file.
@@ -61,6 +60,9 @@ def _without_item_counts(schema: Any) -> Any:
 
 class AnthropicModel:
     def __init__(self, model: str, api_key: str) -> None:
+        # Loads thousands of modules, so only a report that uses it pays, not every startup.
+        from anthropic import Anthropic
+
         self.model = model
         self.client = Anthropic(api_key=api_key, max_retries=0)
 

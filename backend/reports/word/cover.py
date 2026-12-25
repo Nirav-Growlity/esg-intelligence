@@ -24,12 +24,14 @@ import re
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 import structlog
 from django.conf import settings
-from openai import APIConnectionError, APIStatusError, OpenAI
 from PIL import Image
+
+if TYPE_CHECKING:
+    from openai import APIStatusError
 
 log = structlog.get_logger(__name__)
 
@@ -316,6 +318,9 @@ def _client() -> Any:
     key = settings.REPORT_AI["openai_api_key"]
     if not key:
         raise RuntimeError("OPENAI_API_KEY is not set.")
+    # Slow to load, so only a report with a cover pays, not every startup.
+    from openai import OpenAI
+
     # Retries are `_within`'s (openai-node's rules), bounded by the deadline.
     return OpenAI(api_key=key, max_retries=0)
 
@@ -351,6 +356,8 @@ def _date_ms(text: str) -> float:
 
 def _retry_delay(error: Exception, retries_taken: int) -> float | None:
     """Seconds before openai-node would try again, or None when it would not (`shouldRetry`)."""
+    from openai import APIConnectionError, APIStatusError
+
     if isinstance(error, APIStatusError):
         should_retry = error.response.headers.get("x-should-retry")
         if should_retry == "false" or (
