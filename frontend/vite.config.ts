@@ -29,7 +29,7 @@ export default defineConfig({
       ]),
     ),
     // Bind mounts from Windows don't deliver file events into Linux containers.
-    watch: process.env.VITE_USE_POLLING ? { usePolling: true, interval: 300 } : undefined,
+    watch: process.env.VITE_USE_POLLING ? { usePolling: true, interval: 1000 } : undefined,
   },
   build: { target: ['chrome142', 'edge142', 'firefox145', 'safari26'] },
   test: {
