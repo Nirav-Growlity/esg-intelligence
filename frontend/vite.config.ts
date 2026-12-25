@@ -33,9 +33,26 @@ export default defineConfig({
   },
   build: { target: ['chrome142', 'edge142', 'firefox145', 'safari26'] },
   test: {
-    environment: 'jsdom',
     globals: true,
-    setupFiles: ['./src/test-setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}'],
+    // A jsdom worker takes a few hundred MB. One per core leaves none for Docker and the editor,
+    // and then workers fail to start. `--maxWorkers` overrides it.
+    maxWorkers: process.env.CI ? undefined : 2,
+    // jsdom costs more than the tests it serves, so plain logic (.test.ts) runs without it. A .ts
+    // test that needs a DOM starts with `// @vitest-environment jsdom`.
+    projects: [
+      {
+        extends: true,
+        test: { name: 'node', environment: 'node', include: ['src/**/*.test.ts'] },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'jsdom',
+          environment: 'jsdom',
+          setupFiles: ['./src/test-setup.ts'],
+          include: ['src/**/*.test.tsx'],
+        },
+      },
+    ],
   },
 })
