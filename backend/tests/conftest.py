@@ -33,7 +33,11 @@ def use_role(role: tuple[str, str]) -> None:
 @pytest.fixture(scope="session")
 def django_db_modify_db_settings() -> Iterator[None]:
     """A throwaway Postgres 18 with both roles, before pytest-django creates the test database."""
-    with PostgresContainer(POSTGRES_IMAGE, driver=None) as pg:
+    # The data is thrown away, so nothing waits for the disk. SQL, RLS and triggers are unaffected.
+    server = PostgresContainer(POSTGRES_IMAGE, driver=None).with_command(
+        "postgres -c fsync=off -c synchronous_commit=off -c full_page_writes=off"
+    )
+    with server as pg:
         host, port = pg.get_container_host_ip(), pg.get_exposed_port(5432)
         dsn = (
             f"host={host} port={port} dbname={pg.dbname} user={pg.username} password={pg.password}"
