@@ -72,9 +72,10 @@ exclude = ["/migrations/"]
 module = ["allauth.*"]
 ignore_missing_imports = true
 
-# boto3 and XlsxWriter ship no type information (ADR 0020).
+# boto3 and XlsxWriter ship no type information (ADR 0020); nor does docker, which
+# testcontainers brings in.
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "xlsxwriter.*"]
+module = ["boto3.*", "botocore.*", "docker.*", "xlsxwriter.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
