@@ -9,8 +9,8 @@ RUN bun install --frozen-lockfile
 COPY frontend/ ./
 # The SPA bundles the shared message files from ../messages.
 COPY messages/ /app/messages/
-# The SPA and the print entry the dashboard PDF is rendered from (ADR 0022).
-RUN bun run build && bun run build:print
+# The SPA and the print entry the dashboard PDF is rendered from (ADR 0022). CI type-checks.
+RUN bunx vite build && bun run build:print
 
 FROM python:3.15-slim-trixie AS backend-base
 COPY --from=astral/uv:0.13.15 /uv /usr/local/bin/uv

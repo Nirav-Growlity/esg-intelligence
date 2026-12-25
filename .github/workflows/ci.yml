@@ -89,7 +89,8 @@ jobs:
       - run: bun run lint
       - run: bun run format:check
       - run: bun run test
-      - run: bun run build
+      # Vitest regenerates it, so a stale committed copy shows here. The image job builds the SPA.
+      - run: git diff --exit-code src/routeTree.gen.ts
 
   image:
     runs-on: ubuntu-24.04
