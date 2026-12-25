@@ -96,6 +96,11 @@ Heavy means a full pytest, Vitest, ESLint, mypy or `tsc` run, Playwright, or a D
 - No help text in the UI: titles, labels, buttons and empty/error messages only.
 - Names: snake_case in Python and the database, camelCase in TypeScript, PascalCase for components and types.
 
+## Quick calls
+
+- **Search tracked files:** the Grep tool or `git grep --untracked`. `grep -r` reads `.venv`, `node_modules` and the worktrees before a `grep -v` can filter them (12 s against 1.5 s).
+- **Send quick calls before a slow one, or in their own message.** Calls in one message queue, so a file read sent behind a test suite waits for the suite.
+
 ## Git
 
 - Work on a branch, never on `main`.
