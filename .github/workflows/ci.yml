@@ -13,7 +13,65 @@ permissions:
   contents: read
 
 jobs:
+  # A merge often leaves exactly the files its pull request tested. Finds the run that passed them.
+  seen:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      key: ${{ steps.look.outputs.key }}
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REPO_ID: ${{ github.repository_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          # check-released compares against the release tag, so the tag is part of what was tested.
+          tag="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          release="$(git rev-parse -q --verify "${tag:-none}^{commit}" || echo unreleased)"
+          key="ci-passed-$(git rev-parse 'HEAD^{tree}')-$release"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+          # "Re-run all jobs" always runs them.
+          [ "$ATTEMPT" = 1 ] || exit 0
+          # Only runs of this repository count: a fork could upload any name.
+          for run in $(gh api "repos/$REPO/actions/artifacts?name=$key" \
+            --jq ".artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == $REPO_ID) | .workflow_run.id"); do
+            passed="$(gh api "repos/$REPO/actions/runs/$run" \
+              --jq '.conclusion == "success" and .path == ".github/workflows/ci.yml"')"
+            if [ "$passed" = true ]; then
+              echo "run=$run" >> "$GITHUB_OUTPUT"
+              echo "The same files passed every job in run $run." >> "$GITHUB_STEP_SUMMARY"
+              break
+            fi
+          done
+
+  passed:
+    needs: [seen, backend, frontend, image]
+    if: >-
+      needs.seen.outputs.key != '' && needs.backend.result == 'success' &&
+      needs.frontend.result == 'success' && needs.image.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: echo "$GITHUB_RUN_ID" > passed.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ needs.seen.outputs.key }}
+          path: passed.txt
+          # Short, so base images and the date can't drift far from what was tested.
+          retention-days: 2
+          overwrite: true
+
   backend:
+    needs: seen
+    # Runs too when the look-up itself fails.
+    if: ${{ !cancelled() && needs.seen.outputs.run == '' }}
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -73,6 +131,9 @@ jobs:
           test -z "$(git status --porcelain -- openapi.json src/api/generated)" || { git status --porcelain -- openapi.json src/api/generated; exit 1; }
 
   frontend:
+    needs: seen
+    # Runs too when the look-up itself fails.
+    if: ${{ !cancelled() && needs.seen.outputs.run == '' }}
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -90,6 +151,9 @@ jobs:
       - run: bun run build
 
   image:
+    needs: seen
+    # Runs too when the look-up itself fails.
+    if: ${{ !cancelled() && needs.seen.outputs.run == '' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
