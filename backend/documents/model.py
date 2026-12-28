@@ -9,7 +9,6 @@ import json
 from dataclasses import dataclass
 from typing import Any, Final, Literal, Protocol, cast
 
-from anthropic import Anthropic, BadRequestError, RequestTooLargeError
 from django.conf import settings
 
 from core.text import storable
@@ -58,11 +57,16 @@ def _storable(values: dict[str, Any]) -> dict[str, Any]:
 
 class HaikuModel:
     def __init__(self, api_key: str) -> None:
+        # Loads thousands of modules, so only the first document pays, not every startup.
+        from anthropic import Anthropic
+
         self.client = Anthropic(api_key=api_key, max_retries=2, timeout=TIMEOUT_SECONDS)
 
     def ask(
         self, *, system: str, content: list[dict[str, Any]], schema: dict[str, Any], effort: Effort
     ) -> Answer:
+        from anthropic import BadRequestError, RequestTooLargeError
+
         # The SDK's own TypedDicts; the blocks here are plain dicts.
         messages = cast(Any, [{"role": "user", "content": content}])
         output = cast(Any, {"effort": effort, "format": {"type": "json_schema", "schema": schema}})

@@ -22,7 +22,6 @@ from typing import Any, Final
 from uuid import UUID
 
 import structlog
-from anthropic import AnthropicError
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.utils import timezone
@@ -332,6 +331,9 @@ class _Until:
 
 def _filled(ask: DocumentModel, line: _Line, config: Mapping[str, Any]) -> Filled:
     """A line the model fails on waits for the person; the bill's other lines are kept."""
+    # Slow to load, so not at startup.
+    from anthropic import AnthropicError
+
     try:
         return fill(ask, config, line.read, year=line.form_year)
     except (TooLong, Unreadable, AnthropicError) as err:

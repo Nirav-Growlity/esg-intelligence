@@ -6,7 +6,6 @@ from typing import Any, Final, Protocol, cast
 
 import httpx2
 import structlog
-from anthropic import Anthropic, APIError
 from django.conf import settings
 
 log = structlog.get_logger(__name__)
@@ -80,6 +79,9 @@ class ChatModel(Protocol):
 
 class HaikuChat:
     def __init__(self, api_key: str) -> None:
+        # Loads thousands of modules, so only the first question pays, not every startup.
+        from anthropic import Anthropic
+
         self.client = Anthropic(api_key=api_key, max_retries=2, timeout=TIMEOUT_SECONDS)
 
     def stream(
@@ -91,6 +93,8 @@ class HaikuChat:
         answer_now: bool,
     ) -> Iterator[Piece]:
         """The reply piece by piece, a `Reply` last. Closing the iterator ends the request."""
+        from anthropic import APIError
+
         begun = False
         try:
             for piece in self._stream(system, messages, tools, answer_now):
@@ -147,6 +151,8 @@ class HaikuChat:
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]],
     ) -> int:
+        from anthropic import APIError
+
         try:
             counted = self.client.messages.count_tokens(
                 model=MODEL,

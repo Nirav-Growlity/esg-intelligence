@@ -13,7 +13,6 @@ from string import ascii_uppercase
 from typing import Annotated, Any, Final, Literal
 
 import structlog
-from anthropic import AnthropicError
 from pydantic import Field, model_validator
 
 from accounts.principal import Principal, request_id
@@ -225,6 +224,9 @@ def answered[Out: Schema](
     """Asks Claude once this is read, which is after the request and its transaction have ended.
     The status is out by then, so a failure is named in the answer."""
     let_go()
+    # Slow to load, so not at startup.
+    from anthropic import AnthropicError
+
     try:
         found = model().ask(
             system=system, content=[{"type": "text", "text": text}], schema=schema, effort=effort
