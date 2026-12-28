@@ -7,13 +7,13 @@ export const MIN_REASON = 10
 export const MAX_NOTE = 1000
 
 export type AccessState = 'pending' | 'approved' | 'expired' | 'rejected' | 'revoked' | 'cancelled'
-export type AccessTone = 'warning' | 'success' | 'muted' | 'outline'
+export type AccessTone = 'warning' | 'success' | 'danger' | 'muted' | 'outline'
 
 const STATES: Record<AccessState, AccessTone> = {
   pending: 'warning',
   approved: 'success',
   expired: 'muted',
-  rejected: 'outline',
+  rejected: 'danger',
   revoked: 'outline',
   cancelled: 'muted',
 }
@@ -51,11 +51,4 @@ export function openRequest(
 /** The hours a decision starts from: the request's, when it is one of the choices. */
 export function startingHours(requested: number): number {
   return ACCESS_HOURS.find((h) => h === requested) ?? ACCESS_HOURS[0]
-}
-
-/** The row's button: Review a pending request, Manage a grant, else View. */
-export function reviewAction(state: string): 'review' | 'manage' | 'view' {
-  if (state === 'pending') return 'review'
-  if (state === 'approved') return 'manage'
-  return 'view'
 }

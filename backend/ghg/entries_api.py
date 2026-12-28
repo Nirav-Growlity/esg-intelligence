@@ -38,6 +38,7 @@ from ghg.questions import (
 )
 from ghg.totals.rows import DEFRA_CODES, PROTOCOL_CODES
 from orgs.models import Organization
+from sites.access import reachable_sites
 from sites.models import Site
 
 router = Router(tags=["ghg"], by_alias=True, auth=SessionAuth())
@@ -185,6 +186,47 @@ def entries(
             if isinstance(e.info, dict) and e.info.get("status") != "skipped"
         ]
     )
+
+
+# The months that hold entries, for the assistant's spreadsheets (ADR 0040)
+
+
+class FilledMonth(Schema):
+    site_id: UUID
+    month: int
+
+
+class FilledMonths(Schema):
+    items: list[FilledMonth]
+
+
+@router.get(
+    "/entries/months", response={200: FilledMonths, **ERRORS}, operation_id="ghg_filled_months"
+)
+def filled_months(
+    request: HttpRequest,
+    question_code: Annotated[str, Query(alias="questionCode")],
+    year: Annotated[int, Query(gt=0, lt=32768)],
+) -> FilledMonths:
+    """Where the caller's sites already have an entry of one question and year, skips left out."""
+    user, org = _caller(request)
+    _feature(org, feature_for_code(question_code))
+    rows = (
+        Entry.objects.live()
+        .filter(_family(is_protocol_code(question_code)))
+        .filter(
+            org_id=org.pk,
+            site_id__in=reachable_sites(user).values("pk"),
+            question_code=question_code.upper(),
+            year=year,
+            # A skip has none.
+            emission__isnull=False,
+        )
+        .order_by("site_id", "month")
+        .values_list("site_id", "month")
+        .distinct()
+    )
+    return FilledMonths(items=[FilledMonth(site_id=s, month=m) for s, m in rows])
 
 
 # The left menu (E11, questions/by-scope) and the progress bar (get.ts:380)

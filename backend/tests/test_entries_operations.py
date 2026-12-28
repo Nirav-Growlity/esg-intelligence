@@ -746,6 +746,28 @@ def test_bulk_saves_every_row_under_the_import_id(
     assert {a.request_id for a in inserted} == {import_id}
 
 
+def test_a_batch_sent_again_is_saved_once(
+    client: Client, org: Organization, site: Site, sets: dict[str, FactorYearSet]
+) -> None:
+    body = bulk_body(site, [q2()], importId=str(uuid7()), once=True)
+    assert op(client, "bulk_create_entries", body).status_code == 200
+
+    problem(op(client, "bulk_create_entries", body), 409, "These entries were already saved")
+
+    assert len(entries(org)) == 1
+    # Also once the site can take no more: "not found" would read as not saved.
+    with scoped(org_scope(org)):
+        Site.objects.filter(pk=site.pk).update(status=SiteStatus.LOCKED)
+    problem(op(client, "bulk_create_entries", body), 409, "These entries were already saved")
+    with scoped(org_scope(org)):
+        Site.objects.filter(pk=site.pk).update(status=SiteStatus.LIVE)
+
+    # The batches of one upload share an import id, as today.
+    again = {**body, "once": False}
+    assert op(client, "bulk_create_entries", again).status_code == 200
+    assert len(entries(org)) == 2
+
+
 def test_bulk_validates_every_row_before_calculating(
     client: Client, org: Organization, site: Site, sets: dict[str, FactorYearSet]
 ) -> None:

@@ -209,6 +209,44 @@ def test_an_agent_fills_a_month_and_the_person_confirms(
     assert {(r["actorId"], r["agentName"]) for r in ghg_rows} == {(str(admin.pk), "Test agent")}
 
 
+def test_an_agent_fills_a_form_step_by_step(org: Organization, admin: User) -> None:
+    publish("Q2", YEAR, {"petrol": {"litres": ("litres", {"defra": ("DEFRA", "2.1")})}})
+    token = agent_token(admin)
+
+    def step(**values: Any) -> dict[str, Any]:
+        result = call(token, "get_form_fields", method="defra", code="Q2", year=YEAR, values=values)
+        assert not result["isError"], result
+        body: dict[str, Any] = result["structuredContent"]
+        return body
+
+    first = {f["id"]: f for f in step()["fields"]}
+    then = {f["id"]: f for f in step(type="petrol")["fields"]}
+
+    assert first["unit"]["waitingFor"] == ["type"]
+    assert [o["value"] for o in then["unit"]["options"]] == ["litres"]
+    assert step(**q2())["errors"] == {}
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"method": "defra", "code": "Q2", "year": 5},
+        {"method": "defra", "code": "Q2", "year": YEAR, "values": ["petrol"]},
+        {"method": "defra", "code": "Q2", "year": YEAR, "values": {"type": {"a": 1}}},
+        {"method": "defra", "code": "Q2", "year": YEAR, "search": {"type": 7}},
+    ],
+)
+def test_bad_form_field_arguments_are_tool_errors(
+    org: Organization, admin: User, arguments: dict[str, Any]
+) -> None:
+    publish("Q2", YEAR, {"petrol": {"litres": ("litres", {"defra": ("DEFRA", "2.1")})}})
+
+    result = call(agent_token(admin), "get_form_fields", **arguments)
+
+    assert result["isError"] is True
+    assert result["structuredContent"]["type"] == "invalid_arguments"
+
+
 def test_the_agent_sees_its_proposals(org: Organization, site: Site, admin: User) -> None:
     publish("Q2", YEAR, {"petrol": {"litres": ("litres", {"defra": ("DEFRA", "2.1")})}})
     token = agent_token(admin)

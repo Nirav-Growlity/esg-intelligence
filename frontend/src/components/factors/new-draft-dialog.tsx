@@ -30,12 +30,14 @@ export function NewDraftDialog({
   method,
   question,
   year,
+  onStarted,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   method: Method
   question: string
   year: number
+  onStarted: () => void
 }) {
   const t = useTranslations('factors')
   const tc = useTranslations('app.common')
@@ -66,6 +68,7 @@ export function NewDraftDialog({
       toast.success(t('newDraft.started', { revision: result.revision }))
       await refresh()
       change(false)
+      onStarted()
     } catch (err) {
       toast.error(errorMessage(err, tc('somethingWrong')))
     }

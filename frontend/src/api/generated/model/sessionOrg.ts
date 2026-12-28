@@ -7,7 +7,9 @@
 
 export interface SessionOrg {
   agentsEnabled?: boolean
+  assistantEnabled?: boolean
   companyName: string
+  documentsEnabled?: boolean
   expiryDate: string
   id: string
   makerCheckerEnabled: boolean

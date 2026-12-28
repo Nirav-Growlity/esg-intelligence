@@ -61,16 +61,20 @@ test.describe('staff approvals', () => {
     test.setTimeout(300_000)
     await signIn(page, superEmail, superPassword)
 
-    await page.getByRole('link', { name: /^Approvals/ }).click()
+    // The dashboard links there too, beside the requests that wait.
+    const sidebar = page.getByRole('navigation', { name: 'Main' })
+    await sidebar.getByRole('link', { name: /^Approvals/ }).click()
     await expect(page).toHaveURL(/\/admin\/approvals/)
-    await expect(page.getByRole('tab', { name: /^Changes/ })).toHaveAttribute(
-      'aria-selected',
+    const views = page.getByRole('group', { name: 'Requests' })
+    await expect(views.getByRole('button', { name: /^Waiting/ })).toHaveAttribute(
+      'aria-pressed',
       'true',
     )
-    await expect(page.getByRole('columnheader', { name: 'Requested by' })).toBeVisible()
+    await views.getByRole('button', { name: 'History' }).click()
+    await expect(page).toHaveURL(/view=history/)
 
-    await page.getByRole('tab', { name: /^Access Requests/ }).click()
-    await expect(page).toHaveURL(/tab=access/)
-    await expect(page.getByRole('columnheader', { name: 'Organization' })).toBeVisible()
+    // Mails and notifications sent before the two lists became one say `?tab=access`.
+    await page.goto('/admin/approvals?tab=access')
+    await expect(page.getByRole('combobox', { name: 'Type' })).toContainText('Access Requests')
   })
 })

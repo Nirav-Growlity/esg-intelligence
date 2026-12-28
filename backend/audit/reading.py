@@ -92,10 +92,12 @@ def _site_names(ids: Iterable[UUID | None]) -> dict[UUID, str]:
 def _agent_names(ids: Iterable[str | None]) -> dict[str, str]:
     from allauth.idp.oidc.models import Client
 
+    from agents.builtin import NAMES
+
     wanted = {i for i in ids if i}
     if not wanted:
         return {}
-    return {
+    return NAMES | {
         pk: name or pk
         for pk, name in Client.objects.filter(pk__in=wanted).values_list("pk", "name")
     }

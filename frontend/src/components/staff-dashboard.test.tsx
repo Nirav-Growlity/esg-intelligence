@@ -10,6 +10,8 @@ import type { StaffSearch } from '@/lib/staff-dashboard'
 
 import { StaffDashboard } from './staff-dashboard'
 
+// Neither list of its own here: what needs someone has a test of its own.
+vi.mock('@/lib/session', () => ({ useSession: () => ({ staff: { role: 'admin', grants: [] } }) }))
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
 
 const writeFile = vi.fn()
@@ -137,6 +139,7 @@ describe('StaffDashboard', () => {
 
     expect(await screen.findByText('Ben (Deleted)')).toBeTruthy()
     expect(screen.getByText('Not detected')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Users' }))
     expect(screen.getByText('False')).toBeTruthy()
     const [logins] = requested('/api/v1/dashboard/staff/logins')
     expect(Object.fromEntries(logins.searchParams)).toEqual({
@@ -202,6 +205,26 @@ describe('StaffDashboard', () => {
     expect(book.sheets['Login Activity'].rows).toEqual([
       ['Date', 'User Name', 'Email', 'IP Address', 'Browser'],
       ['Dec 2, 2026', 'Ben (Deleted)', 'ben@example.com', 'Not detected', 'Chrome'],
+    ])
+  })
+
+  it('exports the newest records of the kind on screen', async () => {
+    respond()
+    show()
+    await screen.findByText('1,234')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Users' }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Excel' })[0])
+
+    await waitFor(() => expect(writeFile).toHaveBeenCalled())
+    const [book, fileName] = writeFile.mock.calls[0] as [
+      { sheets: Record<string, { rows: string[][] }> },
+      string,
+    ]
+    expect(fileName).toBe('latest-users-additions.xlsx')
+    expect(book.sheets.Users.rows).toEqual([
+      ['Date', 'Organization', 'Name', 'Email', 'Active'],
+      ['Dec 1, 2026', 'Acme', 'Ana', 'ana@example.com', 'False'],
     ])
   })
 

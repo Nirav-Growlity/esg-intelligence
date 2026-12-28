@@ -8,19 +8,21 @@ operation judges the change afresh.
 
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import replace
 from datetime import timedelta
-from typing import Any
+from typing import Any, Self
 from uuid import UUID
 
 from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models.functions import Now
 from django.utils import timezone
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
 from accounts.models import ClientRole
 from agents.auth import PROPOSE, agents_enabled
+from agents.builtin import DOCUMENTS_CLIENT, NAMES
 from agents.models import ActionStatus, AgentAccess, PendingAction
 from audit.writer import record
 from core.schema import Schema
@@ -43,6 +45,9 @@ CHANGED = OperationError(
 )
 AGENTS_OFF = OperationError(
     409, "agents_off", "Outside agents are not enabled for this organization."
+)
+DOCUMENTS_OFF = OperationError(
+    409, "agents_off", "Document reading is not enabled for this organization."
 )
 
 # Operations whose input names an existing entry: confirm refuses if it changed since.
@@ -178,52 +183,66 @@ class Propose(Operation[ProposeIn, ActionOut]):
             raise PermissionDenied("Only an agent with the propose permission can propose.")
 
     def execute(self, ctx: Context, data: ProposeIn) -> ActionOut:
-        principal = ctx.signed_in()
-        op_class = proposable().get(data.operation)
-        if op_class is None:
-            raise OperationError(422, "not_proposable", "Agents can't propose this operation.")
-        input_hash = _input_hash(data)
         if _stored(ctx, data) is not None:
             raise IDEMPOTENCY_CONFLICT
-        parsed = _parse(op_class, data.input)
-        # The agent's own preview: refusals (validation, access, locks) reach it now.
-        preview = _preview(op_class, ctx, parsed)
-        stored = _canonical(parsed)
-        described = _describe(data.operation, stored)
-        action = PendingAction(
-            org_id=_org_id(),
-            operation=data.operation,
-            input=stored,
-            preview=preview,
-            on_behalf_of=principal.user,
-            agent_client_id=principal.agent_client_id or "",
-            agent_name=_agent_name(principal.agent_client_id),
-            batch_id=data.batch_id,
-            idempotency_key=data.idempotency_key,
-            input_hash=input_hash,
-            expires_at=timezone.now() + LIFETIME,
-            **described.model_dump(),
+        return store_proposal(
+            ctx,
+            data,
+            client_id=ctx.signed_in().agent_client_id or "",
+            attachment_key=ctx.attachment_key or "",
         )
-        try:
-            with transaction.atomic():
-                action.save()
-        except IntegrityError:
-            # The same key arrived twice at once; the other request stored it.
-            raise OperationError(
-                409, "idempotency_conflict", "This proposal is already being stored."
-            ) from None
-        record(
-            action="create",
-            module="agents",
-            object_type="pending_action",
-            object_id=action.pk,
-            summary=action.summary,
-            after={"operation": action.operation, "input": action.input},
-            site_id=action.site_id,
-            ques_code=action.question_code,
-            source="agent",
-        )
-        return _out(action, dry_run=ctx.dry_run)
+
+
+def store_proposal(
+    ctx: Context, data: ProposeIn, *, client_id: str, attachment_key: str = ""
+) -> ActionOut:
+    """Previews the change as the caller and stores it for them to confirm. Called by an operation
+    that has judged the caller: an agent proposing, or a person completing a line the document
+    reader could not (documents.complete_line)."""
+    principal = ctx.signed_in()
+    op_class = proposable().get(data.operation)
+    if op_class is None:
+        raise OperationError(422, "not_proposable", "Agents can't propose this operation.")
+    parsed = _parse(op_class, data.input)
+    # The caller's own preview: refusals (validation, access, locks) reach them now.
+    preview = _preview(op_class, ctx, parsed)
+    stored = _canonical(parsed)
+    described = _describe(data.operation, stored)
+    action = PendingAction(
+        org_id=_org_id(),
+        operation=data.operation,
+        input=stored,
+        preview=preview,
+        on_behalf_of=principal.user,
+        agent_client_id=client_id,
+        agent_name=_agent_name(client_id),
+        batch_id=data.batch_id,
+        idempotency_key=data.idempotency_key,
+        input_hash=_input_hash(data),
+        attachment_key=attachment_key,
+        expires_at=timezone.now() + LIFETIME,
+        **described.model_dump(),
+    )
+    try:
+        with transaction.atomic():
+            action.save()
+    except IntegrityError:
+        # The same key arrived twice at once; the other request stored it.
+        raise OperationError(
+            409, "idempotency_conflict", "This proposal is already being stored."
+        ) from None
+    record(
+        action="create",
+        module="agents",
+        object_type="pending_action",
+        object_id=action.pk,
+        summary=action.summary,
+        after={"operation": action.operation, "input": action.input},
+        site_id=action.site_id,
+        ques_code=action.question_code,
+        source="agent" if principal.is_agent else "web",
+    )
+    return _out(action, dry_run=ctx.dry_run)
 
 
 IDEMPOTENCY_CONFLICT = OperationError(
@@ -244,15 +263,16 @@ def _stored(ctx: Context, data: ProposeIn) -> PendingAction | None:
     ).first()
 
 
-def submit(ctx: Context, data: ProposeIn) -> ActionOut:
+def submit(ctx: Context, data: ProposeIn, *, attachment_key: str = "") -> ActionOut:
     """What an agent calls: a proposal sent again with its key returns the stored action (a
-    read, so no audit row); a new one goes through agents.propose."""
+    read, so no audit row); a new one goes through agents.propose. `attachment_key` is for the
+    server's own document reader; no agent input reaches it."""
     existing = _stored(ctx, data)
     if existing is not None:
         if existing.input_hash != _input_hash(data):
             raise IDEMPOTENCY_CONFLICT
         return _out(existing)
-    return run_operation(Propose(), ctx, data)
+    return run_operation(Propose(), replace(ctx, attachment_key=attachment_key or None), data)
 
 
 def _agent_name(client_id: str | None) -> str:
@@ -260,11 +280,22 @@ def _agent_name(client_id: str | None) -> str:
 
     if not client_id:
         return ""
+    if client_id in NAMES:
+        return NAMES[client_id]
     client = Client.objects.filter(pk=client_id).only("name").first()
     return (client.name if client else "")[:100]
 
 
 # Deciding (people only)
+
+
+def _switched_off(actions: Iterable[PendingAction]) -> dict[str, OperationError]:
+    """Each agent's own switch: off stops confirming and editing what it proposed."""
+    return {
+        client_id: DOCUMENTS_OFF if client_id == DOCUMENTS_CLIENT else AGENTS_OFF
+        for client_id in {a.agent_client_id for a in actions}
+        if not agents_enabled(_org_id(), client_id)
+    }
 
 
 def _person(ctx: Context) -> Any:
@@ -370,6 +401,7 @@ def _confirm_one(ctx: Context, action: PendingAction) -> Outcome:
             dry_run=ctx.dry_run,
             principal=principal,
             request_id=str(action.pk),
+            attachment_key=action.attachment_key or None,
         )
         with transaction.atomic(), scoped(acting):
             result = run_operation(op_class(), person, data)
@@ -420,12 +452,18 @@ class Confirm(Operation[ConfirmIn, ConfirmOut]):
         _person(ctx)
 
     def execute(self, ctx: Context, data: ConfirmIn) -> ConfirmOut:
-        if not agents_enabled(_org_id()):
-            raise AGENTS_OFF
         found = {a.pk: a for a in _locked(data.ids)}
         if len(found) != len(set(data.ids)):
             raise NOT_FOUND
-        outcomes = [_confirm_one(ctx, found[i]) for i in dict.fromkeys(data.ids)]
+        off = _switched_off(found.values())
+        if all(a.agent_client_id in off for a in found.values()):
+            raise next(iter(off.values()))
+        outcomes = [
+            Outcome(id=pk, status=found[pk].status, error=_problem(refused))
+            if (refused := off.get(found[pk].agent_client_id))
+            else _confirm_one(ctx, found[pk])
+            for pk in dict.fromkeys(data.ids)
+        ]
         _untouched(outcomes)
         return ConfirmOut(outcomes=outcomes)
 
@@ -448,11 +486,11 @@ class Edit(Operation[EditIn, ActionOut]):
 
     def execute(self, ctx: Context, data: EditIn) -> ActionOut:
         principal = ctx.signed_in()
-        if not agents_enabled(_org_id()):
-            raise AGENTS_OFF
         action = next(iter(_locked([data.id])), None)
         if action is None:
             raise NOT_FOUND
+        for refused in _switched_off([action]).values():
+            raise refused
         if action.on_behalf_of_id != principal.user.pk:
             raise PermissionDenied("Only the person the agent acted for can edit this.")
         if action.status != ActionStatus.PENDING:
@@ -540,12 +578,24 @@ class Reject(Operation[RejectIn, ConfirmOut]):
 
 class AgentAccessIn(Schema):
     org_id: UUID
-    enabled: bool
+    # Outside agents, and the built-in document reader; one not sent stays as it is.
+    enabled: bool | None = None
+    documents_enabled: bool | None = None
+
+    @model_validator(mode="after")
+    def _names_a_switch(self) -> Self:
+        if self.enabled is None and self.documents_enabled is None:
+            raise ValueError("Name a switch.")
+        return self
 
 
 class AgentAccessOut(Schema):
     org_id: UUID
     enabled: bool
+    documents_enabled: bool
+
+
+_SWITCH_NAMES = {"enabled": "Outside agents", "documents_enabled": "Document reading"}
 
 
 @register
@@ -563,22 +613,29 @@ class SetAccess(Operation[AgentAccessIn, AgentAccessOut]):
                 raise OperationError(404, "not_found", "Organization not found.")
         with scoped(current().acting_in(data.org_id)):
             row = AgentAccess.objects.select_for_update().filter(org_id=data.org_id).first()
-            before = {"enabled": row.enabled if row else False}
             if row is None:
                 row = AgentAccess(org_id=data.org_id)
-            row.enabled = data.enabled
+            sent = data.model_dump(include=set(_SWITCH_NAMES), exclude_none=True)
+            before = {switch: getattr(row, switch) for switch in sent}
+            for switch, on in sent.items():
+                setattr(row, switch, on)
             row.changed_by = ctx.signed_in().user.pk
             row.changed_at = timezone.now()
             row.save()
             # Saving the same state still leaves a row, so it isn't before/after.
-            changed = before["enabled"] != data.enabled
+            changed = before != sent
             record(
                 action="update",
                 module="agents",
                 object_type="agent_access",
                 object_id=row.pk,
-                summary="Outside agents " + ("on" if data.enabled else "off"),
+                summary=", ".join(
+                    f"{_SWITCH_NAMES[switch]} {'on' if on else 'off'}"
+                    for switch, on in sent.items()
+                ),
                 before=before if changed else None,
-                after={"enabled": data.enabled} if changed else None,
+                after=sent if changed else None,
             )
-        return AgentAccessOut(org_id=data.org_id, enabled=data.enabled)
+        return AgentAccessOut(
+            org_id=data.org_id, enabled=row.enabled, documents_enabled=row.documents_enabled
+        )

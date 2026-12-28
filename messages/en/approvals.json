@@ -207,15 +207,38 @@
       "pendingExists": "You already have a pending request for this organization",
       "activeExists": "You already have access to this organization",
       "sent": "Sent to Super Admin for approval",
-      "unableToSend": "Unable to send the request"
+      "unableToSend": "Unable to send the request",
+      "organizationNeeded": "Choose an organization",
+      "reasonShort": "Write a reason of at least {min} characters"
     },
     "mine": {
       "title": "My Requests",
       "cancel": "Cancel request",
       "cancelled": "Request cancelled",
-      "manageData": "Manage Data"
+      "manageData": "Manage Data",
+      "empty": "No requests yet"
     }
   },
   "requestEditAccess": "Request edit access",
-  "waitingForApproval": "Waiting for approval"
+  "waitingForApproval": "Waiting for approval",
+  "desk": {
+    "editAccess": "Edit access for {hours}",
+    "failed": "Last approve failed",
+    "noteRequired": "A note is required to reject",
+    "note": "Note",
+    "views": "Requests",
+    "view": {
+      "waiting": "Waiting",
+      "active": "Active access",
+      "history": "History"
+    },
+    "type": "Type",
+    "allTypes": "All types",
+    "position": "{at} of {total}",
+    "recent": "Recent history",
+    "allActivity": "Show all activity",
+    "noneWaiting": "Nothing waits for a decision",
+    "none": "Nothing here yet",
+    "gone": "This request is no longer here"
+  }
 }

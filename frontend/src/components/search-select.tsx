@@ -24,6 +24,7 @@ import { cn } from '@/lib/utils'
  * does the typing, so the choice itself can't be edited. Inside a `Combobox`. */
 export function SearchTrigger({
   id,
+  name,
   label,
   placeholder,
   invalid,
@@ -32,6 +33,8 @@ export function SearchTrigger({
   className,
 }: {
   id?: string
+  /** What it chooses, read out before the choice; for a filter without a visible label. */
+  name?: string
   /** The choice as it reads; empty shows the placeholder. */
   label: string
   placeholder?: string
@@ -48,6 +51,7 @@ export function SearchTrigger({
       <ComboboxTrigger
         id={id}
         data-size="default"
+        aria-label={name && [...new Set([name, label || placeholder])].join(': ')}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? errorId : undefined}
         className={cn(selectTriggerVariants(), 'w-full', clears && 'pr-9')}
@@ -67,6 +71,7 @@ export function SearchTrigger({
 /** A single choice from a long list (countries, fuels), found with the search box in the list. */
 export function SearchSelect({
   id,
+  name,
   value,
   label,
   onChange,
@@ -79,6 +84,8 @@ export function SearchSelect({
   className,
 }: {
   id?: string
+  /** What it chooses, for a filter without a visible label. */
+  name?: string
   value: string
   /** How the value reads when the list doesn't offer it. */
   label?: string
@@ -105,6 +112,7 @@ export function SearchSelect({
     >
       <SearchTrigger
         id={id}
+        name={name}
         label={selected?.label ?? label ?? ''}
         placeholder={placeholder}
         invalid={invalid}

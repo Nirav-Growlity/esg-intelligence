@@ -273,7 +273,7 @@ def diff(draft: FactorYearSet) -> Diff:
             if (key[0], key[1]) in old_unit_set:
                 out.added_sources.append(_row_json(row))
             continue
-        if old.factor != row.factor or old.name != row.name:
+        if _is_changed(old, row):
             percent = variance(old.factor, row.factor)
             out.changed.append(
                 {
@@ -281,7 +281,7 @@ def diff(draft: FactorYearSet) -> Diff:
                     "oldName": old.name,
                     "oldFactor": old.factor,
                     "percent": percent,
-                    "warn": percent is not None and abs(percent) > WARN_PERCENT,
+                    "warn": _is_big(percent),
                 }
             )
     for key, row in old_by_key.items():
@@ -304,6 +304,30 @@ def diff(draft: FactorYearSet) -> Diff:
             }
         )
     return out
+
+
+def _is_changed(old: FactorRow, new: FactorRow) -> bool:
+    return old.factor != new.factor or old.name != new.name
+
+
+def _is_big(percent: Decimal | None) -> bool:
+    return percent is not None and abs(percent) > WARN_PERCENT
+
+
+def change_counts(draft: FactorYearSet) -> tuple[int, int]:
+    """How many factors `diff` lists as changed, and how many of those it warns about."""
+    if draft.base_set_id is None:
+        return 0, 0
+    old_rows = {
+        (r.context_key, r.unit_key, r.source_key): r for r in factor_rows(draft.base_set_id)
+    }
+    changed = warned = 0
+    for row in factor_rows(draft.pk):
+        old = old_rows.get((row.context_key, row.unit_key, row.source_key))
+        if old is not None and _is_changed(old, row):
+            changed += 1
+            warned += _is_big(variance(old.factor, row.factor))
+    return changed, warned
 
 
 def _row_json(row: FactorRow) -> dict[str, Any]:

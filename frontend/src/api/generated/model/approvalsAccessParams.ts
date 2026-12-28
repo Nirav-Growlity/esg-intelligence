@@ -7,4 +7,5 @@
 
 export type ApprovalsAccessParams = {
   view?: string
+  orgId?: string | null
 }

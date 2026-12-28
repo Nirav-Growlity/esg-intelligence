@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react'
-import { type ReactNode, type SubmitEvent, useState } from 'react'
+import { type SubmitEvent, useState } from 'react'
 import { toast } from 'sonner'
 import { useFormatter, useTranslations } from 'use-intl'
 
@@ -9,13 +9,14 @@ import {
   useDashboardStaffLogins,
 } from '@/api/generated/dashboard/dashboard'
 import type { LoginRow, StaffDashboard as Landing } from '@/api/generated/model'
+import { EndingPlans, WaitingRequests } from '@/components/admin/dashboard-attention'
+import { PageSection } from '@/components/admin/page-section'
 import { Figure } from '@/components/dashboard/kpi-cards'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
 import { SimpleSelect } from '@/components/simple-select'
 import { TableMessage, TableSkeleton } from '@/components/table-states'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -28,8 +29,10 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import { SUPER_ADMIN } from '@/lib/access'
 import { toNumber, useDashboardFormat } from '@/lib/dashboard/format'
 import { useFormatDate } from '@/lib/format'
+import { useSession } from '@/lib/session'
 import {
   type Cell,
   downloadSheet,
@@ -38,10 +41,12 @@ import {
   type StaffSearch,
   userShown,
 } from '@/lib/staff-dashboard'
+import { cn } from '@/lib/utils'
 
 type Method = 'defra' | 'ghg_protocol'
 
-/** The staff landing (navigation.md, Screens): cards, the newest records and login history. */
+/** The staff landing (navigation.md, Screens): the totals, what needs someone, the newest records
+ * and login history. */
 export function StaffDashboard({
   search,
   onSearch,
@@ -51,19 +56,32 @@ export function StaffDashboard({
 }) {
   const t = useTranslations('admin.dashboard')
   const landing = useDashboardStaff()
+  const { staff } = useSession()
+  const decides = staff?.role === SUPER_ADMIN
+  const seesOrgs = staff?.grants.includes('organizations.view') ?? false
   return (
     <>
       <PageHeader title={t('title')} />
-      <div className="grid gap-4">
-        <Cards landing={landing.data} failed={landing.isError} />
-        <RecentTables landing={landing.data} loading={landing.isPending} failed={landing.isError} />
+      <div className="grid gap-8 [&>*]:min-w-0">
+        <Totals landing={landing.data} failed={landing.isError} />
+        {(decides || seesOrgs) && (
+          <div className={cn('grid gap-8', decides && seesOrgs && 'xl:grid-cols-2')}>
+            {decides && <WaitingRequests />}
+            {seesOrgs && <EndingPlans />}
+          </div>
+        )}
+        <LatestAdditions
+          landing={landing.data}
+          loading={landing.isPending}
+          failed={landing.isError}
+        />
         <LoginActivity search={search} onSearch={onSearch} />
       </div>
     </>
   )
 }
 
-function Cards({ landing, failed }: { landing?: Landing; failed: boolean }) {
+function Totals({ landing, failed }: { landing?: Landing; failed: boolean }) {
   const t = useTranslations('admin.dashboard.cards')
   const format = useFormatter()
   const amounts = useDashboardFormat()
@@ -75,56 +93,40 @@ function Cards({ landing, failed }: { landing?: Landing; failed: boolean }) {
     ? amounts.chart(toNumber(method === 'defra' ? landing.ghgDefra : landing.ghgProtocol))
     : missing
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <Tile title={t('organizations')} value={count(landing?.organizations)} />
-      <Tile title={t('sites')} value={count(landing?.sites)} />
-      <Tile title={t('users')} value={count(landing?.users)} />
-      <Tile title={t('ghg')} value={ghg} unit={t('unit')}>
-        <ToggleGroup
-          aria-label={t('method')}
-          variant="outline"
-          size="sm"
-          spacing={0}
-          className="mt-1"
-          value={[method]}
-          onValueChange={(next) => {
-            const picked = next[0]
-            if (picked === 'defra' || picked === 'ghg_protocol') setMethod(picked)
-          }}
-        >
-          <ToggleGroupItem value="defra" className="px-3 text-xs">
-            {t('defra')}
-          </ToggleGroupItem>
-          <ToggleGroupItem value="ghg_protocol" className="px-3 text-xs">
-            {t('ghgProtocol')}
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </Tile>
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-y py-4">
+      <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-4 max-sm:w-full sm:flex sm:flex-wrap sm:gap-8 sm:*:not-first:border-l sm:*:not-first:pl-8">
+        <Total title={t('organizations')} value={count(landing?.organizations)} />
+        <Total title={t('sites')} value={count(landing?.sites)} />
+        <Total title={t('users')} value={count(landing?.users)} />
+        <Total title={t('ghg')} value={ghg} unit={t('unit')} />
+      </dl>
+      <ToggleGroup
+        aria-label={t('method')}
+        spacing={0}
+        value={[method]}
+        onValueChange={([picked]) => {
+          if (picked === 'defra' || picked === 'ghg_protocol') setMethod(picked)
+        }}
+      >
+        <ToggleGroupItem value="defra">{t('defra')}</ToggleGroupItem>
+        <ToggleGroupItem value="ghg_protocol">{t('ghgProtocol')}</ToggleGroupItem>
+      </ToggleGroup>
     </div>
   )
 }
 
-function Tile({
-  title,
-  value,
-  unit = '',
-  children,
-}: {
-  title: string
-  value?: string
-  unit?: string
-  children?: ReactNode
-}) {
+function Total({ title, value, unit = '' }: { title: string; value?: string; unit?: string }) {
   return (
-    <Card size="sm" className="gap-2 px-4">
-      <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
-      {value === undefined ? (
-        <Skeleton className="h-8 w-24" />
-      ) : (
-        <Figure value={value} unit={unit} />
-      )}
-      {children}
-    </Card>
+    <div className="grid content-start gap-0.5">
+      <dt className="text-sm text-muted-foreground">{title}</dt>
+      <dd>
+        {value === undefined ? (
+          <Skeleton className="my-1 h-6 w-20" />
+        ) : (
+          <Figure value={value} unit={unit} />
+        )}
+      </dd>
+    </div>
   )
 }
 
@@ -146,77 +148,72 @@ function ExcelButton({
   )
 }
 
-function Section({
-  title,
+// Longer cells wrap, at a width that keeps the row low; shorter ones stay whole.
+const ONE_LINE = 44
+
+/** One table of text, in its own frame. */
+function CellTable({
   headers,
   rows,
   loading,
   failed,
   skeletonRows,
-  file,
-  sheet,
 }: {
-  title: string
   headers: string[]
-  rows: Cell[][]
+  rows: { id: string; cells: Cell[] }[]
   loading: boolean
   failed: boolean
   skeletonRows: number
-  file: string
-  sheet: string
 }) {
   const tc = useTranslations('app.common')
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardAction>
-          <ExcelButton
-            disabled={loading || failed}
-            onClick={() =>
-              void downloadSheet(file, sheet, headers, rows).catch(() =>
-                toast.error(tc('somethingWrong')),
-              )
-            }
-          />
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {headers.map((header) => (
-                <TableHead key={header}>{header}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <TableSkeleton columns={headers.length} rows={skeletonRows} />
-            ) : failed ? (
-              <TableMessage columns={headers.length}>{tc('loadFailed')}</TableMessage>
-            ) : rows.length === 0 ? (
-              <TableMessage columns={headers.length}>{tc('noRecord')}</TableMessage>
-            ) : (
-              rows.map((row, index) => (
-                <TableRow key={index}>
-                  {row.map((cell, column) => (
-                    <TableCell key={column} className="max-w-80 whitespace-normal">
-                      {cell}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+    <div className="overflow-x-auto rounded-xl border bg-card">
+      <Table>
+        <TableHeader>
+          <TableRow className="bg-muted/50 hover:bg-muted/50">
+            {headers.map((header) => (
+              <TableHead key={header} className="first:pl-4 last:pr-4">
+                {header}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {loading ? (
+            <TableSkeleton columns={headers.length} rows={skeletonRows} />
+          ) : failed ? (
+            <TableMessage columns={headers.length}>{tc('loadFailed')}</TableMessage>
+          ) : rows.length === 0 ? (
+            <TableMessage columns={headers.length}>{tc('noRecord')}</TableMessage>
+          ) : (
+            rows.map((row) => (
+              <TableRow key={row.id}>
+                {row.cells.map((cell, column) => (
+                  <TableCell
+                    key={column}
+                    className={cn(
+                      'first:pl-4 first:text-muted-foreground last:pr-4 nth-2:font-medium',
+                      cell.length > ONE_LINE &&
+                        'max-w-md min-w-72 [overflow-wrap:anywhere] whitespace-normal',
+                    )}
+                  >
+                    {cell}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
+    </div>
   )
 }
 
-/** Dashboard.tsx:229-286: each file holds the rows on screen. */
-function RecentTables({
+const LATEST = ['organizations', 'sites', 'users'] as const
+
+/** Dashboard.tsx:229-286: the newest records of one kind at a time; each file holds the rows on
+ * screen. */
+function LatestAdditions({
   landing,
   loading,
   failed,
@@ -226,72 +223,100 @@ function RecentTables({
   failed: boolean
 }) {
   const t = useTranslations('admin.dashboard')
+  const tc = useTranslations('app.common')
   const date = useFormatDate()
+  const [shown, setShown] = useState<(typeof LATEST)[number]>('organizations')
   const c = (key: string) => t(`columns.${key}`)
-  const orgs = {
-    headers: [
-      c('date'),
-      c('organization'),
-      c('description'),
-      c('measurementYear'),
-      c('expiryDate'),
-    ],
-    rows: (landing?.recentOrganizations ?? []).map((o) => [
-      date(o.createdAt),
-      o.companyName,
-      o.about,
-      o.measurementYear,
-      date(o.expiryDate),
-    ]),
+  const tables = {
+    organizations: {
+      headers: [
+        c('date'),
+        c('organization'),
+        c('description'),
+        c('measurementYear'),
+        c('expiryDate'),
+      ],
+      rows: (landing?.recentOrganizations ?? []).map((o) => ({
+        id: o.id,
+        cells: [date(o.createdAt), o.companyName, o.about, o.measurementYear, date(o.expiryDate)],
+      })),
+      skeletonRows: 5,
+      sheet: 'Organizations',
+    },
+    sites: {
+      headers: [c('date'), c('organization'), c('site'), c('measurementYear'), c('expiryDate')],
+      rows: (landing?.recentSites ?? []).map((s) => ({
+        id: s.id,
+        cells: [
+          date(s.createdAt),
+          s.companyName ?? '',
+          s.name,
+          s.measurementYear ?? '',
+          date(s.expiryDate),
+        ],
+      })),
+      skeletonRows: 10,
+      sheet: 'Sites',
+    },
+    users: {
+      headers: [c('date'), c('organization'), c('name'), c('email'), c('active')],
+      rows: (landing?.recentUsers ?? []).map((u) => ({
+        id: u.id,
+        cells: [
+          date(u.createdAt),
+          u.companyName ?? '',
+          u.name,
+          u.email,
+          u.isActive ? t('activeTrue') : t('activeFalse'),
+        ],
+      })),
+      skeletonRows: 10,
+      sheet: 'Users',
+    },
   }
-  const sites = {
-    headers: [c('date'), c('organization'), c('site'), c('measurementYear'), c('expiryDate')],
-    rows: (landing?.recentSites ?? []).map((s) => [
-      date(s.createdAt),
-      s.companyName ?? '',
-      s.name,
-      s.measurementYear ?? '',
-      date(s.expiryDate),
-    ]),
-  }
-  const users = {
-    headers: [c('date'), c('organization'), c('name'), c('email'), c('active')],
-    rows: (landing?.recentUsers ?? []).map((u) => [
-      date(u.createdAt),
-      u.companyName ?? '',
-      u.name,
-      u.email,
-      u.isActive ? t('activeTrue') : t('activeFalse'),
-    ]),
-  }
-  const state = { loading, failed }
+  const { headers, rows, skeletonRows, sheet } = tables[shown]
   return (
-    <>
-      <Section
-        title={t('sections.organizations')}
-        {...orgs}
-        {...state}
-        skeletonRows={5}
-        file="latest-organizations-additions"
-        sheet="Organizations"
+    <PageSection
+      title={t('latest')}
+      actions={
+        <>
+          <ToggleGroup
+            aria-label={t('latest')}
+            spacing={0}
+            value={[shown]}
+            onValueChange={([picked]) => {
+              const next = LATEST.find((kind) => kind === picked)
+              if (next) setShown(next)
+            }}
+          >
+            {LATEST.map((kind) => (
+              <ToggleGroupItem key={kind} value={kind}>
+                {t(`tabs.${kind}`)}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <ExcelButton
+            disabled={loading || failed}
+            onClick={() =>
+              void downloadSheet(
+                `latest-${shown}-additions`,
+                sheet,
+                headers,
+                rows.map(({ cells }) => cells),
+              ).catch(() => toast.error(tc('somethingWrong')))
+            }
+          />
+        </>
+      }
+    >
+      <CellTable
+        headers={headers}
+        rows={rows}
+        loading={loading}
+        failed={failed}
+        skeletonRows={skeletonRows}
       />
-      <Section
-        title={t('sections.sites')}
-        {...sites}
-        {...state}
-        skeletonRows={10}
-        file="latest-sites-additions"
-        sheet="Sites"
-      />
-      <Section
-        title={t('sections.users')}
-        {...users}
-        {...state}
-        skeletonRows={10}
-        file="latest-users-additions"
-        sheet="Users"
-      />
-    </>
+    </PageSection>
   )
 }
 
@@ -319,7 +344,6 @@ function LoginActivity({
   onSearch: (next: StaffSearch) => void
 }) {
   const t = useTranslations('admin.dashboard')
-  const tc = useTranslations('app.common')
   const cells = useLoginCells()
   const [exporting, setExporting] = useState(false)
   const range = { from: search.from, to: search.to }
@@ -341,41 +365,19 @@ function LoginActivity({
   }
 
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle>{t('sections.logins')}</CardTitle>
-        <CardAction>
-          <ExcelButton onClick={() => void exportAll()} pending={exporting} />
-        </CardAction>
-      </CardHeader>
-      <CardContent className="grid gap-3">
+    <PageSection
+      title={t('sections.logins')}
+      actions={<ExcelButton onClick={() => void exportAll()} pending={exporting} />}
+    >
+      <div className="grid gap-3">
         <DateFilter key={`${range.from}|${range.to}`} search={search} onSearch={onSearch} />
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {headers.map((header) => (
-                <TableHead key={header}>{header}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {logins.isPending ? (
-              <TableSkeleton columns={headers.length} rows={search.pageSize} />
-            ) : logins.isError ? (
-              <TableMessage columns={headers.length}>{tc('loadFailed')}</TableMessage>
-            ) : data && data.items.length > 0 ? (
-              data.items.map((row) => (
-                <TableRow key={row.id}>
-                  {cells(row).map((cell, column) => (
-                    <TableCell key={column}>{cell}</TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableMessage columns={headers.length}>{tc('noRecord')}</TableMessage>
-            )}
-          </TableBody>
-        </Table>
+        <CellTable
+          headers={headers}
+          rows={(data?.items ?? []).map((row) => ({ id: row.id, cells: cells(row) }))}
+          loading={logins.isPending}
+          failed={logins.isError}
+          skeletonRows={search.pageSize}
+        />
         {data && data.total > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -399,8 +401,8 @@ function LoginActivity({
             />
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </PageSection>
   )
 }
 
@@ -449,10 +451,12 @@ function DateFilter({
           <FieldLabel htmlFor="login-to">{t('to')}</FieldLabel>
           <Input id="login-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </Field>
-        <Button type="submit">{t('apply')}</Button>
+        <Button type="submit" variant="outline">
+          {t('apply')}
+        </Button>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           disabled={!from && !to}
           onClick={() => onSearch({ page: 1, pageSize: 10 })}
         >

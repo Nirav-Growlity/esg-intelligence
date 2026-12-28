@@ -34,6 +34,9 @@ class Context:
     # The HTTP request, set only by the HTTP layer. Operations that change the caller's session
     # (password change, login as) read it in `after_save`, never in `execute`.
     request: HttpRequest | None = None
+    # An object the server already holds that a created entry gets as its Supporting Document:
+    # the bill a proposal was read from (agents.confirm). Never taken from input.
+    attachment_key: str | None = None
 
     def signed_in(self) -> Principal:
         if self.principal is None:

@@ -51,6 +51,7 @@ APPROVE = "U A A D D D A D D D D D"
 # manage and approve; Admin User none of the factor keys).
 MATRIX = {
     "GET catalog": READ,
+    "GET overview": READ,
     "GET sets": READ,
     "GET rows": READ,
     "GET diff": READ,
@@ -137,6 +138,7 @@ def call(action: str, client: Client, world: World) -> Any:
     if action.startswith("GET "):
         reads: dict[str, tuple[str, dict[str, Any]]] = {
             "GET catalog": (f"{base}/catalog", {"method": "defra"}),
+            "GET overview": (f"{base}/overview", {"method": "defra", "year": YEAR}),
             "GET sets": (
                 f"{base}/sets",
                 {"method": "defra", "questionCode": "Q1", "year": YEAR},

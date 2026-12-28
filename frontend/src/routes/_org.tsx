@@ -8,12 +8,14 @@ import {
   Gauge,
   LayoutDashboard,
   Lock,
+  ReceiptText,
   Settings,
   UserRound,
 } from 'lucide-react'
 import { useTranslations } from 'use-intl'
 
 import { AppShell, type NavItem } from '@/components/app-shell'
+import { Assistant, AssistantLauncher } from '@/components/assistant/assistant'
 import { NotificationBell } from '@/components/notifications/notification-bell'
 import { SettingsOverlay } from '@/components/settings/settings-window'
 import { SiteFooter } from '@/components/site-footer'
@@ -51,6 +53,7 @@ function OrgLayout() {
   const tr = useTranslations('reports')
   const tn = useTranslations('app.nav')
   const ta = useTranslations('agents')
+  const tdoc = useTranslations('documents')
   const tu = useTranslations('app.userMenu')
   const openSettings = useOpenSettings()
   const translation = effectiveState(features, 'translation')
@@ -75,6 +78,9 @@ function OrgLayout() {
           icon: Factory,
           activeFor: ENTRY.test(pathname) ? [pathname] : [],
         },
+        ...(session.org?.documentsEnabled
+          ? [{ to: '/documents', label: tdoc('nav'), icon: ReceiptText }]
+          : []),
         ...(session.user.role === 'org_admin'
           ? [{ to: '/intensity-metrics', label: ti('title'), icon: Gauge }]
           : []),
@@ -122,8 +128,15 @@ function OrgLayout() {
       ]}
       showTheme={effectiveState(features, 'theme_switch') === 'enabled'}
       language={translation}
-      headerActions={<NotificationBell />}
+      headerActions={
+        <>
+          {session.org?.assistantEnabled && <AssistantLauncher />}
+          <NotificationBell />
+        </>
+      }
       footer={!NO_FOOTER.test(pathname) && <SiteFooter />}
+      // Someone else may sign in from another tab; the conversation goes with its person.
+      aside={session.org?.assistantEnabled && <Assistant key={session.user.id} />}
     >
       <Outlet />
       <SettingsOverlay />

@@ -20,6 +20,7 @@ from accounts.operations.roles import EDITABLE_ACCESS, STAFF_EMAIL_MARK
 from accounts.operations.users import user_limit
 from accounts.principal import Principal
 from accounts.staff import STAFF_PERMISSIONS, grants_of
+from assistant import access as assistant
 from core.locale import COOKIES, SUPPORTED_LOCALES
 from core.problems import Problem
 from core.schema import Schema
@@ -52,6 +53,10 @@ class SessionOrg(Schema):
     expiry_date: datetime
     # Outside agents may act for this org's people (agents.AgentAccess).
     agents_enabled: bool = False
+    # People may send bills and spreadsheets to the built-in document reader (ADRs 0037, 0040).
+    documents_enabled: bool = False
+    # This person may open the assistant (ADR 0038).
+    assistant_enabled: bool = False
 
 
 class SessionStaff(Schema):
@@ -73,10 +78,15 @@ class SessionOut(Schema):
     site_gate: SiteGate
 
 
-def agents_enabled(org_id: UUID) -> bool:
-    from agents.models import AgentAccess
+def _agent_switches(org_id: UUID) -> dict[str, bool]:
+    from agents.auth import agents_enabled
+    from agents.builtin import DOCUMENTS_CLIENT
+    from documents import model
 
-    return AgentAccess.objects.filter(org_id=org_id, enabled=True).exists()
+    return {
+        "agents_enabled": agents_enabled(org_id),
+        "documents_enabled": model.available() and agents_enabled(org_id, DOCUMENTS_CLIENT),
+    }
 
 
 @router.get("/session", response=SessionOut, operation_id="accounts_session")
@@ -95,7 +105,8 @@ def session(request: HttpRequest) -> SessionOut:
         org=SessionOrg.model_validate(
             {
                 **SessionOrg.model_validate(org, from_attributes=True).model_dump(),
-                "agents_enabled": agents_enabled(org.pk),
+                **_agent_switches(org.pk),
+                "assistant_enabled": assistant.may_use(principal, org),
             }
         )
         if org

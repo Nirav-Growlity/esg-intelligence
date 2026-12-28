@@ -53,10 +53,7 @@ class Catalog(Schema):
     years: list[int]
 
 
-@router.get("/catalog", response={200: Catalog, **ERRORS}, operation_id="factors_catalog")
-def catalog(request: HttpRequest, method: MethodName) -> Catalog:
-    _principal(request)
-    locale = request_locale(request)
+def _questions(method: str, locale: str) -> list[Question]:
     now = timezone.now().year
     questions = []
     folder = FORMS_DIR / method
@@ -66,6 +63,14 @@ def catalog(request: HttpRequest, method: MethodName) -> Catalog:
             # Today's page reads `questions.title` in the page's locale (jsonLocale), not the form.
             title = question_text(code, "title", locale) or form.get("title") or code
             questions.append(Question(code=code, title=title))
+    return questions
+
+
+@router.get("/catalog", response={200: Catalog, **ERRORS}, operation_id="factors_catalog")
+def catalog(request: HttpRequest, method: MethodName) -> Catalog:
+    _principal(request)
+    now = timezone.now().year
+    questions = _questions(method, request_locale(request))
     # Today's year list: the current year down to 2015 (GetEmissionFactorValues.ts:103-110).
     return Catalog(questions=questions, years=list(range(now, FIRST_YEAR - 1, -1)))
 
@@ -147,6 +152,108 @@ def _in_effect(method: str, code: str, year: int) -> FactorYearSet | None:
     if method == Method.DEFRA:
         return sets.filter(year__lte=year).order_by("-year").first()
     return sets.filter(year=year).first()
+
+
+class SetRef(Schema):
+    id: UUID
+    year: int
+    revision: int
+    status: str
+    published_at: datetime | None
+
+
+class QuestionStatus(Question):
+    # The published set the lookup serves for the year (an earlier one on a DEFRA fallback).
+    in_effect: SetRef | None
+    # The year's open draft.
+    draft: SetRef | None
+
+
+class OpenDraft(Schema):
+    id: UUID
+    method: str
+    question_code: str
+    title: str
+    year: int
+    revision: int
+    status: str
+    created_at: datetime
+    contributors: list[Person]
+    changed: int
+    # Changed factors that moved more than the 10% `diff` warns about.
+    warnings: int
+
+
+class Overview(Schema):
+    # Every open draft, whichever method and year; the newest first.
+    drafts: list[OpenDraft]
+    questions: list[QuestionStatus]
+
+
+class OverviewFilters(Schema):
+    method: MethodName
+    year: int
+
+
+@router.get("/overview", response={200: Overview, **ERRORS}, operation_id="factors_overview")
+def overview(request: HttpRequest, filters: Query[OverviewFilters]) -> Overview:
+    """Where every question of a method stands in a year, and the drafts that are still open."""
+    _principal(request)
+    locale = request_locale(request)
+    drafts = list(
+        FactorYearSet.objects.filter(status=YearSetStatus.DRAFT).order_by("-created_at", "-id")
+    )
+    published = FactorYearSet.objects.filter(
+        method=filters.method, status=YearSetStatus.PUBLISHED, year__lte=filters.year
+    ).order_by("year")
+    if filters.method != "defra":
+        published = published.filter(year=filters.year)
+    # Oldest first, so the latest year is the one left for each question.
+    in_effect = {s.question_code: s for s in published}
+    year_drafts = {
+        d.question_code: d for d in drafts if (d.method, d.year) == (filters.method, filters.year)
+    }
+    people = _people({person for d in drafts for person in d.contributors})
+
+    def ref(year_set: FactorYearSet | None) -> SetRef | None:
+        if year_set is None:
+            return None
+        return SetRef(
+            id=year_set.pk,
+            year=year_set.year,
+            revision=year_set.revision,
+            status=_status(year_set),
+            published_at=year_set.published_at,
+        )
+
+    def open_draft(draft: FactorYearSet) -> OpenDraft:
+        changed, warnings = publication.change_counts(draft)
+        return OpenDraft(
+            id=draft.pk,
+            method=draft.method,
+            question_code=draft.question_code,
+            title=question_text(draft.question_code, "title", locale) or draft.question_code,
+            year=draft.year,
+            revision=draft.revision,
+            status=_status(draft),
+            created_at=draft.created_at,
+            contributors=[people[c] for c in draft.contributors if c in people],
+            changed=changed,
+            warnings=warnings,
+        )
+
+    return Overview(
+        drafts=[open_draft(d) for d in drafts],
+        questions=[
+            QuestionStatus(
+                code=q.code,
+                title=q.title,
+                in_effect=ref(in_effect.get(q.code)),
+                draft=ref(year_drafts.get(q.code)),
+            )
+            for q in _questions(filters.method, locale)
+        ],
+    )
 
 
 class SetFilters(Schema):

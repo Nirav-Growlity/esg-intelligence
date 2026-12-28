@@ -28,6 +28,17 @@ class OrgScopedManager[M: models.Model](models.Manager[M]):
         return queryset.none()
 
 
+class PersonScopedManager[M: models.Model](models.Manager[M]):
+    """For `person` models: the acting person's own rows, and none while staff act as them."""
+
+    def get_queryset(self) -> models.QuerySet[M]:
+        queryset = super().get_queryset()
+        scope = current()
+        if scope.kind != "org" or scope.user_id is None or scope.impersonator_id is not None:
+            return queryset.none()
+        return queryset.filter(org_id=scope.org_id, user_id=scope.user_id)
+
+
 class TenantManager[M: models.Model](models.Manager[M]):
     """For the organizations table: the active org; every org in platform and auth scope."""
 

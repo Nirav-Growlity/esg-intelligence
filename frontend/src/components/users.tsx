@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { Link } from '@tanstack/react-router'
 import { MailPlus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -9,7 +10,11 @@ import { z } from 'zod'
 import { useAccountsResendInvite } from '@/api/generated/accounts/accounts'
 import type { UserRow } from '@/api/generated/model'
 import { useUsersCreate, useUsersDelete, useUsersUpdate } from '@/api/generated/users/users'
+import { Breakable } from '@/components/admin/breakable'
+import { WaitingBadge } from '@/components/admin/org-badges'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { PersonAvatar } from '@/components/person-avatar'
+import { SearchSelect } from '@/components/search-select'
 import { type Option, SimpleSelect } from '@/components/simple-select'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -57,30 +62,37 @@ export function StatusBadge({ row }: { row: Pick<UserRow, 'isActive' | 'status'>
   )
 }
 
+/** Users as rows: who they are, what they may do and whether they are in. Across organizations
+ * (`showOrg`) each names its organization too. */
 export function UsersTable({
   rows,
   loading,
   error,
   showOrg,
-  emptyText,
+  linkOrg,
+  empty,
+  waiting,
   actions,
 }: {
   rows: UserRow[] | undefined
   loading: boolean
   error: boolean
   showOrg: boolean
-  emptyText: string
+  /** The reader may open organizations, so the name leads to that one's users. */
+  linkOrg?: boolean
+  empty: ReactNode
+  /** Users with a change waiting for Super Admin approval. */
+  waiting?: ReadonlySet<string>
   actions: (row: UserRow) => ReactNode
 }) {
   const t = useTranslations('app')
-  const columns = showOrg ? 6 : 5
+  const columns = showOrg ? 5 : 4
   return (
     <div className="overflow-x-auto rounded-xl border bg-card">
-      <Table>
+      <Table className={showOrg ? 'min-w-[52rem]' : 'min-w-[36rem]'}>
         <TableHeader>
           <TableRow className="bg-muted/50 hover:bg-muted/50">
             <TableHead>{t('users.columns.name')}</TableHead>
-            <TableHead>{t('users.columns.email')}</TableHead>
             {showOrg && <TableHead>{t('users.columns.organization')}</TableHead>}
             <TableHead>{t('users.columns.role')}</TableHead>
             <TableHead>{t('users.columns.status')}</TableHead>
@@ -95,21 +107,43 @@ export function UsersTable({
           ) : error ? (
             <TableMessage columns={columns}>{t('common.loadFailed')}</TableMessage>
           ) : !rows?.length ? (
-            <TableMessage columns={columns}>{emptyText}</TableMessage>
+            <TableMessage columns={columns}>{empty}</TableMessage>
           ) : (
             rows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell className="font-medium">{row.name}</TableCell>
-                <TableCell className="text-muted-foreground">{row.email}</TableCell>
+                <TableCell className="max-w-80 whitespace-normal">
+                  <span className="flex items-center gap-2.5">
+                    <PersonAvatar name={row.name} />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      <span className="block font-medium">{row.name}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        <Breakable text={row.email} />
+                      </span>
+                    </span>
+                  </span>
+                </TableCell>
                 {showOrg && (
-                  <TableCell>
-                    <span className="block">{row.companyName}</span>
-                    <span className="text-xs text-muted-foreground">{row.orgCode}</span>
+                  <TableCell className="max-w-72 whitespace-normal">
+                    {linkOrg && row.orgId ? (
+                      <Link
+                        to="/admin/organization/$orgId/users"
+                        params={{ orgId: row.orgId }}
+                        className="rounded-sm outline-none hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        {row.companyName}
+                      </Link>
+                    ) : (
+                      row.companyName
+                    )}
+                    <span className="block text-xs text-muted-foreground">{row.orgCode}</span>
                   </TableCell>
                 )}
                 <TableCell>{t(`roles.${row.role}` as 'roles.user')}</TableCell>
                 <TableCell>
-                  <StatusBadge row={row} />
+                  <span className="flex flex-wrap items-center gap-1">
+                    <StatusBadge row={row} />
+                    {waiting?.has(row.id) && <WaitingBadge />}
+                  </span>
                 </TableCell>
                 <TableCell className="text-right">{actions(row)}</TableCell>
               </TableRow>
@@ -121,8 +155,17 @@ export function UsersTable({
   )
 }
 
-/** Edit, resend invite (invited accounts only) and delete for one user row. */
-export function UserActions({ row, canManage }: { row: UserRow; canManage: boolean }) {
+/** Edit, resend invite (invited accounts only) and delete for one user row, each for staff who
+ * hold its grant. */
+export function UserActions({
+  row,
+  canEdit,
+  canDelete,
+}: {
+  row: UserRow
+  canEdit: boolean
+  canDelete: boolean
+}) {
   const t = useTranslations('app')
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -130,7 +173,7 @@ export function UserActions({ row, canManage }: { row: UserRow; canManage: boole
   const remove = useUsersDelete()
   const refresh = useRefreshUsers()
   const refreshApprovals = useRefreshApprovals()
-  if (!canManage) return null
+  if (!canEdit && !canDelete) return null
 
   const resendInvite = async () => {
     try {
@@ -158,25 +201,29 @@ export function UserActions({ row, canManage }: { row: UserRow; canManage: boole
       <DropdownMenu>
         <DropdownMenuTrigger
           render={<Button variant="ghost" size="icon-sm" />}
-          aria-label={t('common.actions')}
+          aria-label={`${t('common.actions')}: ${row.name}`}
         >
           <MoreHorizontal />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuItem onClick={() => setEditing(true)}>
-            <Pencil />
-            {t('common.edit')}
-          </DropdownMenuItem>
-          {row.status === 'invited' && (
+          {canEdit && (
+            <DropdownMenuItem onClick={() => setEditing(true)}>
+              <Pencil />
+              {t('common.edit')}
+            </DropdownMenuItem>
+          )}
+          {canEdit && row.status === 'invited' && (
             <DropdownMenuItem onClick={() => void resendInvite()}>
               <MailPlus />
               {t('users.resendInvite')}
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
-            <Trash2 />
-            {t('common.delete')}
-          </DropdownMenuItem>
+          {canDelete && (
+            <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
+              <Trash2 />
+              {t('common.delete')}
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <EditUserDialog user={editing ? row : null} onClose={() => setEditing(false)} />
@@ -232,7 +279,9 @@ function EditUserDialog({ user, onClose }: { user: UserRow | null; onClose: () =
         <form id="edit-user" className="grid gap-4" onSubmit={(e) => void submit(e)} noValidate>
           <div className="grid gap-0.5 text-sm">
             <span className="font-medium">{user?.name}</span>
-            <span className="text-muted-foreground">{user?.email}</span>
+            <span className="text-muted-foreground">
+              <Breakable text={user?.email ?? ''} />
+            </span>
           </div>
           <Field data-invalid={!!errors.role}>
             <FieldLabel htmlFor="edit-role">{t('users.fields.role')}</FieldLabel>
@@ -368,11 +417,12 @@ export function CreateUserDialog({
                 control={form.control}
                 name="orgId"
                 render={({ field }) => (
-                  <SimpleSelect
+                  <SearchSelect
                     id="new-user-org"
                     value={field.value}
                     onChange={field.onChange}
                     options={orgs}
+                    emptyText={t('common.noRecord')}
                     invalid={!!errors.orgId}
                   />
                 )}

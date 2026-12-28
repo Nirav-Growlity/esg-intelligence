@@ -44,10 +44,12 @@ import type {
   FactorsEditDraftParams,
   FactorsImportWorkbookBody,
   FactorsImportWorkbookParams,
+  FactorsOverviewParams,
   FactorsPublishParams,
   FactorsSetsParams,
   FactorsStartDraftParams,
   ImportWorkbookResult,
+  Overview,
   Problem,
   PublishDraftResult,
   SetRows,
@@ -1093,6 +1095,165 @@ export const useFactorsImportWorkbook = <TError = ErrorType<Problem>, TContext =
 > => {
   return useMutation(getFactorsImportWorkbookMutationOptions(options), queryClient)
 }
+export const getFactorsOverviewUrl = (params: FactorsOverviewParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/factors/overview?${stringifiedParams}`
+    : `/api/v1/factors/overview`
+}
+
+/**
+ * Where every question of a method stands in a year, and the drafts that are still open.
+ * @summary Overview
+ */
+export const factorsOverview = async (
+  params: FactorsOverviewParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Overview> => {
+  return apiFetch<Overview>(getFactorsOverviewUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFactorsOverviewQueryKey = (params?: FactorsOverviewParams) => {
+  const queryKey = [`/api/v1/factors/overview`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof factorsOverview>>,
+    ErrorType<Problem>
+  >
+}
+
+export const getFactorsOverviewQueryOptions = <
+  TData = Awaited<ReturnType<typeof factorsOverview>>,
+  TError = ErrorType<Problem>,
+>(
+  params: FactorsOverviewParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof factorsOverview>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFactorsOverviewQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof factorsOverview>>> = ({ signal }) =>
+    factorsOverview(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof factorsOverview>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof factorsOverview>>, TError> }
+}
+
+export type FactorsOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof factorsOverview>>>
+export type FactorsOverviewQueryError = ErrorType<Problem>
+
+/**
+ * Where every question of a method stands in a year, and the drafts that are still open.
+ * @summary Overview
+ */
+export function useFactorsOverview<
+  TData = Awaited<ReturnType<typeof factorsOverview>>,
+  TError = ErrorType<Problem>,
+>(
+  params: FactorsOverviewParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof factorsOverview>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof factorsOverview>>,
+          TError,
+          Awaited<ReturnType<typeof factorsOverview>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof factorsOverview>>, TError>
+}
+/**
+ * Where every question of a method stands in a year, and the drafts that are still open.
+ * @summary Overview
+ */
+export function useFactorsOverview<
+  TData = Awaited<ReturnType<typeof factorsOverview>>,
+  TError = ErrorType<Problem>,
+>(
+  params: FactorsOverviewParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof factorsOverview>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof factorsOverview>>,
+          TError,
+          Awaited<ReturnType<typeof factorsOverview>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof factorsOverview>>, TError>
+}
+/**
+ * Where every question of a method stands in a year, and the drafts that are still open.
+ * @summary Overview
+ */
+export function useFactorsOverview<
+  TData = Awaited<ReturnType<typeof factorsOverview>>,
+  TError = ErrorType<Problem>,
+>(
+  params: FactorsOverviewParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof factorsOverview>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof factorsOverview>>, TError>
+}
+/**
+ * Where every question of a method stands in a year, and the drafts that are still open.
+ * @summary Overview
+ */
+export function useFactorsOverview<
+  TData = Awaited<ReturnType<typeof factorsOverview>>,
+  TError = ErrorType<Problem>,
+>(
+  params: FactorsOverviewParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof factorsOverview>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof factorsOverview>>, TError>
+} {
+  const queryOptions = getFactorsOverviewQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof factorsOverview>>, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getFactorsPublishUrl = (params?: FactorsPublishParams) => {
   const normalizedParams = new URLSearchParams()
 

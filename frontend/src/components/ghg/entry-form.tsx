@@ -63,6 +63,7 @@ export function EntryForm({
   month,
   year,
   editing,
+  proposal,
   onDone,
 }: {
   config: FormConfig
@@ -71,6 +72,9 @@ export function EntryForm({
   month: number
   year: number
   editing: EntryRow | null
+  /** An entry read from a bill, not saved yet: its answers so far and where they go. It keeps
+   * the bill as its Supporting Document, so the form asks for none. */
+  proposal?: { values: Values; save: (payload: Values) => Promise<void> }
   onDone: () => void
 }) {
   const t = useTranslations('ghg.form')
@@ -79,7 +83,11 @@ export function EntryForm({
   const goTo = useGoToEntry()
   const refresh = useRefreshEntries()
   const { code, methodology } = step
-  const fresh: Values = useMemo(() => (methodology ? { methodology } : {}), [methodology])
+  const start = proposal?.values
+  const fresh: Values = useMemo(
+    () => start ?? (methodology ? { methodology } : {}),
+    [start, methodology],
+  )
   const fileId = config.fields.find((f) => f.type === 'file')?.id
   // The file field holds the stored key while the entry keeps its file; a key sent back keeps it.
   // ADR 0024 (5): today's form sent the field empty and the edit dropped the file.
@@ -160,6 +168,11 @@ export function EntryForm({
 
   const save = async (payload: Values): Promise<boolean> => {
     try {
+      if (proposal) {
+        await proposal.save(payload)
+        onDone()
+        return true
+      }
       if (editing) {
         await ghgUpdateEntry(
           { entryId: editing.id, questionCode: code, year, formPayload: payload },
@@ -221,6 +234,7 @@ export function EntryForm({
   const fields = config.fields.filter(
     (f) =>
       (DRAWN.has(f.type) || isRouteWidget(f)) &&
+      !(proposal && f.type === 'file') &&
       !(routeWidget && f.type === 'airport_autocomplete') &&
       !(methodology && f.id === 'methodology') &&
       isVisible(config, f, values, year, context),
@@ -230,9 +244,9 @@ export function EntryForm({
     <form
       noValidate
       onSubmit={(event) => void form.handleSubmit(save)(event)}
-      className="grid gap-5"
+      className="grid grid-cols-[minmax(0,1fr)] gap-5"
     >
-      <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
         {fields.map((field) =>
           isRouteWidget(field) ? (
             <FlightRoute
@@ -267,7 +281,7 @@ export function EntryForm({
           className="mr-auto"
           onClick={() => {
             form.reset(fresh)
-            onDone()
+            if (!proposal) onDone()
           }}
         >
           <RotateCcw data-icon="inline-start" />
@@ -283,20 +297,22 @@ export function EntryForm({
           year={year}
           entryId={editing?.id ?? null}
         />
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isSubmitting || uploading}
-          onClick={() => void saveAndContinue()}
-        >
-          {t('saveContinue', {
-            month: intl.dateTime(new Date(Date.UTC(next.year, next.month - 1, 1)), {
-              month: 'short',
-              year: 'numeric',
-              timeZone: 'UTC',
-            }),
-          })}
-        </Button>
+        {!proposal && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isSubmitting || uploading}
+            onClick={() => void saveAndContinue()}
+          >
+            {t('saveContinue', {
+              month: intl.dateTime(new Date(Date.UTC(next.year, next.month - 1, 1)), {
+                month: 'short',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }),
+            })}
+          </Button>
+        )}
         <Button ref={saveButton} type="submit" disabled={uploading} pending={isSubmitting}>
           {t('save')}
         </Button>

@@ -2,6 +2,7 @@ import { useTranslations } from 'use-intl'
 
 import { useFactorsSetRows } from '@/api/generated/factors/factors'
 import type { SetSummary } from '@/api/generated/model'
+import { EmptyState } from '@/components/admin/empty-state'
 import { FactorTable } from '@/components/factors/factor-table'
 import { Badge } from '@/components/ui/badge'
 import { errorMessage } from '@/lib/errors'
@@ -9,12 +10,10 @@ import { useFormatDate } from '@/lib/format'
 
 /** The set the lookup serves for (question, year): on DEFRA it may be an earlier year's. */
 export function PublishedSet({
-  question,
   year,
   inEffect,
   fromYear,
 }: {
-  question: string
   year: number
   inEffect: SetSummary | null
   fromYear: number | null
@@ -25,38 +24,39 @@ export function PublishedSet({
   const rows = useFactorsSetRows(inEffect?.id ?? '', { query: { enabled: inEffect !== null } })
 
   return (
-    <section aria-labelledby="published-title" className="grid gap-4">
-      <div className="grid gap-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="published-title" className="text-base font-medium">
-            {t('setTitle', { question, year })}
-          </h2>
-          {inEffect && fromYear !== null && fromYear !== year && (
-            <Badge variant="outline">{t('fromYear', { year: fromYear })}</Badge>
-          )}
-          {inEffect && (
-            <Badge variant="secondary" className="tabular-nums">
-              {t('revision', { revision: inEffect.revision })}
-            </Badge>
-          )}
+    <section aria-label={t('overview.published')}>
+      {inEffect ? (
+        <FactorTable
+          columns={rows.data?.columns ?? []}
+          rows={rows.data?.rows}
+          loading={rows.isPending}
+          error={rows.isError ? errorMessage(rows.error, tc('loadFailed')) : undefined}
+          about={
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+              <Badge variant="secondary" className="tabular-nums">
+                {t('revision', { revision: inEffect.revision })}
+              </Badge>
+              {fromYear !== null && fromYear !== year && (
+                <Badge variant="outline">{t('fromYear', { year: fromYear })}</Badge>
+              )}
+              {inEffect.publishedAt && (
+                <span className="text-muted-foreground">
+                  {inEffect.publishedBy
+                    ? t('publishedBy', {
+                        date: formatDate(inEffect.publishedAt, true),
+                        name: inEffect.publishedBy.name,
+                      })
+                    : t('publishedAt', { date: formatDate(inEffect.publishedAt, true) })}
+                </span>
+              )}
+            </p>
+          }
+        />
+      ) : (
+        <div className="rounded-xl border">
+          <EmptyState title={t('noPublished')} />
         </div>
-        {inEffect?.publishedAt && (
-          <p className="text-sm text-muted-foreground">
-            {inEffect.publishedBy
-              ? t('publishedBy', {
-                  date: formatDate(inEffect.publishedAt, true),
-                  name: inEffect.publishedBy.name,
-                })
-              : t('publishedAt', { date: formatDate(inEffect.publishedAt, true) })}
-          </p>
-        )}
-      </div>
-      <FactorTable
-        columns={rows.data?.columns ?? []}
-        rows={inEffect ? rows.data?.rows : []}
-        loading={inEffect !== null && rows.isPending}
-        error={rows.isError ? errorMessage(rows.error, tc('loadFailed')) : undefined}
-      />
+      )}
     </section>
   )
 }

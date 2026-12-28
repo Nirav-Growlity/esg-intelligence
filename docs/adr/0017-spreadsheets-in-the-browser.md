@@ -1,6 +1,6 @@
 # 0017 Spreadsheets in the browser
 
-- Status: accepted
+- Status: accepted; amended by ADR 0040
 - Date: 2026-12-15
 - Decided by: the owner, during M4
 

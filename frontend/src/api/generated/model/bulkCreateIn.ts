@@ -9,6 +9,7 @@ export interface BulkCreateIn {
   entries?: unknown
   importId?: unknown
   month?: unknown
+  once?: boolean
   questionCode?: unknown
   rowIndices?: unknown
   siteId?: unknown

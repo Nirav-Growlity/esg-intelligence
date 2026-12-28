@@ -1,16 +1,18 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
-import { Plus } from 'lucide-react'
+import { Plus, UsersRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import { useAccountsUsers } from '@/api/generated/accounts/accounts'
-import { useOrgsList } from '@/api/generated/orgs/orgs'
-import { ExpandingSearch } from '@/components/expanding-search'
+import { useApprovalsWaitingChanges } from '@/api/generated/approvals/approvals'
+import { EmptyState } from '@/components/admin/empty-state'
+import { SearchField } from '@/components/admin/search-field'
 import { PageHeader } from '@/components/page-header'
 import { Pager } from '@/components/pager'
-import { SimpleSelect } from '@/components/simple-select'
+import { SearchSelect } from '@/components/search-select'
 import { Button } from '@/components/ui/button'
 import { CreateUserDialog, UserActions, UsersTable } from '@/components/users'
+import { useAllOrgs } from '@/lib/admin/orgs'
 import { requireGrant, useSession } from '@/lib/session'
 import { useDebounced } from '@/lib/use-debounced'
 
@@ -41,7 +43,11 @@ function UsersPage() {
   const settled = useDebounced(search)
   useEffect(() => {
     if (settled !== (filters.search ?? '')) {
-      void navigate({ search: (p) => ({ ...p, search: settled || undefined, page: undefined }) })
+      void navigate({
+        search: (p) => ({ ...p, search: settled || undefined, page: undefined }),
+        replace: true,
+        resetScroll: false,
+      })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the settled text drives this
   }, [settled])
@@ -53,11 +59,13 @@ function UsersPage() {
     page,
     pageSize: '25',
   })
-  const orgs = useOrgsList({ pageSize: 'all' })
-  const orgOptions = (orgs.data?.items ?? []).map((o) => ({
+  const waiting = useApprovalsWaitingChanges({ targetType: 'users' })
+  const orgOptions = (useAllOrgs().data?.items ?? []).map((o) => ({
     value: o.id,
     label: `${o.companyName} (${o.orgCode})`,
   }))
+
+  const filtered = Boolean(filters.orgId || filters.search)
 
   return (
     <>
@@ -72,21 +80,27 @@ function UsersPage() {
           )
         }
       />
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <ExpandingSearch
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <SearchField
+          className="sm:w-80"
           label={t('users.searchLabel')}
-          placeholder={t('common.search')}
           value={search}
           onChange={setSearch}
         />
-        <SimpleSelect
-          aria-label={ta('organizationFilter')}
-          className="w-64"
+        <SearchSelect
+          name={ta('organizationFilter')}
+          className="sm:w-72"
           value={filters.orgId ?? ''}
           onChange={(orgId) =>
-            void navigate({ search: (p) => ({ ...p, orgId: orgId || undefined, page: undefined }) })
+            void navigate({
+              search: (p) => ({ ...p, orgId: orgId || undefined, page: undefined }),
+              resetScroll: false,
+            })
           }
-          options={[{ value: '', label: ta('allOrganizations') }, ...orgOptions]}
+          options={orgOptions}
+          placeholder={ta('allOrganizations')}
+          emptyText={t('common.noRecord')}
+          clearable
         />
       </div>
       <UsersTable
@@ -94,11 +108,16 @@ function UsersPage() {
         loading={users.isPending}
         error={users.isError}
         showOrg
-        emptyText={t('common.noRecord')}
+        linkOrg={grants.includes('organizations.view')}
+        waiting={new Set(waiting.data?.targetIds ?? [])}
+        empty={
+          <EmptyState icon={UsersRound} title={filtered ? ta('emptySearch') : t('users.empty')} />
+        }
         actions={(row) => (
           <UserActions
             row={row}
-            canManage={grants.includes('users.update') || grants.includes('users.delete')}
+            canEdit={grants.includes('users.update')}
+            canDelete={grants.includes('users.delete')}
           />
         )}
       />

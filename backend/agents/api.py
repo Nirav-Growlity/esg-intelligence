@@ -12,6 +12,8 @@ from ninja.errors import HttpError
 from accounts.http_auth import SessionAuth
 from accounts.models import ClientRole, User
 from accounts.principal import Principal
+from agents.auth import agents_enabled
+from agents.builtin import DOCUMENTS_CLIENT
 from agents.idp import consent_details
 from agents.models import ActionStatus, AgentAccess, PendingAction
 from agents.operations import AgentAccessOut
@@ -73,9 +75,8 @@ def actions(request: HttpRequest, status: str = ActionStatus.PENDING) -> Actions
     people = dict(
         User.objects.filter(pk__in={a.on_behalf_of_id for a in found}).values_list("pk", "name")
     )
-    enabled = AgentAccess.objects.filter(org_id=user.org_id, enabled=True).exists()
     return ActionsOut(
-        enabled=enabled,
+        enabled=agents_enabled(user.org_id) or agents_enabled(user.org_id, DOCUMENTS_CLIENT),
         items=[
             ActionRow(
                 id=a.pk,
@@ -110,8 +111,10 @@ def access_of(request: HttpRequest, org_id: UUID) -> AgentAccessOut:
     principal: Principal = request.auth  # type: ignore[attr-defined]
     principal.require_staff("organizations.view")
     with scoped(current().platform()):
-        enabled = AgentAccess.objects.filter(org_id=org_id, enabled=True).exists()
-    return AgentAccessOut(org_id=org_id, enabled=enabled)
+        row = AgentAccess.objects.filter(org_id=org_id).first() or AgentAccess()
+    return AgentAccessOut(
+        org_id=org_id, enabled=row.enabled, documents_enabled=row.documents_enabled
+    )
 
 
 class ConsentOut(Schema):

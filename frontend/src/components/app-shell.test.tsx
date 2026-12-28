@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { toast } from 'sonner'
 import { IntlProvider } from 'use-intl'
 import { FileText, Files, Settings, UserRound } from 'lucide-react'
@@ -13,8 +13,17 @@ import { AppShell, type NavItem } from './app-shell'
 let pathname = '/'
 
 vi.mock('@tanstack/react-router', () => ({
-  Link: ({ to, children, ...rest }: { to: string; children?: ReactNode }) => (
-    <a href={to} {...rest}>
+  Link: ({
+    to,
+    search,
+    children,
+    ...rest
+  }: {
+    to: string
+    search?: true
+    children?: ReactNode
+  }) => (
+    <a href={to} data-search={search} {...rest}>
       {children}
     </a>
   ),
@@ -62,7 +71,12 @@ const NAV: NavItem[] = [
 
 const openSettings = vi.fn()
 
-function show(at: string, nav = NAV, language: 'enabled' | 'locked' | 'hidden' = 'hidden') {
+function show(
+  at: string,
+  nav = NAV,
+  language: 'enabled' | 'locked' | 'hidden' = 'hidden',
+  admin: Pick<ComponentProps<typeof AppShell>, 'crumbs' | 'palette'> = {},
+) {
   pathname = at
   const shell = () => (
     <IntlProvider locale="en" messages={messagesFor('en')} timeZone="UTC">
@@ -76,6 +90,7 @@ function show(at: string, nav = NAV, language: 'enabled' | 'locked' | 'hidden' =
         ]}
         showTheme
         language={language}
+        {...admin}
       >
         <p>page</p>
       </AppShell>
@@ -221,5 +236,61 @@ describe('AppShell', () => {
         .getAllByRole('option')
         .map((o) => o.textContent),
     ).toEqual(['Dashboard', 'Reports', 'Approvals', 'Roles', 'Manage Profile', 'Account Settings'])
+  })
+
+  it('leads back through the steps above a page, keeping the search where asked', () => {
+    show('/admin/emission-factors/Q1', NAV, 'hidden', {
+      crumbs: [
+        { label: 'Emission Factors', to: '/admin/emission-factors', keepSearch: true },
+        { label: 'Q1 Fuels' },
+      ],
+    })
+    const breadcrumb = screen.getByRole('navigation', { name: 'breadcrumb' })
+    const above = within(breadcrumb).getByRole('link', { name: 'Emission Factors' })
+    expect(above).toHaveAttribute('href', '/admin/emission-factors')
+    expect(above).toHaveAttribute('data-search', 'true')
+    expect(breadcrumb).toHaveTextContent('Demo IndustriesEmission FactorsQ1 Fuels')
+  })
+
+  it('shows what is open under its entry, which leaves the highlight to it', () => {
+    show('/admin/organization/o1', [
+      {
+        to: '/admin/organization',
+        label: 'Organizations',
+        current: false,
+        below: <a href="/admin/organization/o1">Aurelia Ceramics</a>,
+      },
+    ])
+    expect(within(sidebar()).getByRole('link', { name: 'Aurelia Ceramics' })).toBeVisible()
+    expect(within(sidebar()).getByRole('link', { name: 'Organizations' })).not.toHaveAttribute(
+      'aria-current',
+    )
+  })
+
+  it('finds more than pages where the panel offers it, by detail as well', () => {
+    const onQuery = vi.fn()
+    show('/', NAV, 'hidden', {
+      palette: {
+        groups: [
+          {
+            value: 'Organizations',
+            items: [
+              { id: 'o1', to: '/admin/organization/o1', label: 'Aurelia Ceramics', detail: 'AUR' },
+              { id: 'o2', to: '/admin/organization/o2', label: 'Kestrel Foods', detail: 'KES' },
+            ],
+          },
+        ],
+        placeholder: 'Organization, user or page',
+        onQuery,
+        searching: false,
+      },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }))
+    const palette = screen.getByRole('dialog')
+    fireEvent.change(within(palette).getByPlaceholderText('Organization, user or page'), {
+      target: { value: 'kes' },
+    })
+    expect(onQuery.mock.lastCall?.[0]).toBe('kes')
+    expect(within(palette).getByRole('option')).toHaveTextContent('Kestrel Foods')
   })
 })

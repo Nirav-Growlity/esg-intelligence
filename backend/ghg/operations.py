@@ -20,12 +20,13 @@ from typing import Any, Final
 from uuid import UUID
 
 import structlog
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, connection, transaction
 from django.db.models import Q
 from django.utils import timezone
 from pydantic import Field
 
 from accounts.models import User
+from agents.builtin import DOCUMENTS_FOLDER
 from audit.writer import record
 from core.messages import message
 from core.schema import Schema
@@ -183,6 +184,9 @@ class BulkCreateIn(Schema):
     row_indices: Any = Field(default=None)
     # Groups every batch of one upload in the audit log; a UUID when sent.
     import_id: Any = Field(default=None)
+    # Refuses an import id that already holds entries. A caller that gives each batch its own
+    # can send one again when its answer got lost, without saving it twice.
+    once: bool = False
 
 
 # The caller
@@ -802,7 +806,10 @@ def _claim(upload: UUID, caller: Caller, config: Mapping[str, Any], folder: str)
 def _delete_unused_after_commit(org: Organization, key: str, edited: UUID) -> None:
     """Today the edit deleted the old object at once, even when the other leg of a return flight
     still used it, so that leg's download failed. It goes after commit, only when no undeleted
-    entry uses it; a failure is logged, as today."""
+    entry uses it; a failure is logged, as today. A bill serves every entry read from it, some of
+    them not confirmed yet: `documents.discard_old` removes it when none is left."""
+    if key.startswith(f"{DOCUMENTS_FOLDER}/"):
+        return
     in_use = (
         Entry.objects.filter(org_id=org.pk, file_key=key, deleted_at__isnull=True)
         .exclude(pk=edited)
@@ -878,7 +885,7 @@ class CreateEntry(Operation[CreateEntryIn, SavedEntries]):
         key = (
             _claim(upload, caller, config, attachments.folder(org, site, year, month))
             if upload is not None
-            else None
+            else ctx.attachment_key
         )
 
         status = rules.approval_status(caller.user, org)
@@ -1637,6 +1644,14 @@ def _grid_index(value: Any) -> int | None:
     return int(number) if math.isfinite(number) and number == int(number) else None
 
 
+def _not_saved_yet(org: Organization, import_id: UUID) -> None:
+    with connection.cursor() as cursor:
+        # The first try may still be running.
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", [f"import:{import_id}"])
+    if Entry.objects.filter(org_id=org.pk, import_id=import_id).exists():
+        raise _refusal(409, "already_saved", "These entries were already saved")
+
+
 @register
 class BulkCreateEntries(Operation[BulkCreateIn, BulkSaved]):
     """E8: every row validated before any is calculated, the first calculation error stops the
@@ -1691,8 +1706,12 @@ class BulkCreateEntries(Operation[BulkCreateIn, BulkSaved]):
         def index_of(i: int) -> int | None:
             return _grid_index(indices[i]) if indices is not None else data.start_index + i
 
-        site = _site_for(caller, site_id)
         org = caller.require_org()
+        # Before anything that may have changed since: a site locked after the first try would
+        # otherwise read as "not saved".
+        if data.once and import_id is not None:
+            _not_saved_yet(org, import_id)
+        site = _site_for(caller, site_id)
         question = _question_for(code)
         _config(question.code, year, month, True)
         q17_on = code == "Q4" and caller.feature_on("ghg.scope3.defra")

@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { accessBadge, type AccessTone } from '@/lib/approvals/access'
 import { cn } from '@/lib/utils'
 
-export type Tone = AccessTone | 'danger' | 'primary'
+export type Tone = AccessTone | 'primary'
 
 const TONES: Record<Tone, string> = {
   warning: 'border-warning/40 bg-warning/10 text-warning',

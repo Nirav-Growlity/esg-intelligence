@@ -9,7 +9,7 @@ Maker-checker for GHG entries, staff change requests and edit-access requests (M
 - `holds.py`: `CHANGE_TYPES` (today's keys, each fixed to one operation), `hold(ctx, change_type, data, target_id=, org_id=)`, the value loaders and the comparison rules ported from `ChangeRequests.ts` (`comparable`, `diff`, `changed_since`, `full_form`), `waiting_target_ids`.
 - `operations/changes.py`: `approvals.decide_change` (approve or reject one request).
 - `operations/access.py`: `approvals.request_access` (201), `approvals.cancel_access`, `approvals.decide_access` (approve, reject, revoke).
-- `requests_api.py`: `GET /approvals/changes?view=pending|history`, `GET /approvals/changes/{id}`, `GET /approvals/changes/waiting?targetType=organizations|sites|users`, `GET /approvals/access?view=mine|pending|active|history`, `GET /approvals/pending_counts`.
+- `requests_api.py`: `GET /approvals/changes?view=pending|history&orgId=`, `GET /approvals/changes/{id}`, `GET /approvals/changes/waiting?targetType=organizations|sites|users`, `GET /approvals/access?view=mine|pending|active|history&orgId=`, `GET /approvals/pending_counts`. `orgId` narrows a list after the view's own permission check; it never widens it.
 
 ## Invariants
 

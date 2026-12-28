@@ -2,12 +2,8 @@ import { UserRound } from 'lucide-react'
 import type { ComponentProps } from 'react'
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { initials } from '@/lib/initials'
 import { cn } from '@/lib/utils'
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/)
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? (parts.at(-1)?.[0] ?? '') : '')).toUpperCase()
-}
 
 /** A person as their initials; decoration, since the name is always beside it or on the button. */
 export function PersonAvatar({

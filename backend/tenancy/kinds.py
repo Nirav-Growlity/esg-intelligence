@@ -10,10 +10,12 @@ from django.db import models
 #           `org_id` may be NULL (audit_log) writes its own policy for those rows.
 # tenant:   the organizations table itself, keyed by `id`.
 # identity: users and their sign-in data; a row is visible to its user, its org and staff.
+# person:   rows of one person of an org (tenancy.rls.person_policies): not their colleagues', their
+#           org admin's or staff's, also not while staff are logged in as them.
 # platform: rows only staff read (platform scope); writers run in the auth or platform scope.
 # global:   reference or framework data with no org meaning.
-Kind = Literal["org", "tenant", "identity", "platform", "global"]
-KINDS: tuple[Kind, ...] = ("org", "tenant", "identity", "platform", "global")
+Kind = Literal["org", "tenant", "identity", "person", "platform", "global"]
+KINDS: tuple[Kind, ...] = ("org", "tenant", "identity", "person", "platform", "global")
 
 
 def kind_of(model: type[models.Model]) -> Kind | None:

@@ -317,6 +317,7 @@
     "invalid": "{count} with issues",
     "columns": {
       "index": "#",
+      "fileRow": "File row",
       "year": "Year",
       "month": "Month",
       "status": "Status",
@@ -326,6 +327,7 @@
       "empty": "Empty",
       "ready": "Ready",
       "server": "Server error",
+      "unsure": "May be saved",
       "issues": "{count, plural, =1 {1 issue} other {# issues}}"
     },
     "select": "Click to select...",
@@ -335,6 +337,7 @@
     "empty": "No Rows To Show",
     "issuesTitle": "Issues to fix:",
     "rowIssue": "Row {index}:",
+    "fileRowIssue": "Row {index} (row {fileRow} of the file):",
     "serverError": "Server error: {message}",
     "fillOne": "Please fill in at least one row before submitting",
     "fixErrors": "Please fix validation errors before submitting",

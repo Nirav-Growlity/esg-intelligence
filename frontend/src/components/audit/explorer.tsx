@@ -28,6 +28,7 @@ import { AuditFilters, FilterChips, QuickViews } from './filters'
 import { type AuditLabels, useAuditLabels } from './labels'
 import { PersonPanel } from './person-panel'
 import { LogSplit } from './split'
+import { StaffFilters } from './staff-filters'
 import { Tag } from './tag'
 
 const MAX_FIELDS = 4
@@ -44,6 +45,8 @@ interface Props {
   variant: Variant
   /** Left out where the page already has a title (the Settings window). */
   title?: string
+  /** Only this organization's log (a customer's History): no organization filter or column. */
+  orgId?: string
   search: AuditSearch
   onSearch: (next: AuditSearch) => void
 }
@@ -58,18 +61,19 @@ function logParams(variant: Variant, search: AuditSearch): LogFilters {
 }
 
 /** One explorer for Audit Logs, Growlity Audit Logs and Admin Logs (audit.md, Screens). */
-export function AuditExplorer({ variant, title, search, onSearch }: Props) {
+export function AuditExplorer({ variant, title, orgId, search, onSearch }: Props) {
   const t = useTranslations('audit')
   const tc = useTranslations('app.common')
   const [openLog, setOpenLog] = useState<OpenLog | null>(null)
   const [personId, setPersonId] = useState<string | null>(null)
 
-  const params = logParams(variant, search)
+  const scoped = orgId ? { ...search, orgId, platformOnly: undefined } : search
+  const params = logParams(variant, scoped)
   const logs = useLogs(variant, params)
   const options = useOptions(variant, {
     from: search.from,
     to: search.to,
-    ...(variant !== 'org' && { orgId: search.orgId, platformOnly: search.platformOnly }),
+    ...(variant !== 'org' && { orgId: scoped.orgId, platformOnly: scoped.platformOnly }),
   })
   const chips = useChips(search, options.data)
 
@@ -88,18 +92,31 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
     else addFilter({ actorId: [row.actorId] })
   }
 
-  const columns = 7
+  const columns = orgId ? 6 : 7
 
   return (
     <div>
       {title && <PageHeader title={title} />}
       <QuickViews search={search} onChange={onSearch} />
-      <AuditFilters variant={variant} search={search} options={options.data} onChange={onSearch} />
-      <FilterChips chips={chips} onRemove={removeChip} onClear={() => onSearch({})} />
+      {variant === 'org' ? (
+        <>
+          <AuditFilters search={search} options={options.data} onChange={onSearch} />
+          <FilterChips chips={chips} onRemove={removeChip} onClear={() => onSearch({})} />
+        </>
+      ) : (
+        <StaffFilters
+          variant={variant}
+          orgId={orgId}
+          search={search}
+          options={options.data}
+          chips={chips}
+          onChange={onSearch}
+        />
+      )}
       <ArchiveNote
         variant={variant}
         archive={logs.data?.archive}
-        search={search}
+        search={scoped}
         onPickYear={(patch) => onSearch({ ...search, ...patch })}
       />
 
@@ -123,7 +140,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
                 <TableHead>{t('tableHeaders.who')}</TableHead>
                 <TableHead>{t('tableHeaders.action')}</TableHead>
                 <TableHead className="min-w-64">{t('tableHeaders.summary')}</TableHead>
-                <TableHead>{t('tableHeaders.organization')}</TableHead>
+                {!orgId && <TableHead>{t('tableHeaders.organization')}</TableHead>}
                 <TableHead>{t('tableHeaders.site')}</TableHead>
                 <TableHead>{t('tableHeaders.changed')}</TableHead>
               </TableRow>
@@ -150,6 +167,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
                     key={group.rows[0].id}
                     variant={variant}
                     group={group}
+                    hideOrg={!!orgId}
                     fetchWhole={lastMayContinue && index === groups.length - 1}
                     onOpen={(row) => setOpenLog({ id: row.id, archiveId: row.archiveId ?? null })}
                     onPerson={onPerson}
@@ -177,7 +195,7 @@ export function AuditExplorer({ variant, title, search, onSearch }: Props) {
         <PersonPanel
           variant={variant}
           actorId={personId}
-          search={search}
+          search={scoped}
           onClose={() => setPersonId(null)}
           onShowAll={(actorId) => {
             setPersonId(null)
@@ -219,6 +237,7 @@ function EmptyState({
 }
 
 interface RowHandlers {
+  hideOrg: boolean
   onOpen: (row: LogRow) => void
   onPerson: (row: LogRow) => void
   onFilter: (patch: AuditSearch) => void
@@ -281,6 +300,7 @@ function LogLine({
   row,
   nested,
   toggle,
+  hideOrg,
   onOpen,
   onPerson,
   onFilter,
@@ -343,9 +363,11 @@ function LogLine({
           )}
         </div>
       </TableCell>
-      <TableCell className="max-w-40 truncate">
-        {row.orgName ?? <span className="text-muted-foreground">{t('platform')}</span>}
-      </TableCell>
+      {!hideOrg && (
+        <TableCell className="max-w-40 truncate">
+          {row.orgName ?? <span className="text-muted-foreground">{t('platform')}</span>}
+        </TableCell>
+      )}
       <TableCell className="max-w-40 truncate">{row.siteName ?? ''}</TableCell>
       <TableCell className="max-w-56 text-muted-foreground">
         <ChangedFields fields={row.changedFields ?? []} labels={labels} />

@@ -6,6 +6,7 @@ row-level security policies on their own.
 """
 
 import json
+from dataclasses import replace
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -13,17 +14,25 @@ import pytest
 from django.apps import apps
 from django.db import DatabaseError, IntegrityError, connection, models, transaction
 
+from assistant.models import Conversation, Message
 from orgs.models import Organization
 from tenancy.kinds import all_models, kind_of
 from tenancy.scope import Scope, scoped
 from tests.approvals_requests_factories import ROW_ON_PLATFORM
-from tests.factories import OWNER_WRITTEN, ROW_IN_ORG, make_org, org_scope
+from tests.factories import (
+    OWNER_WRITTEN,
+    ROW_IN_ORG,
+    ROW_OF_PERSON,
+    make_org,
+    make_user,
+    org_scope,
+)
 
 pytestmark = pytest.mark.django_db
 
 ISOLATED_KINDS = {"org", "identity"}
 # Platform rows may name an org (a change request, an access grant), but no org reads them.
-ORG_KINDS = {"org", "identity", "tenant", "platform"}
+ORG_KINDS = {"org", "identity", "person", "tenant", "platform"}
 
 
 def _row_visible(model: type[models.Model], pk: object) -> bool:
@@ -262,3 +271,63 @@ def test_the_auth_scope_reads_only_its_own_access_requests(label: str) -> None:
     with scoped(Scope(kind="auth", user_id=requester)):
         # Only the grant check needs its own rows; change requests stay platform-only.
         assert _row_visible(model, row.pk) == (label == "approvals.accessrequest")
+
+
+# Person rows: one person's own. Colleagues, the org admin, staff, and staff logged in as that
+# person all see nothing.
+
+
+def test_every_person_model_has_a_row_maker() -> None:
+    personal = {m._meta.label_lower for m in all_models() if kind_of(m) == "person"}
+
+    assert personal == set(ROW_OF_PERSON)
+
+
+@pytest.mark.parametrize("label", sorted(ROW_OF_PERSON))
+def test_only_the_person_reaches_their_own_rows(label: str) -> None:
+    model = apps.get_model(label)
+    org = make_org()
+    person, colleague = make_user(org), make_user(org, role="org_admin")
+    stranger_org = make_org()
+    mine = org_scope(org, person)
+    with scoped(mine):
+        row = ROW_OF_PERSON[label](person)
+        copy = json.loads(_as_json(model, row.pk))
+    copy["id"] = str(uuid4())
+
+    others = [
+        org_scope(org),
+        org_scope(org, colleague),
+        org_scope(stranger_org, make_user(stranger_org)),
+        # The person's own id in another org, and staff acting as them.
+        org_scope(stranger_org, person),
+        replace(mine, impersonator_id=uuid4()),
+        replace(mine, kind="platform"),
+        replace(mine, kind="auth"),
+        Scope(),
+    ]
+    for scope in others:
+        with scoped(scope):
+            assert not _row_visible(model, row.pk)
+            assert not model._default_manager.filter(pk=row.pk).exists()
+            assert _touch(model, row.pk) == 0
+            assert _delete(model, row.pk) == 0
+            with pytest.raises(DatabaseError, match="row-level security"):
+                _reinsert(model, json.dumps(copy))
+    with scoped(mine):
+        assert model._default_manager.filter(pk=row.pk).exists()
+
+
+def test_a_message_cannot_join_another_persons_conversation() -> None:
+    """Row security checks the message's own columns, not what it points at."""
+    org = make_org()
+    person, colleague = make_user(org), make_user(org)
+    with scoped(org_scope(org, person)):
+        theirs = Conversation.objects.create(org=org, user=person, title="Mine")
+
+    with (
+        scoped(org_scope(org, colleague)),
+        pytest.raises(IntegrityError, match="assistant_message_same_owner"),
+        transaction.atomic(),
+    ):
+        Message.objects.create(org=org, user=colleague, conversation_id=theirs.pk, role="user")

@@ -1,5 +1,4 @@
 import { Search, SlidersHorizontal, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
 import { useTranslations } from 'use-intl'
 
 import type { FilterOptions } from '@/api/generated/model'
@@ -20,15 +19,13 @@ import {
   presetRange,
   QUICK_VIEWS,
 } from '@/lib/audit'
-import { useDebounced } from '@/lib/use-debounced'
 
-import type { Variant } from './api'
 import type { Chip } from './chips'
 import { ExportMenu } from './export-menu'
+import { chosenAction, SOURCES, useActionOptions } from './filter-options'
 import { useAuditLabels } from './labels'
+import { useSearchText } from './use-search-text'
 
-const PLATFORM = '__platform'
-const SOURCES = ['web', 'bulk_import', 'system', 'script', 'legacy']
 const VIEW_LABEL = {
   all: 'allActivity',
   mine: 'myActivity',
@@ -38,7 +35,6 @@ const VIEW_LABEL = {
 } as const
 
 interface Props {
-  variant: Variant
   search: AuditSearch
   options: FilterOptions | undefined
   onChange: (next: AuditSearch) => void
@@ -74,24 +70,13 @@ export function QuickViews({ search, onChange }: Pick<Props, 'search' | 'onChang
 
 const one = (value: string) => (value ? [value] : undefined)
 
-export function AuditFilters({ variant, search, options, onChange }: Props) {
+/** The organization's own log: its filters side by side. Staff logs have `StaffFilters`. */
+export function AuditFilters({ search, options, onChange }: Props) {
   const t = useTranslations('audit')
   const labels = useAuditLabels()
   const set = (patch: AuditSearch) => onChange({ ...search, ...patch, page: undefined })
-  const platform = variant !== 'org'
 
-  const [text, setText] = useState(search.q ?? '')
-  const settled = useDebounced(text)
-  useEffect(() => {
-    if (settled !== (search.q ?? '')) set({ q: settled || undefined })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the settled text drives this
-  }, [settled])
-  // Chips and quick views change the search from outside the box.
-  const [shownQ, setShownQ] = useState(search.q)
-  if (shownQ !== search.q) {
-    setShownQ(search.q)
-    setText(search.q ?? '')
-  }
+  const [text, setText] = useSearchText(search.q, (q) => set({ q }))
 
   const today = auditToday()
   const preset = matchingPreset(search, today)
@@ -101,22 +86,8 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
   }))
   if (!preset) presetOptions.push({ value: 'custom', label: t('filters.timeRanges.customRange') })
 
-  // Old and new action strings with the same label are one option.
-  const actionGroups = new Map<string, string[]>()
-  for (const { value } of options?.actions ?? []) {
-    const label = labels.action(value)
-    actionGroups.set(label, [...(actionGroups.get(label) ?? []), value])
-  }
-  const actionOptions = [...actionGroups].map(([label, values]) => ({
-    value: values.join(','),
-    label,
-  }))
-  const currentAction =
-    actionOptions.find((o) => o.value.split(',').some((v) => search.action?.includes(v)))?.value ??
-    ''
-
-  const showPerson = variant !== 'growlity' || !!search.orgId
-  const orgValue = search.platformOnly ? PLATFORM : (search.orgId ?? '')
+  const actionOptions = useActionOptions(options)
+  const currentAction = chosenAction(actionOptions, search) ?? ''
 
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -138,38 +109,17 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
         onChange={(value) => value !== 'custom' && set(presetRange(value as never, today))}
         options={presetOptions}
       />
-      {platform && (
-        <SimpleSelect
-          aria-label={t('filters.organization')}
-          className="w-52 max-sm:w-[calc(50%-0.25rem)]"
-          value={orgValue}
-          onChange={(value) =>
-            set({
-              orgId: value && value !== PLATFORM ? value : undefined,
-              platformOnly: value === PLATFORM || undefined,
-              actorId: undefined,
-            })
-          }
-          options={[
-            { value: '', label: t('allOrganizations') },
-            { value: PLATFORM, label: t('platform') },
-            ...(options?.organizations ?? []).map((o) => ({ value: o.id, label: o.name ?? o.id })),
-          ]}
-        />
-      )}
-      {showPerson && (
-        <SimpleSelect
-          aria-label={t('filters.person')}
-          className="w-44 max-sm:w-[calc(50%-0.25rem)]"
-          value={search.actorId?.[0] ?? ''}
-          onChange={(value) => set({ actorId: one(value) })}
-          options={[
-            { value: '', label: t('anyone') },
-            { value: 'me', label: t('me') },
-            ...(options?.actors ?? []).map((a) => ({ value: a.id, label: a.name })),
-          ]}
-        />
-      )}
+      <SimpleSelect
+        aria-label={t('filters.person')}
+        className="w-44 max-sm:w-[calc(50%-0.25rem)]"
+        value={search.actorId?.[0] ?? ''}
+        onChange={(value) => set({ actorId: one(value) })}
+        options={[
+          { value: '', label: t('anyone') },
+          { value: 'me', label: t('me') },
+          ...(options?.actors ?? []).map((a) => ({ value: a.id, label: a.name })),
+        ]}
+      />
       <SimpleSelect
         aria-label={t('filters.module')}
         className="w-44 max-sm:w-[calc(50%-0.25rem)]"
@@ -203,11 +153,9 @@ export function AuditFilters({ variant, search, options, onChange }: Props) {
         />
       )}
       <MoreFilters search={search} options={options} set={set} />
-      {variant !== 'admin' && (
-        <div className="ml-auto">
-          <ExportMenu variant={variant} search={search} />
-        </div>
-      )}
+      <div className="ml-auto">
+        <ExportMenu variant="org" search={search} />
+      </div>
     </div>
   )
 }

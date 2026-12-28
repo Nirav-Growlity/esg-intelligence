@@ -6,6 +6,7 @@
  */
 
 export interface AgentAccessIn {
-  enabled: boolean
+  documentsEnabled?: boolean | null
+  enabled?: boolean | null
   orgId: string
 }
